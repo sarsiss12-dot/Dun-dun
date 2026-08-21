@@ -10,6 +10,9 @@ export const LOBBY_PRESET = Object.freeze({
   altarInteractionDistance: 2.0,
   altarCollisionRadius: 0.48,
   altarPosition: Object.freeze({ x: -1.70, y: 0, z: -1.70 }),
+  blacksmithInteractionDistance: 2.0,
+  blacksmithCollisionRadius: 0.46,
+  blacksmithPosition: Object.freeze({ x: 1.70, y: 0, z: -1.70 }),
   lightIntensity: 58,
   lightDistance: 8.5,
   lightDecay: 1.55
@@ -37,6 +40,10 @@ export class LobbyScene {
       LOBBY_PRESET.altarInteractionDistance;
     this.altarCollisionRadius = options.altarCollisionRadius ??
       LOBBY_PRESET.altarCollisionRadius;
+    this.blacksmithInteractionDistance = options.blacksmithInteractionDistance ??
+      LOBBY_PRESET.blacksmithInteractionDistance;
+    this.blacksmithCollisionRadius = options.blacksmithCollisionRadius ??
+      LOBBY_PRESET.blacksmithCollisionRadius;
     this.totalWins = Math.max(
       0,
       Math.min(10, Math.floor(Number(options.totalWins) || 0))
@@ -46,6 +53,12 @@ export class LobbyScene {
       altarPosition.x,
       altarPosition.y ?? 0,
       altarPosition.z
+    );
+    const blacksmithPosition = options.blacksmithPosition ?? LOBBY_PRESET.blacksmithPosition;
+    this.blacksmithPosition = new THREE.Vector3(
+      blacksmithPosition.x,
+      blacksmithPosition.y ?? 0,
+      blacksmithPosition.z
     );
     this.worldBounds = this.platformSize * 0.5 - this.pawnRadius - 0.10;
     this.floorTop = -0.04;
@@ -58,6 +71,7 @@ export class LobbyScene {
     this.flameOutline = null;
     this.campfireLight = null;
     this.statAltar = null;
+    this.blacksmithAnvil = null;
     this.victorySkulls = null;
     this.disposed = false;
     this.#build();
@@ -85,6 +99,7 @@ export class LobbyScene {
     this.#buildLogs();
     this.#buildFlames();
     this.#buildStatAltar();
+    this.#buildBlacksmithAnvil();
     this.#buildVictorySkulls();
 
     this.campfireLight = new THREE.PointLight(
@@ -174,6 +189,69 @@ export class LobbyScene {
 
     this.statAltar.add(base, pillar, crown, rune);
     this.object3d.add(this.statAltar);
+  }
+
+  #buildBlacksmithAnvil() {
+    this.blacksmithAnvil = new THREE.Group();
+    this.blacksmithAnvil.name = 'persistent-starting-weapon-blacksmith-anvil';
+    this.blacksmithAnvil.position.copy(this.blacksmithPosition);
+    this.blacksmithAnvil.rotation.y = -Math.PI * 0.18;
+    const stoneMaterial = makeFlatMaterial(0x3e3735, 0.99, 0.01);
+    const steelMaterial = new THREE.MeshStandardMaterial({
+      color: 0x4d5055,
+      emissive: 0x28100b,
+      emissiveIntensity: 0.24,
+      roughness: 0.58,
+      metalness: 0.62,
+      flatShading: true
+    });
+    const emberMaterial = new THREE.MeshStandardMaterial({
+      color: 0xd06c31,
+      emissive: 0xff4f1e,
+      emissiveIntensity: 1.35,
+      roughness: 0.72,
+      metalness: 0.08,
+      flatShading: true
+    });
+    const base = createInkMesh(
+      new THREE.BoxGeometry(0.94, 0.24, 0.82),
+      stoneMaterial,
+      { outlineScale: 1.045, edgeThreshold: 12 }
+    );
+    base.name = 'blacksmith-anvil-stone-base';
+    base.position.y = this.floorTop + 0.12;
+    const stem = createInkMesh(
+      new THREE.BoxGeometry(0.38, 0.56, 0.42),
+      steelMaterial,
+      { outlineScale: 1.06, edgeThreshold: 10 }
+    );
+    stem.name = 'blacksmith-anvil-steel-stem';
+    stem.position.y = this.floorTop + 0.50;
+    const top = createInkMesh(
+      new THREE.BoxGeometry(1.08, 0.26, 0.48),
+      steelMaterial,
+      { outlineScale: 1.055, edgeThreshold: 10 }
+    );
+    top.name = 'blacksmith-anvil-forging-face';
+    top.position.y = this.floorTop + 0.87;
+    const horn = createInkMesh(
+      new THREE.ConeGeometry(0.25, 0.62, 5, 1, false),
+      steelMaterial,
+      { outlineScale: 1.07, edgeThreshold: 10 }
+    );
+    horn.name = 'blacksmith-anvil-horn';
+    horn.position.set(0.72, this.floorTop + 0.87, 0);
+    horn.rotation.z = -Math.PI * 0.5;
+    const ember = createInkMesh(
+      new THREE.OctahedronGeometry(0.10, 0),
+      emberMaterial,
+      { outlineScale: 1.12, edgeThreshold: 10 }
+    );
+    ember.name = 'blacksmith-anvil-hot-ember';
+    ember.position.set(-0.18, this.floorTop + 1.07, -0.06);
+    ember.rotation.z = Math.PI * 0.25;
+    this.blacksmithAnvil.add(base, stem, top, horn, ember);
+    this.object3d.add(this.blacksmithAnvil);
   }
 
   #buildVictorySkulls() {
@@ -468,6 +546,14 @@ export class LobbyScene {
       this.altarCollisionRadius,
       8
     );
+    collisionMask |= this.#resolveCircularObstacle(
+      position,
+      velocity,
+      this.blacksmithPosition.x,
+      this.blacksmithPosition.z,
+      this.blacksmithCollisionRadius,
+      16
+    );
     return collisionMask;
   }
 
@@ -498,6 +584,18 @@ export class LobbyScene {
     return this.altarPosition.clone();
   }
 
+  getBlacksmithPosition() {
+    return this.blacksmithPosition.clone();
+  }
+
+  isPawnNearBlacksmith(position, distance = this.blacksmithInteractionDistance) {
+    if (!position) return false;
+    const safeDistance = Math.max(0, Number(distance) || 0);
+    const deltaX = position.x - this.blacksmithPosition.x;
+    const deltaZ = position.z - this.blacksmithPosition.z;
+    return deltaX * deltaX + deltaZ * deltaZ <= safeDistance * safeDistance;
+  }
+
   isPawnNearAltar(position, distance = this.altarInteractionDistance) {
     if (!position) return false;
     const safeDistance = Math.max(0, Number(distance) || 0);
@@ -520,6 +618,7 @@ export class LobbyScene {
     this.flameOutline = null;
     this.campfireLight = null;
     this.statAltar = null;
+    this.blacksmithAnvil = null;
     this.victorySkulls = null;
   }
 }

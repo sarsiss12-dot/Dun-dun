@@ -14,13 +14,18 @@ export const PALETTE = Object.freeze({
   skeletonBone: 0xb8b5a8,
   crawlerChitin: 0x2a3328,
   crawlerEye: 0xb51f18,
+  shadowWolf: 0x11141c,
+  shadowWolfEye: 0x9fb7ff,
+  corruptedTreant: 0x263225,
+  corruptedTreantCore: 0x6ca548,
   amber: 0xff7138
 });
 
 export const DUNGEON_BIOME_IDS = Object.freeze({
   ASH_CRYPT: 'ASH_CRYPT',
   MOSSY_CELLAR: 'MOSSY_CELLAR',
-  BLOOD_SHRINE: 'BLOOD_SHRINE'
+  BLOOD_SHRINE: 'BLOOD_SHRINE',
+  DARK_FOREST: 'DARK_FOREST'
 });
 
 export const DUNGEON_BIOMES = Object.freeze({
@@ -54,7 +59,7 @@ export const DUNGEON_BIOMES = Object.freeze({
       }),
       GRIMDARK: Object.freeze({
         ambientColor: 0x151520,
-        ambientIntensity: 0.08,
+        ambientIntensity: 0.115,
         fog: Object.freeze({ type: 'exp2', color: 0x030304, density: 0.085 }),
         colorTint: Object.freeze({ x: 1.02, y: 0.94, z: 0.88 })
       })
@@ -94,7 +99,7 @@ export const DUNGEON_BIOMES = Object.freeze({
       }),
       GRIMDARK: Object.freeze({
         ambientColor: 0x111911,
-        ambientIntensity: 0.07,
+        ambientIntensity: 0.105,
         fog: Object.freeze({ type: 'exp2', color: 0x071009, density: 0.090 }),
         colorTint: Object.freeze({ x: 0.88, y: 1.04, z: 0.84 })
       })
@@ -134,7 +139,7 @@ export const DUNGEON_BIOMES = Object.freeze({
       }),
       GRIMDARK: Object.freeze({
         ambientColor: 0x1b0d10,
-        ambientIntensity: 0.06,
+        ambientIntensity: 0.095,
         fog: Object.freeze({ type: 'exp2', color: 0x150609, density: 0.088 }),
         colorTint: Object.freeze({ x: 1.10, y: 0.82, z: 0.82 })
       })
@@ -142,6 +147,56 @@ export const DUNGEON_BIOMES = Object.freeze({
     combat: Object.freeze({
       hitMarks: Object.freeze([0x751c22, 0x5c171c, 0x3b1115]),
       deathMarks: Object.freeze([0x17090b, 0x2a0b0f, 0x080709])
+    })
+  }),
+  [DUNGEON_BIOME_IDS.DARK_FOREST]: Object.freeze({
+    id: DUNGEON_BIOME_IDS.DARK_FOREST,
+    displayName: 'KARANLIK ORMAN',
+    outdoors: true,
+    hasCeiling: false,
+    palette: Object.freeze({
+      floor: 0x273126,
+      wall: 0x302a27,
+      pillar: 0x34302a,
+      rubble: 0x273029,
+      bone: 0x879083,
+      brazier: 0x39454a,
+      flame: 0x9fbfff,
+      flameEmissive: 0x526fa8,
+      treeTrunk: 0x312b27,
+      treeTrunkDark: 0x1d211f,
+      canopy: 0x111a17,
+      poison: 0x5fae48
+    }),
+    torch: Object.freeze({
+      color: 0x8faee2,
+      intensity: 11.5,
+      distance: 5.6,
+      decay: 2.0,
+      playerColor: 0x9bb6dd,
+      playerIntensityMultiplier: 0.82
+    }),
+    atmosphere: Object.freeze({
+      DEBUG: Object.freeze({
+        ambientColor: 0x657486,
+        ambientIntensity: 2.55,
+        directionalColor: 0xc5d8ff,
+        directionalIntensity: 1.05,
+        fog: Object.freeze({ type: 'linear', color: 0x101827, near: 8.0, far: 31.0 }),
+        colorTint: Object.freeze({ x: 0.88, y: 0.98, z: 1.12 })
+      }),
+      GRIMDARK: Object.freeze({
+        ambientColor: 0x111827,
+        ambientIntensity: 0.125,
+        directionalColor: 0xaec8f4,
+        directionalIntensity: 0.48,
+        fog: Object.freeze({ type: 'exp2', color: 0x050916, density: 0.112 }),
+        colorTint: Object.freeze({ x: 0.80, y: 0.94, z: 1.12 })
+      })
+    }),
+    combat: Object.freeze({
+      hitMarks: Object.freeze([0x3f1118, 0x51151b, 0x291014]),
+      deathMarks: Object.freeze([0x11160f, 0x182015, 0x080b09])
     })
   })
 });
@@ -303,7 +358,7 @@ export const ATMOSPHERE_PRESETS = Object.freeze({
   }),
   GRIMDARK: Object.freeze({
     ambientColor: 0x151520,
-    ambientIntensity: 0.0,
+    ambientIntensity: 0.04,
     directionalColor: 0x6d6478,
     directionalIntensity: 0.12,
     playerIntensity: 62.1,
@@ -606,6 +661,10 @@ export class RenderEngine {
     this.dungeonTorchGroup = new THREE.Group();
     this.dungeonTorchGroup.name = 'room-point-lights';
     this.dungeonTorchLights = [];
+    this.maximumDungeonPointLights = Math.max(
+      4,
+      Math.min(32, Math.floor(Number(options.maximumDungeonPointLights) || 24))
+    );
     this.scene.add(this.dungeonTorchGroup);
 
     this.renderTarget = new THREE.WebGLRenderTarget(1, 1, {
@@ -762,7 +821,7 @@ export class RenderEngine {
       biomeAtmosphere.ambientColor,
       preset.ambientColor
     ));
-    this.ambientLight.intensity = Math.max(0.025, finiteNumber(
+    this.ambientLight.intensity = Math.max(0.04, finiteNumber(
       biomeAtmosphere.ambientIntensity,
       preset.ambientIntensity,
       0,
@@ -826,6 +885,19 @@ export class RenderEngine {
 
   setDungeonBiome(biomeId = DUNGEON_BIOME_IDS.ASH_CRYPT) {
     this.dungeonBiome = getDungeonBiome(biomeId);
+    const outdoors = this.dungeonBiome.outdoors === true;
+    this.scene.userData.outdoors = outdoors;
+    this.scene.userData.hasCeiling = this.dungeonBiome.hasCeiling !== false;
+    this.directionalLight.name = outdoors
+      ? 'procedural-pale-moon-directional-light'
+      : 'failsafe-world-key-light';
+    this.directionalLight.position.set(
+      outdoors ? -7.5 : 4.5,
+      outdoors ? 12.0 : 8.0,
+      outdoors ? 5.0 : 3.5
+    );
+    this.directionalLight.target.position.set(0, 0, 0);
+    this.directionalLight.target.updateMatrixWorld();
     this.resetTransientVisualState();
     if (this.postMaterial && this.atmosphereMode) {
       this.setAtmosphereMode(this.atmosphereMode);
@@ -838,7 +910,7 @@ export class RenderEngine {
       ? this.atmosphereMode
       : ATMOSPHERE_MODES.DEBUG;
     this.setAtmosphereMode(mode);
-    this.ambientLight.intensity = Math.max(0.025, Number(this.ambientLight.intensity) || 0);
+    this.ambientLight.intensity = Math.max(0.04, Number(this.ambientLight.intensity) || 0);
     this.directionalLight.intensity = Math.max(
       0.025,
       Number(this.directionalLight.intensity) || 0
@@ -878,7 +950,8 @@ export class RenderEngine {
     this.dungeonTorchGroup.clear();
     this.dungeonTorchLights.length = 0;
 
-    for (let index = 0; index < descriptors.length; index += 1) {
+    const lightCount = Math.min(descriptors.length, this.maximumDungeonPointLights);
+    for (let index = 0; index < lightCount; index += 1) {
       const descriptor = descriptors[index];
       const baseIntensity = descriptor.intensity ?? 20.5;
       const light = new THREE.PointLight(

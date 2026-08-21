@@ -1,9 +1,13 @@
 import {
   RELIC_DUPLICATE_ASH_REWARD,
+  STARTING_WEAPON_IDS,
+  WEAPON_FORGE_TIERS,
   EQUIPMENT_SLOT_NAMES,
   getEquipmentBonuses,
   getEquipmentSlotForItem,
   getItemDefinition,
+  getWeaponForgeBonusDamage,
+  isStartingWeapon,
   isKnownItem,
   isRelicItem
 } from './items.js';
@@ -23,8 +27,7 @@ import {
   normaliseUnlockedSkills
 } from './skillTree.js';
 import {
-  ACT_ONE_PRESET,
-  MAP_NODE_TYPES,
+  ACT_TWO_PRESET,
   canSelectMapNode,
   generateOverworldMap,
   getMapNode,
@@ -43,6 +46,9 @@ export const DEFAULT_SAVE_DATA = Object.freeze({
   maxStamina: 100,
   maxHpLevel: 0,
   maxStaminaLevel: 0,
+  weaponUpgrades: Object.freeze(Object.fromEntries(
+    STARTING_WEAPON_IDS.map((itemId) => [itemId, 0])
+  )),
   unlockedSkills: DEFAULT_UNLOCKED_SKILLS,
   expedition: null,
   settings: Object.freeze({
@@ -124,6 +130,19 @@ function normaliseLevel(value, inferredLevel = 0) {
   return Math.max(0, Math.min(STAT_UPGRADE_PRESET.maxLevel, resolvedValue));
 }
 
+function normaliseWeaponUpgrades(value) {
+  const upgrades = {};
+  for (const itemId of STARTING_WEAPON_IDS) {
+    const level = Math.floor(Number(value?.[itemId]) || 0);
+    upgrades[itemId] = Math.max(0, Math.min(WEAPON_FORGE_TIERS.length, level));
+  }
+  return upgrades;
+}
+
+function immutableWeaponUpgrades(value) {
+  return Object.freeze(normaliseWeaponUpgrades(value));
+}
+
 function normaliseInventory(value) {
   if (!Array.isArray(value)) return [];
   const inventory = [];
@@ -167,6 +186,9 @@ function normaliseRunSnapshot(value, fallback = {}) {
     : { equipment: fallback.equipment ?? {} };
   return {
     ashes: normaliseAshes(value?.ashes ?? fallback.ashes),
+    weaponUpgrades: normaliseWeaponUpgrades(
+      value?.weaponUpgrades ?? fallback.weaponUpgrades
+    ),
     inventory,
     equipment: normaliseEquipment(equipmentSource, inventory)
   };
@@ -176,6 +198,7 @@ function immutableRunSnapshot(snapshot) {
   if (!snapshot) return null;
   return Object.freeze({
     ashes: snapshot.ashes,
+    weaponUpgrades: immutableWeaponUpgrades(snapshot.weaponUpgrades),
     inventory: Object.freeze([...snapshot.inventory]),
     equipment: Object.freeze({
       weapon: snapshot.equipment.weapon,
@@ -308,7 +331,8 @@ function normaliseSaveData(value) {
   );
   const ashes = normaliseAshes(value?.ashes);
   const totalWins = normaliseWins(value?.totalWins);
-  const snapshotFallback = { ashes, inventory, equipment };
+  const weaponUpgrades = normaliseWeaponUpgrades(value?.weaponUpgrades);
+  const snapshotFallback = { ashes, weaponUpgrades, inventory, equipment };
   return {
     ashes,
     totalWins,
@@ -318,6 +342,7 @@ function normaliseSaveData(value) {
       maxStaminaLevel * STAT_UPGRADE_PRESET.increase,
     maxHpLevel,
     maxStaminaLevel,
+    weaponUpgrades,
     unlockedSkills,
     expedition: normaliseExpedition(
       value?.expedition,
@@ -339,6 +364,7 @@ function immutableSnapshot(data) {
     maxStamina: data.maxStamina,
     maxHpLevel: data.maxHpLevel,
     maxStaminaLevel: data.maxStaminaLevel,
+    weaponUpgrades: immutableWeaponUpgrades(data.weaponUpgrades),
     unlockedSkills: immutableUnlockedSkills(data.unlockedSkills),
     expedition: immutableExpedition(data.expedition),
     settings: Object.freeze({
@@ -806,6 +832,7 @@ export class SaveManager {
       flaskCharges: ASH_FLASK_PRESET.capacity,
       snapshot: {
         ashes: this.data.ashes,
+        weaponUpgrades: { ...this.data.weaponUpgrades },
         inventory: [...this.data.inventory],
         equipment: { ...this.data.equipment }
       }
@@ -1153,6 +1180,7 @@ export class SaveManager {
     const data = this.save({
       ...this.data,
       ashes: snapshot.ashes,
+      weaponUpgrades: { ...snapshot.weaponUpgrades },
       inventory: [...snapshot.inventory],
       equipment: { ...snapshot.equipment },
       expedition: null
@@ -1213,6 +1241,7 @@ export class SaveManager {
     const data = this.save({
       ...this.data,
       ashes: remainingAshes,
+      weaponUpgrades: { ...expedition.snapshot.weaponUpgrades },
       inventory,
       equipment: { ...this.data.equipment },
       expedition: null
@@ -1251,14 +1280,13 @@ export class SaveManager {
 
     const finalNode = getMapNode(expedition.map, expedition.currentNodeId);
     const finalNodeCompleted = Boolean(
-      finalNode?.type === MAP_NODE_TYPES.BOSS &&
-      finalNode.depth === ACT_ONE_PRESET.finalDepth &&
+      finalNode?.depth === ACT_TWO_PRESET.finalDepth &&
       expedition.completedNodeIds.includes(finalNode.id)
     );
     if (!finalNodeCompleted && options.force !== true) {
       return Object.freeze({
         success: false,
-        reason: 'ACT_BOSS_NOT_COMPLETED',
+        reason: 'ACT_TWO_FINALE_NOT_COMPLETED',
         victoryBonusAsh: 0,
         totalRunAshes: expedition.runAshesEarned,
         data: this.snapshot
@@ -1266,7 +1294,7 @@ export class SaveManager {
     }
 
     const victoryBonusAsh = normaliseAshes(
-      options.victoryBonusAsh ?? ACT_ONE_PRESET.victoryBonusAsh
+      options.victoryBonusAsh ?? ACT_TWO_PRESET.victoryBonusAsh
     );
     const previousExpedition = immutableExpedition(expedition);
     const totalRunAshes = Math.min(
@@ -1285,7 +1313,7 @@ export class SaveManager {
     });
     return Object.freeze({
       success: true,
-      reason: 'ACT_ONE_CLEARED',
+      reason: 'ACT_TWO_CLEARED',
       victoryBonusAsh,
       totalRunAshes,
       restoredHp: restoredMaxHp,
@@ -1294,6 +1322,89 @@ export class SaveManager {
       totalWins: data.totalWins,
       previousExpedition,
       data
+    });
+  }
+
+  getWeaponForgeQuote(classId = this.data.selectedClass) {
+    if (!this.loaded) this.load();
+    const classDefinition = getClassDefinition(classId);
+    if (!classDefinition || !isStartingWeapon(classDefinition.startingWeapon)) {
+      return Object.freeze({
+        success: false,
+        reason: classDefinition ? 'WEAPON_NOT_FORGEABLE' : 'UNKNOWN_CLASS',
+        classId,
+        weaponId: classDefinition?.startingWeapon ?? null,
+        level: 0,
+        maxLevel: WEAPON_FORGE_TIERS.length,
+        currentBonusDamage: 0,
+        nextTier: null,
+        runLocked: Boolean(this.data.expedition),
+        canAfford: false,
+        canUpgrade: false,
+        ashes: this.data.ashes
+      });
+    }
+    const weaponId = classDefinition.startingWeapon;
+    const level = this.data.weaponUpgrades[weaponId] ?? 0;
+    const isMaxLevel = level >= WEAPON_FORGE_TIERS.length;
+    const nextTier = isMaxLevel ? null : WEAPON_FORGE_TIERS[level];
+    const runLocked = Boolean(this.data.expedition);
+    const canAfford = Boolean(nextTier && this.data.ashes >= nextTier.cost);
+    return Object.freeze({
+      success: true,
+      reason: isMaxLevel ? 'MAX_LEVEL' : 'FORGE_QUOTE_READY',
+      classId: classDefinition.id,
+      weaponId,
+      weapon: getItemDefinition(weaponId),
+      level,
+      maxLevel: WEAPON_FORGE_TIERS.length,
+      currentBonusDamage: getWeaponForgeBonusDamage(level),
+      nextTier,
+      isMaxLevel,
+      runLocked,
+      canAfford,
+      canUpgrade: !runLocked && !isMaxLevel && canAfford,
+      ashes: this.data.ashes
+    });
+  }
+
+  purchaseStartingWeaponUpgrade(classId = this.data.selectedClass) {
+    const quote = this.getWeaponForgeQuote(classId);
+    if (!quote.success || quote.runLocked || quote.isMaxLevel || !quote.canAfford) {
+      const reason = !quote.success
+        ? quote.reason
+        : quote.runLocked
+          ? 'RUN_LOCKED'
+          : quote.isMaxLevel
+            ? 'MAX_LEVEL'
+            : 'INSUFFICIENT_ASHES';
+      return Object.freeze({
+        success: false,
+        reason,
+        quote,
+        data: this.snapshot,
+        effectiveStats: this.effectiveStats
+      });
+    }
+    const nextLevel = quote.nextTier.level;
+    const data = this.save({
+      ...this.data,
+      ashes: this.data.ashes - quote.nextTier.cost,
+      weaponUpgrades: {
+        ...this.data.weaponUpgrades,
+        [quote.weaponId]: nextLevel
+      }
+    });
+    return Object.freeze({
+      success: true,
+      reason: 'STARTING_WEAPON_FORGED',
+      classId: quote.classId,
+      weaponId: quote.weaponId,
+      level: nextLevel,
+      cost: quote.nextTier.cost,
+      bonusDamage: quote.nextTier.bonusDamage,
+      data,
+      effectiveStats: this.effectiveStats
     });
   }
 
@@ -1493,6 +1604,10 @@ export class SaveManager {
     return immutableUnlockedSkills(this.data.unlockedSkills);
   }
 
+  get weaponUpgrades() {
+    return immutableWeaponUpgrades(this.data.weaponUpgrades);
+  }
+
   get inventory() {
     return Object.freeze([...this.data.inventory]);
   }
@@ -1561,6 +1676,11 @@ export class SaveManager {
       data.unlockedSkills
     );
     const hasClassSkillTree = Boolean(activeClassSkills.storageKey);
+    const weaponUpgradeLevel = data.weaponUpgrades[classDefinition.startingWeapon] ?? 0;
+    const weaponUpgradeApplies = data.equipment.weapon === classDefinition.startingWeapon;
+    const weaponUpgradeBonusDamage = weaponUpgradeApplies
+      ? getWeaponForgeBonusDamage(weaponUpgradeLevel)
+      : 0;
     const isSparkClass = classDefinition.mechanics.heavyAction === 'spark_projectile';
     const classMechanics = Object.freeze({
       ...classDefinition.mechanics,
@@ -1602,6 +1722,9 @@ export class SaveManager {
       maxStamina: data.maxStamina,
       moveSpeed: classDefinition.stats.moveSpeed,
       startingWeapon: classDefinition.startingWeapon,
+      weaponUpgradeLevel,
+      weaponUpgradeBonusDamage,
+      weaponUpgradeApplies,
       classMechanics,
       activeClassSkills,
       classVisual: classDefinition.visual,

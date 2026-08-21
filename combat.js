@@ -69,11 +69,49 @@ const ENEMY_COLORS = Object.freeze({
   skeletonWeapon: 0x70402d,
   crawler: PALETTE.crawlerChitin,
   crawlerEyes: PALETTE.crawlerEye,
+  shadowWolf: PALETTE.shadowWolf,
+  shadowWolfEyes: PALETTE.shadowWolfEye,
+  corruptedTreant: PALETTE.corruptedTreant,
+  corruptedTreantCore: PALETTE.corruptedTreantCore,
   hit: 0xffd8cf,
   wake: 0xff2b1f,
   poison: 0x72e36b,
   stun: 0xffd170
 });
+
+const ENEMY_TYPES = Object.freeze([
+  'skeleton',
+  'crawler',
+  'shadow_wolf',
+  'corrupted_treant'
+]);
+
+const ENEMY_VISUAL_PRESETS = Object.freeze({
+  skeleton: Object.freeze({ maxHp: 100, radius: 0.40, speed: 1, gait: 9 }),
+  crawler: Object.freeze({ maxHp: 65, radius: 0.36, speed: 1.35, gait: 15 }),
+  shadow_wolf: Object.freeze({ maxHp: 60, radius: 0.42, speed: 2.25, gait: 17 }),
+  corrupted_treant: Object.freeze({ maxHp: 180, radius: 0.58, speed: 0.45, gait: 4.2 })
+});
+
+function normaliseEnemyType(type) {
+  return ENEMY_TYPES.includes(type) ? type : 'skeleton';
+}
+
+function getEnemyVisualColors(type) {
+  if (type === 'crawler') {
+    return Object.freeze({ main: ENEMY_COLORS.crawler, accent: ENEMY_COLORS.crawlerEyes });
+  }
+  if (type === 'shadow_wolf') {
+    return Object.freeze({ main: ENEMY_COLORS.shadowWolf, accent: ENEMY_COLORS.shadowWolfEyes });
+  }
+  if (type === 'corrupted_treant') {
+    return Object.freeze({
+      main: ENEMY_COLORS.corruptedTreant,
+      accent: ENEMY_COLORS.corruptedTreantCore
+    });
+  }
+  return Object.freeze({ main: ENEMY_COLORS.skeleton, accent: ENEMY_COLORS.skeletonWeapon });
+}
 
 function makeDummySurfaceMaterial(roughness, metalness = 0.01, elite = false) {
   return new THREE.MeshStandardMaterial({
@@ -108,7 +146,7 @@ function makeDummyOutlineMaterial() {
 }
 
 function makeEnemyAccentMaterial(type, elite = false) {
-  if (type === 'crawler') {
+  if (type !== 'skeleton') {
     return new THREE.MeshBasicMaterial({
       color: 0xffffff,
       vertexColors: true,
@@ -202,8 +240,52 @@ function createCrawlerParts() {
   return pieces;
 }
 
+function createShadowWolfParts() {
+  const pieces = [
+    part('main', () => new THREE.BoxGeometry(0.62, 0.34, 1.08), [0, 0.57, 0.04], [0.03, 0, 0], [0.92, 0.82, 1.0]),
+    part('main', () => new THREE.BoxGeometry(0.52, 0.46, 0.50), [0, 0.69, -0.51], [-0.12, 0, 0]),
+    part('main', () => new THREE.BoxGeometry(0.43, 0.34, 0.43), [0, 0.73, -0.83], [-0.08, 0, 0]),
+    part('main', () => new THREE.BoxGeometry(0.28, 0.20, 0.38), [0, 0.65, -1.13], [0.05, 0, 0]),
+    part('main', () => new THREE.ConeGeometry(0.13, 0.34, 4), [-0.17, 1.03, -0.82], [0.08, 0, -0.15]),
+    part('main', () => new THREE.ConeGeometry(0.13, 0.34, 4), [0.17, 1.03, -0.82], [0.08, 0, 0.15]),
+    part('main', () => new THREE.BoxGeometry(0.15, 0.58, 0.16), [-0.24, 0.30, -0.48], [0.06, 0, -0.04]),
+    part('main', () => new THREE.BoxGeometry(0.15, 0.58, 0.16), [0.24, 0.30, -0.48], [-0.04, 0, 0.05]),
+    part('main', () => new THREE.BoxGeometry(0.14, 0.54, 0.15), [-0.23, 0.28, 0.44], [-0.04, 0, 0.04]),
+    part('main', () => new THREE.BoxGeometry(0.14, 0.54, 0.15), [0.23, 0.28, 0.44], [0.05, 0, -0.05]),
+    part('main', () => new THREE.CylinderGeometry(0.055, 0.10, 0.82, 5), [0, 0.68, 0.87], [1.08, 0, 0]),
+    part('accent', () => new THREE.OctahedronGeometry(0.055, 0), [-0.105, 0.79, -1.22]),
+    part('accent', () => new THREE.OctahedronGeometry(0.055, 0), [0.105, 0.79, -1.22])
+  ];
+  return pieces;
+}
+
+function createCorruptedTreantParts() {
+  const pieces = [
+    part('main', () => new THREE.CylinderGeometry(0.34, 0.54, 1.78, 7, 3), [0, 1.12, 0], [0.02, 0.12, -0.03]),
+    part('main', () => new THREE.DodecahedronGeometry(0.43, 0), [0, 2.12, -0.03], [0.08, 0.24, 0], [0.86, 1.10, 0.84]),
+    part('main', () => new THREE.CylinderGeometry(0.12, 0.19, 1.18, 6), [-0.55, 1.36, 0], [0.10, 0, -0.78]),
+    part('main', () => new THREE.CylinderGeometry(0.12, 0.19, 1.22, 6), [0.58, 1.40, 0.02], [-0.08, 0, 0.82]),
+    part('main', () => new THREE.CylinderGeometry(0.07, 0.12, 0.66, 5), [-0.91, 1.68, 0.03], [0.18, 0.12, -0.48]),
+    part('main', () => new THREE.CylinderGeometry(0.07, 0.12, 0.70, 5), [0.96, 1.72, 0.02], [-0.16, -0.10, 0.52]),
+    part('main', () => new THREE.CylinderGeometry(0.17, 0.24, 0.82, 6), [-0.25, 0.34, 0], [0.08, 0, 0.16]),
+    part('main', () => new THREE.CylinderGeometry(0.17, 0.24, 0.82, 6), [0.27, 0.34, 0], [-0.06, 0, -0.18]),
+    part('main', () => new THREE.ConeGeometry(0.25, 0.76, 5), [-0.48, 0.12, 0.11], [0, 0, 1.16]),
+    part('main', () => new THREE.ConeGeometry(0.25, 0.82, 5), [0.49, 0.11, -0.08], [0, 0, -1.12]),
+    part('accent', () => new THREE.IcosahedronGeometry(0.17, 0), [0, 1.38, -0.39], [0, 0.20, 0], [0.84, 1.22, 0.48]),
+    part('accent', () => new THREE.OctahedronGeometry(0.055, 0), [-0.13, 2.18, -0.34]),
+    part('accent', () => new THREE.OctahedronGeometry(0.055, 0), [0.13, 2.18, -0.34])
+  ];
+  return pieces;
+}
+
 function createEnemyGeometrySet(type, includeEliteGlow = false) {
-  const parts = type === 'crawler' ? createCrawlerParts() : createSkeletonParts();
+  const parts = type === 'crawler'
+    ? createCrawlerParts()
+    : type === 'shadow_wolf'
+      ? createShadowWolfParts()
+      : type === 'corrupted_treant'
+        ? createCorruptedTreantParts()
+        : createSkeletonParts();
   const geometry = {
     main: mergeEnemyParts(parts, 'main'),
     accent: mergeEnemyParts(parts, 'accent'),
@@ -505,12 +587,16 @@ export class EnemyDummyField {
         hitPalette: options.decalPalette?.hitMarks,
         deathPalette: options.decalPalette?.deathMarks
       });
-    this.typeCounts = { skeleton: 0, crawler: 0 };
+    this.typeCounts = Object.fromEntries(ENEMY_TYPES.map((type) => [type, 0]));
     this.targets = descriptors.map((descriptor, index) => {
-      const type = descriptor.type === 'crawler' ? 'crawler' : 'skeleton';
+      const type = normaliseEnemyType(descriptor.type);
+      const visualPreset = ENEMY_VISUAL_PRESETS[type];
+      const visualColors = getEnemyVisualColors(type);
       const visualIndex = this.typeCounts[type];
       this.typeCounts[type] += 1;
-      const maxHp = descriptor.maxHp ?? (type === 'crawler' ? 65 : this.defaultMaxHp);
+      const maxHp = descriptor.maxHp ?? (type === 'skeleton'
+        ? this.defaultMaxHp
+        : visualPreset.maxHp);
       return {
         id: descriptor.id ?? index,
         type,
@@ -518,9 +604,9 @@ export class EnemyDummyField {
         roomIndex: descriptor.roomIndex ?? -1,
         position: descriptor.position.clone(),
         rotation: descriptor.rotation ?? 0,
-        radius: descriptor.radius ?? (type === 'crawler' ? 0.36 : 0.40),
-        moveSpeedMultiplier: descriptor.moveSpeedMultiplier ?? (type === 'crawler' ? 1.35 : 1),
-        gaitFrequency: descriptor.gaitFrequency ?? (type === 'crawler' ? 15 : 9),
+        radius: descriptor.radius ?? visualPreset.radius,
+        moveSpeedMultiplier: descriptor.moveSpeedMultiplier ?? visualPreset.speed,
+        gaitFrequency: descriptor.gaitFrequency ?? visualPreset.gait,
         maxHp,
         hp: maxHp,
         alive: true,
@@ -540,20 +626,16 @@ export class EnemyDummyField {
         feedbackColor: this.hitColor.clone(),
         telegraphStrength: 0,
         telegraphColor: this.attackTelegraphColor.clone(),
+        attackAnimationPhase: 'IDLE',
+        attackAnimationProgress: 0,
         poisonTimer: 0,
         poisonTickAccumulator: 0,
         poisonDamagePerSecond: 0,
         poisonVisualPhase: index * 1.931,
         stunTimer: 0,
         elite: descriptor.elite === true || this.elite,
-        mainColor: new THREE.Color(
-          descriptor.mainColor ?? (type === 'crawler' ? ENEMY_COLORS.crawler : ENEMY_COLORS.skeleton)
-        ),
-        accentColor: new THREE.Color(
-          descriptor.accentColor ?? (type === 'crawler'
-            ? ENEMY_COLORS.crawlerEyes
-            : ENEMY_COLORS.skeletonWeapon)
-        )
+        mainColor: new THREE.Color(descriptor.mainColor ?? visualColors.main),
+        accentColor: new THREE.Color(descriptor.accentColor ?? visualColors.accent)
       };
     });
     this.livingCount = this.targets.length;
@@ -565,13 +647,24 @@ export class EnemyDummyField {
   }
 
   #buildVisuals() {
-    for (const type of ['skeleton', 'crawler']) {
+    for (const type of ENEMY_TYPES) {
       const count = this.typeCounts[type];
       if (count <= 0) continue;
       const geometry = createEnemyGeometrySet(type, this.elite);
+      const materialProfile = type === 'crawler'
+        ? { roughness: 0.88, metalness: 0.01 }
+        : type === 'shadow_wolf'
+          ? { roughness: 0.96, metalness: 0.015 }
+          : type === 'corrupted_treant'
+            ? { roughness: 1, metalness: 0 }
+            : { roughness: 0.95, metalness: 0.01 };
       const mainSurface = new THREE.InstancedMesh(
         geometry.main,
-        makeDummySurfaceMaterial(type === 'crawler' ? 0.88 : 0.95, 0.01, this.elite),
+        makeDummySurfaceMaterial(
+          materialProfile.roughness,
+          materialProfile.metalness,
+          this.elite
+        ),
         count
       );
       const accentSurface = new THREE.InstancedMesh(
@@ -706,13 +799,111 @@ export class EnemyDummyField {
     const verticalScale = THREE.MathUtils.lerp(1, this.deathMinimumScaleY, deathEase);
     const verticalOffset = target.jitterOffsetY - this.deathSinkDistance * deathEase;
     const gait = Math.sin(target.motionPhase) * target.motionStrength;
-    const bob = gait * (target.type === 'crawler' ? 0.015 : 0.026);
-    const roll = gait * (target.type === 'crawler' ? 0.055 : 0.030);
-    const pitch = target.type === 'crawler' ? 0.015 + Math.abs(gait) * 0.018 : 0.01;
-
-    transform.position.set(target.position.x, verticalOffset + bob, target.position.z);
-    transform.rotation.set(pitch, target.rotation, roll);
-    transform.scale.set(1, verticalScale, 1);
+    const bob = gait * (target.type === 'crawler'
+      ? 0.015
+      : target.type === 'shadow_wolf'
+        ? 0.036
+        : target.type === 'corrupted_treant'
+          ? 0.012
+          : 0.026);
+    const roll = gait * (target.type === 'crawler'
+      ? 0.055
+      : target.type === 'shadow_wolf'
+        ? 0.072
+        : target.type === 'corrupted_treant'
+          ? 0.018
+          : 0.030);
+    let pitch = target.type === 'crawler'
+      ? 0.015 + Math.abs(gait) * 0.018
+      : target.type === 'shadow_wolf'
+        ? 0.025 + Math.abs(gait) * 0.025
+        : 0.01;
+    let attackRoll = 0;
+    let attackLift = 0;
+    let attackLunge = 0;
+    let attackScaleX = 1;
+    let attackScaleY = 1;
+    let attackScaleZ = 1;
+    const attackProgress = THREE.MathUtils.clamp(target.attackAnimationProgress, 0, 1);
+    const easedAttack = attackProgress * attackProgress * (3 - 2 * attackProgress);
+    if (target.attackAnimationPhase === 'WINDUP') {
+      if (target.type === 'crawler') {
+        pitch -= easedAttack * 0.22;
+        attackLunge = -easedAttack * 0.16;
+        attackScaleX = 1 + easedAttack * 0.10;
+        attackScaleY = 1 - easedAttack * 0.24;
+        attackScaleZ = 1 + easedAttack * 0.12;
+      } else if (target.type === 'shadow_wolf') {
+        pitch -= easedAttack * 0.25;
+        attackLunge = -easedAttack * 0.32;
+        attackLift = -easedAttack * 0.10;
+        attackScaleX = 1 + easedAttack * 0.12;
+        attackScaleY = 1 - easedAttack * 0.20;
+        attackScaleZ = 1 + easedAttack * 0.14;
+      } else if (target.type === 'corrupted_treant') {
+        pitch -= easedAttack * 0.18;
+        attackRoll = Math.sin(target.motionPhase * 0.31) * easedAttack * 0.10;
+        attackLift = easedAttack * 0.16;
+        attackScaleX = 1 + easedAttack * 0.08;
+        attackScaleY = 1 + easedAttack * 0.09;
+      } else {
+        pitch -= easedAttack * 0.34;
+        attackRoll = -easedAttack * 0.28;
+        attackLift = easedAttack * 0.12;
+        attackLunge = -easedAttack * 0.12;
+      }
+    } else if (target.attackAnimationPhase === 'STRIKE') {
+      const strikeArc = Math.sin(attackProgress * Math.PI);
+      if (target.type === 'crawler') {
+        pitch += strikeArc * 0.32;
+        attackLunge = strikeArc * 0.46;
+        attackScaleY = 0.82 + strikeArc * 0.20;
+        attackScaleZ = 1 + strikeArc * 0.22;
+      } else if (target.type === 'shadow_wolf') {
+        pitch += strikeArc * 0.30;
+        attackLunge = strikeArc * 0.82;
+        attackLift = strikeArc * 0.12;
+        attackScaleY = 0.82 + strikeArc * 0.18;
+        attackScaleZ = 1 + strikeArc * 0.24;
+      } else if (target.type === 'corrupted_treant') {
+        pitch += strikeArc * 0.24;
+        attackLift = strikeArc * 0.10;
+        attackScaleX = 1 + strikeArc * 0.12;
+        attackScaleZ = 1 + strikeArc * 0.10;
+      } else {
+        pitch += strikeArc * 0.48;
+        attackRoll = strikeArc * 0.34;
+        attackLunge = strikeArc * 0.34;
+        attackLift = strikeArc * 0.05;
+      }
+    } else if (target.attackAnimationPhase === 'RECOVER') {
+      const recovery = 1 - easedAttack;
+      if (target.type === 'crawler') {
+        pitch += recovery * 0.14;
+        attackLunge = recovery * 0.18;
+        attackScaleY = 0.90 + easedAttack * 0.10;
+      } else if (target.type === 'shadow_wolf') {
+        pitch += recovery * 0.16;
+        attackLunge = recovery * 0.24;
+        attackScaleY = 0.90 + easedAttack * 0.10;
+      } else if (target.type === 'corrupted_treant') {
+        pitch += recovery * 0.12;
+        attackLift = recovery * 0.08;
+      } else {
+        pitch += recovery * 0.18;
+        attackRoll = recovery * 0.15;
+        attackLunge = recovery * 0.14;
+      }
+    }
+    const forwardX = -Math.sin(target.rotation);
+    const forwardZ = -Math.cos(target.rotation);
+    transform.position.set(
+      target.position.x + forwardX * attackLunge,
+      verticalOffset + bob + attackLift,
+      target.position.z + forwardZ * attackLunge
+    );
+    transform.rotation.set(pitch, target.rotation, roll + attackRoll);
+    transform.scale.set(attackScaleX, verticalScale * attackScaleY, attackScaleZ);
     transform.updateMatrix();
     for (const mesh of Object.values(meshSet)) mesh.setMatrixAt(instanceIndex, transform.matrix);
   }
@@ -867,6 +1058,29 @@ export class EnemyDummyField {
       : 0;
     this.#setTargetColors(index, flashStrength);
     this.#markColorsDirty();
+    return true;
+  }
+
+  setAttackAnimation(index, phase = 'IDLE', progress = 0) {
+    const target = this.targets[index];
+    if (!target || target.removed) return false;
+    const normalizedPhase = ['WINDUP', 'STRIKE', 'RECOVER'].includes(phase)
+      ? phase
+      : 'IDLE';
+    const normalizedProgress = normalizedPhase === 'IDLE'
+      ? 0
+      : THREE.MathUtils.clamp(Number(progress) || 0, 0, 1);
+    if (
+      target.attackAnimationPhase === normalizedPhase &&
+      Math.abs(target.attackAnimationProgress - normalizedProgress) < 0.002
+    ) return false;
+    target.attackAnimationPhase = normalizedPhase;
+    target.attackAnimationProgress = normalizedProgress;
+    this.#writeTargetMatrices(index);
+    const meshSet = this.meshSets[target.type];
+    if (meshSet) {
+      for (const mesh of Object.values(meshSet)) mesh.instanceMatrix.needsUpdate = true;
+    }
     return true;
   }
 
@@ -1257,6 +1471,8 @@ export class EnemyDummyField {
     return Object.freeze({
       skeletons: this.typeCounts.skeleton,
       crawlers: this.typeCounts.crawler,
+      shadowWolves: this.typeCounts.shadow_wolf,
+      corruptedTreants: this.typeCounts.corrupted_treant,
       elite: this.elite,
       proceduralMeshes: this.meshes.length + (this.poisonSparkMesh ? 1 : 0),
       meshesPerActiveType: this.elite ? 4 : 3,
@@ -2006,6 +2222,10 @@ export class CombatSystem {
       accessory: equipment.accessory ?? null
     });
     this.weaponBonusDamage = getWeaponBonusDamage(this.equipment.weapon);
+    this.weaponUpgradeBonusDamage = Math.max(
+      0,
+      Number(options.weaponUpgradeBonusDamage) || 0
+    );
     this.nonWeaponEquipmentBonusDamage = Math.max(
       0,
       getEquipmentBonuses(this.equipment).bonusDamage - this.weaponBonusDamage
@@ -2024,7 +2244,8 @@ export class CombatSystem {
       1,
       Number(
         options.attackDamage ??
-        (this.weaponProfile.damage + this.nonWeaponEquipmentBonusDamage)
+        (this.weaponProfile.damage + this.nonWeaponEquipmentBonusDamage +
+          this.weaponUpgradeBonusDamage)
       ) || 1
     );
     this.attackCost = Math.max(
@@ -2097,6 +2318,9 @@ export class CombatSystem {
       : Math.random;
     this.onEnemyKilled = typeof options.onEnemyKilled === 'function'
       ? options.onEnemyKilled
+      : null;
+    this.onBreakableDestroyed = typeof options.onBreakableDestroyed === 'function'
+      ? options.onBreakableDestroyed
       : null;
     this.onStandardAttackImpact = typeof options.onStandardAttackImpact === 'function'
       ? options.onStandardAttackImpact
@@ -2171,6 +2395,8 @@ export class CombatSystem {
     this.totalBossKills = 0;
     this.totalAshesAwarded = 0;
     this.totalHitStopsRequested = 0;
+    this.totalBreakablesDestroyed = 0;
+    this.totalSpikeHits = 0;
     this.attackOrigin = new THREE.Vector3();
     this.attackForward = new THREE.Vector3();
     this.lastUiStamina = -1;
@@ -2607,6 +2833,25 @@ export class CombatSystem {
 
       for (let step = 0; step < steps && !resolved; step += 1) {
         projectile.position.addScaledVector(projectile.direction, stepDistance);
+        const breakableEvent = this.collisionWorld?.hitBreakableAt?.(
+          projectile.position,
+          projectile.radius
+        );
+        if (breakableEvent?.success) {
+          this.#emitBreakableEvents([breakableEvent]);
+          if (!projectile.piercing) {
+            this.#resolveMagicProjectile(projectile, {
+              reason: 'BREAKABLE',
+              hit: true,
+              damage: 0,
+              hits: 1,
+              kills: 0,
+              position: breakableEvent.position
+            });
+            resolved = true;
+            break;
+          }
+        }
         if (this.collisionWorld?.isCircleBlocked?.(
           projectile.position.x,
           projectile.position.z,
@@ -3300,6 +3545,17 @@ export class CombatSystem {
       }
     }
 
+    const breakableEvents = this.collisionWorld?.hitBreakablesInArc?.(
+      this.attackOrigin,
+      this.attackForward,
+      range,
+      halfAngleCosine
+    ) ?? [];
+    if (breakableEvents.length > 0) {
+      hitCount += breakableEvents.length;
+      this.#emitBreakableEvents(breakableEvents);
+    }
+
     this.lastHitCount = hitCount;
     this.lastKillCount = killCount;
     this.totalHits += hitCount;
@@ -3316,6 +3572,7 @@ export class CombatSystem {
       arcDegrees,
       knockbackMultiplier,
       bossHit,
+      breakablesDestroyed: breakableEvents.length,
       hitTargetIndices: Object.freeze(hitTargetIndices)
     });
     if (hitCount > 0) {
@@ -3328,6 +3585,58 @@ export class CombatSystem {
     const result = this.dummyField.applyStun(targetIndex, duration);
     if (result.applied) this.totalStunApplications += 1;
     return result;
+  }
+
+  resolveSpikeTrapPulse(trapEvent, playerHealth = null) {
+    const cells = Array.isArray(trapEvent?.cells) ? trapEvent.cells : [];
+    const damage = Math.max(1, Number(trapEvent?.damage) || 15);
+    if (cells.length === 0) {
+      return Object.freeze({ playerHit: false, enemyHits: 0, enemyKills: 0, bossHit: false });
+    }
+    const cellHalfSize = Math.max(0.2, Number(this.collisionWorld?.cellSize) * 0.48 || 0.96);
+    const touchesTrap = (position, radius = 0) => cells.some((cell) => (
+      Math.abs(position.x - cell.position.x) <= cellHalfSize + radius &&
+      Math.abs(position.z - cell.position.z) <= cellHalfSize + radius
+    ));
+    let playerHit = false;
+    if (playerHealth?.takeDamage && touchesTrap(this.pawn.object3d.position, 0.22)) {
+      const result = playerHealth.takeDamage(damage, -2001);
+      playerHit = result?.applied === true;
+      if (playerHit) this.totalSpikeHits += 1;
+    }
+    let enemyHits = 0;
+    let enemyKills = 0;
+    const zeroDirection = { x: 0, z: 0 };
+    for (let index = 0; index < this.dummyField.targets.length; index += 1) {
+      const target = this.dummyField.targets[index];
+      if (!target.alive || !touchesTrap(target.position, target.radius * 0.45)) continue;
+      const result = this.dummyField.applyHit(index, damage, zeroDirection, {
+        knockbackMultiplier: 0,
+        addHitMark: false
+      });
+      if (!result.hit) continue;
+      enemyHits += 1;
+      this.totalSpikeHits += 1;
+      if (result.killed) {
+        enemyKills += 1;
+        this.totalKills += 1;
+        this.#awardKill(index, target);
+      }
+    }
+    let bossHit = false;
+    if (this.#isBossTargetable() && touchesTrap(this.boss.position, this.boss.radius * 0.35)) {
+      const result = this.boss.applyHit(damage, zeroDirection, { knockbackMultiplier: 0 });
+      bossHit = result?.hit === true;
+      if (bossHit) {
+        this.totalSpikeHits += 1;
+        this.totalBossHits += 1;
+        if (result.killed) {
+          this.totalBossKills += 1;
+          this.totalKills += 1;
+        }
+      }
+    }
+    return Object.freeze({ playerHit, enemyHits, enemyKills, bossHit, damage });
   }
 
   performWhipPull(options = {}) {
@@ -3422,6 +3731,21 @@ export class CombatSystem {
       }
     }
 
+    let breakableEvents = Object.freeze([]);
+    if (hitCount === 0) {
+      breakableEvents = this.collisionWorld?.hitBreakablesInArc?.(
+        this.attackOrigin,
+        this.attackForward,
+        range,
+        halfAngleCosine,
+        1
+      ) ?? Object.freeze([]);
+      if (breakableEvents.length > 0) {
+        hitCount = breakableEvents.length;
+        this.#emitBreakableEvents(breakableEvents);
+      }
+    }
+
     this.lastHitCount = hitCount;
     this.lastKillCount = killCount;
     this.totalHits += hitCount;
@@ -3438,6 +3762,7 @@ export class CombatSystem {
       pullDistance,
       pulledDistance,
       bossHit,
+      breakablesDestroyed: breakableEvents.length,
       hitTargetIndices: Object.freeze(hitTargetIndices)
     });
     if (hitCount > 0) this.#emitHitFeedback('HEAVY', result, this.heavyHitStopDuration);
@@ -3512,7 +3837,34 @@ export class CombatSystem {
         }
       }
     }
-    return Object.freeze({ hits: hitCount, kills: killCount, bossHit });
+    const breakableEvents = this.collisionWorld?.hitBreakablesInArc?.(
+      this.attackOrigin,
+      this.attackForward,
+      this.attackRange,
+      this.attackHalfAngleCosine
+    ) ?? [];
+    if (breakableEvents.length > 0) {
+      hitCount += breakableEvents.length;
+      this.#emitBreakableEvents(breakableEvents);
+    }
+    return Object.freeze({
+      hits: hitCount,
+      kills: killCount,
+      bossHit,
+      breakablesDestroyed: breakableEvents.length
+    });
+  }
+
+  #emitBreakableEvents(events) {
+    for (const event of events) {
+      if (!event?.success) continue;
+      this.totalBreakablesDestroyed += 1;
+      try {
+        this.onBreakableDestroyed?.(event);
+      } catch (error) {
+        console.error('Kırılabilir obje ödülü işlenemedi.', error);
+      }
+    }
   }
 
   #awardKill(targetIndex, target) {
@@ -3636,6 +3988,7 @@ export class CombatSystem {
       canAttack: this.canAttack,
       baseAttackDamage: this.baseAttackDamage,
       weaponBonusDamage: this.weaponBonusDamage,
+      weaponUpgradeBonusDamage: this.weaponUpgradeBonusDamage,
       weaponProfile: this.weaponProfile,
       equipment: this.equipment,
       nonWeaponEquipmentBonusDamage: this.nonWeaponEquipmentBonusDamage,
@@ -3682,6 +4035,8 @@ export class CombatSystem {
       ).length,
       totalAshesAwarded: this.totalAshesAwarded,
       totalHitStopsRequested: this.totalHitStopsRequested,
+      totalBreakablesDestroyed: this.totalBreakablesDestroyed,
+      totalSpikeHits: this.totalSpikeHits,
       livingDummies: this.dummyField.livingCount,
       groundMarks: this.dummyField.decalCount,
       sinkingDummies: this.dummyField.targets.filter((target) => target.dying).length
@@ -3692,6 +4047,7 @@ export class CombatSystem {
     this.setEnabled(false);
     this.boss = null;
     this.onEnemyKilled = null;
+    this.onBreakableDestroyed = null;
     this.onStandardAttackImpact = null;
     this.onMagicProjectileImpact = null;
     this.onHitStop = null;

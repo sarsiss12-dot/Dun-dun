@@ -1,4 +1,5 @@
-const MAP_VERSION = 1;
+const MAP_VERSION = 2;
+export const MAP_FINAL_DEPTH = 8;
 
 export const MAP_NODE_TYPES = Object.freeze({
   BATTLE: 'BATTLE',
@@ -13,7 +14,16 @@ export const ACT_ONE_PRESET = Object.freeze({
   finalDepth: 4,
   victoryBonusAsh: 500,
   kicker: 'ACT I CLEARED',
-  title: 'BÖLÜM TAMAMLANDI'
+  title: 'BÖLÜM 1 TAMAMLANDI'
+});
+
+export const ACT_TWO_PRESET = Object.freeze({
+  act: 2,
+  startDepth: 5,
+  finalDepth: MAP_FINAL_DEPTH,
+  victoryBonusAsh: 0,
+  kicker: 'ACT II CLEARED',
+  title: 'BÖLÜM 2 TAMAMLANDI'
 });
 
 export const MAP_NODE_DEFINITIONS = Object.freeze({
@@ -53,6 +63,46 @@ export const MAP_NODE_DEFINITIONS = Object.freeze({
     glow: '#ff5360'
   })
 });
+
+const FOREST_NODE_DEFINITIONS = Object.freeze({
+  [MAP_NODE_TYPES.BATTLE]: Object.freeze({
+    ...MAP_NODE_DEFINITIONS[MAP_NODE_TYPES.BATTLE],
+    label: 'ORMAN SAVAŞI',
+    description: 'Ay ışıklı açıklıklarda orman yaratıkları ve eski zindan düşmanları.'
+  }),
+  [MAP_NODE_TYPES.ELITE]: Object.freeze({
+    ...MAP_NODE_DEFINITIONS[MAP_NODE_TYPES.ELITE],
+    label: 'ORMAN ELİTİ',
+    description: 'Karanlık Orman’ın güçlenmiş sürüsü; %50 daha fazla Kül.'
+  }),
+  [MAP_NODE_TYPES.TREASURE]: Object.freeze({
+    ...MAP_NODE_DEFINITIONS[MAP_NODE_TYPES.TREASURE],
+    label: 'KAYIP KORU',
+    description: 'Sık ağaçların arasında düşmansız iki eski sandık.'
+  }),
+  [MAP_NODE_TYPES.REST]: Object.freeze({
+    ...MAP_NODE_DEFINITIONS[MAP_NODE_TYPES.REST],
+    label: 'AY SUNAĞI',
+    description: 'Ormanın sessiz sunağında yaralarını sar veya Küle dua et.'
+  })
+});
+
+export function getMapNodeDefinition(nodeOrType) {
+  const node = typeof nodeOrType === 'string' ? null : nodeOrType;
+  const type = typeof nodeOrType === 'string' ? nodeOrType : nodeOrType?.type;
+  if (node?.depth === ACT_TWO_PRESET.finalDepth) {
+    return Object.freeze({
+      ...FOREST_NODE_DEFINITIONS[MAP_NODE_TYPES.ELITE],
+      label: 'ORMANIN KALBİ',
+      shortLabel: 'K',
+      description: 'Act 2’nin en derin açıklığı; yoğun bir elit orman sürüsü.'
+    });
+  }
+  if (node?.depth >= ACT_TWO_PRESET.startDepth) {
+    return FOREST_NODE_DEFINITIONS[type] ?? MAP_NODE_DEFINITIONS[type] ?? null;
+  }
+  return MAP_NODE_DEFINITIONS[type] ?? null;
+}
 
 export const MAP_ENCOUNTER_CONFIGS = Object.freeze({
   [MAP_NODE_TYPES.BATTLE]: Object.freeze({
@@ -223,7 +273,7 @@ function cloneMap(map) {
 export function generateOverworldMap(seed) {
   const resolvedSeed = normaliseSeed(seed);
   const random = mulberry32(resolvedSeed ^ 0x8a51eaf3);
-  const layers = [
+  const actOneLayers = [
     makeLayer(
       resolvedSeed,
       1,
@@ -245,7 +295,34 @@ export function generateOverworldMap(seed) {
     makeLayer(resolvedSeed, 4, [MAP_NODE_TYPES.BOSS])
   ];
 
-  for (let index = 0; index < layers.length - 1; index += 1) {
+  // İlk üç bağlantı Phase 12'nin dört katmanlı haritalarıyla deterministik kalır.
+  for (let index = 0; index < actOneLayers.length - 1; index += 1) {
+    connectLayers(actOneLayers[index], actOneLayers[index + 1], random);
+  }
+
+  const actTwoLayers = [
+    makeLayer(
+      resolvedSeed,
+      5,
+      Array.from({ length: random() < 0.5 ? 2 : 3 }, () => MAP_NODE_TYPES.BATTLE)
+    ),
+    makeLayer(
+      resolvedSeed,
+      6,
+      shuffle(
+        [MAP_NODE_TYPES.BATTLE, MAP_NODE_TYPES.TREASURE, MAP_NODE_TYPES.ELITE],
+        random
+      )
+    ),
+    makeLayer(
+      resolvedSeed,
+      7,
+      shuffle([MAP_NODE_TYPES.REST, MAP_NODE_TYPES.ELITE], random)
+    ),
+    makeLayer(resolvedSeed, 8, [MAP_NODE_TYPES.ELITE])
+  ];
+  const layers = [...actOneLayers, ...actTwoLayers];
+  for (let index = actOneLayers.length - 1; index < layers.length - 1; index += 1) {
     connectLayers(layers[index], layers[index + 1], random);
   }
 
@@ -271,7 +348,7 @@ export function normaliseOverworldMap(value) {
     const depth = Math.floor(Number(candidate?.depth));
     const index = Math.floor(Number(candidate?.index));
     const type = candidate?.type;
-    if (!id || seenIds.has(id) || depth < 1 || depth > 4 || index < 0 ||
+    if (!id || seenIds.has(id) || depth < 1 || depth > MAP_FINAL_DEPTH || index < 0 ||
       !allowedTypes.has(type)) return null;
     seenIds.add(id);
     nodes.push({
@@ -286,24 +363,41 @@ export function normaliseOverworldMap(value) {
     });
   }
 
-  const grouped = [1, 2, 3, 4].map((depth) => (
-    nodes.filter((node) => node.depth === depth).sort((a, b) => a.index - b.index)
+  // Geçerli Phase 12 haritasını aynı seed ile, düğüm kimliklerini koruyarak uzat.
+  if (nodes.every((node) => node.depth <= ACT_ONE_PRESET.finalDepth)) {
+    const legacyGrouped = [1, 2, 3, 4].map((depth) => (
+      nodes.filter((node) => node.depth === depth).sort((a, b) => a.index - b.index)
+    ));
+    const legacyValid = legacyGrouped[0].length >= 2 && legacyGrouped[0].length <= 3 &&
+      legacyGrouped[1].length === 3 && legacyGrouped[2].length === 2 &&
+      legacyGrouped[3].length === 1 &&
+      legacyGrouped[0].every((node) => node.type === MAP_NODE_TYPES.BATTLE) &&
+      legacyGrouped[3][0]?.type === MAP_NODE_TYPES.BOSS;
+    return legacyValid ? generateOverworldMap(seed) : null;
+  }
+
+  const grouped = Array.from({ length: MAP_FINAL_DEPTH }, (_, index) => (
+    nodes.filter((node) => node.depth === index + 1).sort((a, b) => a.index - b.index)
   ));
   const validCounts = grouped[0].length >= 2 && grouped[0].length <= 3 &&
-    grouped[1].length === 3 && grouped[2].length === 2 && grouped[3].length === 1;
+    grouped[1].length === 3 && grouped[2].length === 2 && grouped[3].length === 1 &&
+    grouped[4].length >= 2 && grouped[4].length <= 3 && grouped[5].length === 3 &&
+    grouped[6].length === 2 && grouped[7].length === 1;
   if (!validCounts || grouped[0].some((node) => node.type !== MAP_NODE_TYPES.BATTLE) ||
-    grouped[3][0]?.type !== MAP_NODE_TYPES.BOSS) return null;
+    grouped[3][0]?.type !== MAP_NODE_TYPES.BOSS ||
+    grouped[4].some((node) => node.type !== MAP_NODE_TYPES.BATTLE) ||
+    grouped[7][0]?.type !== MAP_NODE_TYPES.ELITE) return null;
 
   const nodeById = new Map(nodes.map((node) => [node.id, node]));
   for (const node of nodes) {
     node.nextIds = node.nextIds.filter((nextId) => (
       nodeById.get(nextId)?.depth === node.depth + 1
     ));
-    if (node.depth < 4 && node.nextIds.length === 0) return null;
-    if (node.depth === 4) node.nextIds = [];
+    if (node.depth < MAP_FINAL_DEPTH && node.nextIds.length === 0) return null;
+    if (node.depth === MAP_FINAL_DEPTH) node.nextIds = [];
   }
 
-  for (let depth = 2; depth <= 4; depth += 1) {
+  for (let depth = 2; depth <= MAP_FINAL_DEPTH; depth += 1) {
     for (const node of grouped[depth - 1]) {
       const hasIncoming = grouped[depth - 2].some((source) => source.nextIds.includes(node.id));
       if (!hasIncoming) return null;
@@ -331,6 +425,14 @@ export function isActOneBossNode(node) {
     node.type === MAP_NODE_TYPES.BOSS &&
     node.depth === ACT_ONE_PRESET.finalDepth
   );
+}
+
+export function isActTwoNode(node) {
+  return Boolean(node && node.depth >= ACT_TWO_PRESET.startDepth);
+}
+
+export function isActTwoFinalNode(node) {
+  return Boolean(node && node.depth === ACT_TWO_PRESET.finalDepth);
 }
 
 export function getSelectableNodeIds(map, progress = {}) {
@@ -586,21 +688,29 @@ export class OverworldMapUI {
     const paddingY = verticalLayout ? 48 : cssHeight < 260 ? 34 : 52;
     const usableWidth = cssWidth - paddingX * 2;
     const usableHeight = cssHeight - paddingY * 2;
+    const completedIds = new Set(this.progress?.completedNodeIds ?? []);
+    const actOneBoss = this.map.nodes.find(isActOneBossNode);
+    const actTwoRevealed = Boolean(actOneBoss && completedIds.has(actOneBoss.id));
+    const visibleFinalDepth = actTwoRevealed
+      ? MAP_FINAL_DEPTH
+      : ACT_ONE_PRESET.finalDepth;
+    const visibleNodes = this.map.nodes.filter((node) => node.depth <= visibleFinalDepth);
+    const depthDivisor = Math.max(1, visibleFinalDepth - 1);
     const positions = new Map();
-    for (const node of this.map.nodes) {
+    for (const node of visibleNodes) {
       positions.set(node.id, verticalLayout
         ? {
             x: paddingX + node.routeY * usableWidth,
-            y: paddingY + ((node.depth - 1) / 3) * usableHeight
+            y: paddingY + ((node.depth - 1) / depthDivisor) * usableHeight
           }
         : {
-            x: paddingX + ((node.depth - 1) / 3) * usableWidth,
+            x: paddingX + ((node.depth - 1) / depthDivisor) * usableWidth,
             y: paddingY + node.routeY * usableHeight
           });
     }
 
     context.lineCap = 'round';
-    for (const node of this.map.nodes) {
+    for (const node of visibleNodes) {
       const start = positions.get(node.id);
       for (const nextId of node.nextIds) {
         const end = positions.get(nextId);
@@ -625,10 +735,9 @@ export class OverworldMapUI {
     context.setLineDash([]);
 
     this.nodeHitAreas = [];
-    const completedIds = new Set(this.progress?.completedNodeIds ?? []);
-    for (const node of this.map.nodes) {
+    for (const node of visibleNodes) {
       const position = positions.get(node.id);
-      const definition = MAP_NODE_DEFINITIONS[node.type];
+      const definition = getMapNodeDefinition(node);
       const available = this.availableIds.has(node.id);
       const completed = completedIds.has(node.id);
       const active = this.progress?.activeNodeId === node.id;
@@ -673,16 +782,19 @@ export class OverworldMapUI {
       context.fillText(definition.label, position.x, position.y + radius + 15);
     }
 
-    const layerLabels = ['GİRİŞ', 'SEÇİM', 'HAZIRLIK', 'ZİRVE'];
+    const layerLabels = [
+      'GİRİŞ', 'SEÇİM', 'HAZIRLIK', 'KÜL ŞÖVALYESİ',
+      'ORMAN GİRİŞİ', 'KAYIP KORU', 'AY SUNAĞI', 'ORMANIN KALBİ'
+    ];
     context.fillStyle = '#746f76';
     context.font = '700 10px system-ui, sans-serif';
-    for (let index = 0; index < 4; index += 1) {
+    for (let index = 0; index < visibleFinalDepth; index += 1) {
       if (verticalLayout) {
-        const y = paddingY + (index / 3) * usableHeight;
+        const y = paddingY + (index / depthDivisor) * usableHeight;
         context.textAlign = 'left';
         context.fillText(layerLabels[index], 8, y - 34);
       } else {
-        const x = paddingX + (index / 3) * usableWidth;
+        const x = paddingX + (index / depthDivisor) * usableWidth;
         context.textAlign = 'center';
         context.fillText(layerLabels[index], x, 18);
       }
@@ -721,7 +833,7 @@ export class OverworldMapUI {
 
   #updateDetails() {
     const node = getMapNode(this.map, this.selectedNodeId);
-    const definition = node ? MAP_NODE_DEFINITIONS[node.type] : null;
+    const definition = node ? getMapNodeDefinition(node) : null;
     if (this.titleElement) this.titleElement.textContent = definition?.label ?? 'ROTA TÜKENDİ';
     if (this.descriptionElement) {
       this.descriptionElement.textContent = definition?.description ??
@@ -729,7 +841,7 @@ export class OverworldMapUI {
     }
     if (this.statusElement) {
       this.statusElement.textContent = node
-        ? `KATMAN ${node.depth} / 4 · ${this.availableIds.has(node.id) ? 'ULAŞILABİLİR' : 'KİLİTLİ'}`
+        ? `KATMAN ${node.depth} / ${MAP_FINAL_DEPTH} · ${node.depth >= ACT_TWO_PRESET.startDepth ? 'ACT II · ' : 'ACT I · '}${this.availableIds.has(node.id) ? 'ULAŞILABİLİR' : 'KİLİTLİ'}`
         : 'SEFER DURUMU';
     }
     if (this.chooseButton) {

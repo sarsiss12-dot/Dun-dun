@@ -12,6 +12,10 @@ export const AI_PRESET = Object.freeze({
   attackHitDistance: 1.42,
   attackInterval: 1.75,
   attackWindupDuration: 0.50,
+  attackStrikeDuration: 0.18,
+  attackRecoveryDuration: 0.34,
+  skeletonImpactFraction: 0.52,
+  crawlerImpactFraction: 0.42,
   enemyDamage: 20,
   playerRadius: 0.28,
   waypointTolerance: 0.16,
@@ -25,7 +29,29 @@ export const AI_PRESET = Object.freeze({
   roamingWaitMinimum: 1.20,
   roamingWaitMaximum: 3.40,
   roamingRadiusCells: 5,
-  roamingCandidateAttempts: 10
+  roamingCandidateAttempts: 10,
+  wolfWakeDistance: 15,
+  wolfViewConeDegrees: 220,
+  wolfFlankDuration: 1.05,
+  wolfFlankRadius: 2.65,
+  wolfAttackStartDistance: 3.35,
+  wolfAttackHitDistance: 1.58,
+  wolfAttackWindupDuration: 0.50,
+  wolfAttackStrikeDuration: 0.26,
+  wolfAttackRecoveryDuration: 0.42,
+  wolfDamage: 20,
+  wolfLungeSpeed: 7.4,
+  treantWakeDistance: 14,
+  treantViewConeDegrees: 220,
+  treantAttackRange: 10.5,
+  treantAttackWindupDuration: 1.50,
+  treantAttackStrikeDuration: 0.34,
+  treantAttackRecoveryDuration: 0.62,
+  treantProjectileDuration: 0.78,
+  treantProjectileArcHeight: 2.45,
+  poisonPuddleDuration: 3,
+  poisonPuddleRadius: 1.05,
+  poisonPuddleDamagePerSecond: 5
 });
 
 const NEIGHBOUR_OFFSETS = Object.freeze([
@@ -334,6 +360,222 @@ export class GridPathfinder {
   }
 }
 
+function resolveEnemyAIProfile(type, controller) {
+  if (type === 'shadow_wolf') {
+    return Object.freeze({
+      detectionDistance: AI_PRESET.wolfWakeDistance,
+      loseAggroDistance: Math.max(controller.loseAggroDistance, AI_PRESET.wolfWakeDistance + 4),
+      viewConeDegrees: AI_PRESET.wolfViewConeDegrees,
+      attackStartDistance: AI_PRESET.wolfAttackStartDistance,
+      attackHitDistance: AI_PRESET.wolfAttackHitDistance,
+      windupDuration: AI_PRESET.wolfAttackWindupDuration,
+      strikeDuration: AI_PRESET.wolfAttackStrikeDuration,
+      recoveryDuration: AI_PRESET.wolfAttackRecoveryDuration,
+      attackInterval: 2.10,
+      damage: AI_PRESET.wolfDamage * controller.enemyDamageMultiplier,
+      impactFraction: 0.58,
+      ranged: false,
+      flanker: true
+    });
+  }
+  if (type === 'corrupted_treant') {
+    return Object.freeze({
+      detectionDistance: AI_PRESET.treantWakeDistance,
+      loseAggroDistance: Math.max(controller.loseAggroDistance, AI_PRESET.treantAttackRange + 5),
+      viewConeDegrees: AI_PRESET.treantViewConeDegrees,
+      attackStartDistance: AI_PRESET.treantAttackRange,
+      attackHitDistance: AI_PRESET.treantAttackRange,
+      windupDuration: AI_PRESET.treantAttackWindupDuration,
+      strikeDuration: AI_PRESET.treantAttackStrikeDuration,
+      recoveryDuration: AI_PRESET.treantAttackRecoveryDuration,
+      attackInterval: 3.35,
+      damage: 0,
+      impactFraction: 0.48,
+      ranged: true,
+      flanker: false
+    });
+  }
+  return Object.freeze({
+    detectionDistance: controller.wakeDistance,
+    loseAggroDistance: controller.loseAggroDistance,
+    viewConeDegrees: controller.viewConeDegrees,
+    attackStartDistance: controller.attackStopDistance,
+    attackHitDistance: controller.attackHitDistance,
+    windupDuration: controller.attackWindupDuration,
+    strikeDuration: controller.attackStrikeDuration,
+    recoveryDuration: controller.attackRecoveryDuration,
+    attackInterval: controller.attackInterval,
+    damage: controller.enemyDamage,
+    impactFraction: type === 'crawler'
+      ? AI_PRESET.crawlerImpactFraction
+      : AI_PRESET.skeletonImpactFraction,
+    ranged: false,
+    flanker: false
+  });
+}
+
+export class ForestHazardField {
+  constructor(options = {}) {
+    this.playerHealth = options.playerHealth ?? null;
+    this.pawn = options.pawn ?? null;
+    this.floorY = Number(options.floorY) || 0.035;
+    this.projectileDuration = Math.max(
+      0.25,
+      Number(options.projectileDuration ?? AI_PRESET.treantProjectileDuration) || 0.78
+    );
+    this.projectileArcHeight = Math.max(
+      0.4,
+      Number(options.projectileArcHeight ?? AI_PRESET.treantProjectileArcHeight) || 2.45
+    );
+    this.puddleDuration = Math.max(
+      0.5,
+      Number(options.puddleDuration ?? AI_PRESET.poisonPuddleDuration) || 3
+    );
+    this.puddleRadius = Math.max(
+      0.2,
+      Number(options.puddleRadius ?? AI_PRESET.poisonPuddleRadius) || 1.05
+    );
+    this.damagePerSecond = Math.max(
+      0,
+      Number(options.damagePerSecond ?? AI_PRESET.poisonPuddleDamagePerSecond) || 5
+    );
+    this.object3d = new THREE.Group();
+    this.object3d.name = 'forest-poison-projectiles-and-puddles';
+    this.projectiles = [];
+    this.puddles = [];
+    this.totalProjectiles = 0;
+    this.totalPuddles = 0;
+    this.totalDotTicks = 0;
+    this.projectileGeometry = new THREE.IcosahedronGeometry(0.16, 1);
+    this.projectileMaterial = new THREE.MeshBasicMaterial({
+      color: 0x73e458,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    });
+    this.puddleGeometry = new THREE.CircleGeometry(this.puddleRadius, 22);
+    this.puddleMaterial = new THREE.MeshBasicMaterial({
+      color: 0x315f20,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    });
+    this.playerPosition = new THREE.Vector3();
+  }
+
+  launch(start, target, sourceIndex = -1) {
+    if (!start || !target) return false;
+    const mesh = new THREE.Mesh(this.projectileGeometry, this.projectileMaterial);
+    mesh.name = 'treant-airborne-poison-orb';
+    mesh.position.set(start.x, Math.max(1.15, Number(start.y) || 0), start.z);
+    mesh.renderOrder = 6;
+    this.object3d.add(mesh);
+    this.projectiles.push({
+      mesh,
+      start: mesh.position.clone(),
+      target: new THREE.Vector3(target.x, this.floorY, target.z),
+      sourceIndex,
+      elapsed: 0,
+      duration: this.projectileDuration
+    });
+    this.totalProjectiles += 1;
+    return true;
+  }
+
+  update(delta) {
+    const safeDelta = Math.max(0, Math.min(Number(delta) || 0, 1 / 15));
+    for (let index = this.projectiles.length - 1; index >= 0; index -= 1) {
+      const projectile = this.projectiles[index];
+      projectile.elapsed = Math.min(projectile.duration, projectile.elapsed + safeDelta);
+      const progress = projectile.duration > 0 ? projectile.elapsed / projectile.duration : 1;
+      projectile.mesh.position.lerpVectors(projectile.start, projectile.target, progress);
+      projectile.mesh.position.y += Math.sin(progress * Math.PI) * this.projectileArcHeight;
+      const pulse = 0.82 + Math.sin(projectile.elapsed * 25) * 0.16;
+      projectile.mesh.scale.setScalar(pulse);
+      projectile.mesh.rotation.y += safeDelta * 5.5;
+      if (progress >= 1) {
+        this.#createPuddle(projectile.target, projectile.sourceIndex);
+        this.object3d.remove(projectile.mesh);
+        this.projectiles.splice(index, 1);
+      }
+    }
+
+    if (this.pawn?.object3d?.isObject3D) {
+      this.pawn.object3d.getWorldPosition(this.playerPosition);
+    }
+    for (let index = this.puddles.length - 1; index >= 0; index -= 1) {
+      const puddle = this.puddles[index];
+      puddle.elapsed = Math.min(puddle.duration, puddle.elapsed + safeDelta);
+      puddle.tickAccumulator += safeDelta;
+      const progress = puddle.duration > 0 ? puddle.elapsed / puddle.duration : 1;
+      const pulse = 0.92 + Math.sin(puddle.elapsed * 5.2) * 0.08;
+      puddle.mesh.scale.setScalar(pulse);
+      puddle.mesh.material = this.puddleMaterial;
+      while (puddle.tickAccumulator + 1e-6 >= 1 && progress <= 1) {
+        puddle.tickAccumulator -= 1;
+        const distance = Math.hypot(
+          this.playerPosition.x - puddle.position.x,
+          this.playerPosition.z - puddle.position.z
+        );
+        if (distance <= this.puddleRadius && !this.playerHealth?.isDead) {
+          const result = this.playerHealth?.takeDamage(this.damagePerSecond, puddle.sourceIndex);
+          if (result?.applied) this.totalDotTicks += 1;
+        }
+      }
+      if (progress >= 1) {
+        this.object3d.remove(puddle.mesh);
+        this.puddles.splice(index, 1);
+      }
+    }
+  }
+
+  #createPuddle(position, sourceIndex) {
+    const mesh = new THREE.Mesh(this.puddleGeometry, this.puddleMaterial);
+    mesh.name = 'three-second-treant-poison-puddle';
+    mesh.position.set(position.x, this.floorY, position.z);
+    mesh.rotation.x = -Math.PI * 0.5;
+    mesh.renderOrder = 4;
+    this.object3d.add(mesh);
+    this.puddles.push({
+      mesh,
+      position: mesh.position.clone(),
+      sourceIndex,
+      elapsed: 0,
+      duration: this.puddleDuration,
+      tickAccumulator: 0
+    });
+    this.totalPuddles += 1;
+  }
+
+  get stats() {
+    return Object.freeze({
+      activeProjectiles: this.projectiles.length,
+      activePuddles: this.puddles.length,
+      totalProjectiles: this.totalProjectiles,
+      totalPuddles: this.totalPuddles,
+      totalDotTicks: this.totalDotTicks,
+      puddleDuration: this.puddleDuration,
+      puddleRadius: this.puddleRadius,
+      damagePerSecond: this.damagePerSecond
+    });
+  }
+
+  dispose() {
+    this.object3d.clear();
+    this.projectiles.length = 0;
+    this.puddles.length = 0;
+    this.projectileGeometry.dispose();
+    this.projectileMaterial.dispose();
+    this.puddleGeometry.dispose();
+    this.puddleMaterial.dispose();
+  }
+}
+
 export class EnemyAIController {
   constructor(options = {}) {
     const { dummyField, dungeon, pawn, playerHealth = null } = options;
@@ -372,7 +614,19 @@ export class EnemyAIController {
     this.attackHitDistance = options.attackHitDistance ?? AI_PRESET.attackHitDistance;
     this.attackInterval = options.attackInterval ?? AI_PRESET.attackInterval;
     this.attackWindupDuration = options.attackWindupDuration ?? AI_PRESET.attackWindupDuration;
+    this.attackStrikeDuration = Math.max(
+      0.06,
+      Number(options.attackStrikeDuration ?? AI_PRESET.attackStrikeDuration) || 0.18
+    );
+    this.attackRecoveryDuration = Math.max(
+      0.10,
+      Number(options.attackRecoveryDuration ?? AI_PRESET.attackRecoveryDuration) || 0.34
+    );
     this.enemyDamage = options.enemyDamage ?? AI_PRESET.enemyDamage;
+    this.enemyDamageMultiplier = Math.max(
+      0.1,
+      this.enemyDamage / Math.max(1, AI_PRESET.enemyDamage)
+    );
     this.playerRadius = options.playerRadius ?? AI_PRESET.playerRadius;
     this.waypointTolerance = options.waypointTolerance ?? AI_PRESET.waypointTolerance;
     this.repathInterval = options.repathInterval ?? AI_PRESET.repathInterval;
@@ -408,32 +662,46 @@ export class EnemyAIController {
       maximumSearchNodes: options.maximumSearchNodes ?? AI_PRESET.maximumSearchNodes
     });
 
-    this.states = dummyField.targets.map((target, index) => ({
-      index,
-      id: target.id,
-      type: target.type ?? 'skeleton',
-      moveSpeedMultiplier: target.moveSpeedMultiplier ?? 1,
-      awake: false,
-      mode: 'ROAM_WAIT',
-      hasLineOfSight: false,
-      attackReady: false,
-      path: [],
-      waypointIndex: 0,
-      repathRemaining: 0,
-      lastGoalKey: -1,
-      memoryRemaining: 0,
-      stalledTime: 0,
-      distanceTravelled: 0,
-      lastSeenPosition: target.position.clone(),
-      attackPhase: 'IDLE',
-      attackCooldownRemaining: index * 0.16,
-      attackWindupElapsed: 0,
-      attacksLanded: 0,
-      roamWaitRemaining: 0.35 + (index % 5) * 0.31,
-      roamTarget: null,
-      roamSeed: ((index + 1) * 2654435761) >>> 0,
-      roamTrips: 0
-    }));
+    this.states = dummyField.targets.map((target, index) => {
+      const type = target.type ?? 'skeleton';
+      const profile = resolveEnemyAIProfile(type, this);
+      return {
+        index,
+        id: target.id,
+        type,
+        profile,
+        moveSpeedMultiplier: target.moveSpeedMultiplier ?? 1,
+        awake: false,
+        mode: 'ROAM_WAIT',
+        hasLineOfSight: false,
+        attackReady: false,
+        path: [],
+        waypointIndex: 0,
+        repathRemaining: 0,
+        lastGoalKey: -1,
+        memoryRemaining: 0,
+        stalledTime: 0,
+        distanceTravelled: 0,
+        lastSeenPosition: target.position.clone(),
+        attackPhase: 'IDLE',
+        attackCooldownRemaining: index * 0.16,
+        attackWindupElapsed: 0,
+        attackStrikeElapsed: 0,
+        attackRecoveryElapsed: 0,
+        attackDamageResolved: false,
+        attacksLanded: 0,
+        roamWaitRemaining: 0.35 + (index % 5) * 0.31,
+        roamTarget: null,
+        roamSeed: ((index + 1) * 2654435761) >>> 0,
+        roamTrips: 0,
+        flankRemaining: type === 'shadow_wolf'
+          ? AI_PRESET.wolfFlankDuration * (0.82 + (index % 4) * 0.10)
+          : 0,
+        flankDirection: index % 2 === 0 ? 1 : -1,
+        lunges: 0,
+        poisonCasts: 0
+      };
+    });
 
     this.accumulator = this.tickInterval;
     this.playerPosition = new THREE.Vector3();
@@ -446,6 +714,8 @@ export class EnemyAIController {
     this.totalTelegraphs = 0;
     this.totalEnemyAttacks = 0;
     this.totalDamageDealt = 0;
+    this.totalWolfLunges = 0;
+    this.totalTreantCasts = 0;
     this.awakeCount = 0;
     this.attackReadyCount = 0;
     this.telegraphCount = 0;
@@ -457,12 +727,26 @@ export class EnemyAIController {
     this.debugTransform = new THREE.Object3D();
     this.debugColor = new THREE.Color();
     this.debugVisionMesh = null;
+    this.hazardField = new ForestHazardField({
+      playerHealth: this.playerHealth,
+      pawn: this.pawn,
+      floorY: options.floorY ?? 0.035,
+      projectileDuration: options.treantProjectileDuration,
+      projectileArcHeight: options.treantProjectileArcHeight,
+      puddleDuration: options.poisonPuddleDuration,
+      puddleRadius: options.poisonPuddleRadius,
+      damagePerSecond: options.poisonPuddleDamagePerSecond ??
+        AI_PRESET.poisonPuddleDamagePerSecond * this.enemyDamageMultiplier
+    });
+    this.object3d = this.hazardField.object3d;
     this.#buildVisionDebug();
   }
 
   update(delta) {
-    if (!this.enabled || this.playerHealth?.isDead) return;
+    if (!this.enabled) return;
     const safeDelta = Math.max(0, Math.min(delta, 1 / 15));
+    this.hazardField.update(safeDelta);
+    if (this.playerHealth?.isDead) return;
     this.pawn.object3d.getWorldPosition(this.playerPosition);
     this.accumulator = Math.min(
       this.accumulator + safeDelta,
@@ -528,7 +812,8 @@ export class EnemyAIController {
           target.position.z
         );
         this.debugTransform.rotation.set(0, target.rotation, 0);
-        this.debugTransform.scale.setScalar(1);
+        const visionScale = state.profile.detectionDistance / Math.max(0.1, this.wakeDistance);
+        this.debugTransform.scale.set(visionScale, 1, visionScale);
       }
       this.debugTransform.updateMatrix();
       this.debugVisionMesh.setMatrixAt(state.index, this.debugTransform.matrix);
@@ -670,11 +955,12 @@ export class EnemyAIController {
         target.rotation,
         target.position,
         this.playerPosition,
-        this.viewConeDegrees
+        state.profile.viewConeDegrees
       );
-      const sightDistanceSquared = state.awake
-        ? this.loseAggroDistanceSquared
-        : this.wakeDistanceSquared;
+      const sightDistance = state.awake
+        ? state.profile.loseAggroDistance
+        : state.profile.detectionDistance;
+      const sightDistanceSquared = sightDistance * sightDistance;
       state.hasLineOfSight = distanceSquared <= sightDistanceSquared &&
         playerInsideCone &&
         hasDungeonLineOfSight(this.dungeon, target.position, this.playerPosition, {
@@ -689,6 +975,10 @@ export class EnemyAIController {
         state.path.length = 0;
         state.waypointIndex = 0;
         state.repathRemaining = 0;
+        if (state.type === 'shadow_wolf') {
+          state.flankRemaining = AI_PRESET.wolfFlankDuration *
+            (0.84 + this.#nextRoamRandom(state) * 0.28);
+        }
         this.totalWakeEvents += 1;
         this.dummyField.flashWake(state.index, this.wakeFlashDuration);
       }
@@ -709,13 +999,33 @@ export class EnemyAIController {
 
       this.awakeCount += 1;
       const distance = Math.sqrt(distanceSquared);
-      state.attackReady = state.hasLineOfSight && distance <= this.attackStopDistance;
+      state.attackReady = state.hasLineOfSight &&
+        distance <= state.profile.attackStartDistance &&
+        (!state.profile.flanker || state.flankRemaining <= 0);
       if (state.attackReady) {
-        state.mode = state.attackPhase === 'WINDUP' ? 'WINDUP' : 'ATTACK_READY';
+        state.mode = state.attackPhase === 'IDLE' ? 'ATTACK_READY' : state.attackPhase;
         state.path.length = 0;
         state.waypointIndex = 0;
         this.attackReadyCount += 1;
         this.dummyField.faceTarget(state.index, this.playerPosition, 0.52);
+        continue;
+      }
+
+      if (state.profile.ranged) {
+        state.mode = state.hasLineOfSight ? 'ROOTED_AIM' : 'ROOTED_SEARCH';
+        state.path.length = 0;
+        state.waypointIndex = 0;
+        if (state.hasLineOfSight) {
+          this.dummyField.faceTarget(state.index, this.playerPosition, 0.22);
+        }
+        continue;
+      }
+
+      if (state.profile.flanker && state.hasLineOfSight && state.flankRemaining > 0) {
+        state.mode = 'FLANK';
+        state.path.length = 0;
+        state.waypointIndex = 0;
+        this.dummyField.faceTarget(state.index, this.playerPosition, 0.25);
         continue;
       }
 
@@ -749,13 +1059,47 @@ export class EnemyAIController {
     for (const state of this.states) {
       const target = this.dummyField.targets[state.index];
       const roaming = !state.awake && state.mode === 'ROAM';
+      const flanking = state.awake && state.mode === 'FLANK' && state.flankRemaining > 0;
       if (
         !target?.alive ||
         target.stunTimer > 0 ||
+        state.profile.ranged ||
         (!state.awake && !roaming) ||
         state.attackReady ||
+        state.attackPhase !== 'IDLE' ||
         target.knockbackVelocity.lengthSq() > 1e-5
       ) continue;
+
+      if (flanking) {
+        state.flankRemaining = Math.max(0, state.flankRemaining - delta);
+        const radialX = target.position.x - this.playerPosition.x;
+        const radialZ = target.position.z - this.playerPosition.z;
+        const radialDistance = Math.max(0.001, Math.hypot(radialX, radialZ));
+        const unitX = radialX / radialDistance;
+        const unitZ = radialZ / radialDistance;
+        const radialCorrection = THREE.MathUtils.clamp(
+          (AI_PRESET.wolfFlankRadius - radialDistance) * 0.78,
+          -0.8,
+          0.8
+        );
+        let directionX = -unitZ * state.flankDirection + unitX * radialCorrection;
+        let directionZ = unitX * state.flankDirection + unitZ * radialCorrection;
+        const directionLength = Math.max(0.001, Math.hypot(directionX, directionZ));
+        directionX /= directionLength;
+        directionZ /= directionLength;
+        const step = this.moveSpeed * state.moveSpeedMultiplier * delta;
+        this.movement.set(directionX * step, 0, directionZ * step);
+        const moved = this.dummyField.moveTarget(
+          state.index,
+          this.movement,
+          this.dungeon,
+          this.playerPosition,
+          this.playerRadius
+        );
+        if (!moved) state.flankDirection *= -1;
+        else state.distanceTravelled += step;
+        continue;
+      }
 
       let waypoint = state.path[state.waypointIndex] ?? null;
       while (waypoint) {
@@ -832,26 +1176,106 @@ export class EnemyAIController {
         }
 
         state.attackWindupElapsed = Math.min(
-          this.attackWindupDuration,
+          state.profile.windupDuration,
           state.attackWindupElapsed + delta
         );
-        const progress = this.attackWindupDuration > 0
+        const progress = state.profile.windupDuration > 0
           ? THREE.MathUtils.clamp(
-              state.attackWindupElapsed / this.attackWindupDuration,
+              state.attackWindupElapsed / state.profile.windupDuration,
               0,
               1
             )
           : 1;
         const telegraphStrength = THREE.MathUtils.lerp(0.28, 1, progress);
         this.dummyField.setAttackTelegraph(state.index, telegraphStrength);
+        this.dummyField.setAttackAnimation(state.index, 'WINDUP', progress);
         const windupTurnResponse = 1 - Math.exp(-delta * 1.8);
         this.dummyField.faceTarget(state.index, this.playerPosition, windupTurnResponse);
         state.mode = 'WINDUP';
         this.telegraphCount += 1;
 
         if (progress >= 1) {
+          state.attackPhase = 'STRIKE';
+          state.attackStrikeElapsed = 0;
+          state.attackDamageResolved = false;
+          state.mode = 'STRIKE';
+          this.dummyField.setAttackTelegraph(state.index, 0);
+          this.dummyField.setAttackAnimation(state.index, 'STRIKE', 0);
+          if (state.type === 'shadow_wolf') {
+            state.lunges += 1;
+            this.totalWolfLunges += 1;
+          }
+        }
+        continue;
+      }
+
+      if (state.attackPhase === 'STRIKE') {
+        state.attackStrikeElapsed = Math.min(
+          state.profile.strikeDuration,
+          state.attackStrikeElapsed + delta
+        );
+        const progress = state.profile.strikeDuration > 0
+          ? THREE.MathUtils.clamp(state.attackStrikeElapsed / state.profile.strikeDuration, 0, 1)
+          : 1;
+        this.dummyField.setAttackAnimation(state.index, 'STRIKE', progress);
+        state.mode = 'STRIKE';
+        if (state.type === 'shadow_wolf' && progress <= 0.82) {
+          const deltaX = this.playerPosition.x - target.position.x;
+          const deltaZ = this.playerPosition.z - target.position.z;
+          const distance = Math.hypot(deltaX, deltaZ);
+          if (distance > 1e-5) {
+            const step = Math.min(AI_PRESET.wolfLungeSpeed * delta, distance);
+            this.movement.set(deltaX / distance * step, 0, deltaZ / distance * step);
+            this.dummyField.moveTarget(
+              state.index,
+              this.movement,
+              this.dungeon,
+              this.playerPosition,
+              this.playerRadius
+            );
+          }
+        }
+        if (!state.attackDamageResolved && progress >= state.profile.impactFraction) {
+          state.attackDamageResolved = true;
           this.#resolveEnemyAttack(state, target);
           if (!this.enabled || this.playerHealth?.isDead) break;
+        }
+        if (progress >= 1) {
+          state.attackPhase = 'RECOVER';
+          state.attackRecoveryElapsed = 0;
+          state.mode = 'RECOVER';
+          this.dummyField.setAttackAnimation(state.index, 'RECOVER', 0);
+        }
+        continue;
+      }
+
+      if (state.attackPhase === 'RECOVER') {
+        state.attackRecoveryElapsed = Math.min(
+          state.profile.recoveryDuration,
+          state.attackRecoveryElapsed + delta
+        );
+        const progress = state.profile.recoveryDuration > 0
+          ? THREE.MathUtils.clamp(
+              state.attackRecoveryElapsed / state.profile.recoveryDuration,
+              0,
+              1
+            )
+          : 1;
+        this.dummyField.setAttackAnimation(state.index, 'RECOVER', progress);
+        state.mode = 'RECOVER';
+        if (progress >= 1) {
+          state.attackPhase = 'IDLE';
+          state.attackRecoveryElapsed = 0;
+          state.attackDamageResolved = false;
+          state.attackCooldownRemaining = Math.max(
+            0,
+            state.profile.attackInterval - state.profile.windupDuration -
+              state.profile.strikeDuration - state.profile.recoveryDuration
+          );
+          if (state.type === 'shadow_wolf') {
+            state.flankRemaining = AI_PRESET.wolfFlankDuration * 0.72;
+          }
+          this.dummyField.setAttackAnimation(state.index, 'IDLE', 0);
         }
         continue;
       }
@@ -864,6 +1288,9 @@ export class EnemyAIController {
 
       state.attackPhase = 'WINDUP';
       state.attackWindupElapsed = 0;
+      state.attackStrikeElapsed = 0;
+      state.attackRecoveryElapsed = 0;
+      state.attackDamageResolved = false;
       state.mode = 'WINDUP';
       this.totalTelegraphs += 1;
       this.dummyField.setAttackTelegraph(state.index, 0.28);
@@ -872,15 +1299,36 @@ export class EnemyAIController {
   }
 
   #resolveEnemyAttack(state, target) {
+    if (state.type === 'corrupted_treant') {
+      const clearCast = state.hasLineOfSight && hasDungeonLineOfSight(
+        this.dungeon,
+        target.position,
+        this.playerPosition,
+        {
+          sampleSpacing: this.lineOfSightSampleSpacing,
+          probeRadius: this.lineOfSightProbeRadius
+        }
+      );
+      if (clearCast && !this.playerHealth?.isDead) {
+        const start = new THREE.Vector3(target.position.x, 2.12, target.position.z);
+        if (this.hazardField.launch(start, this.playerPosition, state.index)) {
+          state.poisonCasts += 1;
+          this.totalTreantCasts += 1;
+          this.totalEnemyAttacks += 1;
+        }
+      }
+      return;
+    }
+
     const deltaX = this.playerPosition.x - target.position.x;
     const deltaZ = this.playerPosition.z - target.position.z;
     const distance = Math.hypot(deltaX, deltaZ);
-    const clearStrike = distance <= this.attackHitDistance &&
+    const clearStrike = distance <= state.profile.attackHitDistance &&
       isWithinViewCone(
         target.rotation,
         target.position,
         this.playerPosition,
-        this.viewConeDegrees
+        state.profile.viewConeDegrees
       ) &&
       hasDungeonLineOfSight(this.dungeon, target.position, this.playerPosition, {
         sampleSpacing: this.lineOfSightSampleSpacing,
@@ -888,7 +1336,7 @@ export class EnemyAIController {
       });
 
     if (clearStrike && !this.playerHealth?.isDead) {
-      const result = this.playerHealth?.takeDamage(this.enemyDamage, state.index);
+      const result = this.playerHealth?.takeDamage(state.profile.damage, state.index);
       this.totalEnemyAttacks += 1;
       if (result?.applied) {
         state.attacksLanded += 1;
@@ -896,21 +1344,18 @@ export class EnemyAIController {
       }
     }
 
-    state.attackPhase = 'RECOVER';
-    state.attackWindupElapsed = 0;
-    state.attackCooldownRemaining = Math.max(
-      0,
-      this.attackInterval - this.attackWindupDuration
-    );
-    this.dummyField.setAttackTelegraph(state.index, 0);
   }
 
   #cancelAttack(state, recovery = 0) {
-    if (state.attackPhase === 'WINDUP') {
+    if (state.attackPhase !== 'IDLE') {
       this.dummyField.setAttackTelegraph(state.index, 0);
+      this.dummyField.setAttackAnimation(state.index, 'IDLE', 0);
     }
     state.attackPhase = 'IDLE';
     state.attackWindupElapsed = 0;
+    state.attackStrikeElapsed = 0;
+    state.attackRecoveryElapsed = 0;
+    state.attackDamageResolved = false;
     state.attackCooldownRemaining = Math.max(state.attackCooldownRemaining, recovery);
   }
 
@@ -1005,6 +1450,9 @@ export class EnemyAIController {
       memoryRemaining: state.memoryRemaining,
       attackPhase: state.attackPhase,
       attacksLanded: state.attacksLanded,
+      flankRemaining: state.flankRemaining,
+      lunges: state.lunges,
+      poisonCasts: state.poisonCasts,
       stunRemaining: this.dummyField.targets[state.index]?.stunTimer ?? 0,
       waypointIndex: state.waypointIndex,
       pathLength: state.path.length,
@@ -1032,6 +1480,11 @@ export class EnemyAIController {
       totalTelegraphs: this.totalTelegraphs,
       totalEnemyAttacks: this.totalEnemyAttacks,
       totalDamageDealt: this.totalDamageDealt,
+      shadowWolves: this.states.filter((state) => state.type === 'shadow_wolf').length,
+      corruptedTreants: this.states.filter((state) => state.type === 'corrupted_treant').length,
+      totalWolfLunges: this.totalWolfLunges,
+      totalTreantCasts: this.totalTreantCasts,
+      poisonHazards: this.hazardField.stats,
       awakeEnemies: this.awakeCount,
       attackReadyEnemies: this.attackReadyCount,
       telegraphingEnemies: this.telegraphCount,
@@ -1043,5 +1496,16 @@ export class EnemyAIController {
 
   get debugDrawCalls() {
     return this.debugVisionVisible && this.debugVisionMesh ? 1 : 0;
+  }
+
+  dispose() {
+    this.setEnabled(false);
+    this.hazardField.dispose();
+    if (this.debugVisionMesh) {
+      this.debugVisionMesh.geometry.dispose();
+      this.debugVisionMesh.material.dispose();
+      this.debugObject3d.clear();
+      this.debugVisionMesh = null;
+    }
   }
 }

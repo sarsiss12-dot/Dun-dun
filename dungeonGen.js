@@ -18,6 +18,22 @@ export const DUNGEON_ENCOUNTER_TYPES = Object.freeze({
 const DUNGEON_ENCOUNTER_TYPE_SET = new Set(Object.values(DUNGEON_ENCOUNTER_TYPES));
 const STATIC_QUATERNION = new THREE.Quaternion();
 const HALF_PI = Math.PI * 0.5;
+export const SPIKE_TRAP_PRESET = Object.freeze({
+  hiddenDuration: 2,
+  exposedDuration: 1,
+  damage: 15
+});
+export const BREAKABLE_REWARDS = Object.freeze({
+  EMPTY: 'EMPTY',
+  ASH: 'ASH',
+  HEALTH_ORB: 'HEALTH_ORB'
+});
+export const PROCEDURAL_ENEMY_PRESETS = Object.freeze({
+  skeleton: Object.freeze({ maxHp: 100, radius: 0.40, moveSpeedMultiplier: 1, gaitFrequency: 9 }),
+  crawler: Object.freeze({ maxHp: 65, radius: 0.36, moveSpeedMultiplier: 1.35, gaitFrequency: 15 }),
+  shadow_wolf: Object.freeze({ maxHp: 60, radius: 0.42, moveSpeedMultiplier: 2.25, gaitFrequency: 17 }),
+  corrupted_treant: Object.freeze({ maxHp: 180, radius: 0.58, moveSpeedMultiplier: 0.45, gaitFrequency: 4.2 })
+});
 const CARDINAL_DIRECTIONS = Object.freeze([
   Object.freeze({ column: 1, row: 0 }),
   Object.freeze({ column: -1, row: 0 }),
@@ -199,7 +215,11 @@ export class DungeonGenerator {
     this.minRoomSize = options.minRoomSize ?? 4;
     this.splitStopChance = options.splitStopChance ?? 0.20;
     this.seed = createSeed(options.seed);
-    this.biome = selectDungeonBiome(this.seed);
+    this.biome = options.biomeId
+      ? getDungeonBiome(options.biomeId)
+      : selectDungeonBiome(this.seed);
+    this.isForestBiome = this.biome.id === DUNGEON_BIOME_IDS.DARK_FOREST;
+    if (this.isForestBiome && options.wallHeight == null) this.wallHeight = 5.2;
     this.random = mulberry32(this.seed);
 
     this.object3d = new THREE.Group();
@@ -221,12 +241,25 @@ export class DungeonGenerator {
     this.floorCells = [];
     this.wallCells = [];
     this.roomTorches = [];
+    this.wallTorches = [];
+    this.wallDetails = [];
+    this.wallDetailMeshes = [];
     this.pillars = [];
     this.rubbleDecor = [];
     this.boneDecor = [];
     this.pillarCellKeys = new Set();
     this.environmentDecorMeshes = [];
     this.decorTransform = new THREE.Object3D();
+    this.spikeTraps = [];
+    this.spikeMeshes = null;
+    this.spikeTransform = new THREE.Object3D();
+    this.breakables = [];
+    this.breakableMeshes = Object.create(null);
+    this.breakableTransform = new THREE.Object3D();
+    this.healthOrbs = [];
+    this.healthOrbMesh = null;
+    this.breakableElapsed = 0;
+    this.brokenBreakableCount = 0;
     this.chests = [];
     this.minimumChests = Math.min(2, Math.max(1, Math.floor(options.minimumChests ?? 1)));
     this.maximumChests = Math.min(2, Math.max(
@@ -245,9 +278,9 @@ export class DungeonGenerator {
     this.bossChestLight = null;
     this.bossChestRevealSpeed = options.bossChestRevealSpeed ?? 2.4;
     this.dummySpawns = [];
-    this.dummyRoomChance = options.dummyRoomChance ?? 0.42;
-    this.minimumDummies = options.minimumDummies ?? 2;
-    this.maximumDummies = options.maximumDummies ?? 4;
+    this.dummyRoomChance = options.dummyRoomChance ?? (this.isForestBiome ? 0.66 : 0.42);
+    this.minimumDummies = options.minimumDummies ?? (this.isForestBiome ? 4 : 2);
+    this.maximumDummies = options.maximumDummies ?? (this.isForestBiome ? 6 : 4);
     this.doors = [];
     this.bossRoom = null;
     this.bossGates = [];
@@ -299,10 +332,14 @@ export class DungeonGenerator {
     this.#createBossChestDescriptor();
     this.#createChestDescriptors();
     this.#createRoomTorchDescriptors();
+    this.#createWallTorchDescriptors();
     this.#createDoorDescriptors();
     this.#createPillarDescriptors();
     this.#createDummyDescriptors();
     this.#collectRenderableCells();
+    this.#createWallDetailDescriptors();
+    this.#createSpikeTrapDescriptors();
+    this.#createBreakableDescriptors();
     this.#createGroundDecorDescriptors();
     this.wallCurrentOpacities = new Float32Array(this.wallCells.length).fill(1);
     this.wallTargetOpacities = new Float32Array(this.wallCells.length).fill(1);
@@ -697,6 +734,7 @@ export class DungeonGenerator {
 
   #createRoomTorchDescriptors() {
     this.roomTorches = [];
+    if (this.isForestBiome) return;
     if (this.isBossEncounter && this.bossRoom) {
       const room = this.rooms[this.bossRoom.roomIndex];
       const cells = [
@@ -741,6 +779,290 @@ export class DungeonGenerator {
         decay: this.biome.torch.decay,
         phase: (phaseBits / 4294967296) * Math.PI * 2
       }));
+    }
+  }
+
+  #createWallTorchDescriptors() {
+    this.wallTorches = [];
+    if (this.isForestBiome) return;
+    const floorTorchCounts = new Map();
+    for (const torch of this.roomTorches) {
+      floorTorchCounts.set(torch.roomIndex, (floorTorchCounts.get(torch.roomIndex) ?? 0) + 1);
+    }
+
+    for (let roomIndex = 0; roomIndex < this.rooms.length; roomIndex += 1) {
+      const room = this.rooms[roomIndex];
+      const targetLightCount = room.width * room.height >= 36 ? 3 : 2;
+      const requestedWallLights = Math.max(
+        0,
+        Math.min(3, targetLightCount - (floorTorchCounts.get(roomIndex) ?? 0))
+      );
+      if (requestedWallLights <= 0) continue;
+
+      const candidates = [
+        { column: room.column + 1, row: room.row - 1, normalX: 0, normalZ: 1 },
+        { column: room.column + room.width - 2, row: room.row + room.height, normalX: 0, normalZ: -1 },
+        { column: room.column - 1, row: room.row + room.height - 2, normalX: 1, normalZ: 0 },
+        { column: room.column + room.width, row: room.row + 1, normalX: -1, normalZ: 0 }
+      ].filter((candidate) => (
+        candidate.column >= 0 && candidate.row >= 0 &&
+        candidate.column < this.width && candidate.row < this.height &&
+        !this.isFloorCell(candidate.column, candidate.row)
+      ));
+      candidates.sort((first, second) => {
+        const firstKey = this.#cellIndex(first.column, first.row);
+        const secondKey = this.#cellIndex(second.column, second.row);
+        return mixUint32(this.seed ^ Math.imul(firstKey + 1, 0x632be5ab)) -
+          mixUint32(this.seed ^ Math.imul(secondKey + 1, 0x632be5ab));
+      });
+
+      for (let index = 0; index < Math.min(requestedWallLights, candidates.length); index += 1) {
+        const candidate = candidates[index];
+        const wallCenter = this.cellToWorld(candidate.column, candidate.row);
+        const wallSurfaceOffset = this.cellSize * 0.493 + 0.012;
+        const visualPosition = new THREE.Vector3(
+          wallCenter.x + candidate.normalX * wallSurfaceOffset,
+          this.doorFloorTop + 1.48,
+          wallCenter.z + candidate.normalZ * wallSurfaceOffset
+        );
+        const position = visualPosition.clone().add(new THREE.Vector3(
+          candidate.normalX * 0.34,
+          0.14,
+          candidate.normalZ * 0.34
+        ));
+        const phaseBits = mixUint32(
+          this.seed ^ Math.imul(roomIndex + 1, 0x9e3779b1) ^ Math.imul(index + 1, 0x85ebca6b)
+        );
+        this.wallTorches.push(Object.freeze({
+          kind: 'wall',
+          roomIndex,
+          column: candidate.column,
+          row: candidate.row,
+          normalX: candidate.normalX,
+          normalZ: candidate.normalZ,
+          yaw: Math.atan2(candidate.normalX, candidate.normalZ),
+          visualPosition,
+          position,
+          color: this.biome.torch.color,
+          intensity: this.biome.torch.intensity * 0.86,
+          distance: this.biome.torch.distance * 0.92,
+          decay: this.biome.torch.decay,
+          phase: (phaseBits / 4294967296) * Math.PI * 2
+        }));
+      }
+    }
+  }
+
+  #createWallDetailDescriptors() {
+    this.wallDetails = [];
+    if (this.isForestBiome) return;
+    const candidates = [];
+    for (let wallIndex = 0; wallIndex < this.wallCells.length; wallIndex += 1) {
+      const cell = this.wallCells[wallIndex];
+      const adjacentFloors = CARDINAL_DIRECTIONS
+        .map((direction) => ({
+          direction,
+          column: cell.column + direction.column,
+          row: cell.row + direction.row
+        }))
+        .filter((candidate) => this.isFloorCell(candidate.column, candidate.row));
+      if (adjacentFloors.length === 0) continue;
+      const bits = mixUint32(
+        this.seed ^ Math.imul(this.#cellIndex(cell.column, cell.row) + 1, 0x94d049bb)
+      );
+      if ((bits & 3) === 3) continue;
+      const adjacent = adjacentFloors[bits % adjacentFloors.length];
+      candidates.push({ cell, direction: adjacent.direction, bits });
+    }
+    candidates.sort((first, second) => first.bits - second.bits);
+    const maximumDetails = Math.min(42, Math.max(10, this.rooms.length * 5));
+    const wallOffset = this.cellSize * 0.493 + 0.013;
+    for (let index = 0; index < Math.min(maximumDetails, candidates.length); index += 1) {
+      const { cell, direction, bits } = candidates[index];
+      const typeRoll = (bits >>> 7) % 10;
+      const type = typeRoll < 4 ? 'blood' : typeRoll < 7 ? 'moss' : 'crack';
+      const wallCenter = this.cellToWorld(cell.column, cell.row);
+      const y = type === 'moss'
+        ? this.doorFloorTop + 0.34 + ((bits >>> 16) & 0xff) / 255 * 0.22
+        : this.doorFloorTop + 0.78 + ((bits >>> 16) & 0xff) / 255 * 1.20;
+      this.wallDetails.push(Object.freeze({
+        id: this.wallDetails.length,
+        type,
+        color: type === 'blood'
+          ? ((bits & 0x20) === 0 ? 0x4a0404 : 0x6a0dad)
+          : type === 'moss' ? 0x2d4026 : 0x151417,
+        position: new THREE.Vector3(
+          wallCenter.x + direction.column * wallOffset,
+          y,
+          wallCenter.z + direction.row * wallOffset
+        ),
+        yaw: Math.atan2(direction.column, direction.row),
+        roll: ((((bits >>> 24) & 0xff) / 255) - 0.5) * (type === 'crack' ? 0.70 : 0.36),
+        width: type === 'crack'
+          ? 0.50 + ((bits >>> 4) & 0xff) / 255 * 0.58
+          : 0.42 + ((bits >>> 4) & 0xff) / 255 * 0.82,
+        height: type === 'moss'
+          ? 0.30 + ((bits >>> 12) & 0xff) / 255 * 0.38
+          : type === 'crack'
+            ? 0.035
+            : 0.48 + ((bits >>> 12) & 0xff) / 255 * 0.70
+      }));
+    }
+  }
+
+  #createSpikeTrapDescriptors() {
+    this.spikeTraps = [];
+    if (this.isSafeEncounter || this.isBossEncounter) return;
+    const reserved = new Set(this.pillarCellKeys);
+    const reserve = (column, row) => reserved.add(this.#cellIndex(column, row));
+    reserve(this.spawnCell.column, this.spawnCell.row);
+    if (this.exitPortal) reserve(this.exitPortal.column, this.exitPortal.row);
+    for (const chest of this.chests) reserve(chest.column, chest.row);
+    for (const torch of this.roomTorches) reserve(torch.column, torch.row);
+    for (const enemy of this.dummySpawns) reserve(enemy.column, enemy.row);
+    for (const door of this.doors) {
+      reserve(door.insideColumn, door.insideRow);
+      reserve(door.outsideColumn, door.outsideRow);
+    }
+
+    const candidates = [];
+    for (let row = 1; row < this.height - 2; row += 1) {
+      for (let column = 1; column < this.width - 2; column += 1) {
+        const cells = [
+          { column, row },
+          { column: column + 1, row },
+          { column, row: row + 1 },
+          { column: column + 1, row: row + 1 }
+        ];
+        if (cells.some((cell) => !this.isFloorCell(cell.column, cell.row))) continue;
+        if (cells.some((cell) => reserved.has(this.#cellIndex(cell.column, cell.row)))) continue;
+        if (cells.some((cell) => (
+          Math.abs(cell.column - this.spawnCell.column) +
+          Math.abs(cell.row - this.spawnCell.row) <= 3
+        ))) continue;
+        if (this.exitPortal && cells.some((cell) => (
+          Math.abs(cell.column - this.exitPortal.column) +
+          Math.abs(cell.row - this.exitPortal.row) <= 2
+        ))) continue;
+        const key = this.#cellIndex(column, row);
+        let chestProximity = 0;
+        for (const chest of this.chests) {
+          const distance = Math.abs(chest.column - column) + Math.abs(chest.row - row);
+          if (distance <= 3) chestProximity = 0x20000000;
+        }
+        candidates.push({
+          column,
+          row,
+          cells,
+          score: mixUint32(this.seed ^ Math.imul(key + 1, 0x7f4a7c15)) - chestProximity
+        });
+      }
+    }
+    candidates.sort((first, second) => first.score - second.score);
+    const targetCount = Math.min(2, Math.max(1, Math.floor(this.rooms.length / 3)));
+    const occupied = new Set();
+    for (const candidate of candidates) {
+      if (this.spikeTraps.length >= targetCount) break;
+      const keys = candidate.cells.map((cell) => this.#cellIndex(cell.column, cell.row));
+      if (keys.some((key) => occupied.has(key))) continue;
+      keys.forEach((key) => occupied.add(key));
+      const phaseBits = mixUint32(candidate.score ^ 0x165667b1);
+      this.spikeTraps.push({
+        id: this.spikeTraps.length,
+        cells: candidate.cells.map((cell) => Object.freeze({
+          ...cell,
+          position: new THREE.Vector3(
+            this.cellToWorld(cell.column, cell.row).x,
+            this.doorFloorTop,
+            this.cellToWorld(cell.column, cell.row).z
+          )
+        })),
+        cycleElapsed: (phaseBits / 4294967296) * 1.75,
+        active: false,
+        extension: 0,
+        emergenceCount: 0
+      });
+    }
+  }
+
+  #createBreakableDescriptors() {
+    this.breakables = [];
+    this.healthOrbs = [];
+    if (this.isRestEncounter || this.isBossEncounter) return;
+    const reserved = new Set(this.pillarCellKeys);
+    const reserve = (column, row) => reserved.add(this.#cellIndex(column, row));
+    reserve(this.spawnCell.column, this.spawnCell.row);
+    if (this.exitPortal) reserve(this.exitPortal.column, this.exitPortal.row);
+    for (const chest of this.chests) reserve(chest.column, chest.row);
+    for (const torch of this.roomTorches) reserve(torch.column, torch.row);
+    for (const enemy of this.dummySpawns) reserve(enemy.column, enemy.row);
+    for (const trap of this.spikeTraps) {
+      for (const cell of trap.cells) reserve(cell.column, cell.row);
+    }
+    for (const door of this.doors) {
+      reserve(door.insideColumn, door.insideRow);
+      reserve(door.outsideColumn, door.outsideRow);
+    }
+
+    const candidates = this.floorCells
+      .filter((cell) => (
+        !reserved.has(this.#cellIndex(cell.column, cell.row)) &&
+        this.rooms.some((room) => (
+          cell.column >= room.column && cell.column < room.column + room.width &&
+          cell.row >= room.row && cell.row < room.row + room.height
+        ))
+      ))
+      .map((cell) => ({
+        ...cell,
+        bits: mixUint32(
+          this.seed ^ Math.imul(this.#cellIndex(cell.column, cell.row) + 1, 0xd3a2646c)
+        )
+      }))
+      .sort((first, second) => first.bits - second.bits);
+    const targetCount = this.isTreasureEncounter
+      ? Math.min(3, candidates.length)
+      : Math.min(candidates.length, Math.max(2, Math.min(6, this.rooms.length + 1)));
+    const visualCounts = { barrel: 0, crate: 0 };
+    for (let index = 0; index < targetCount; index += 1) {
+      const candidate = candidates[index];
+      const world = this.cellToWorld(candidate.column, candidate.row);
+      const type = (candidate.bits & 1) === 0 ? 'barrel' : 'crate';
+      const rewardRoll = ((candidate.bits >>> 8) & 0xffff) / 65536;
+      const rewardType = rewardRoll < 0.70
+        ? BREAKABLE_REWARDS.EMPTY
+        : rewardRoll < 0.90
+          ? BREAKABLE_REWARDS.ASH
+          : BREAKABLE_REWARDS.HEALTH_ORB;
+      const descriptor = {
+        id: this.breakables.length,
+        type,
+        visualIndex: visualCounts[type],
+        column: candidate.column,
+        row: candidate.row,
+        position: new THREE.Vector3(
+          world.x + ((((candidate.bits >>> 24) & 0xff) / 255) - 0.5) * 0.32,
+          this.doorFloorTop,
+          world.z + ((((candidate.bits >>> 16) & 0xff) / 255) - 0.5) * 0.32
+        ),
+        yaw: ((candidate.bits >>> 12) / 1048576) * Math.PI * 2,
+        radius: type === 'barrel' ? 0.38 : 0.42,
+        intact: true,
+        rewardType,
+        rewardAmount: rewardType === BREAKABLE_REWARDS.ASH ? 5 :
+          rewardType === BREAKABLE_REWARDS.HEALTH_ORB ? 10 : 0
+      };
+      visualCounts[type] += 1;
+      this.breakables.push(descriptor);
+      if (rewardType === BREAKABLE_REWARDS.HEALTH_ORB) {
+        this.healthOrbs.push({
+          id: descriptor.id,
+          visualIndex: this.healthOrbs.length,
+          position: descriptor.position.clone(),
+          amount: 10,
+          active: false,
+          phase: descriptor.id * 1.73
+        });
+      }
     }
   }
 
@@ -824,6 +1146,10 @@ export class DungeonGenerator {
   }
 
   #createDoorDescriptors() {
+    if (this.isForestBiome) {
+      this.doors.length = 0;
+      return;
+    }
     const roomIndexByCell = Array.from(
       { length: this.height },
       () => new Int16Array(this.width).fill(-1)
@@ -973,6 +1299,7 @@ export class DungeonGenerator {
   #createPillarDescriptors() {
     this.pillars = [];
     this.pillarCellKeys.clear();
+    if (this.isForestBiome) return;
 
     for (let roomIndex = 0; roomIndex < this.rooms.length; roomIndex += 1) {
       if (roomIndex === this.exitPortal?.roomIndex) continue;
@@ -1113,14 +1440,24 @@ export class DungeonGenerator {
 
       const world = this.cellToWorld(column, row);
       const typeRoll = mixUint32(placement ^ 0x8f4d31a7) / 4294967296;
-      const type = selectedIndex === 0
-        ? 'skeleton'
-        : selectedIndex === 1
-          ? 'crawler'
-          : typeRoll < 0.45
+      const type = this.isForestBiome
+        ? selectedIndex === 0
+          ? 'skeleton'
+          : selectedIndex === 1
             ? 'crawler'
-            : 'skeleton';
-      const isCrawler = type === 'crawler';
+            : selectedIndex === 2
+              ? 'shadow_wolf'
+              : selectedIndex === 3
+                ? 'corrupted_treant'
+                : typeRoll < 0.58 ? 'shadow_wolf' : 'corrupted_treant'
+        : selectedIndex === 0
+          ? 'skeleton'
+          : selectedIndex === 1
+            ? 'crawler'
+            : typeRoll < 0.45
+              ? 'crawler'
+              : 'skeleton';
+      const enemyPreset = PROCEDURAL_ENEMY_PRESETS[type] ?? PROCEDURAL_ENEMY_PRESETS.skeleton;
       this.dummySpawns.push({
         id: this.dummySpawns.length,
         type,
@@ -1129,10 +1466,10 @@ export class DungeonGenerator {
         row,
         position: new THREE.Vector3(world.x, 0, world.z),
         rotation: ((placement >>> 16) / 65536) * Math.PI * 2,
-        radius: isCrawler ? 0.36 : 0.40,
-        maxHp: Math.max(1, Math.round((isCrawler ? 65 : 100) * this.enemyHpMultiplier)),
-        moveSpeedMultiplier: isCrawler ? 1.35 : 1,
-        gaitFrequency: isCrawler ? 15 : 9,
+        radius: enemyPreset.radius,
+        maxHp: Math.max(1, Math.round(enemyPreset.maxHp * this.enemyHpMultiplier)),
+        moveSpeedMultiplier: enemyPreset.moveSpeedMultiplier,
+        gaitFrequency: enemyPreset.gaitFrequency,
         elite: this.isEliteEncounter,
         eliteGlowColor: this.isEliteEncounter ? 0xd8642a : null
       });
@@ -1161,6 +1498,10 @@ export class DungeonGenerator {
     for (const chest of this.chests) reserve(chest.column, chest.row);
     for (const torch of this.roomTorches) reserve(torch.column, torch.row);
     for (const enemy of this.dummySpawns) reserve(enemy.column, enemy.row);
+    for (const trap of this.spikeTraps) {
+      for (const cell of trap.cells) reserve(cell.column, cell.row);
+    }
+    for (const breakable of this.breakables) reserve(breakable.column, breakable.row);
     for (const door of this.doors) {
       reserve(door.insideColumn, door.insideRow);
       reserve(door.outsideColumn, door.outsideRow);
@@ -1323,22 +1664,28 @@ export class DungeonGenerator {
       metalness: 0.02
     });
 
-    const wallGroup = this.#createInstancedInkBoxes(this.wallCells, {
-      name: 'instanced-dungeon-walls',
-      size: new THREE.Vector3(this.cellSize * 0.985, this.wallHeight, this.cellSize * 0.985),
-      y: floorTop + this.wallHeight * 0.5,
-      outlineScale: new THREE.Vector3(1.018, 1.012, 1.018),
-      edgeScale: new THREE.Vector3(1.002, 1.003, 1.002),
-      baseColor: new THREE.Color(this.biome.palette.wall),
-      hueVariation: 0.025,
-      lightnessVariation: 0.055,
-      roughness: 0.94,
-      metalness: 0.035,
-      dynamicOpacity: true
-    });
+    const wallGroup = this.isForestBiome
+      ? this.#createForestTreeWalls(floorTop)
+      : this.#createInstancedInkBoxes(this.wallCells, {
+          name: 'instanced-dungeon-walls',
+          size: new THREE.Vector3(this.cellSize * 0.985, this.wallHeight, this.cellSize * 0.985),
+          y: floorTop + this.wallHeight * 0.5,
+          outlineScale: new THREE.Vector3(1.018, 1.012, 1.018),
+          edgeScale: new THREE.Vector3(1.002, 1.003, 1.002),
+          baseColor: new THREE.Color(this.biome.palette.wall),
+          hueVariation: 0.025,
+          lightnessVariation: 0.055,
+          roughness: 0.94,
+          metalness: 0.035,
+          dynamicOpacity: true
+        });
 
     const torchVisuals = this.#createRoomTorchVisuals(floorTop);
+    const wallTorchVisuals = this.#createWallTorchVisuals();
+    const wallDetailVisuals = this.#createWallDetailVisuals();
     const environmentDecorVisuals = this.#createEnvironmentDecorVisuals();
+    const spikeVisuals = this.#createSpikeTrapVisuals();
+    const breakableVisuals = this.#createBreakableVisuals();
     const doorVisuals = this.#createDoorVisuals();
     const bossGateVisuals = this.#createBossGateVisuals();
     const chestVisuals = this.#createChestVisuals();
@@ -1349,6 +1696,10 @@ export class DungeonGenerator {
       wallGroup,
       environmentDecorVisuals,
       torchVisuals,
+      wallTorchVisuals,
+      wallDetailVisuals,
+      spikeVisuals,
+      breakableVisuals,
       doorVisuals,
       bossGateVisuals,
       chestVisuals,
@@ -1429,6 +1780,364 @@ export class DungeonGenerator {
     group.name = 'room-center-torch-visuals';
     group.add(brazierOutline, brazierSurface, flameOutline, flameSurface);
     return group;
+  }
+
+  #createWallTorchVisuals() {
+    const group = new THREE.Group();
+    group.name = 'instanced-wall-sconce-visuals';
+    const count = this.wallTorches.length;
+    if (count <= 0) return group;
+    const bracketGeometry = new THREE.BoxGeometry(0.24, 0.20, 0.16, 1, 1, 1);
+    const flameGeometry = new THREE.OctahedronGeometry(0.13, 0);
+    const bracketMaterial = new THREE.MeshStandardMaterial({
+      color: this.biome.palette.brazier,
+      roughness: 0.80,
+      metalness: 0.24,
+      flatShading: true
+    });
+    const flameMaterial = new THREE.MeshStandardMaterial({
+      color: this.biome.palette.flame,
+      emissive: this.biome.palette.flameEmissive,
+      emissiveIntensity: 1.50,
+      roughness: 1,
+      metalness: 0,
+      flatShading: true
+    });
+    const inkMaterial = new THREE.MeshBasicMaterial({
+      color: PALETTE.ink,
+      side: THREE.BackSide,
+      toneMapped: false
+    });
+    const bracketSurface = new THREE.InstancedMesh(bracketGeometry, bracketMaterial, count);
+    const bracketOutline = new THREE.InstancedMesh(bracketGeometry, inkMaterial, count);
+    const flameSurface = new THREE.InstancedMesh(flameGeometry, flameMaterial, count);
+    const flameOutline = new THREE.InstancedMesh(flameGeometry, inkMaterial, count);
+    bracketSurface.name = 'wall-sconce-box-surfaces';
+    bracketOutline.name = 'wall-sconce-box-outlines';
+    flameSurface.name = 'wall-sconce-flame-surfaces';
+    flameOutline.name = 'wall-sconce-flame-outlines';
+    const transform = new THREE.Object3D();
+    for (let index = 0; index < count; index += 1) {
+      const descriptor = this.wallTorches[index];
+      transform.position.copy(descriptor.visualPosition);
+      transform.rotation.set(0, descriptor.yaw, 0);
+      transform.scale.set(1, 1, 1);
+      transform.updateMatrix();
+      bracketSurface.setMatrixAt(index, transform.matrix);
+      transform.scale.set(1.10, 1.10, 1.12);
+      transform.updateMatrix();
+      bracketOutline.setMatrixAt(index, transform.matrix);
+
+      transform.position.set(
+        descriptor.visualPosition.x + descriptor.normalX * 0.18,
+        descriptor.visualPosition.y + 0.23,
+        descriptor.visualPosition.z + descriptor.normalZ * 0.18
+      );
+      transform.rotation.set(0.10, descriptor.yaw + index * 0.41, 0.08);
+      transform.scale.set(0.78, 1.42, 0.78);
+      transform.updateMatrix();
+      flameSurface.setMatrixAt(index, transform.matrix);
+      transform.scale.multiplyScalar(1.12);
+      transform.updateMatrix();
+      flameOutline.setMatrixAt(index, transform.matrix);
+    }
+    for (const mesh of [bracketOutline, bracketSurface, flameOutline, flameSurface]) {
+      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingBox();
+      mesh.computeBoundingSphere();
+    }
+    bracketOutline.renderOrder = 0;
+    bracketSurface.renderOrder = 1;
+    flameOutline.renderOrder = 2;
+    flameSurface.renderOrder = 3;
+    group.add(bracketOutline, bracketSurface, flameOutline, flameSurface);
+    return group;
+  }
+
+  #createWallDetailVisuals() {
+    const group = new THREE.Group();
+    group.name = 'procedural-wall-decals-offset-001';
+    this.wallDetailMeshes.length = 0;
+    const createIrregularPlane = (seedOffset) => {
+      const geometry = new THREE.PlaneGeometry(1, 1, 2, 2);
+      const positions = geometry.getAttribute('position');
+      for (let index = 0; index < positions.count; index += 1) {
+        const bits = mixUint32(this.seed ^ seedOffset ^ Math.imul(index + 1, 0x9e3779b1));
+        positions.setX(index, positions.getX(index) * (0.82 + (bits & 0xff) / 255 * 0.34));
+        positions.setY(index, positions.getY(index) * (0.80 + ((bits >>> 8) & 0xff) / 255 * 0.38));
+      }
+      positions.needsUpdate = true;
+      geometry.computeVertexNormals();
+      return geometry;
+    };
+    for (const type of ['blood', 'moss']) {
+      const descriptors = this.wallDetails.filter((detail) => detail.type === type);
+      if (descriptors.length === 0) continue;
+      const geometry = createIrregularPlane(type === 'blood' ? 0xb100d : 0x2d4026);
+      const material = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        vertexColors: true,
+        transparent: true,
+        opacity: type === 'blood' ? 0.72 : 0.68,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2
+      });
+      const mesh = new THREE.InstancedMesh(geometry, material, descriptors.length);
+      mesh.name = `instanced-wall-${type}-plane-decals`;
+      mesh.renderOrder = 3;
+      const transform = new THREE.Object3D();
+      for (let index = 0; index < descriptors.length; index += 1) {
+        const descriptor = descriptors[index];
+        transform.position.copy(descriptor.position);
+        transform.rotation.set(0, descriptor.yaw, descriptor.roll, 'YXZ');
+        transform.scale.set(descriptor.width, descriptor.height, 1);
+        transform.updateMatrix();
+        mesh.setMatrixAt(index, transform.matrix);
+        mesh.setColorAt(index, new THREE.Color(descriptor.color));
+      }
+      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceColor.needsUpdate = true;
+      mesh.computeBoundingBox();
+      mesh.computeBoundingSphere();
+      this.wallDetailMeshes.push(mesh);
+      group.add(mesh);
+    }
+
+    const cracks = this.wallDetails.filter((detail) => detail.type === 'crack');
+    if (cracks.length > 0) {
+      const geometry = new THREE.PlaneGeometry(1, 1, 1, 1);
+      const material = new THREE.MeshBasicMaterial({
+        color: 0x151417,
+        transparent: true,
+        opacity: 0.84,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2
+      });
+      const mesh = new THREE.InstancedMesh(geometry, material, cracks.length * 3);
+      mesh.name = 'instanced-wall-crack-zigzag-plane-decals';
+      mesh.renderOrder = 3;
+      const transform = new THREE.Object3D();
+      let instanceIndex = 0;
+      for (const descriptor of cracks) {
+        const rightX = Math.cos(descriptor.yaw);
+        const rightZ = -Math.sin(descriptor.yaw);
+        for (let segment = 0; segment < 3; segment += 1) {
+          const localX = (segment - 1) * descriptor.width * 0.28;
+          const localY = (segment - 1) * descriptor.width * 0.18;
+          transform.position.set(
+            descriptor.position.x + rightX * localX,
+            descriptor.position.y + localY,
+            descriptor.position.z + rightZ * localX
+          );
+          transform.rotation.set(
+            0,
+            descriptor.yaw,
+            descriptor.roll + (segment % 2 === 0 ? -0.58 : 0.62),
+            'YXZ'
+          );
+          transform.scale.set(descriptor.width * 0.40, descriptor.height, 1);
+          transform.updateMatrix();
+          mesh.setMatrixAt(instanceIndex, transform.matrix);
+          instanceIndex += 1;
+        }
+      }
+      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingBox();
+      mesh.computeBoundingSphere();
+      this.wallDetailMeshes.push(mesh);
+      group.add(mesh);
+    }
+    return group;
+  }
+
+  #createSpikeTrapVisuals() {
+    const group = new THREE.Group();
+    group.name = this.isForestBiome
+      ? 'dynamic-instanced-thorn-vine-traps'
+      : 'dynamic-instanced-floor-spike-traps';
+    const count = this.spikeTraps.length * 16;
+    if (count <= 0) return group;
+    const geometry = new THREE.ConeGeometry(0.115, 0.72, 5, 1, false);
+    const material = new THREE.MeshStandardMaterial({
+      color: this.isForestBiome ? 0x33462d : 0x5b5554,
+      emissive: this.isForestBiome ? 0x162d12 : 0x24090a,
+      emissiveIntensity: this.isForestBiome ? 0.38 : 0.28,
+      roughness: this.isForestBiome ? 0.96 : 0.52,
+      metalness: this.isForestBiome ? 0.02 : 0.62,
+      flatShading: true
+    });
+    const outlineMaterial = new THREE.MeshBasicMaterial({
+      color: PALETTE.ink,
+      side: THREE.BackSide,
+      toneMapped: false
+    });
+    const surface = new THREE.InstancedMesh(geometry, material, count);
+    const outline = new THREE.InstancedMesh(geometry, outlineMaterial, count);
+    surface.name = 'spike-trap-metal-surfaces';
+    outline.name = 'spike-trap-ink-outlines';
+    for (const mesh of [surface, outline]) {
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+    }
+    this.spikeMeshes = { surface, outline };
+    this.#writeSpikeTrapMatrices();
+    group.add(outline, surface);
+    return group;
+  }
+
+  #writeSpikeTrapMatrices() {
+    if (!this.spikeMeshes) return;
+    const offsets = [-0.29, 0.29];
+    let instanceIndex = 0;
+    for (const trap of this.spikeTraps) {
+      for (const cell of trap.cells) {
+        for (const offsetX of offsets) {
+          for (const offsetZ of offsets) {
+            this.spikeTransform.position.set(
+              cell.position.x + offsetX,
+              this.doorFloorTop - 0.42 + trap.extension * 0.69,
+              cell.position.z + offsetZ
+            );
+            this.spikeTransform.rotation.set(0, instanceIndex * 0.73, 0);
+            this.spikeTransform.scale.set(1, 0.12 + trap.extension * 0.88, 1);
+            this.spikeTransform.updateMatrix();
+            this.spikeMeshes.surface.setMatrixAt(instanceIndex, this.spikeTransform.matrix);
+            this.spikeTransform.scale.set(1.12, 1.04, 1.12);
+            this.spikeTransform.updateMatrix();
+            this.spikeMeshes.outline.setMatrixAt(instanceIndex, this.spikeTransform.matrix);
+            instanceIndex += 1;
+          }
+        }
+      }
+    }
+    this.spikeMeshes.surface.instanceMatrix.needsUpdate = true;
+    this.spikeMeshes.outline.instanceMatrix.needsUpdate = true;
+  }
+
+  #createBreakableVisuals() {
+    const group = new THREE.Group();
+    group.name = 'instanced-breakable-barrels-crates-and-health-orbs';
+    for (const type of ['barrel', 'crate']) {
+      const descriptors = this.breakables.filter((breakable) => breakable.type === type);
+      if (descriptors.length === 0) continue;
+      const geometry = type === 'barrel'
+        ? new THREE.CylinderGeometry(0.34, 0.38, 0.72, 8, 2, false)
+        : new THREE.BoxGeometry(0.70, 0.66, 0.70, 1, 1, 1);
+      const material = new THREE.MeshStandardMaterial({
+        color: type === 'barrel' ? 0x70452a : 0x795032,
+        roughness: 0.96,
+        metalness: 0.01,
+        flatShading: true
+      });
+      const outlineMaterial = new THREE.MeshBasicMaterial({
+        color: PALETTE.ink,
+        side: THREE.BackSide,
+        toneMapped: false
+      });
+      const surface = new THREE.InstancedMesh(geometry, material, descriptors.length);
+      const outline = new THREE.InstancedMesh(geometry, outlineMaterial, descriptors.length);
+      surface.name = `breakable-${type}-wood-surfaces`;
+      outline.name = `breakable-${type}-ink-outlines`;
+      for (const mesh of [surface, outline]) {
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        mesh.frustumCulled = false;
+      }
+      this.breakableMeshes[type] = { surface, outline };
+      group.add(outline, surface);
+    }
+    if (this.healthOrbs.length > 0) {
+      const geometry = new THREE.SphereGeometry(0.16, 7, 5);
+      const material = new THREE.MeshStandardMaterial({
+        color: 0x67d77b,
+        emissive: 0x35c965,
+        emissiveIntensity: 1.65,
+        roughness: 0.48,
+        metalness: 0,
+        flatShading: true,
+        transparent: true,
+        opacity: 0.92
+      });
+      this.healthOrbMesh = new THREE.InstancedMesh(
+        geometry,
+        material,
+        this.healthOrbs.length
+      );
+      this.healthOrbMesh.name = 'breakable-drop-green-health-orbs';
+      this.healthOrbMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.healthOrbMesh.frustumCulled = false;
+      this.healthOrbMesh.renderOrder = 4;
+      group.add(this.healthOrbMesh);
+    }
+    this.#writeBreakableMatrices();
+    this.#writeHealthOrbMatrices();
+    return group;
+  }
+
+  #writeBreakableMatrices() {
+    for (const breakable of this.breakables) {
+      const meshSet = this.breakableMeshes[breakable.type];
+      if (!meshSet) continue;
+      if (breakable.intact) {
+        this.breakableTransform.position.set(
+          breakable.position.x,
+          this.doorFloorTop + (breakable.type === 'barrel' ? 0.36 : 0.33),
+          breakable.position.z
+        );
+        this.breakableTransform.rotation.set(0, breakable.yaw, 0);
+        this.breakableTransform.scale.set(1, 1, 1);
+      } else {
+        this.breakableTransform.position.set(0, -1000 - breakable.id * 2, 0);
+        this.breakableTransform.rotation.set(0, 0, 0);
+        this.breakableTransform.scale.setScalar(0.001);
+      }
+      this.breakableTransform.updateMatrix();
+      meshSet.surface.setMatrixAt(breakable.visualIndex, this.breakableTransform.matrix);
+      this.breakableTransform.scale.set(1.08, 1.06, 1.08);
+      this.breakableTransform.updateMatrix();
+      meshSet.outline.setMatrixAt(breakable.visualIndex, this.breakableTransform.matrix);
+    }
+    for (const meshSet of Object.values(this.breakableMeshes)) {
+      meshSet.surface.instanceMatrix.needsUpdate = true;
+      meshSet.outline.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  #writeHealthOrbMatrices() {
+    if (!this.healthOrbMesh) return;
+    for (const orb of this.healthOrbs) {
+      if (orb.active) {
+        const pulse = 0.88 + Math.sin(this.breakableElapsed * 5.4 + orb.phase) * 0.14;
+        this.breakableTransform.position.set(
+          orb.position.x,
+          this.doorFloorTop + 0.34 + Math.sin(this.breakableElapsed * 3.1 + orb.phase) * 0.08,
+          orb.position.z
+        );
+        this.breakableTransform.rotation.set(
+          this.breakableElapsed * 0.8,
+          this.breakableElapsed * 1.2 + orb.phase,
+          0
+        );
+        this.breakableTransform.scale.setScalar(pulse);
+      } else {
+        this.breakableTransform.position.set(0, -1200 - orb.visualIndex * 2, 0);
+        this.breakableTransform.rotation.set(0, 0, 0);
+        this.breakableTransform.scale.setScalar(0.001);
+      }
+      this.breakableTransform.updateMatrix();
+      this.healthOrbMesh.setMatrixAt(orb.visualIndex, this.breakableTransform.matrix);
+    }
+    this.healthOrbMesh.instanceMatrix.needsUpdate = true;
   }
 
   #createEnvironmentDecorVisuals() {
@@ -2040,6 +2749,131 @@ export class DungeonGenerator {
     bands.instanceMatrix.needsUpdate = true;
   }
 
+  #createForestTreeWalls(floorTop) {
+    const count = this.wallCells.length;
+    const trunkGeometry = new THREE.CylinderGeometry(0.72, 0.94, 1, 6, 3, false);
+    const canopyGeometry = new THREE.DodecahedronGeometry(0.92, 0);
+    const instanceOpacity = new THREE.InstancedBufferAttribute(
+      new Float32Array(count).fill(1),
+      1
+    );
+    instanceOpacity.setUsage(THREE.DynamicDrawUsage);
+    trunkGeometry.setAttribute('instanceOpacity', instanceOpacity);
+    canopyGeometry.setAttribute('instanceOpacity', instanceOpacity);
+    this.wallOpacityAttribute = instanceOpacity;
+    this.wallEdgeOpacityAttribute = null;
+    this.wallEdgeVerticesPerCell = 0;
+
+    const trunkMaterial = enableInstancedOpacity(new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.99,
+      metalness: 0.01,
+      flatShading: true,
+      vertexColors: true
+    }), 'surface');
+    const canopyMaterial = enableInstancedOpacity(new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 1,
+      metalness: 0,
+      flatShading: true,
+      vertexColors: true
+    }), 'surface');
+    const trunkOutlineMaterial = enableInstancedOpacity(new THREE.MeshBasicMaterial({
+      color: PALETTE.ink,
+      side: THREE.BackSide,
+      toneMapped: false
+    }), 'outline');
+    const canopyOutlineMaterial = enableInstancedOpacity(new THREE.MeshBasicMaterial({
+      color: PALETTE.ink,
+      side: THREE.BackSide,
+      toneMapped: false
+    }), 'outline');
+    const trunkSurface = new THREE.InstancedMesh(trunkGeometry, trunkMaterial, count);
+    const trunkOutline = new THREE.InstancedMesh(trunkGeometry, trunkOutlineMaterial, count);
+    const canopySurface = new THREE.InstancedMesh(canopyGeometry, canopyMaterial, count);
+    const canopyOutline = new THREE.InstancedMesh(canopyGeometry, canopyOutlineMaterial, count);
+    trunkSurface.name = 'dark-forest-collision-tree-trunks-surface';
+    trunkOutline.name = 'dark-forest-collision-tree-trunks-outline';
+    canopySurface.name = 'dark-forest-high-canopies-surface';
+    canopyOutline.name = 'dark-forest-high-canopies-outline';
+
+    const transform = new THREE.Object3D();
+    const trunkColor = new THREE.Color();
+    const canopyColor = new THREE.Color();
+    for (let index = 0; index < count; index += 1) {
+      const cell = this.wallCells[index];
+      const world = this.cellToWorld(cell.column, cell.row);
+      const bits = mixUint32(
+        this.seed ^ Math.imul(this.#cellIndex(cell.column, cell.row) + 1, 0x6c8e9cf5)
+      );
+      const offsetX = ((((bits >>> 2) & 0xff) / 255) - 0.5) * 0.42;
+      const offsetZ = ((((bits >>> 10) & 0xff) / 255) - 0.5) * 0.42;
+      const height = 4.55 + ((bits >>> 18) & 0xff) / 255 * 1.55;
+      const radiusX = 0.82 + (bits & 0x0f) / 15 * 0.34;
+      const radiusZ = 0.82 + ((bits >>> 4) & 0x0f) / 15 * 0.34;
+      const yaw = (bits / 4294967296) * Math.PI * 2;
+      const leanX = ((((bits >>> 12) & 0x1f) / 31) - 0.5) * 0.10;
+      const leanZ = ((((bits >>> 23) & 0x1f) / 31) - 0.5) * 0.10;
+
+      transform.position.set(world.x + offsetX, floorTop + height * 0.5, world.z + offsetZ);
+      transform.rotation.set(leanX, yaw, leanZ);
+      transform.scale.set(radiusX, height, radiusZ);
+      transform.updateMatrix();
+      trunkSurface.setMatrixAt(index, transform.matrix);
+      transform.scale.set(radiusX * 1.055, height * 1.012, radiusZ * 1.055);
+      transform.updateMatrix();
+      trunkOutline.setMatrixAt(index, transform.matrix);
+
+      const crownScale = 0.92 + ((bits >>> 7) & 0x1f) / 31 * 0.34;
+      transform.position.set(
+        world.x + offsetX + Math.sin(yaw) * 0.18,
+        floorTop + height - 0.22,
+        world.z + offsetZ + Math.cos(yaw) * 0.18
+      );
+      transform.rotation.set(leanZ, -yaw * 0.61, leanX);
+      transform.scale.set(crownScale * 1.18, crownScale * 0.78, crownScale * 1.18);
+      transform.updateMatrix();
+      canopySurface.setMatrixAt(index, transform.matrix);
+      transform.scale.multiplyScalar(1.065);
+      transform.updateMatrix();
+      canopyOutline.setMatrixAt(index, transform.matrix);
+
+      trunkColor.setHex((bits & 0x20) === 0
+        ? this.biome.palette.treeTrunk
+        : this.biome.palette.treeTrunkDark);
+      trunkColor.offsetHSL(0, 0, ((((bits >>> 16) & 0x0f) / 15) - 0.5) * 0.06);
+      canopyColor.setHex(this.biome.palette.canopy);
+      canopyColor.offsetHSL(
+        ((((bits >>> 27) & 0x07) / 7) - 0.5) * 0.025,
+        0,
+        ((((bits >>> 20) & 0x0f) / 15) - 0.5) * 0.045
+      );
+      trunkSurface.setColorAt(index, trunkColor);
+      canopySurface.setColorAt(index, canopyColor);
+    }
+
+    for (const mesh of [trunkOutline, trunkSurface, canopyOutline, canopySurface]) {
+      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingBox();
+      mesh.computeBoundingSphere();
+      mesh.frustumCulled = false;
+    }
+    trunkSurface.instanceColor.needsUpdate = true;
+    canopySurface.instanceColor.needsUpdate = true;
+    trunkOutline.renderOrder = 0;
+    canopyOutline.renderOrder = 0;
+    trunkSurface.renderOrder = 1;
+    canopySurface.renderOrder = 1;
+
+    const group = new THREE.Group();
+    group.name = 'instanced-dark-forest-tree-wall-labyrinth';
+    group.userData.hasCeiling = false;
+    group.userData.collisionUsesDungeonWallGrid = true;
+    group.add(trunkOutline, trunkSurface, canopyOutline, canopySurface);
+    return group;
+  }
+
   #createInstancedInkBoxes(cells, specification) {
     const geometry = new THREE.BoxGeometry(
       specification.size.x,
@@ -2254,9 +3088,31 @@ export class DungeonGenerator {
   }
 
   getTorchDescriptors() {
-    return this.roomTorches.map((torch) => ({
+    return [...this.roomTorches, ...this.wallTorches].map((torch) => ({
       ...torch,
-      position: torch.position.clone()
+      position: torch.position.clone(),
+      ...(torch.visualPosition ? { visualPosition: torch.visualPosition.clone() } : {})
+    }));
+  }
+
+  getSpikeTrapDescriptors() {
+    return this.spikeTraps.map((trap) => Object.freeze({
+      id: trap.id,
+      active: trap.active,
+      extension: trap.extension,
+      emergenceCount: trap.emergenceCount,
+      cells: Object.freeze(trap.cells.map((cell) => Object.freeze({
+        column: cell.column,
+        row: cell.row,
+        position: cell.position.clone()
+      })))
+    }));
+  }
+
+  getBreakableDescriptors() {
+    return this.breakables.map((breakable) => Object.freeze({
+      ...breakable,
+      position: breakable.position.clone()
     }));
   }
 
@@ -2441,6 +3297,150 @@ export class DungeonGenerator {
     return this.openedChestCount;
   }
 
+  updateSpikeTraps(delta) {
+    if (this.spikeTraps.length === 0) return Object.freeze([]);
+    const safeDelta = Math.max(0, Math.min(Number(delta) || 0, 1 / 15));
+    const cycleDuration = SPIKE_TRAP_PRESET.hiddenDuration +
+      SPIKE_TRAP_PRESET.exposedDuration;
+    const events = [];
+    let matricesChanged = false;
+    for (const trap of this.spikeTraps) {
+      const wasActive = trap.active;
+      trap.cycleElapsed = (trap.cycleElapsed + safeDelta) % cycleDuration;
+      trap.active = trap.cycleElapsed >= SPIKE_TRAP_PRESET.hiddenDuration;
+      if (!wasActive && trap.active) {
+        trap.emergenceCount += 1;
+        events.push(Object.freeze({
+          id: trap.id,
+          damage: SPIKE_TRAP_PRESET.damage,
+          cells: Object.freeze(trap.cells.map((cell) => Object.freeze({
+            column: cell.column,
+            row: cell.row,
+            position: cell.position.clone()
+          })))
+        }));
+      }
+      const targetExtension = trap.active ? 1 : 0;
+      const response = targetExtension > trap.extension ? 28 : 18;
+      const blend = 1 - Math.exp(-safeDelta * response);
+      const nextExtension = THREE.MathUtils.lerp(trap.extension, targetExtension, blend);
+      if (Math.abs(nextExtension - trap.extension) > 0.001) matricesChanged = true;
+      trap.extension = Math.abs(nextExtension - targetExtension) < 0.004
+        ? targetExtension
+        : nextExtension;
+    }
+    if (matricesChanged) this.#writeSpikeTrapMatrices();
+    return Object.freeze(events);
+  }
+
+  updateBreakables(delta, elapsed = null) {
+    const safeDelta = Math.max(0, Math.min(Number(delta) || 0, 1 / 15));
+    this.breakableElapsed = Number.isFinite(Number(elapsed))
+      ? Number(elapsed)
+      : this.breakableElapsed + safeDelta;
+    if (this.healthOrbMesh) this.#writeHealthOrbMatrices();
+    return this.healthOrbs.filter((orb) => orb.active).length;
+  }
+
+  breakBreakable(breakableId) {
+    const id = Math.floor(Number(breakableId));
+    const breakable = this.breakables.find((candidate) => candidate.id === id);
+    if (!breakable || !breakable.intact) {
+      return Object.freeze({
+        success: false,
+        reason: breakable ? 'ALREADY_BROKEN' : 'BREAKABLE_NOT_FOUND',
+        id
+      });
+    }
+    breakable.intact = false;
+    this.brokenBreakableCount += 1;
+    if (breakable.rewardType === BREAKABLE_REWARDS.HEALTH_ORB) {
+      const orb = this.healthOrbs.find((candidate) => candidate.id === breakable.id);
+      if (orb) {
+        orb.active = true;
+        orb.position.copy(breakable.position);
+      }
+    }
+    this.#writeBreakableMatrices();
+    this.#writeHealthOrbMatrices();
+    return Object.freeze({
+      success: true,
+      reason: 'BREAKABLE_DESTROYED',
+      id: breakable.id,
+      type: breakable.type,
+      rewardType: breakable.rewardType,
+      rewardAmount: breakable.rewardAmount,
+      position: breakable.position.clone()
+    });
+  }
+
+  hitBreakablesInArc(origin, forward, range, halfAngleCosine = -1, maximumHits = Infinity) {
+    if (!origin || !forward) return Object.freeze([]);
+    const safeRange = Math.max(0, Number(range) || 0);
+    const safeMaximumHits = Number.isFinite(Number(maximumHits))
+      ? Math.max(0, Math.floor(Number(maximumHits)))
+      : Number.POSITIVE_INFINITY;
+    const candidates = [];
+    for (const breakable of this.breakables) {
+      if (!breakable.intact) continue;
+      const deltaX = breakable.position.x - origin.x;
+      const deltaZ = breakable.position.z - origin.z;
+      const distance = Math.hypot(deltaX, deltaZ);
+      if (distance > safeRange + breakable.radius) continue;
+      const directionalDot = distance < 1e-5
+        ? 1
+        : (deltaX * forward.x + deltaZ * forward.z) / distance;
+      if (directionalDot + 1e-6 < halfAngleCosine) continue;
+      candidates.push({ breakable, distance });
+    }
+    candidates.sort((first, second) => first.distance - second.distance);
+    const events = [];
+    for (const candidate of candidates.slice(0, safeMaximumHits)) {
+      const event = this.breakBreakable(candidate.breakable.id);
+      if (event.success) events.push(event);
+    }
+    return Object.freeze(events);
+  }
+
+  hitBreakableAt(position, radius = 0.12) {
+    if (!position) return null;
+    const safeRadius = Math.max(0, Number(radius) || 0);
+    let closest = null;
+    let closestDistanceSquared = Number.POSITIVE_INFINITY;
+    for (const breakable of this.breakables) {
+      if (!breakable.intact) continue;
+      const deltaX = position.x - breakable.position.x;
+      const deltaZ = position.z - breakable.position.z;
+      const distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
+      const minimumDistance = safeRadius + breakable.radius;
+      if (distanceSquared > minimumDistance * minimumDistance) continue;
+      if (distanceSquared >= closestDistanceSquared) continue;
+      closest = breakable;
+      closestDistanceSquared = distanceSquared;
+    }
+    return closest ? this.breakBreakable(closest.id) : null;
+  }
+
+  collectHealthOrbs(position, distance = 0.72) {
+    if (!position) return Object.freeze([]);
+    const safeDistanceSquared = Math.max(0, Number(distance) || 0) ** 2;
+    const events = [];
+    for (const orb of this.healthOrbs) {
+      if (!orb.active) continue;
+      const deltaX = position.x - orb.position.x;
+      const deltaZ = position.z - orb.position.z;
+      if (deltaX * deltaX + deltaZ * deltaZ > safeDistanceSquared) continue;
+      orb.active = false;
+      events.push(Object.freeze({
+        id: orb.id,
+        amount: orb.amount,
+        position: orb.position.clone()
+      }));
+    }
+    if (events.length > 0) this.#writeHealthOrbMatrices();
+    return Object.freeze(events);
+  }
+
   getExitPortalDescriptor() {
     if (!this.exitPortal) return null;
     return Object.freeze({
@@ -2584,7 +3584,7 @@ export class DungeonGenerator {
   }
 
   updateOcclusion(cameraPosition, pawnPosition, delta) {
-    if (!this.wallOpacityAttribute || !this.wallEdgeOpacityAttribute) return 0;
+    if (!this.wallOpacityAttribute) return 0;
 
     this.occlusionCheckAccumulator += delta;
     if (this.occlusionCheckAccumulator >= this.occlusionCheckInterval) {
@@ -2615,17 +3615,19 @@ export class DungeonGenerator {
       this.wallCurrentOpacities[index] = next;
       this.wallOpacityAttribute.setX(index, next);
 
-      const firstEdgeVertex = index * this.wallEdgeVerticesPerCell;
-      const finalEdgeVertex = firstEdgeVertex + this.wallEdgeVerticesPerCell;
-      for (let vertex = firstEdgeVertex; vertex < finalEdgeVertex; vertex += 1) {
-        this.wallEdgeOpacityAttribute.setX(vertex, next);
+      if (this.wallEdgeOpacityAttribute) {
+        const firstEdgeVertex = index * this.wallEdgeVerticesPerCell;
+        const finalEdgeVertex = firstEdgeVertex + this.wallEdgeVerticesPerCell;
+        for (let vertex = firstEdgeVertex; vertex < finalEdgeVertex; vertex += 1) {
+          this.wallEdgeOpacityAttribute.setX(vertex, next);
+        }
       }
       attributesChanged = true;
     }
 
     if (attributesChanged) {
       this.wallOpacityAttribute.needsUpdate = true;
-      this.wallEdgeOpacityAttribute.needsUpdate = true;
+      if (this.wallEdgeOpacityAttribute) this.wallEdgeOpacityAttribute.needsUpdate = true;
     }
 
     return this.occludedWallCount;
@@ -2707,7 +3709,8 @@ export class DungeonGenerator {
       this.#circleTouchesClosedDoor(x, z, radius) ||
       this.#circleTouchesBossGate(x, z, radius) ||
       this.#circleTouchesChest(x, z, radius) ||
-      this.#circleTouchesPillar(x, z, radius)
+      this.#circleTouchesPillar(x, z, radius) ||
+      this.#circleTouchesBreakable(x, z, radius)
     );
   }
 
@@ -2845,6 +3848,19 @@ export class DungeonGenerator {
     return false;
   }
 
+  #circleTouchesBreakable(x, z, radius) {
+    for (const breakable of this.breakables) {
+      if (!breakable.intact) continue;
+      const minimumDistance = radius + breakable.radius;
+      const deltaX = x - breakable.position.x;
+      const deltaZ = z - breakable.position.z;
+      if (deltaX * deltaX + deltaZ * deltaZ <= minimumDistance * minimumDistance) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   get stats() {
     return Object.freeze({
       seed: this.seed,
@@ -2852,10 +3868,21 @@ export class DungeonGenerator {
       enemyHpMultiplier: this.enemyHpMultiplier,
       biomeId: this.biome.id,
       biomeName: this.biome.displayName,
+      outdoors: this.biome.outdoors === true,
+      hasCeiling: this.biome.hasCeiling !== false,
+      forestTreeWalls: this.isForestBiome ? this.wallCells.length : 0,
       rooms: this.rooms.length,
       floors: this.floorCells.length,
       walls: this.wallCells.length,
       roomTorches: this.roomTorches.length,
+      wallTorches: this.wallTorches.length,
+      activePointLights: this.roomTorches.length + this.wallTorches.length,
+      wallDecals: this.wallDetails.length,
+      wallDecalDrawCalls: this.wallDetailMeshes.length,
+      spikeTraps: this.spikeTraps.length,
+      breakables: this.breakables.length,
+      brokenBreakables: this.brokenBreakableCount,
+      activeHealthOrbs: this.healthOrbs.filter((orb) => orb.active).length,
       pillars: this.pillars.length,
       rubblePieces: this.rubbleDecor.length,
       bonePieces: this.boneDecor.length,
@@ -2868,6 +3895,10 @@ export class DungeonGenerator {
       eliteEnemies: this.dummySpawns.filter((enemy) => enemy.elite).length,
       skeletons: this.dummySpawns.filter((enemy) => enemy.type === 'skeleton').length,
       crawlers: this.dummySpawns.filter((enemy) => enemy.type === 'crawler').length,
+      shadowWolves: this.dummySpawns.filter((enemy) => enemy.type === 'shadow_wolf').length,
+      corruptedTreants: this.dummySpawns.filter(
+        (enemy) => enemy.type === 'corrupted_treant'
+      ).length,
       doorPortals: this.doorPortalCount,
       doorLeaves: this.doors.length,
       openedDoors: this.openedDoorCount,

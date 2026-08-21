@@ -115,9 +115,9 @@ export class Pawn {
     this.weaponRestPosition = Object.freeze({ x: 0.50, y: 0.88, z: -0.07 });
     this.weaponSwingYaw = 0;
     this.weaponRestRotation = Object.freeze({
-      x: 0.16,
-      y: -0.12,
-      z: -0.82
+      x: -0.55,
+      y: 0.40,
+      z: -0.31
     });
     this.daggerBeltPosition = Object.freeze({ x: 0.42, y: 0.69, z: 0.11 });
     this.daggerBeltRotation = Object.freeze({

@@ -12,6 +12,19 @@ export const EQUIPMENT_SLOT_NAMES = Object.freeze([
 
 export const ASH_HEART_ITEM_ID = 'ash_heart';
 export const RELIC_DUPLICATE_ASH_REWARD = 75;
+export const STARTING_WEAPON_IDS = Object.freeze([
+  'pitchfork',
+  'dagger',
+  'oak_stick',
+  'broken_sword',
+  'whip',
+  'ritual_dagger'
+]);
+export const WEAPON_FORGE_TIERS = Object.freeze([
+  Object.freeze({ level: 1, cost: 500, bonusDamage: 2 }),
+  Object.freeze({ level: 2, cost: 1500, bonusDamage: 5 }),
+  Object.freeze({ level: 3, cost: 3000, bonusDamage: 10 })
+]);
 
 export const ITEM_DATABASE = Object.freeze({
   pitchfork: Object.freeze({
@@ -143,6 +156,22 @@ export const CHEST_LOOT_ITEM_IDS = Object.freeze(
 export function getItemDefinition(itemId) {
   if (typeof itemId !== 'string') return null;
   return ITEM_DATABASE[itemId] ?? null;
+}
+
+export function isStartingWeapon(itemId) {
+  return STARTING_WEAPON_IDS.includes(itemId);
+}
+
+export function getWeaponForgeTier(level) {
+  const normalizedLevel = Math.max(0, Math.min(
+    WEAPON_FORGE_TIERS.length,
+    Math.floor(Number(level) || 0)
+  ));
+  return normalizedLevel > 0 ? WEAPON_FORGE_TIERS[normalizedLevel - 1] : null;
+}
+
+export function getWeaponForgeBonusDamage(level) {
+  return getWeaponForgeTier(level)?.bonusDamage ?? 0;
 }
 
 export function isKnownItem(itemId) {

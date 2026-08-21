@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#171820">
-  <title>Grimdark Roguelite — Faz 11</title>
+  <title>Grimdark Roguelite — Faz 13A</title>
   <style>
     :root {
       color-scheme: dark;
@@ -584,6 +584,35 @@
       outline-offset: 3px;
     }
 
+    #blacksmith-button {
+      position: absolute;
+      z-index: 7;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 342px);
+      min-width: 172px;
+      min-height: 54px;
+      padding: 11px 15px;
+      border: 3px solid #100b08;
+      border-radius: 3px;
+      color: #f0c38e;
+      background: #5b3421;
+      box-shadow: inset 0 0 0 2px #9b6035, 4px 5px 0 rgba(0, 0, 0, 0.86);
+      font: 900 clamp(10px, 2.8vw, 14px)/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #blacksmith-button:active:not(:disabled) {
+      transform: translate(2px, 2px);
+    }
+
+    #blacksmith-button:focus-visible {
+      outline: 2px solid #f0b36c;
+      outline-offset: 3px;
+    }
+
     #extract-button {
       position: absolute;
       z-index: 7;
@@ -805,6 +834,97 @@
       padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
       background: rgba(6, 6, 10, 0.95);
       backdrop-filter: blur(2px);
+    }
+
+    #blacksmith-overlay {
+      position: absolute;
+      z-index: 29;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      background: rgba(10, 7, 5, 0.94);
+      backdrop-filter: blur(2px);
+    }
+
+    #blacksmith-panel {
+      width: min(500px, 93vw);
+      padding: 21px;
+      border: 3px solid #160c08;
+      background: #2d2521;
+      box-shadow: inset 0 0 0 2px #6d4933, 7px 9px 0 rgba(0, 0, 0, 0.90);
+      text-align: center;
+    }
+
+    #blacksmith-title {
+      margin: 0;
+      color: #efc28d;
+      font-size: clamp(22px, 7vw, 35px);
+      letter-spacing: 0.11em;
+      text-shadow: 3px 3px 0 #080402;
+    }
+
+    #blacksmith-message,
+    #blacksmith-weapon,
+    #blacksmith-level,
+    #blacksmith-current-bonus,
+    #blacksmith-next-bonus,
+    #blacksmith-cost {
+      margin: 9px 0 0;
+      color: #aa8d73;
+      font-size: clamp(9px, 2.5vw, 12px);
+      line-height: 1.42;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    #blacksmith-weapon {
+      margin-top: 17px;
+      color: #ead5bc;
+      font-size: clamp(14px, 4vw, 20px);
+      font-weight: 900;
+    }
+
+    #blacksmith-level,
+    #blacksmith-current-bonus {
+      color: #bf9f78;
+    }
+
+    #blacksmith-next-bonus,
+    #blacksmith-cost {
+      color: #dc9c59;
+      font-weight: 900;
+    }
+
+    #blacksmith-forge-button,
+    #blacksmith-close-button {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 15px;
+      padding: 11px 14px;
+      border: 2px solid #120a06;
+      color: #f4d0a6;
+      background: #6a3d24;
+      box-shadow: inset 0 0 0 2px #a66539, 3px 4px 0 #090503;
+      font: 900 clamp(10px, 2.8vw, 14px)/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #blacksmith-forge-button:disabled {
+      color: #75685c;
+      background: #322b27;
+      box-shadow: inset 0 0 0 2px #4f453f, 2px 3px 0 #090706;
+      cursor: default;
+    }
+
+    #blacksmith-close-button {
+      color: #c7aaa1;
+      background: #472628;
+      box-shadow: inset 0 0 0 2px #704044, 3px 4px 0 #090607;
     }
 
     #skill-tree-panel {
@@ -2464,7 +2584,7 @@
   </aside>
 
   <section id="hud" aria-live="polite">
-    <p id="hud-title">Faz 10C // Cilalama & Dinamik Mekanikler</p>
+    <p id="hud-title">Faz 12 // Görsel Cila, Tuzaklar & Demirci</p>
     <p id="status">Motor hazırlanıyor…</p>
     <div id="health-panel" hidden>
       <div id="health-label"><span>HP</span><span id="health-value">100 / 100</span></div>
@@ -2497,6 +2617,7 @@
   <button id="inventory-button" type="button" aria-controls="inventory-overlay" aria-expanded="false" hidden>ENVANTER</button>
   <button id="origin-button" type="button" aria-controls="origin-overlay" aria-expanded="false" hidden>SINIF SEÇ</button>
   <button id="skill-tree-button" type="button" aria-controls="skill-tree-overlay" aria-expanded="false" hidden>YETENEK AĞACI</button>
+  <button id="blacksmith-button" type="button" aria-controls="blacksmith-overlay" aria-expanded="false" hidden>DEMİRCİ ÖRSÜ</button>
   <button id="extract-button" type="button" hidden>PORTALI KULLAN</button>
   <button id="chest-open-button" type="button" hidden>AÇ</button>
   <button id="mode-toggle" type="button" data-mode="DEBUG" aria-pressed="false" hidden>MOD: DEBUG</button>
@@ -2619,6 +2740,19 @@
       <button id="skill-tree-close-button" type="button">KAPAT</button>
     </div>
   </section>
+  <section id="blacksmith-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="blacksmith-title">
+    <div id="blacksmith-panel">
+      <h2 id="blacksmith-title">DEMİRCİ ÖRSÜ</h2>
+      <p id="blacksmith-message" role="status" aria-live="polite">KÜL, ÇELİĞİN HAFIZASINA İŞLENİR.</p>
+      <p id="blacksmith-weapon">PASLI DİRGEN</p>
+      <p id="blacksmith-level">SEVİYE 0/3</p>
+      <p id="blacksmith-current-bonus">MEVCUT DÖVME BONUSU // +0 HASAR</p>
+      <p id="blacksmith-next-bonus">SONRAKİ SEVİYE // +2 HASAR</p>
+      <p id="blacksmith-cost">MALİYET // 500 KÜL</p>
+      <button id="blacksmith-forge-button" type="button">SİLAHI DÖV // 500 KÜL</button>
+      <button id="blacksmith-close-button" type="button">KAPAT</button>
+    </div>
+  </section>
   <section id="overworld-map-screen" hidden aria-labelledby="map-title">
     <header id="map-header">
       <div>
@@ -2737,6 +2871,7 @@
     import { Pawn } from './pawn.js';
     import { Controls, HapticFeedback } from './controls.js';
     import {
+      BREAKABLE_REWARDS,
       DUNGEON_ENCOUNTER_TYPES,
       DungeonGenerator
     } from './dungeonGen.js';
@@ -2761,6 +2896,7 @@
     } from './gameState.js';
     import { ASH_FLASK_PRESET, SaveManager } from './saveManager.js';
     import { UpgradeUI } from './upgradeUI.js';
+    import { BlacksmithUI } from './blacksmithUI.js';
     import { InventoryUI } from './inventoryUI.js';
     import {
       ASH_HEART_ITEM_ID,
@@ -2777,7 +2913,7 @@
     import { ASH_KNIGHT_PRESET, AshKnightBoss } from './boss.js';
     import {
       ACT_ONE_PRESET,
-      MAP_NODE_DEFINITIONS,
+      ACT_TWO_PRESET,
       MAP_NODE_TYPES,
       OverworldHudUI,
       OverworldMapUI,
@@ -2785,9 +2921,15 @@
       SHRINE_EVENT_PRESET,
       ShrineEventUI,
       getMapNode,
+      getMapNodeDefinition,
       getNodeEncounterConfig,
-      isActOneBossNode
+      isActOneBossNode,
+      isActTwoFinalNode
     } from './overworldMap.js';
+    import {
+      getActDescriptor,
+      getBiomeIdForMapNode
+    } from './biomeManager.js';
 
     const root = document.querySelector('#game');
     const status = document.querySelector('#status');
@@ -2824,6 +2966,8 @@
     const originOverlay = document.querySelector('#origin-overlay');
     const skillTreeButton = document.querySelector('#skill-tree-button');
     const skillTreeOverlay = document.querySelector('#skill-tree-overlay');
+    const blacksmithButton = document.querySelector('#blacksmith-button');
+    const blacksmithOverlay = document.querySelector('#blacksmith-overlay');
     const extractButton = document.querySelector('#extract-button');
     const chestOpenButton = document.querySelector('#chest-open-button');
     const deathPenalty = document.querySelector('#death-penalty');
@@ -2977,18 +3121,23 @@
 
     const populateVictory = (summary) => {
       const actCleared = summary.actCleared === true;
+      const actPreset = Number(summary.actNumber) === ACT_TWO_PRESET.act
+        ? ACT_TWO_PRESET
+        : ACT_ONE_PRESET;
+      const victoryBonusAsh = Math.max(
+        0,
+        Math.floor(Number(summary.victoryBonusAsh) || 0)
+      );
       victoryOverlay.dataset.actCleared = String(actCleared);
-      victoryKicker.textContent = actCleared ? ACT_ONE_PRESET.kicker : 'DUNGEON CLEARED';
-      victoryTitle.textContent = actCleared ? ACT_ONE_PRESET.title : 'ZAFER';
+      victoryKicker.textContent = actCleared ? actPreset.kicker : 'DUNGEON CLEARED';
+      victoryTitle.textContent = actCleared ? actPreset.title : 'ZAFER';
       victoryEnemies.textContent = String(summary.enemiesKilled ?? 0);
       victoryAshesLabel.textContent = actCleared
         ? 'SEFERDE KAZANILAN KÜL'
         : 'BU KOŞUDA KAZANILAN TOPLAM KÜL';
       victoryAshes.textContent = String(summary.ashesEarned ?? 0);
-      victoryBonusStat.hidden = !actCleared;
-      victoryBonus.textContent = `+${Math.max(0, Math.floor(
-        Number(summary.victoryBonusAsh) || ACT_ONE_PRESET.victoryBonusAsh
-      ))}`;
+      victoryBonusStat.hidden = !actCleared || victoryBonusAsh <= 0;
+      victoryBonus.textContent = `+${victoryBonusAsh}`;
       victoryItems.replaceChildren();
       const entries = Array.isArray(summary.items) ? summary.items : [];
       if (entries.length === 0) {
@@ -3074,6 +3223,15 @@
       skillTreeOverlay.setAttribute('aria-hidden', 'true');
     };
 
+    const resetBlacksmithUi = () => {
+      blacksmithButton.hidden = true;
+      blacksmithButton.disabled = true;
+      blacksmithButton.setAttribute('aria-expanded', 'false');
+      blacksmithOverlay.hidden = true;
+      blacksmithOverlay.classList.remove('is-visible');
+      blacksmithOverlay.setAttribute('aria-hidden', 'true');
+    };
+
     const resetChestUi = () => {
       chestOpenButton.hidden = true;
       chestOpenButton.disabled = true;
@@ -3114,6 +3272,7 @@
       resetInventoryUi();
       resetOriginUi();
       resetSkillTreeUi();
+      resetBlacksmithUi();
       resetExtractionUi();
       resetFlaskUi();
       resetChestUi();
@@ -3135,6 +3294,7 @@
       resetInventoryUi();
       resetOriginUi();
       resetSkillTreeUi();
+      resetBlacksmithUi();
       resetExtractionUi();
       resetFlaskUi();
       resetChestUi();
@@ -3160,6 +3320,7 @@
       resetInventoryUi();
       resetOriginUi();
       resetSkillTreeUi();
+      resetBlacksmithUi();
       resetExtractionUi();
       flaskButton.hidden = false;
       resetChestUi();
@@ -3260,7 +3421,7 @@
         syncModeButton(engine.setAtmosphereMode(ATMOSPHERE_MODES.GRIMDARK));
         showLobbyUi();
         hideSacrificeNotice();
-        hudTitle.textContent = 'FAZ 11 // KÖKEN OCAĞI';
+        hudTitle.textContent = 'FAZ 13A // KÖKEN OCAĞI & DEMİRCİ';
         const surrenderNotice = payload?.reason === GAME_TRANSITION_REASONS.RUN_SURRENDERED
           ? `KARANLIKTAN DÖNDÜN // +${payload.committedRunAshes ?? 0} KÜL KORUNDU // ${payload.sacrificedItemName ? `${String(payload.sacrificedItemName).toLocaleUpperCase('tr-TR')} KURBAN EDİLDİ` : 'KURBAN EDİLECEK BOŞTA EŞYA YOKTU'}`
           : '';
@@ -3292,10 +3453,12 @@
 
         let altarIsNear = lobby.isPawnNearAltar(pawn.object3d.position);
         let originIsNear = lobby.isPawnNearCampfire(pawn.object3d.position);
+        let blacksmithIsNear = lobby.isPawnNearBlacksmith(pawn.object3d.position);
         let upgradeUi;
         let inventoryUi;
         let originUi;
         let skillTreeUi;
+        let blacksmithUi;
         let interactionSyncing = false;
         const syncLobbyInteractions = () => {
           if (
@@ -3303,11 +3466,12 @@
             !upgradeUi ||
             !inventoryUi ||
             !originUi ||
-            !skillTreeUi
+            !skillTreeUi ||
+            !blacksmithUi
           ) return;
           interactionSyncing = true;
           const anyOpen = upgradeUi.isOpen || inventoryUi.isOpen ||
-            originUi.isOpen || skillTreeUi.isOpen;
+            originUi.isOpen || skillTreeUi.isOpen || blacksmithUi.isOpen;
           controls.setEnabled(!anyOpen);
           enterDungeonButton.disabled = anyOpen;
           hint.hidden = anyOpen;
@@ -3315,6 +3479,9 @@
           inventoryUi.setAvailable(inventoryUi.isOpen || !anyOpen);
           originUi.setAvailable(originUi.isOpen || (!anyOpen && originIsNear));
           skillTreeUi.setAvailable(skillTreeUi.isOpen || !anyOpen);
+          blacksmithUi.setAvailable(
+            blacksmithUi.isOpen || (!anyOpen && blacksmithIsNear)
+          );
           interactionSyncing = false;
         };
 
@@ -3405,6 +3572,33 @@
           }
         });
         scope.defer(() => skillTreeUi.dispose());
+
+        blacksmithUi = new BlacksmithUI({
+          saveManager: services.saveManager,
+          triggerButton: blacksmithButton,
+          overlay: blacksmithOverlay,
+          forgeButton: document.querySelector('#blacksmith-forge-button'),
+          closeButton: document.querySelector('#blacksmith-close-button'),
+          weaponName: document.querySelector('#blacksmith-weapon'),
+          level: document.querySelector('#blacksmith-level'),
+          currentBonus: document.querySelector('#blacksmith-current-bonus'),
+          nextBonus: document.querySelector('#blacksmith-next-bonus'),
+          cost: document.querySelector('#blacksmith-cost'),
+          message: document.querySelector('#blacksmith-message'),
+          onOpenChange: syncLobbyInteractions,
+          onWeaponForged: (effectiveStats, result) => {
+            pawn.setPersistentStats(effectiveStats);
+            manager.dispatchSignal(GAME_STATE_SIGNALS.STARTING_WEAPON_FORGED, {
+              classId: result.classId,
+              weaponId: result.weaponId,
+              level: result.level,
+              bonusDamage: result.bonusDamage,
+              cost: result.cost
+            });
+            status.textContent = `DEMİRCİ // ${result.level}. SEVİYE // +${result.bonusDamage} HASAR // -${result.cost} KÜL`;
+          }
+        });
+        scope.defer(() => blacksmithUi.dispose());
         syncLobbyInteractions();
 
         const onEnterDungeon = () => {
@@ -3412,7 +3606,8 @@
             upgradeUi.isOpen ||
             inventoryUi.isOpen ||
             originUi.isOpen ||
-            skillTreeUi.isOpen
+            skillTreeUi.isOpen ||
+            blacksmithUi.isOpen
           ) return;
           enterDungeonButton.disabled = true;
           const expeditionResult = services.saveManager.startExpedition({
@@ -3446,6 +3641,7 @@
             lobby.update(delta, elapsed);
             altarIsNear = lobby.isPawnNearAltar(pawn.object3d.position);
             originIsNear = lobby.isPawnNearCampfire(pawn.object3d.position);
+            blacksmithIsNear = lobby.isPawnNearBlacksmith(pawn.object3d.position);
             syncLobbyInteractions();
             statusTimer += delta;
             if (statusTimer >= 0.20) {
@@ -3457,12 +3653,15 @@
               const position = pawn.object3d.position;
               const altarState = altarIsNear ? ' // ANIT HAZIR' : '';
               const originState = originIsNear ? ' // KÖKEN ATEŞİ' : '';
+              const blacksmithState = blacksmithIsNear ? ' // DEMİRCİ HAZIR' : '';
               const className = services.saveManager.classDefinition.name.toLocaleUpperCase('tr-TR');
               const skillCount = services.saveManager.effectiveStats.activeClassSkills.unlockedTierCount;
-              status.textContent = `GÜVENLİ BÖLGE // ${className} // HP ${pawn.stats.maxHp} // BECERİ ${skillCount}/3 // KÜL ${services.saveManager.ashes} // ZAFER ${services.saveManager.totalWins}${altarState}${originState} // X ${position.x.toFixed(1)} Z ${position.z.toFixed(1)}`;
+              const forgeBonus = services.saveManager.effectiveStats.weaponUpgradeBonusDamage;
+              status.textContent = `GÜVENLİ BÖLGE // ${className} // HP ${pawn.stats.maxHp} // DÖVME +${forgeBonus} // BECERİ ${skillCount}/3 // KÜL ${services.saveManager.ashes} // ZAFER ${services.saveManager.totalWins}${altarState}${originState}${blacksmithState} // X ${position.x.toFixed(1)} Z ${position.z.toFixed(1)}`;
             }
           },
           dispose() {
+            blacksmithUi.dispose();
             skillTreeUi.dispose();
             originUi.dispose();
             inventoryUi.dispose();
@@ -3500,8 +3699,8 @@
           );
         }
 
-        hudTitle.textContent = 'FAZ 11 // SEFER HARİTASI';
-        status.textContent = `BAĞLI BİR SONRAKİ DÜĞÜMÜ SEÇ // İKSİR x${services.saveManager.expeditionFlask.charges}`;
+        hudTitle.textContent = 'FAZ 13A // İKİ BÖLÜMLÜ SEFER HARİTASI';
+        status.textContent = `ACT I: KÜL ZİNDANI // ACT II: KARANLIK ORMAN // İKSİR x${services.saveManager.expeditionFlask.charges}`;
         let mapUi;
         let shrineUi;
         const refreshMap = () => {
@@ -3640,20 +3839,24 @@
           throw new Error('Aktif bir sefer düğümü olmadan zindan başlatılamaz.');
         }
         const encounterConfig = getNodeEncounterConfig(mapNode);
-        const nodeDefinition = MAP_NODE_DEFINITIONS[mapNode.type];
+        const nodeDefinition = getMapNodeDefinition(mapNode);
         const isBossNode = mapNode.type === MAP_NODE_TYPES.BOSS;
         const isActBossNode = isActOneBossNode(mapNode);
+        const isActTwoFinale = isActTwoFinalNode(mapNode);
+        const actDescriptor = getActDescriptor(mapNode);
+        const biomeId = getBiomeIdForMapNode(mapNode);
         const dungeonSeed = `${expedition.seed}:${mapNode.id}`;
         const dungeon = new DungeonGenerator({
           width: encounterConfig.width,
           height: encounterConfig.height,
           cellSize: 2,
           seed: dungeonSeed,
+          biomeId,
           encounterType: DUNGEON_ENCOUNTER_TYPES[mapNode.type],
           enemyHpMultiplier: encounterConfig.enemyHpMultiplier
         });
         engine.setDungeonBiome(dungeon.biome.id);
-        syncModeButton(engine.setAtmosphereMode(ATMOSPHERE_MODES.DEBUG));
+        syncModeButton(engine.setAtmosphereMode(ATMOSPHERE_MODES.GRIMDARK));
         const runStats = services.saveManager.effectiveStats;
         engine.setPlayerLightRadiusMultiplier(
           runStats.classMechanics.playerLightRadiusMultiplier ?? 1
@@ -3672,7 +3875,7 @@
           maxHp: expedition.maxHp
         });
         const className = services.saveManager.classDefinition.name.toLocaleUpperCase('tr-TR');
-        hudTitle.textContent = `FAZ 11 // ${nodeDefinition.label} // ${className}`;
+        hudTitle.textContent = `FAZ 13A // ACT ${actDescriptor.act} // ${nodeDefinition.label} // ${className}`;
         dashButton.textContent = usesParry ? 'SİPER' : 'KAÇIN';
         hint.innerHTML = usesParry
           ? 'ÇİFT DOKUN + SÜRÜKLE / KOŞ · Q / İKSİR · SPACE / SALDIR<br>E/F BASILI: NİŞAN · BIRAK: AĞIR · SHIFT: SİPER'
@@ -3784,6 +3987,7 @@
           equipment: runStats.equipment,
           selectedClass: runStats.selectedClass,
           classMechanics: runStats.classMechanics,
+          weaponUpgradeBonusDamage: runStats.weaponUpgradeBonusDamage,
           ashRewardMinimum: Math.round(10 * encounterConfig.ashRewardMultiplier),
           ashRewardMaximum: Math.round(15 * encounterConfig.ashRewardMultiplier),
           staminaFill: document.querySelector('#stamina-fill'),
@@ -3800,6 +4004,21 @@
             services.saveManager.addExpeditionAshes(amount, 'ENEMY_KILL');
             runSummary.recordEnemyKill({ ashEarned: amount, source: 'ENEMY_KILL' });
             ashFeedback.show(amount, position);
+          },
+          onBreakableDestroyed: (event) => {
+            if (event.rewardType === BREAKABLE_REWARDS.ASH) {
+              services.saveManager.addExpeditionAshes(event.rewardAmount, 'BREAKABLE');
+              runSummary.recordAsh(event.rewardAmount, 'BREAKABLE');
+              ashFeedback.show(event.rewardAmount, event.position);
+              status.textContent = `KIRILABİLİR OBJE // +${event.rewardAmount} KÜL`;
+            } else if (event.rewardType === BREAKABLE_REWARDS.HEALTH_ORB) {
+              ashFeedback.showText('CAN KÜRESİ DÜŞTÜ', event.position, {
+                className: 'healing-reward-float'
+              });
+              status.textContent = 'KIRILABİLİR OBJE // +10 HP CAN KÜRESİ DÜŞTÜ';
+            } else {
+              status.textContent = 'KIRILABİLİR OBJE PARÇALANDI // BOŞ';
+            }
           }
         });
         scope.add(combat.object3d);
@@ -4090,7 +4309,9 @@
           tickRate: 10,
           enemyDamage: Math.round(20 * encounterConfig.enemyDamageMultiplier)
         });
+        scope.add(enemyAI.object3d);
         scope.add(enemyAI.debugObject3d);
+        scope.defer(() => enemyAI.dispose());
         enemyAI.setDebugVisible(engine.atmosphereMode === ATMOSPHERE_MODES.DEBUG);
         let lastEscapeThreatCount = -1;
         const syncEscapeAvailability = () => {
@@ -4143,16 +4364,30 @@
           if (!completion.success) {
             throw new Error(`Sefer düğümü tamamlanamadı: ${completion.reason}`);
           }
+          if (isActBossNode) {
+            const actBonus = services.saveManager.addExpeditionAshes(
+              ACT_ONE_PRESET.victoryBonusAsh,
+              'ACT_ONE_CLEARED'
+            );
+            if (!actBonus.success) {
+              throw new Error(`Bölüm 1 zafer primi kaydedilemedi: ${actBonus.reason}`);
+            }
+          }
           const runAshesEarned = services.saveManager.expedition?.runAshesEarned ??
             nodeSummary.ashesEarned;
+          const actCleared = isActBossNode || isActTwoFinale;
+          const actNumber = isActTwoFinale ? ACT_TWO_PRESET.act : ACT_ONE_PRESET.act;
           const summary = Object.freeze({
             ...nodeSummary,
-            ashesEarned: isActBossNode ? runAshesEarned : nodeSummary.ashesEarned,
-            actCleared: isActBossNode,
+            ashesEarned: isActBossNode
+              ? Math.max(0, runAshesEarned - ACT_ONE_PRESET.victoryBonusAsh)
+              : isActTwoFinale
+                ? runAshesEarned
+                : nodeSummary.ashesEarned,
+            actCleared,
+            actNumber,
             victoryBonusAsh: isActBossNode ? ACT_ONE_PRESET.victoryBonusAsh : 0,
-            totalAshesWithBonus: isActBossNode
-              ? runAshesEarned + ACT_ONE_PRESET.victoryBonusAsh
-              : nodeSummary.ashesEarned
+            totalAshesWithBonus: actCleared ? runAshesEarned : nodeSummary.ashesEarned
           });
           manager.dispatchSignal(GAME_STATE_SIGNALS.MAP_NODE_CLEARED, {
             nodeId: mapNode.id,
@@ -4160,12 +4395,18 @@
             depth: mapNode.depth,
             instant: false
           });
-          victoryLobbyButton.textContent = isActBossNode ? 'LOBİYE DÖN' : 'HARİTAYA DÖN';
+          victoryLobbyButton.textContent = isActBossNode
+            ? 'BÖLÜM 2’YE İLERLE'
+            : isActTwoFinale
+              ? 'LOBİYE DÖN'
+              : 'HARİTAYA DÖN';
           status.textContent = isActBossNode
-            ? `${ACT_ONE_PRESET.title} // +${ACT_ONE_PRESET.victoryBonusAsh} KÜL ZAFER PRİMİ`
-            : `${nodeDefinition.label} TAMAMLANDI // DUNGEON CLEARED`;
+            ? `${ACT_ONE_PRESET.title} // +${ACT_ONE_PRESET.victoryBonusAsh} KÜL // ORMAN ROTASI AÇILDI`
+            : isActTwoFinale
+              ? `${ACT_TWO_PRESET.title} // KARANLIK ORMAN TEMİZLENDİ`
+              : `${nodeDefinition.label} TAMAMLANDI // DUNGEON CLEARED`;
           manager.dispatchSignal(GAME_STATE_SIGNALS.DUNGEON_CLEARED, summary);
-          if (isActBossNode) {
+          if (actCleared) {
             manager.dispatchSignal(GAME_STATE_SIGNALS.ACT_CLEARED, summary);
           }
           showVictory(summary);
@@ -4173,17 +4414,17 @@
         const onVictoryLobby = () => {
           if (!victoryOpen) return;
           victoryLobbyButton.disabled = true;
-          if (isActBossNode) {
+          if (isActTwoFinale) {
             const victoryResult = services.saveManager.completeExpeditionVictory({
-              victoryBonusAsh: ACT_ONE_PRESET.victoryBonusAsh
+              victoryBonusAsh: ACT_TWO_PRESET.victoryBonusAsh
             });
             if (!victoryResult.success) {
               victoryLobbyButton.disabled = false;
-              status.textContent = `BÖLÜM ZAFERİ KAYDEDİLEMEDİ // ${victoryResult.reason}`;
+              status.textContent = `BÖLÜM 2 ZAFERİ KAYDEDİLEMEDİ // ${victoryResult.reason}`;
               return;
             }
             manager.dispatchSignal(GAME_STATE_SIGNALS.EXPEDITION_RESET, {
-              reason: 'ACT_ONE_CLEARED',
+              reason: 'ACT_TWO_CLEARED',
               nodeId: mapNode.id,
               nodeType: mapNode.type,
               victoryBonusAsh: victoryResult.victoryBonusAsh,
@@ -4197,7 +4438,9 @@
             });
           } else {
             manager.transitionTo(STATE_MAP, {
-              reason: GAME_TRANSITION_REASONS.NODE_CLEARED,
+              reason: isActBossNode
+                ? GAME_TRANSITION_REASONS.ACT_TWO_CONTINUE
+                : GAME_TRANSITION_REASONS.NODE_CLEARED,
               completedNodeId: mapNode.id
             });
           }
@@ -4329,12 +4572,33 @@
             dungeon.updateDoors(pawn.object3d.position, delta);
             dungeon.updateChests(delta);
             dungeon.updateExitPortal(delta, elapsed);
+            dungeon.updateBreakables(delta, elapsed);
             dungeon.resolvePawnMovement(
               previousPosition,
               pawn.object3d.position,
               0.28,
               controls.velocity
             );
+            const spikeEvents = dungeon.updateSpikeTraps(delta);
+            for (const spikeEvent of spikeEvents) {
+              const spikeResult = combat.resolveSpikeTrapPulse(spikeEvent, playerHealth);
+              if (spikeResult.playerHit || spikeResult.enemyHits > 0 || spikeResult.bossHit) {
+                engine.triggerTactileCameraFeedback(
+                  spikeResult.playerHit ? 'playerDamage' : 'normalHit'
+                );
+                status.textContent = `ZEMİN DİKENLERİ // ${spikeResult.damage} HASAR // HEDEF ${Number(spikeResult.playerHit) + spikeResult.enemyHits + Number(spikeResult.bossHit)}`;
+              }
+            }
+            const healthOrbEvents = dungeon.collectHealthOrbs(pawn.object3d.position);
+            for (const orbEvent of healthOrbEvents) {
+              const healing = playerHealth.heal(orbEvent.amount);
+              if (healing.applied) {
+                ashFeedback.showText(`+${Math.ceil(healing.healed)} HP`, orbEvent.position, {
+                  className: 'healing-reward-float'
+                });
+                status.textContent = `CAN KÜRESİ // +${Math.ceil(healing.healed)} HP`;
+              }
+            }
             if (
               isBossNode &&
               !bossEncounterStarted &&
