@@ -29,6 +29,7 @@ export const CLASS_DEFINITIONS = Object.freeze({
     summary: 'Toprağın sabrı; yüksek can ve uzun menzilli dirgen.',
     stats: Object.freeze({ maxHp: 120, maxStamina: 100, moveSpeed: 2.10 }),
     startingWeapon: 'pitchfork',
+    compatibleWeapons: Object.freeze(['pitchfork', 'spear', 'war_mace']),
     skillTreeKey: 'farmer',
     mechanics: Object.freeze({
       mobilityAction: MOBILITY_ACTION_TYPES.DASH,
@@ -57,6 +58,7 @@ export const CLASS_DEFINITIONS = Object.freeze({
     summary: 'Çevik ve kırılgan; hançer darbeleri zehir taşır.',
     stats: Object.freeze({ maxHp: 85, maxStamina: 120, moveSpeed: 2.40 }),
     startingWeapon: 'dagger',
+    compatibleWeapons: Object.freeze(['dagger', 'dual_daggers']),
     skillTreeKey: 'vagrant',
     mechanics: Object.freeze({
       mobilityAction: MOBILITY_ACTION_TYPES.DASH,
@@ -85,6 +87,7 @@ export const CLASS_DEFINITIONS = Object.freeze({
     summary: 'Kırılgan bir talebe; ağır saldırısı soluk bir kıvılcımdır.',
     stats: Object.freeze({ maxHp: 90, maxStamina: 90, moveSpeed: 2.15 }),
     startingWeapon: 'oak_stick',
+    compatibleWeapons: Object.freeze(['oak_stick', 'spear']),
     skillTreeKey: 'student',
     mechanics: Object.freeze({
       mobilityAction: MOBILITY_ACTION_TYPES.DASH,
@@ -119,6 +122,7 @@ export const CLASS_DEFINITIONS = Object.freeze({
     unlockWins: 1,
     stats: Object.freeze({ maxHp: 140, maxStamina: 80, moveSpeed: 1.90 }),
     startingWeapon: 'broken_sword',
+    compatibleWeapons: Object.freeze(['broken_sword', 'spear', 'war_mace']),
     skillTreeKey: null,
     mechanics: Object.freeze({
       mobilityAction: MOBILITY_ACTION_TYPES.PARRY,
@@ -152,6 +156,7 @@ export const CLASS_DEFINITIONS = Object.freeze({
     unlockWins: 1,
     stats: Object.freeze({ maxHp: 100, maxStamina: 110, moveSpeed: 2.20 }),
     startingWeapon: 'whip',
+    compatibleWeapons: Object.freeze(['whip', 'dual_daggers']),
     skillTreeKey: null,
     mechanics: Object.freeze({
       mobilityAction: MOBILITY_ACTION_TYPES.DASH,
@@ -185,6 +190,7 @@ export const CLASS_DEFINITIONS = Object.freeze({
     unlockWins: 1,
     stats: Object.freeze({ maxHp: 110, maxStamina: 100, moveSpeed: 2.10 }),
     startingWeapon: 'ritual_dagger',
+    compatibleWeapons: Object.freeze(['ritual_dagger', 'dual_daggers']),
     skillTreeKey: null,
     mechanics: Object.freeze({
       mobilityAction: MOBILITY_ACTION_TYPES.DASH,

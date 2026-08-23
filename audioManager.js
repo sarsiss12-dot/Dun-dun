@@ -1,5 +1,6 @@
 export const AUDIO_EFFECTS = Object.freeze({
   SWORD_SWING: 'SWORD_SWING',
+  COMBO_FINISHER: 'COMBO_FINISHER',
   IMPACT: 'IMPACT',
   DASH: 'DASH',
   PARRY_CLANG: 'PARRY_CLANG',
@@ -17,6 +18,22 @@ export const AUDIO_PRESET = Object.freeze({
   menuClickDuration: 0.055,
   footstepDuration: 0.075,
   footstepInterval: 0.38
+});
+
+export const BGM_MODES = Object.freeze({
+  SILENT: 'SILENT',
+  CHILL: 'CHILL',
+  COMBAT: 'COMBAT'
+});
+
+export const BGM_PRESET = Object.freeze({
+  crossfadeDuration: 1.35,
+  schedulerIntervalMs: 90,
+  scheduleAhead: 0.72,
+  chillTempo: 66,
+  combatTempo: 116,
+  chillLevel: 0.20,
+  combatLevel: 0.17
 });
 
 function clamp(value, minimum, maximum) {
@@ -64,6 +81,17 @@ export class AudioManager {
     this.footstepTimer = 0;
     this.footstepSide = 0;
     this.footstepsPlayed = 0;
+    this.desiredBgmMode = BGM_MODES.SILENT;
+    this.bgmMode = BGM_MODES.SILENT;
+    this.bgmTracks = null;
+    this.bgmSources = new Set();
+    this.bgmScheduler = null;
+    this.bgmNextTime = 0;
+    this.bgmSteps = {
+      [BGM_MODES.CHILL]: 0,
+      [BGM_MODES.COMBAT]: 0
+    };
+    this.bgmNotesScheduled = 0;
   }
 
   #ensureContext() {
@@ -87,14 +115,63 @@ export class AudioManager {
       this.masterGain.gain.value = this.masterVolume;
       this.masterGain.connect(this.context.destination);
       this.noiseBuffer = this.#createNoiseBuffer();
+      this.#createBgmGraph();
       return this.context;
     } catch (error) {
       console.warn('Web Audio başlatılamadı.', error);
       this.context = null;
       this.masterGain = null;
       this.noiseBuffer = null;
+      this.bgmTracks = null;
       return null;
     }
+  }
+
+  #createBgmGraph() {
+    if (!this.context || !this.masterGain || this.bgmTracks) return;
+    const context = this.context;
+
+    const chillInput = context.createGain();
+    const chillOutput = context.createGain();
+    const chillDelay = context.createDelay(1.5);
+    const chillFeedback = context.createGain();
+    const chillDamping = context.createBiquadFilter();
+    chillOutput.gain.value = 0.0001;
+    chillDelay.delayTime.value = 0.36;
+    chillFeedback.gain.value = 0.27;
+    chillDamping.type = 'lowpass';
+    chillDamping.frequency.value = 1850;
+    chillInput.connect(chillOutput);
+    chillInput.connect(chillDelay);
+    chillDelay.connect(chillDamping);
+    chillDamping.connect(chillOutput);
+    chillDamping.connect(chillFeedback);
+    chillFeedback.connect(chillDelay);
+    chillOutput.connect(this.masterGain);
+
+    const combatInput = context.createGain();
+    const combatFilter = context.createBiquadFilter();
+    const combatOutput = context.createGain();
+    combatFilter.type = 'lowpass';
+    combatFilter.frequency.value = 980;
+    combatFilter.Q.value = 0.72;
+    combatOutput.gain.value = 0.0001;
+    combatInput.connect(combatFilter);
+    combatFilter.connect(combatOutput);
+    combatOutput.connect(this.masterGain);
+
+    this.bgmTracks = {
+      [BGM_MODES.CHILL]: {
+        input: chillInput,
+        output: chillOutput,
+        nodes: [chillInput, chillDelay, chillFeedback, chillDamping, chillOutput]
+      },
+      [BGM_MODES.COMBAT]: {
+        input: combatInput,
+        output: combatOutput,
+        nodes: [combatInput, combatFilter, combatOutput]
+      }
+    };
   }
 
   #createNoiseBuffer() {
@@ -123,7 +200,10 @@ export class AudioManager {
       return false;
     }
     const running = context.state === 'running';
-    if (running) this.#removeUnlockBindings();
+    if (running) {
+      this.#removeUnlockBindings();
+      this.#applyBgmMode(this.desiredBgmMode, { immediate: true });
+    }
     return running;
   }
 
@@ -232,6 +312,194 @@ export class AudioManager {
     return source;
   }
 
+  #trackBgmSource(source, nodes = []) {
+    let cleaned = false;
+    const record = {
+      source,
+      cleanup: () => {
+        if (cleaned) return;
+        cleaned = true;
+        this.bgmSources.delete(record);
+        for (const node of [source, ...nodes]) {
+          try {
+            node.disconnect?.();
+          } catch {}
+        }
+      }
+    };
+    this.bgmSources.add(record);
+    source.addEventListener?.('ended', record.cleanup, { once: true });
+    source.onended = record.cleanup;
+    return record;
+  }
+
+  #startBgmSource(source, startTime, stopTime, nodes = []) {
+    const record = this.#trackBgmSource(source, nodes);
+    try {
+      source.start(startTime);
+      source.stop(stopTime);
+      return true;
+    } catch {
+      record.cleanup();
+      return false;
+    }
+  }
+
+  #scheduleChillNote(time, step) {
+    const context = this.context;
+    const track = this.bgmTracks?.[BGM_MODES.CHILL];
+    if (!context || !track) return;
+    const notes = [220.00, 261.63, 329.63, 392.00, 329.63, 261.63, 196.00, 261.63];
+    const frequency = notes[step % notes.length];
+    const beat = 60 / BGM_PRESET.chillTempo;
+    const duration = beat * 1.72;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(frequency, time);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(0.105, time + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    oscillator.connect(gain);
+    gain.connect(track.input);
+    this.#startBgmSource(oscillator, time, time + duration + 0.04, [gain]);
+
+    if (step % 4 === 0) {
+      const drone = context.createOscillator();
+      const droneGain = context.createGain();
+      const droneFilter = context.createBiquadFilter();
+      drone.type = 'triangle';
+      drone.frequency.setValueAtTime(step % 8 === 0 ? 55.00 : 65.41, time);
+      droneFilter.type = 'lowpass';
+      droneFilter.frequency.value = 330;
+      droneGain.gain.setValueAtTime(0.0001, time);
+      droneGain.gain.linearRampToValueAtTime(0.035, time + 0.48);
+      droneGain.gain.exponentialRampToValueAtTime(0.0001, time + beat * 4.2);
+      drone.connect(droneFilter);
+      droneFilter.connect(droneGain);
+      droneGain.connect(track.input);
+      this.#startBgmSource(drone, time, time + beat * 4.3, [droneFilter, droneGain]);
+    }
+    this.bgmNotesScheduled += 1;
+  }
+
+  #scheduleCombatNote(time, step) {
+    const context = this.context;
+    const track = this.bgmTracks?.[BGM_MODES.COMBAT];
+    if (!context || !track) return;
+    const notes = [110.00, 110.00, 123.47, 98.00, 110.00, 130.81, 98.00, 92.50];
+    const beat = 60 / BGM_PRESET.combatTempo / 2;
+    const frequency = notes[step % notes.length];
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'sawtooth';
+    oscillator.frequency.setValueAtTime(frequency, time);
+    oscillator.detune.setValueAtTime(step % 2 === 0 ? -7 : 6, time);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(step % 4 === 0 ? 0.135 : 0.09, time + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + beat * 0.88);
+    oscillator.connect(gain);
+    gain.connect(track.input);
+    this.#startBgmSource(oscillator, time, time + beat, [gain]);
+
+    if (step % 2 === 0) {
+      const noise = this.#makeNoiseSource();
+      const filter = context.createBiquadFilter();
+      const noiseGain = context.createGain();
+      filter.type = 'bandpass';
+      filter.frequency.value = step % 4 === 0 ? 92 : 180;
+      filter.Q.value = 0.72;
+      noiseGain.gain.setValueAtTime(step % 4 === 0 ? 0.13 : 0.072, time);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(track.input);
+      this.#startBgmSource(noise, time, time + 0.13, [filter, noiseGain]);
+    }
+    this.bgmNotesScheduled += 1;
+  }
+
+  #scheduleBgm() {
+    if (
+      this.disposed ||
+      !this.context ||
+      this.context.state !== 'running' ||
+      this.bgmMode === BGM_MODES.SILENT
+    ) return;
+    const horizon = this.context.currentTime + BGM_PRESET.scheduleAhead;
+    if (this.bgmNextTime < this.context.currentTime) {
+      this.bgmNextTime = this.context.currentTime + 0.035;
+    }
+    const interval = this.bgmMode === BGM_MODES.CHILL
+      ? 60 / BGM_PRESET.chillTempo
+      : 60 / BGM_PRESET.combatTempo / 2;
+    while (this.bgmNextTime < horizon) {
+      const step = this.bgmSteps[this.bgmMode] ?? 0;
+      if (this.bgmMode === BGM_MODES.CHILL) {
+        this.#scheduleChillNote(this.bgmNextTime, step);
+      } else {
+        this.#scheduleCombatNote(this.bgmNextTime, step);
+      }
+      this.bgmSteps[this.bgmMode] = step + 1;
+      this.bgmNextTime += interval;
+    }
+  }
+
+  #startBgmScheduler() {
+    if (this.bgmScheduler || this.disposed) return;
+    const setIntervalFunction = this.scope?.setInterval?.bind(this.scope) ?? globalThis.setInterval;
+    this.bgmScheduler = setIntervalFunction(
+      () => this.#scheduleBgm(),
+      BGM_PRESET.schedulerIntervalMs
+    );
+    this.#scheduleBgm();
+  }
+
+  #stopBgmScheduler() {
+    if (!this.bgmScheduler) return;
+    const clearIntervalFunction = this.scope?.clearInterval?.bind(this.scope) ?? globalThis.clearInterval;
+    clearIntervalFunction(this.bgmScheduler);
+    this.bgmScheduler = null;
+  }
+
+  #applyBgmMode(mode, options = {}) {
+    const resolved = Object.values(BGM_MODES).includes(mode) ? mode : BGM_MODES.SILENT;
+    if (!this.context || !this.bgmTracks) return false;
+    const now = this.context.currentTime;
+    const duration = options.immediate === true ? 0.08 : BGM_PRESET.crossfadeDuration;
+
+    for (const [trackMode, track] of Object.entries(this.bgmTracks)) {
+      const target = trackMode === resolved
+        ? (trackMode === BGM_MODES.CHILL ? BGM_PRESET.chillLevel : BGM_PRESET.combatLevel)
+        : 0.0001;
+      const parameter = track.output.gain;
+      parameter.cancelScheduledValues(now);
+      parameter.setValueAtTime(Math.max(0.0001, parameter.value), now);
+      parameter.linearRampToValueAtTime(target, now + duration);
+    }
+
+    if (this.bgmMode !== resolved) this.bgmNextTime = now + 0.035;
+    this.bgmMode = resolved;
+    if (resolved === BGM_MODES.SILENT) this.#stopBgmScheduler();
+    else this.#startBgmScheduler();
+    return true;
+  }
+
+  setBgmMode(mode, options = {}) {
+    const resolved = Object.values(BGM_MODES).includes(mode) ? mode : BGM_MODES.SILENT;
+    this.desiredBgmMode = resolved;
+    // iOS/Android autoplay politikaları için AudioContext yalnızca unlock()
+    // içindeki gerçek kullanıcı jestinde yaratılır.
+    if (!this.context) return false;
+    const context = this.#ensureContext();
+    if (!context || context.state !== 'running') return false;
+    return this.#applyBgmMode(resolved, options);
+  }
+
+  stopBgm(options = {}) {
+    return this.setBgmMode(BGM_MODES.SILENT, options);
+  }
+
   playSwordSwing(options = {}) {
     const context = this.#getPlayableContext();
     if (!context) return false;
@@ -270,6 +538,49 @@ export class AudioManager {
 
     if (noiseStarted || toneStarted) this.effectsPlayed += 1;
     return noiseStarted || toneStarted;
+  }
+
+  playComboFinisher(options = {}) {
+    const intensity = clamp(options.intensity ?? 1, 0.20, 1.5);
+    const pitch = clamp(options.pitch ?? 0.72, 0.55, 1.15);
+    const swingStarted = this.playSwordSwing({
+      heavy: true,
+      intensity,
+      pitch
+    });
+    const context = this.#getPlayableContext();
+    if (!context) return swingStarted;
+    const now = context.currentTime + 0.004;
+    const duration = 0.31 / pitch;
+    const body = context.createOscillator();
+    const bodyGain = context.createGain();
+    body.type = 'square';
+    setParam(body.frequency, 78 * pitch, now);
+    exponentialRamp(body.frequency, 29 * pitch, now + duration);
+    setParam(bodyGain.gain, 0.0001, now);
+    bodyGain.gain.linearRampToValueAtTime(0.19 * intensity, now + 0.009);
+    exponentialRamp(bodyGain.gain, 0.0001, now + duration);
+    body.connect(bodyGain);
+    bodyGain.connect(this.masterGain);
+    const bodyStarted = this.#startSource(body, now, now + duration, [bodyGain]);
+
+    const metal = context.createOscillator();
+    const metalGain = context.createGain();
+    metal.type = 'triangle';
+    setParam(metal.frequency, 360 * pitch, now);
+    exponentialRamp(metal.frequency, 96 * pitch, now + duration * 0.72);
+    setParam(metalGain.gain, 0.065 * intensity, now);
+    exponentialRamp(metalGain.gain, 0.0001, now + duration * 0.78);
+    metal.connect(metalGain);
+    metalGain.connect(this.masterGain);
+    const metalStarted = this.#startSource(
+      metal,
+      now,
+      now + duration * 0.82,
+      [metalGain]
+    );
+    if (bodyStarted || metalStarted) this.effectsPlayed += 1;
+    return swingStarted || bodyStarted || metalStarted;
   }
 
   playImpact(options = {}) {
@@ -469,6 +780,8 @@ export class AudioManager {
     switch (effect) {
       case AUDIO_EFFECTS.SWORD_SWING:
         return this.playSwordSwing(options);
+      case AUDIO_EFFECTS.COMBO_FINISHER:
+        return this.playComboFinisher(options);
       case AUDIO_EFFECTS.IMPACT:
         return this.playImpact(options);
       case AUDIO_EFFECTS.DASH:
@@ -507,6 +820,10 @@ export class AudioManager {
       effectsPlayed: this.effectsPlayed,
       footstepsPlayed: this.footstepsPlayed,
       footstepTimer: this.footstepTimer,
+      bgmMode: this.bgmMode,
+      desiredBgmMode: this.desiredBgmMode,
+      bgmVoices: this.bgmSources.size,
+      bgmNotesScheduled: this.bgmNotesScheduled,
       disposed: this.disposed
     });
   }
@@ -514,6 +831,7 @@ export class AudioManager {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.#stopBgmScheduler();
     this.#removeUnlockBindings();
     for (const binding of [...this.uiBindings]) {
       binding.root.removeEventListener('click', binding.handler);
@@ -525,6 +843,19 @@ export class AudioManager {
       } catch {}
       record.cleanup();
     }
+    for (const record of [...this.bgmSources]) {
+      try {
+        record.source.stop();
+      } catch {}
+      record.cleanup();
+    }
+    for (const track of Object.values(this.bgmTracks ?? {})) {
+      for (const node of track.nodes ?? []) {
+        try {
+          node.disconnect?.();
+        } catch {}
+      }
+    }
     try {
       this.masterGain?.disconnect();
     } catch {}
@@ -534,6 +865,9 @@ export class AudioManager {
       } catch {}
     }
     this.noiseBuffer = null;
+    this.bgmTracks = null;
+    this.bgmMode = BGM_MODES.SILENT;
+    this.desiredBgmMode = BGM_MODES.SILENT;
     this.footstepTimer = 0;
     this.masterGain = null;
     this.context = null;

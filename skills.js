@@ -278,11 +278,13 @@ export class DashSkill {
         ? 'DASHING'
         : this.stateName === DASH_STATES.RECOVERY
           ? 'RECOVERY'
-          : this.combat.attackActive || this.pawn.isAttacking || this.combat.skillLocked
-            ? 'ATTACKING'
-            : this.combat.stamina < this.staminaCost
-              ? 'EXHAUSTED'
-              : 'READY';
+          : this.combat.recoveryLocked
+            ? 'RECOVERY'
+            : this.combat.attackActive || this.pawn.isAttacking || this.combat.skillLocked
+              ? 'ATTACKING'
+              : this.combat.stamina < this.staminaCost
+                ? 'EXHAUSTED'
+                : 'READY';
     if (!force && buttonState === this.lastButtonState) return;
     if (this.dashButton) {
       this.dashButton.disabled = buttonState !== 'READY';
@@ -298,6 +300,7 @@ export class DashSkill {
       !this.finishPending &&
       !this.playerHealth.isDead &&
       this.combat.enabled &&
+      !this.combat.recoveryLocked &&
       !this.combat.skillLocked &&
       !this.combat.attackActive &&
       !this.pawn.isAttacking &&
@@ -560,11 +563,13 @@ export class ParrySkill {
         ? 'PARRYING'
         : this.stateName === PARRY_STATES.RECOVERY
           ? 'RECOVERY'
-          : this.combat.attackActive || this.combat.skillLocked || this.pawn.isAttacking
-            ? 'ACTION_LOCKED'
-            : this.combat.stamina < this.staminaCost
-              ? 'EXHAUSTED'
-              : 'READY';
+          : this.combat.recoveryLocked
+            ? 'RECOVERY'
+            : this.combat.attackActive || this.combat.skillLocked || this.pawn.isAttacking
+              ? 'ACTION_LOCKED'
+              : this.combat.stamina < this.staminaCost
+                ? 'EXHAUSTED'
+                : 'READY';
     if (!force && buttonState === this.lastButtonState) return;
     if (this.dashButton) {
       this.dashButton.disabled = buttonState !== 'READY';
@@ -584,6 +589,7 @@ export class ParrySkill {
       this.stateName === PARRY_STATES.READY &&
       !this.playerHealth.isDead &&
       this.combat.enabled &&
+      !this.combat.recoveryLocked &&
       !this.combat.skillLocked &&
       !this.combat.attackActive &&
       !this.pawn.isAttacking &&
@@ -961,14 +967,16 @@ export class HeavyCleaveSkill {
             ? 'RECOVERY'
             : this.playerHealth.isInvulnerable || this.dashSkill?.isDashing
               ? 'IFRAME_LOCKED'
-              : this.combat.attackActive || this.pawn.isAttacking || this.combat.skillLocked
-                ? 'ACTION_LOCKED'
-                : this.actionMode === HEAVY_ACTION_TYPES.BLOOD_SPEAR &&
-                    this.playerHealth.health <= this.healthCost
-                  ? 'INSUFFICIENT_HEALTH'
-                : this.combat.stamina < this.staminaCost
-                  ? 'EXHAUSTED'
-                  : 'READY';
+              : this.combat.recoveryLocked
+                ? 'RECOVERY'
+                : this.combat.attackActive || this.pawn.isAttacking || this.combat.skillLocked
+                  ? 'ACTION_LOCKED'
+                  : this.actionMode === HEAVY_ACTION_TYPES.BLOOD_SPEAR &&
+                      this.playerHealth.health <= this.healthCost
+                    ? 'INSUFFICIENT_HEALTH'
+                    : this.combat.stamina < this.staminaCost
+                      ? 'EXHAUSTED'
+                      : 'READY';
     if (!force && buttonState === this.lastButtonState) return;
     if (this.heavyAttackButton) {
       this.heavyAttackButton.disabled = buttonState !== 'READY';
@@ -996,6 +1004,7 @@ export class HeavyCleaveSkill {
       !this.playerHealth.isInvulnerable &&
       !this.dashSkill?.isDashing &&
       this.combat.enabled &&
+      !this.combat.recoveryLocked &&
       !this.combat.skillLocked &&
       !this.combat.attackActive &&
       !this.pawn.isAttacking &&

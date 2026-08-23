@@ -242,6 +242,9 @@ export class InventoryUI {
       parts.push(`HASAR AZALTMA ${bonuses.damageReduction}`);
     }
     if (bonuses.bonusMaxHp > 0) parts.push(`MAKS. HP +${bonuses.bonusMaxHp}`);
+    if (bonuses.normalAttackPoisonDamage > 0) {
+      parts.push(`NORMAL VURUŞ ZEHİRİ +${bonuses.normalAttackPoisonDamage}`);
+    }
     this.bonusSummary.textContent = parts.length > 0
       ? `AKTİF BONUSLAR // ${parts.join(' // ')}`
       : 'AKTİF BONUSLAR // YOK';

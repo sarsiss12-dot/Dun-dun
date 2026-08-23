@@ -1,5 +1,9 @@
 import * as THREE from 'three';
-import { PALETTE } from './renderEngine.js';
+import {
+  BLOOD_DECAL_PRESET,
+  PALETTE,
+  PersistentBloodDecalField
+} from './renderEngine.js';
 import {
   getEquipmentBonuses,
   getWeaponBonusDamage,
@@ -29,7 +33,8 @@ export const COMBAT_PRESET = Object.freeze({
   deathSinkDuration: 0.50,
   deathSinkDistance: 1.72,
   deathMinimumScaleY: 0.08,
-  maximumGroundMarks: 96,
+  maximumGroundMarks: BLOOD_DECAL_PRESET.maximumMarks,
+  criticalBloodRatio: BLOOD_DECAL_PRESET.criticalDamageRatio,
   ashRewardMinimum: 10,
   ashRewardMaximum: 15,
   ashFeedbackDuration: 1.10,
@@ -44,7 +49,8 @@ export const COMBAT_PRESET = Object.freeze({
   magicBurstDuration: 0.30,
   standardHitStopDuration: 0.034,
   heavyHitStopDuration: 0.045,
-  magicHitStopDuration: 0.040
+  magicHitStopDuration: 0.040,
+  comboRecoveryDuration: 0.35
 });
 
 export const PLAYER_HEALTH_PRESET = Object.freeze({
@@ -579,9 +585,15 @@ export class EnemyDummyField {
     this.poisonTransform = new THREE.Object3D();
     this.poisonSparkMesh = null;
     this.statusEvents = [];
-    this.decalField = options.decalField instanceof ProceduralDecalField
+    this.criticalBloodRatio = THREE.MathUtils.clamp(
+      Number(options.criticalBloodRatio ?? COMBAT_PRESET.criticalBloodRatio) || 0,
+      0.05,
+      1
+    );
+    this.useInternalPoisonVisuals = options.internalPoisonVisuals !== false;
+    this.decalField = options.decalField instanceof PersistentBloodDecalField
       ? options.decalField
-      : new ProceduralDecalField({
+      : new PersistentBloodDecalField({
         capacity: options.maximumGroundMarks ?? COMBAT_PRESET.maximumGroundMarks,
         floorY: options.decalFloorY ?? -0.04,
         hitPalette: options.decalPalette?.hitMarks,
@@ -724,7 +736,7 @@ export class EnemyDummyField {
       mainSurface.instanceColor.needsUpdate = true;
       accentSurface.instanceColor.needsUpdate = true;
     }
-    this.#buildPoisonSparkVisuals();
+    if (this.useInternalPoisonVisuals) this.#buildPoisonSparkVisuals();
   }
 
   #buildPoisonSparkVisuals() {
@@ -1097,9 +1109,13 @@ export class EnemyDummyField {
     const damageType = options.damageType === 'poison' ? 'poison' : 'direct';
     if (damageType === 'poison') this.flashPoison(index);
     else this.flashHit(index);
-    if (options.addHitMark !== false) this.decalField.addMark(target.position, 'hit');
     target.hp = Math.max(0, target.hp - damage);
     const killed = target.hp <= 0;
+    const criticalHit = damageType !== 'poison' &&
+      damage + 1e-6 >= target.maxHp * this.criticalBloodRatio;
+    if (killed || (criticalHit && options.addHitMark !== false)) {
+      this.decalField.addMark(target.position, killed ? 'death' : 'critical');
+    }
     target.knockbackVelocity.set(forward?.x ?? 0, 0, forward?.z ?? 0);
     if (target.knockbackVelocity.lengthSq() > 1e-8) {
       target.knockbackVelocity
@@ -1118,7 +1134,6 @@ export class EnemyDummyField {
       target.poisonDamagePerSecond = 0;
       target.stunTimer = 0;
       this.livingCount = Math.max(0, this.livingCount - 1);
-      this.decalField.addMark(target.position, 'death');
     }
 
     return Object.freeze({
@@ -1127,6 +1142,7 @@ export class EnemyDummyField {
       hp: target.hp,
       damage,
       damageType,
+      criticalHit,
       knockbackMultiplier
     });
   }
@@ -1505,6 +1521,16 @@ export class PlayerHealthSystem {
     );
     this.flickerRate = Math.max(1, options.flickerRate ?? PLAYER_HEALTH_PRESET.flickerRate);
     this.visualTarget = options.visualTarget?.isObject3D ? options.visualTarget : null;
+    this.bloodDecalField = options.bloodDecalField instanceof PersistentBloodDecalField
+      ? options.bloodDecalField
+      : null;
+    this.criticalBloodRatio = THREE.MathUtils.clamp(
+      Number(options.criticalBloodRatio ?? COMBAT_PRESET.criticalBloodRatio) || 0,
+      0.05,
+      1
+    );
+    this.bloodWorldPosition = new THREE.Vector3();
+    this.poisonStatusRemaining = 0;
     this.lowHealthThreshold = THREE.MathUtils.clamp(
       Number(options.lowHealthThreshold ?? PLAYER_HEALTH_PRESET.lowHealthThreshold) || 0,
       0,
@@ -1581,14 +1607,16 @@ export class PlayerHealthSystem {
     this.visualTarget.add(this.etherealBarrierMesh);
   }
 
-  takeDamage(amount, sourceIndex = -1) {
+  takeDamage(amount, sourceIndex = -1, options = {}) {
     const invalidDamage = !Number.isFinite(amount) || amount <= 0;
+    const damageType = options?.damageType === 'poison' ? 'poison' : 'direct';
     if (!this.isDead && !invalidDamage && this.damageInterceptor) {
       let interception = null;
       try {
         interception = this.damageInterceptor(Object.freeze({
           amount,
           sourceIndex,
+          damageType,
           health: this.health,
           maxHealth: this.maxHealth
         }));
@@ -1643,6 +1671,7 @@ export class PlayerHealthSystem {
         health: this.health,
         killed: this.isDead,
         sourceIndex,
+        damageType,
         reason,
         invulnerabilityRemaining: this.invulnerabilityRemaining,
         dodgeInvulnerabilityRemaining: this.dodgeInvulnerabilityRemaining
@@ -1688,11 +1717,23 @@ export class PlayerHealthSystem {
       maxHealth: this.maxHealth,
       killed,
       sourceIndex,
+      damageType,
       reason: 'DAMAGE_APPLIED',
       invulnerabilityRemaining: this.invulnerabilityRemaining,
       dodgeInvulnerabilityRemaining: this.dodgeInvulnerabilityRemaining
     });
+    if (damageType === 'poison') {
+      this.markPoisoned(options.poisonDuration ?? 1.15);
+    }
     this.#emitHealthChanged('DAMAGE', result);
+    const criticalHit = damage + 1e-6 >= this.maxHealth * this.criticalBloodRatio;
+    if (this.bloodDecalField && (killed || criticalHit) && this.visualTarget) {
+      this.visualTarget.getWorldPosition(this.bloodWorldPosition);
+      this.bloodDecalField.addMark(
+        this.bloodWorldPosition,
+        killed ? 'death' : 'critical'
+      );
+    }
     this.haptics?.heavy?.();
     this.onDamage?.(result);
     if (killed) this.onDeath?.(result);
@@ -1723,6 +1764,14 @@ export class PlayerHealthSystem {
     });
     if (healed > 0) this.#emitHealthChanged('HEAL', result);
     return result;
+  }
+
+  markPoisoned(duration = 1.15) {
+    if (this.isDead) return false;
+    const safeDuration = Math.max(0, Number(duration) || 0);
+    if (safeDuration <= 0) return false;
+    this.poisonStatusRemaining = Math.max(this.poisonStatusRemaining, safeDuration);
+    return true;
   }
 
   sacrificeHealth(amount, reason = 'HEALTH_SACRIFICE') {
@@ -1789,6 +1838,7 @@ export class PlayerHealthSystem {
 
   update(delta) {
     const safeDelta = Math.max(0, Number(delta) || 0);
+    this.poisonStatusRemaining = Math.max(0, this.poisonStatusRemaining - safeDelta);
     this.etherealBarrierCooldownRemaining = Math.max(
       0,
       this.etherealBarrierCooldownRemaining - safeDelta
@@ -1884,6 +1934,8 @@ export class PlayerHealthSystem {
       etherealBarrierCooldownRemaining: this.etherealBarrierCooldownRemaining,
       etherealBarrierReduction: this.etherealBarrierReduction,
       etherealBarrierTriggers: this.etherealBarrierTriggers,
+      poisoned: this.isPoisoned,
+      poisonStatusRemaining: this.poisonStatusRemaining,
       isDead: this.isDead,
       isInvulnerable: this.isInvulnerable,
       isDodgeInvulnerable: this.dodgeInvulnerabilityActive,
@@ -1898,6 +1950,10 @@ export class PlayerHealthSystem {
 
   get isInvulnerable() {
     return this.dodgeInvulnerabilityActive || this.invulnerabilityRemaining > 0;
+  }
+
+  get isPoisoned() {
+    return !this.isDead && this.poisonStatusRemaining > 0;
   }
 
   get isLowHealthArmorActive() {
@@ -1922,6 +1978,8 @@ export class PlayerHealthSystem {
     this.onHealthChanged = null;
     this.damageInterceptor = null;
     this.haptics = null;
+    this.bloodDecalField = null;
+    this.poisonStatusRemaining = 0;
     this.#deactivateEtherealBarrier();
     if (this.etherealBarrierMesh) {
       this.etherealBarrierMesh.removeFromParent();
@@ -2221,6 +2279,7 @@ export class CombatSystem {
       armor: equipment.armor ?? null,
       accessory: equipment.accessory ?? null
     });
+    const equipmentBonuses = getEquipmentBonuses(this.equipment);
     this.weaponBonusDamage = getWeaponBonusDamage(this.equipment.weapon);
     this.weaponUpgradeBonusDamage = Math.max(
       0,
@@ -2228,7 +2287,11 @@ export class CombatSystem {
     );
     this.nonWeaponEquipmentBonusDamage = Math.max(
       0,
-      getEquipmentBonuses(this.equipment).bonusDamage - this.weaponBonusDamage
+      equipmentBonuses.bonusDamage - this.weaponBonusDamage
+    );
+    this.normalAttackPoisonDamage = Math.max(
+      0,
+      Number(equipmentBonuses.normalAttackPoisonDamage) || 0
     );
     this.weaponProfile = getWeaponCombatProfile(this.equipment.weapon, {
       damage: this.baseAttackDamage,
@@ -2274,6 +2337,18 @@ export class CombatSystem {
       Number(options.attackRange ?? this.weaponProfile.attackRange) || 0.1
     );
     this.attackStyle = this.weaponProfile.attackStyle;
+    this.comboStyle = this.weaponProfile.comboStyle;
+    this.comboLength = this.weaponProfile.comboLength;
+    this.comboWindowStart = this.weaponProfile.comboWindowStart;
+    this.comboWindowEnd = Math.max(
+      this.comboWindowStart + 0.04,
+      this.weaponProfile.comboWindowEnd
+    );
+    this.comboFinisherDamageMultiplier = this.weaponProfile.finisherDamageMultiplier;
+    this.comboRecoveryDuration = Math.max(
+      0,
+      Number(options.comboRecoveryDuration ?? COMBAT_PRESET.comboRecoveryDuration) || 0
+    );
     this.pawn.setEquipment?.(this.equipment);
     this.classDefinition = resolveClassDefinition(
       options.selectedClass ?? pawn.stats?.selectedClass
@@ -2371,6 +2446,19 @@ export class CombatSystem {
     this.attackElapsed = 0;
     this.attackActive = false;
     this.hitResolved = false;
+    this.comboStage = 0;
+    this.comboQueued = false;
+    this.comboDamageMultiplier = 1;
+    this.recoveryLockRemaining = 0;
+    this.totalRecoveryLocks = 0;
+    this.lastCompletedComboStage = 0;
+    this.totalComboTransitions = 0;
+    this.totalComboFinishers = 0;
+    this.totalComboFinisherHits = 0;
+    this.totalComboFinisherKills = 0;
+    this.totalAncientEssenceProcs = 0;
+    this.totalAncientEssenceDamage = 0;
+    this.totalAncientEssenceKills = 0;
     this.lastHitCount = 0;
     this.lastKillCount = 0;
     this.totalHits = 0;
@@ -3013,29 +3101,104 @@ export class CombatSystem {
     }
   }
 
-  tryAttack() {
-    if (!this.canAttack) return false;
+  #isComboWindowOpen() {
+    if (
+      !this.attackActive ||
+      this.comboQueued ||
+      this.comboStage <= 0 ||
+      this.comboStage >= this.comboLength
+    ) return false;
+    const progress = this.attackDuration > 0
+      ? this.attackElapsed / this.attackDuration
+      : 1;
+    return progress >= this.comboWindowStart && progress <= this.comboWindowEnd;
+  }
+
+  #beginComboStage(stage, chained = false) {
+    const safeStage = Math.max(1, Math.min(this.comboLength, Math.floor(stage) || 1));
+    if (!this.enabled || this.skillLocked || this.stamina < this.attackCost) return false;
+    const finisher = safeStage === this.comboLength;
+    const started = this.pawn.startAttack(this.attackDuration, this.attackStyle, {
+      chained,
+      comboStage: safeStage,
+      comboLength: this.comboLength,
+      comboStyle: this.comboStyle,
+      finisher
+    });
+    if (!started) return false;
     this.stamina = Math.max(0, this.stamina - this.attackCost);
     this.cooldownRemaining = this.attackCooldown;
     this.regenDelayRemaining = this.staminaRegenDelay;
     this.attackElapsed = 0;
     this.attackActive = true;
     this.hitResolved = false;
+    this.comboStage = safeStage;
+    this.comboQueued = false;
+    this.comboDamageMultiplier = finisher
+      ? this.comboFinisherDamageMultiplier
+      : 1;
     this.lastHitCount = 0;
     this.lastKillCount = 0;
-    this.pawn.startAttack(this.attackDuration, this.attackStyle);
-    this.audioManager?.playSwordSwing({
-      heavy: false,
-      intensity: this.attackStyle === 'dagger_slash' ? 0.78 : 1,
-      pitch: this.attackStyle === 'dagger_slash' ? 1.24 : 1
-    });
+    if (finisher) {
+      this.totalComboFinishers += 1;
+      if (typeof this.audioManager?.playComboFinisher === 'function') {
+        this.audioManager.playComboFinisher({
+          intensity: this.comboStyle === 'heavy_two_hand' ? 1.30 : 1.08,
+          pitch: this.comboStyle === 'dual_daggers' ? 0.82 : 0.70
+        });
+      } else {
+        this.audioManager?.playSwordSwing({ heavy: true, intensity: 1.12, pitch: 0.72 });
+      }
+    } else {
+      const fastBlade = ['dagger_slash', 'dual_daggers'].includes(this.attackStyle);
+      this.audioManager?.playSwordSwing({
+        heavy: this.comboStyle === 'heavy_two_hand',
+        intensity: fastBlade ? 0.78 : this.comboStyle === 'heavy_two_hand' ? 1.16 : 1,
+        pitch: fastBlade ? (safeStage === 2 ? 1.34 : 1.24) : safeStage === 2 ? 1.08 : 1
+      });
+    }
     this.#syncUi(true);
     return true;
   }
 
+  #tryQueueCombo() {
+    if (!this.#isComboWindowOpen() || this.stamina < this.attackCost) return false;
+    this.comboQueued = true;
+    this.#syncUi(true);
+    return true;
+  }
+
+  #beginRecoveryLock() {
+    if (this.comboRecoveryDuration <= 0) return false;
+    this.recoveryLockRemaining = Math.max(
+      this.recoveryLockRemaining,
+      this.comboRecoveryDuration
+    );
+    this.sprintActive = false;
+    this.cancelHeavyAim('COMBO_RECOVERY');
+    this.pawn.startRecoveryLock?.(this.comboRecoveryDuration, {
+      comboStyle: this.comboStyle,
+      comboLength: this.comboLength
+    });
+    this.totalRecoveryLocks += 1;
+    this.#syncUi(true);
+    return true;
+  }
+
+  tryAttack() {
+    if (this.attackActive) return this.#tryQueueCombo();
+    if (!this.canAttack) return false;
+    return this.#beginComboStage(1, false);
+  }
+
   trySpendStamina(amount, options = {}) {
     const cost = Math.max(0, Number(amount) || 0);
-    if (!this.enabled || cost <= 0 || this.stamina < cost) return false;
+    if (
+      !this.enabled ||
+      this.recoveryLockRemaining > 0 ||
+      cost <= 0 ||
+      this.stamina < cost
+    ) return false;
     this.stamina = Math.max(0, this.stamina - cost);
     const regenDelay = Math.max(
       0,
@@ -3052,7 +3215,8 @@ export class CombatSystem {
     const requested = options.requested === true;
     const moving = options.moving === true;
     const allowed = options.allowed !== false;
-    const canSprint = this.enabled && requested && moving && allowed &&
+    const canSprint = this.enabled && this.recoveryLockRemaining <= 0 &&
+      requested && moving && allowed &&
       drainPerSecond > 0 && this.stamina > 0;
     let spent = 0;
     let reason = 'INACTIVE';
@@ -3078,7 +3242,12 @@ export class CombatSystem {
   }
 
   beginHeavyAim(options = {}) {
-    if (!this.enabled || this.attackActive || this.skillLocked) return false;
+    if (
+      !this.enabled ||
+      this.attackActive ||
+      this.skillLocked ||
+      this.recoveryLockRemaining > 0
+    ) return false;
     this.aimReticleMesh?.material?.color?.set(options.fillColor ?? 0xaebeff);
     this.aimReticleLines?.material?.color?.set(options.lineColor ?? 0xdde5ff);
     this.aimActive = true;
@@ -3357,11 +3526,12 @@ export class CombatSystem {
       Math.floor(Number(result?.hits ?? (result?.hit ? 1 : 0)) || 0)
     );
     if (hits <= 0) return false;
-    const heavy = kind === 'HEAVY' || kind === 'MAGIC';
+    const heavy = kind === 'HEAVY' || kind === 'MAGIC' ||
+      kind === 'FINISHER' || result?.comboFinisher === true;
     this.audioManager?.playImpact({
       heavy,
       intensity: THREE.MathUtils.clamp(0.88 + Math.min(3, hits) * 0.10, 0.2, 1.35),
-      pitch: kind === 'MAGIC' ? 1.18 : 1
+      pitch: kind === 'MAGIC' ? 1.18 : heavy ? 0.76 : 1
     });
     if (heavy) this.haptics?.heavy?.();
     else this.haptics?.medium?.();
@@ -3394,6 +3564,7 @@ export class CombatSystem {
     }
     this.cooldownRemaining = Math.max(0, this.cooldownRemaining - safeDelta);
     this.regenDelayRemaining = Math.max(0, this.regenDelayRemaining - safeDelta);
+    this.recoveryLockRemaining = Math.max(0, this.recoveryLockRemaining - safeDelta);
 
     if (this.attackActive) {
       this.attackElapsed += safeDelta;
@@ -3404,10 +3575,18 @@ export class CombatSystem {
         this.lastKillCount = result.kills;
         this.totalHits += this.lastHitCount;
         this.totalKills += this.lastKillCount;
-        if (this.lastHitCount > 0) {
-          this.#emitHitFeedback('STANDARD', result, this.standardHitStopDuration);
+        if (result.comboFinisher) {
+          this.totalComboFinisherHits += this.lastHitCount;
+          this.totalComboFinisherKills += this.lastKillCount;
         }
-        if (this.lastHitCount > 0 && this.onStandardAttackImpact) {
+        if (this.lastHitCount > 0) {
+          this.#emitHitFeedback(
+            result.comboFinisher ? 'FINISHER' : 'STANDARD',
+            result,
+            result.comboFinisher ? this.heavyHitStopDuration : this.standardHitStopDuration
+          );
+        }
+        if ((this.lastHitCount > 0 || result.groundSlam) && this.onStandardAttackImpact) {
           try {
             this.onStandardAttackImpact(result);
           } catch (error) {
@@ -3415,13 +3594,35 @@ export class CombatSystem {
           }
         }
       }
-      if (this.attackElapsed >= this.attackDuration) this.attackActive = false;
+      if (this.attackElapsed >= this.attackDuration) {
+        const nextStage = this.comboStage + 1;
+        if (this.comboQueued && nextStage <= this.comboLength) {
+          this.comboQueued = false;
+          if (this.#beginComboStage(nextStage, true)) {
+            this.totalComboTransitions += 1;
+          } else {
+            this.attackActive = false;
+            this.lastCompletedComboStage = this.comboStage;
+            this.comboStage = 0;
+            this.comboDamageMultiplier = 1;
+          }
+        } else {
+          const finisherCompleted = this.comboStage === this.comboLength;
+          this.attackActive = false;
+          this.lastCompletedComboStage = this.comboStage;
+          this.comboStage = 0;
+          this.comboQueued = false;
+          this.comboDamageMultiplier = 1;
+          if (finisherCompleted) this.#beginRecoveryLock();
+        }
+      }
     }
 
     if (
       this.regenDelayRemaining <= 0 &&
       !this.attackActive &&
       !this.skillLocked &&
+      this.recoveryLockRemaining <= 0 &&
       !this.sprintActive &&
       this.stamina < this.maxStamina
     ) {
@@ -3769,11 +3970,58 @@ export class CombatSystem {
     return result;
   }
 
+  #applyNormalHitPoisonBonusToEnemy(targetIndex, target) {
+    if (this.normalAttackPoisonDamage <= 0 || !target?.alive) {
+      return Object.freeze({ hit: false, killed: false, damage: 0 });
+    }
+    const result = this.dummyField.applyHit(
+      targetIndex,
+      this.normalAttackPoisonDamage,
+      null,
+      { knockbackMultiplier: 0, damageType: 'poison' }
+    );
+    if (!result.hit) return result;
+    this.totalAncientEssenceProcs += 1;
+    this.totalAncientEssenceDamage += result.damage;
+    this.totalPoisonDamage += result.damage;
+    if (result.killed) {
+      this.totalAncientEssenceKills += 1;
+      this.totalPoisonKills += 1;
+      this.#awardKill(targetIndex, target);
+    }
+    return result;
+  }
+
+  #applyNormalHitPoisonBonusToBoss() {
+    if (this.normalAttackPoisonDamage <= 0 || !this.#isBossTargetable()) {
+      return Object.freeze({ hit: false, killed: false, damage: 0 });
+    }
+    const result = this.boss.applyHit(
+      this.normalAttackPoisonDamage,
+      null,
+      { knockbackMultiplier: 0, damageType: 'poison' }
+    );
+    if (!result.hit) return result;
+    this.totalAncientEssenceProcs += 1;
+    this.totalAncientEssenceDamage += result.damage;
+    this.totalPoisonDamage += result.damage;
+    if (result.killed) {
+      this.totalAncientEssenceKills += 1;
+      this.totalPoisonKills += 1;
+    }
+    return result;
+  }
+
   #resolveDirectionalHit() {
     this.pawn.object3d.getWorldPosition(this.attackOrigin);
     this.pawn.getForwardVector(this.attackForward).normalize();
     let hitCount = 0;
     let killCount = 0;
+    let poisonBonusDamage = 0;
+    let poisonBonusKills = 0;
+    const stageDamage = Math.round(
+      this.attackDamage * this.comboDamageMultiplier * 100
+    ) / 100;
 
     for (let index = 0; index < this.dummyField.targets.length; index += 1) {
       const target = this.dummyField.targets[index];
@@ -3790,7 +4038,7 @@ export class CombatSystem {
         : (deltaX * this.attackForward.x + deltaZ * this.attackForward.z) / distance;
       if (directionalDot < this.attackHalfAngleCosine) continue;
 
-      const resolvedDamage = this.#resolveDirectDamage(index, this.attackDamage);
+      const resolvedDamage = this.#resolveDirectDamage(index, stageDamage);
       const result = this.dummyField.applyHit(
         index,
         resolvedDamage,
@@ -3800,6 +4048,14 @@ export class CombatSystem {
         hitCount += 1;
         this.#tryApplyPoison(index);
         this.#tryApplyStun(index);
+        if (!result.killed) {
+          const poisonBonus = this.#applyNormalHitPoisonBonusToEnemy(index, target);
+          poisonBonusDamage += Number(poisonBonus.damage) || 0;
+          if (poisonBonus.killed) {
+            killCount += 1;
+            poisonBonusKills += 1;
+          }
+        }
       }
       if (result.killed) {
         killCount += 1;
@@ -3820,7 +4076,7 @@ export class CombatSystem {
         distanceSquared <= maximumDistance * maximumDistance &&
         directionalDot >= this.attackHalfAngleCosine
       ) {
-        const resolvedDamage = this.#resolveBossDamage(this.attackDamage);
+        const resolvedDamage = this.#resolveBossDamage(stageDamage);
         const result = this.boss.applyHit(resolvedDamage, this.attackForward, {
           knockbackMultiplier: 0
         });
@@ -3830,7 +4086,16 @@ export class CombatSystem {
           this.totalBossHits += 1;
           this.#tryApplyBossPoison();
           this.#tryApplyBossStun();
-          if (result.killed) {
+          let bossKilled = result.killed;
+          if (!bossKilled) {
+            const poisonBonus = this.#applyNormalHitPoisonBonusToBoss();
+            poisonBonusDamage += Number(poisonBonus.damage) || 0;
+            if (poisonBonus.killed) {
+              bossKilled = true;
+              poisonBonusKills += 1;
+            }
+          }
+          if (bossKilled) {
             killCount += 1;
             this.totalBossKills += 1;
           }
@@ -3850,6 +4115,16 @@ export class CombatSystem {
     return Object.freeze({
       hits: hitCount,
       kills: killCount,
+      damage: stageDamage,
+      baseDamage: this.attackDamage,
+      damageMultiplier: this.comboDamageMultiplier,
+      comboStage: this.comboStage,
+      comboLength: this.comboLength,
+      comboStyle: this.comboStyle,
+      comboFinisher: this.comboStage === this.comboLength,
+      groundSlam: this.comboStyle === 'heavy_two_hand' && this.comboStage === 2,
+      poisonBonusDamage,
+      poisonBonusKills,
       bossHit,
       breakablesDestroyed: breakableEvents.length
     });
@@ -3907,21 +4182,37 @@ export class CombatSystem {
       this.lastUiStamina = roundedStamina;
     }
 
+    const comboWindowOpen = this.#isComboWindowOpen();
+    const acceptsComboInput = this.attackActive &&
+      !this.comboQueued &&
+      this.comboStage < this.comboLength &&
+      this.stamina >= this.attackCost;
     const buttonState = !this.enabled
       ? 'LOCKED'
       : this.skillLocked
         ? 'SKILL_LOCKED'
+        : this.recoveryLockRemaining > 0
+          ? 'RECOVERY_LOCK'
         : this.stamina < this.attackCost
           ? 'EXHAUSTED'
           : this.attackActive
-            ? 'ATTACKING'
+            ? this.comboQueued
+              ? 'COMBO_QUEUED'
+              : comboWindowOpen
+                ? 'COMBO_WINDOW'
+                : this.comboStage === this.comboLength
+                  ? 'FINISHER'
+                  : 'ATTACKING'
             : this.cooldownRemaining > 0
               ? 'COOLDOWN'
               : 'READY';
     if (force || buttonState !== this.lastButtonState) {
       if (this.attackButton) {
-        this.attackButton.disabled = buttonState !== 'READY';
+        this.attackButton.disabled = buttonState !== 'READY' && !acceptsComboInput;
         this.attackButton.dataset.state = buttonState;
+        this.attackButton.dataset.comboStage = String(this.comboStage);
+        this.attackButton.dataset.comboLength = String(this.comboLength);
+        this.attackButton.dataset.comboWindow = String(comboWindowOpen);
       }
       this.lastButtonState = buttonState;
     }
@@ -3929,6 +4220,7 @@ export class CombatSystem {
 
   get canAttack() {
     return this.enabled && !this.skillLocked && !this.attackActive &&
+      this.recoveryLockRemaining <= 0 &&
       this.cooldownRemaining <= 0 && this.stamina >= this.attackCost;
   }
 
@@ -3943,10 +4235,15 @@ export class CombatSystem {
     if (!this.enabled) {
       this.attackActive = false;
       this.hitResolved = true;
+      this.comboStage = 0;
+      this.comboQueued = false;
+      this.comboDamageMultiplier = 1;
+      this.recoveryLockRemaining = 0;
       this.skillLocked = false;
       this.sprintActive = false;
       this.cancelHeavyAim('COMBAT_DISABLED');
       this.pawn.cancelAttack?.();
+      this.pawn.cancelRecoveryLock?.();
       for (const projectile of this.magicProjectiles) {
         projectile.active = false;
         projectile.remainingLife = 0;
@@ -3974,7 +4271,12 @@ export class CombatSystem {
   }
 
   get movementScale() {
+    if (this.recoveryLockRemaining > 0) return 0;
     return this.attackActive ? this.attackMovementScale : 1;
+  }
+
+  get recoveryLocked() {
+    return this.recoveryLockRemaining > 0;
   }
 
   get state() {
@@ -3993,6 +4295,26 @@ export class CombatSystem {
       equipment: this.equipment,
       nonWeaponEquipmentBonusDamage: this.nonWeaponEquipmentBonusDamage,
       attackDamage: this.attackDamage,
+      normalAttackPoisonDamage: this.normalAttackPoisonDamage,
+      comboStyle: this.comboStyle,
+      comboLength: this.comboLength,
+      comboStage: this.comboStage,
+      comboQueued: this.comboQueued,
+      comboWindowOpen: this.#isComboWindowOpen(),
+      comboDamageMultiplier: this.comboDamageMultiplier,
+      comboFinisherDamageMultiplier: this.comboFinisherDamageMultiplier,
+      recoveryLockDuration: this.comboRecoveryDuration,
+      recoveryLockRemaining: this.recoveryLockRemaining,
+      recoveryLocked: this.recoveryLockRemaining > 0,
+      totalRecoveryLocks: this.totalRecoveryLocks,
+      lastCompletedComboStage: this.lastCompletedComboStage,
+      totalComboTransitions: this.totalComboTransitions,
+      totalComboFinishers: this.totalComboFinishers,
+      totalComboFinisherHits: this.totalComboFinisherHits,
+      totalComboFinisherKills: this.totalComboFinisherKills,
+      totalAncientEssenceProcs: this.totalAncientEssenceProcs,
+      totalAncientEssenceDamage: this.totalAncientEssenceDamage,
+      totalAncientEssenceKills: this.totalAncientEssenceKills,
       selectedClass: this.classDefinition.id,
       sprintActive: this.sprintActive,
       totalSprintStaminaSpent: this.totalSprintStaminaSpent,

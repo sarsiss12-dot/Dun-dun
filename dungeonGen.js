@@ -1,10 +1,16 @@
 import * as THREE from 'three';
 import {
   DUNGEON_BIOME_IDS,
+  enableProceduralWind,
   getDungeonBiome,
-  PALETTE
+  PALETTE,
+  updateProceduralWind
 } from './renderEngine.js';
-import { ASH_HEART_ITEM_ID, CHEST_LOOT_TABLE } from './items.js';
+import {
+  ANCIENT_ESSENCE_ITEM_ID,
+  ASH_HEART_ITEM_ID,
+  CHEST_LOOT_TABLE
+} from './items.js';
 
 const CELL_WALL = 0;
 const CELL_FLOOR = 1;
@@ -229,6 +235,7 @@ export class DungeonGenerator {
     this.spawnCell = null;
     this.exitPortal = null;
     this.exitPortalActive = this.isSafeEncounter;
+    this.exitPortalTheme = 'DEFAULT';
     this.exitPortalObject3d = null;
     this.exitPortalSpinner = null;
     this.exitPortalSurface = null;
@@ -260,6 +267,10 @@ export class DungeonGenerator {
     this.healthOrbMesh = null;
     this.breakableElapsed = 0;
     this.brokenBreakableCount = 0;
+    this.forestGrassMesh = null;
+    this.forestGrassMaterial = null;
+    this.forestGrassCount = 0;
+    this.forestGrassElapsed = 0;
     this.chests = [];
     this.minimumChests = Math.min(2, Math.max(1, Math.floor(options.minimumChests ?? 1)));
     this.maximumChests = Math.min(2, Math.max(
@@ -277,6 +288,9 @@ export class DungeonGenerator {
     this.bossChestAura = null;
     this.bossChestLight = null;
     this.bossChestRevealSpeed = options.bossChestRevealSpeed ?? 2.4;
+    this.bossRelicItemId = options.bossRelicItemId === ANCIENT_ESSENCE_ITEM_ID
+      ? ANCIENT_ESSENCE_ITEM_ID
+      : ASH_HEART_ITEM_ID;
     this.dummySpawns = [];
     this.dummyRoomChance = options.dummyRoomChance ?? (this.isForestBiome ? 0.66 : 0.42);
     this.minimumDummies = options.minimumDummies ?? (this.isForestBiome ? 4 : 2);
@@ -688,11 +702,13 @@ export class DungeonGenerator {
       .addScaledVector(towardCenter, 1.55);
     position.y = this.doorFloorTop;
     this.bossChest = {
-      id: 'boss-ash-heart-chest',
+      id: this.bossRelicItemId === ANCIENT_ESSENCE_ITEM_ID
+        ? 'boss-ancient-essence-chest'
+        : 'boss-ash-heart-chest',
       roomIndex: this.bossRoom.roomIndex,
       position,
       yaw: Math.atan2(towardCenter.x, towardCenter.z),
-      itemId: ASH_HEART_ITEM_ID,
+      itemId: this.bossRelicItemId,
       isBossChest: true,
       revealed: false,
       revealProgress: 0,
@@ -1684,6 +1700,7 @@ export class DungeonGenerator {
     const wallTorchVisuals = this.#createWallTorchVisuals();
     const wallDetailVisuals = this.#createWallDetailVisuals();
     const environmentDecorVisuals = this.#createEnvironmentDecorVisuals();
+    const forestGrassVisuals = this.#createForestGrassVisuals(floorTop);
     const spikeVisuals = this.#createSpikeTrapVisuals();
     const breakableVisuals = this.#createBreakableVisuals();
     const doorVisuals = this.#createDoorVisuals();
@@ -1694,6 +1711,7 @@ export class DungeonGenerator {
     this.object3d.add(
       floorGroup,
       wallGroup,
+      forestGrassVisuals,
       environmentDecorVisuals,
       torchVisuals,
       wallTorchVisuals,
@@ -1706,6 +1724,80 @@ export class DungeonGenerator {
       bossChestVisual,
       exitPortalVisual
     );
+  }
+
+  #createForestGrassVisuals(floorTop) {
+    const group = new THREE.Group();
+    group.name = 'dark-forest-instanced-wind-grass';
+    if (!this.isForestBiome || this.floorCells.length === 0) return group;
+
+    const placements = [];
+    const maximumBlades = Math.min(320, Math.max(96, this.floorCells.length * 3));
+    for (let index = 0; index < this.floorCells.length && placements.length < maximumBlades; index += 1) {
+      const cell = this.floorCells[index];
+      const spawnDistance = Math.abs(cell.column - this.spawnCell.column) +
+        Math.abs(cell.row - this.spawnCell.row);
+      const portalDistance = this.exitPortal
+        ? Math.abs(cell.column - this.exitPortal.column) + Math.abs(cell.row - this.exitPortal.row)
+        : Number.POSITIVE_INFINITY;
+      if (spawnDistance <= 1 || portalDistance <= 1) continue;
+      const bits = mixUint32(this.seed ^ Math.imul(index + 1, 0x9e3779b1) ^ 0x57a55c3d);
+      if ((bits & 0xff) > 122) continue;
+      const bladeCount = 2 + ((bits >>> 8) & 1);
+      const world = this.cellToWorld(cell.column, cell.row);
+      for (let bladeIndex = 0; bladeIndex < bladeCount; bladeIndex += 1) {
+        if (placements.length >= maximumBlades) break;
+        const bladeBits = mixUint32(bits ^ Math.imul(bladeIndex + 1, 0x85ebca6b));
+        placements.push({
+          x: world.x + ((((bladeBits >>> 1) & 0xff) / 255) - 0.5) * this.cellSize * 0.74,
+          z: world.z + ((((bladeBits >>> 9) & 0xff) / 255) - 0.5) * this.cellSize * 0.74,
+          yaw: ((bladeBits >>> 17) / 32768) * Math.PI * 2,
+          scale: 0.62 + ((bladeBits >>> 24) / 255) * 0.72,
+          hue: ((bladeBits >>> 5) & 0x1f) / 31
+        });
+      }
+    }
+    if (placements.length === 0) return group;
+
+    const geometry = new THREE.PlaneGeometry(0.13, 0.58, 1, 2);
+    geometry.translate(0, 0.29, 0);
+    const material = enableProceduralWind(new THREE.MeshStandardMaterial({
+      color: 0x334f2f,
+      roughness: 1,
+      metalness: 0,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: true,
+      vertexColors: true
+    }), { amplitude: 0.11, speed: 1.42 });
+    const mesh = new THREE.InstancedMesh(geometry, material, placements.length);
+    mesh.name = 'forest-grass-single-instanced-mesh';
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    mesh.frustumCulled = true;
+    const transform = new THREE.Object3D();
+    const color = new THREE.Color();
+    for (let index = 0; index < placements.length; index += 1) {
+      const placement = placements[index];
+      transform.position.set(placement.x, floorTop + 0.018, placement.z);
+      transform.rotation.set(0, placement.yaw, (placement.hue - 0.5) * 0.10);
+      transform.scale.set(placement.scale, placement.scale, placement.scale);
+      transform.updateMatrix();
+      mesh.setMatrixAt(index, transform.matrix);
+      color.setHSL(0.27 + placement.hue * 0.035, 0.30, 0.18 + placement.hue * 0.08);
+      mesh.setColorAt(index, color);
+    }
+    mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingBox();
+    mesh.computeBoundingSphere();
+    this.forestGrassMesh = mesh;
+    this.forestGrassMaterial = material;
+    this.forestGrassCount = placements.length;
+    group.add(mesh);
+    return group;
   }
 
   #createRoomTorchVisuals(floorTop) {
@@ -2480,22 +2572,25 @@ export class DungeonGenerator {
 
   #createBossChestVisual() {
     const group = new THREE.Group();
-    group.name = 'boss-chest-ash-heart-reward';
+    const ancientTheme = this.bossChest?.itemId === ANCIENT_ESSENCE_ITEM_ID;
+    group.name = ancientTheme
+      ? 'boss-chest-ancient-essence-green-reward'
+      : 'boss-chest-ash-heart-reward';
     if (!this.bossChest) return group;
     group.position.copy(this.bossChest.position);
     group.rotation.y = this.bossChest.yaw;
 
     const crimsonMaterial = new THREE.MeshStandardMaterial({
-      color: 0x651d21,
-      emissive: 0x2c0508,
+      color: ancientTheme ? 0x214e2b : 0x651d21,
+      emissive: ancientTheme ? 0x0b2f16 : 0x2c0508,
       emissiveIntensity: 0.58,
       roughness: 0.67,
       metalness: 0.36,
       flatShading: true
     });
     const goldMaterial = new THREE.MeshStandardMaterial({
-      color: 0xb78035,
-      emissive: 0x5b2208,
+      color: ancientTheme ? 0x8cbd57 : 0xb78035,
+      emissive: ancientTheme ? 0x286b21 : 0x5b2208,
       emissiveIntensity: 0.82,
       roughness: 0.38,
       metalness: 0.78,
@@ -2559,7 +2654,7 @@ export class DungeonGenerator {
       );
     }
     addBox(
-      'boss-chest-ash-heart-lock',
+      ancientTheme ? 'boss-chest-ancient-essence-lock' : 'boss-chest-ash-heart-lock',
       new THREE.Vector3(0.34, 0.38, 0.15),
       new THREE.Vector3(0, 0.01, 1.12),
       goldMaterial,
@@ -2569,7 +2664,7 @@ export class DungeonGenerator {
     group.add(lidPivot);
 
     const auraMaterial = new THREE.MeshBasicMaterial({
-      color: 0xff5a24,
+      color: ancientTheme ? 0x68f05f : 0xff5a24,
       transparent: true,
       opacity: 0.34,
       side: THREE.DoubleSide,
@@ -2581,11 +2676,13 @@ export class DungeonGenerator {
       new THREE.RingGeometry(0.78, 1.08, 28, 1),
       auraMaterial
     );
-    aura.name = 'boss-chest-gold-crimson-aura';
+    aura.name = ancientTheme
+      ? 'boss-chest-ancient-green-aura'
+      : 'boss-chest-gold-crimson-aura';
     aura.rotation.x = -HALF_PI;
     aura.position.y = 0.035;
     aura.renderOrder = 6;
-    const light = new THREE.PointLight(0xff6a2d, 10.5, 4.4, 2.0);
+    const light = new THREE.PointLight(ancientTheme ? 0x66f05b : 0xff6a2d, 10.5, 4.4, 2.0);
     light.name = 'boss-chest-relic-point-light';
     light.position.set(0, 0.82, 0);
     light.castShadow = false;
@@ -3342,6 +3439,15 @@ export class DungeonGenerator {
     return this.healthOrbs.filter((orb) => orb.active).length;
   }
 
+  updateForestGrass(delta, elapsed = null) {
+    if (!this.forestGrassMaterial) return false;
+    const safeDelta = Math.max(0, Math.min(Number(delta) || 0, 1 / 15));
+    this.forestGrassElapsed = Number.isFinite(Number(elapsed))
+      ? Number(elapsed)
+      : this.forestGrassElapsed + safeDelta;
+    return updateProceduralWind(this.forestGrassMaterial, this.forestGrassElapsed);
+  }
+
   breakBreakable(breakableId) {
     const id = Math.floor(Number(breakableId));
     const breakable = this.breakables.find((candidate) => candidate.id === id);
@@ -3490,24 +3596,34 @@ export class DungeonGenerator {
 
   setExitPortalActive(active) {
     this.exitPortalActive = Boolean(active);
+    const forestVictory = this.exitPortalTheme === 'FOREST_VICTORY';
+    const activeColors = forestVictory
+      ? Object.freeze({ surface: 0x65b978, emissive: 0x2d8f4a, spinner: 0xb4ffd0, light: 0x72ff9c })
+      : Object.freeze({ surface: 0x8da7c8, emissive: 0x5879aa, spinner: 0xc9ddf4, light: 0xa9caff });
     const surfaceMaterial = this.exitPortalSurface?.material;
     const spinnerMaterial = this.exitPortalSpinnerSurface?.material;
     if (surfaceMaterial?.color && surfaceMaterial?.emissive) {
-      surfaceMaterial.color.setHex(this.exitPortalActive ? 0x8da7c8 : 0x302a32);
-      surfaceMaterial.emissive.setHex(this.exitPortalActive ? 0x5879aa : 0x3b0b12);
+      surfaceMaterial.color.setHex(this.exitPortalActive ? activeColors.surface : 0x302a32);
+      surfaceMaterial.emissive.setHex(this.exitPortalActive ? activeColors.emissive : 0x3b0b12);
       surfaceMaterial.emissiveIntensity = this.exitPortalActive ? 1.28 : 0.28;
       surfaceMaterial.opacity = this.exitPortalActive ? 0.76 : 0.40;
     }
     if (spinnerMaterial?.color) {
-      spinnerMaterial.color.setHex(this.exitPortalActive ? 0xc9ddf4 : 0x6e2835);
+      spinnerMaterial.color.setHex(this.exitPortalActive ? activeColors.spinner : 0x6e2835);
       spinnerMaterial.opacity = this.exitPortalActive ? 0.86 : 0.20;
     }
     if (this.exitPortalLight) {
-      this.exitPortalLight.color.setHex(this.exitPortalActive ? 0xa9caff : 0x7a1623);
+      this.exitPortalLight.color.setHex(this.exitPortalActive ? activeColors.light : 0x7a1623);
       this.exitPortalLight.userData.baseIntensity = this.exitPortalActive ? 18.0 : 2.2;
       this.exitPortalLight.intensity = this.exitPortalLight.userData.baseIntensity;
     }
     return this.exitPortalActive;
+  }
+
+  setExitPortalTheme(theme = 'DEFAULT') {
+    this.exitPortalTheme = theme === 'FOREST_VICTORY' ? 'FOREST_VICTORY' : 'DEFAULT';
+    this.setExitPortalActive(this.exitPortalActive);
+    return this.exitPortalTheme;
   }
 
   isPawnNearExitPortal(position, distance = this.exitPortalInteractionDistance) {
@@ -3871,6 +3987,8 @@ export class DungeonGenerator {
       outdoors: this.biome.outdoors === true,
       hasCeiling: this.biome.hasCeiling !== false,
       forestTreeWalls: this.isForestBiome ? this.wallCells.length : 0,
+      forestGrassInstances: this.forestGrassCount,
+      forestGrassDrawCalls: this.forestGrassCount > 0 ? 1 : 0,
       rooms: this.rooms.length,
       floors: this.floorCells.length,
       walls: this.wallCells.length,
@@ -3905,6 +4023,7 @@ export class DungeonGenerator {
       exitPortalRoom: this.exitPortal?.roomIndex ?? -1,
       exitPortalDistanceCells: this.exitPortal?.distanceFromSpawnCells ?? 0,
       exitPortalActive: this.exitPortalActive,
+      exitPortalTheme: this.exitPortalTheme,
       bossRoomWidth: this.bossRoom?.width ?? 0,
       bossRoomHeight: this.bossRoom?.height ?? 0,
       bossGateLeaves: this.bossGates.length,

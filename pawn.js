@@ -106,7 +106,7 @@ export class Pawn {
     this.armorItemId = null;
 
     this.weaponPivot = new THREE.Group();
-    this.weaponPivot.name = 'right-hand-visual-gear-pivot';
+    this.weaponPivot.name = 'weapon-body-carry-and-hand-pivot';
     this.weaponPivot.position.set(0.50, 0.88, -0.07);
     this.visual.add(this.weaponPivot);
     this.weaponVisual = null;
@@ -119,23 +119,30 @@ export class Pawn {
       y: 0.40,
       z: -0.31
     });
-    this.daggerBeltPosition = Object.freeze({ x: 0.42, y: 0.69, z: 0.11 });
+    // Ön yön -Z olduğundan pozitif Z değerleri gövdenin arkasında kalır.
+    // Kılıf pozları, eldeki saldırı pivotundan açıkça ayrılmış sabit gövde
+    // koordinatlarıdır; böylece idle/walk sırasında silah kola bağlı görünmez.
+    this.daggerBeltPosition = Object.freeze({ x: 0.43, y: 0.66, z: 0.20 });
     this.daggerBeltRotation = Object.freeze({
-      x: -0.08,
-      y: 0.10,
+      x: -0.12,
+      y: 0.16,
       z: -Math.PI * 0.5
     });
-    this.longWeaponBackPosition = Object.freeze({ x: -0.36, y: 0.94, z: 0.19 });
-    this.longWeaponBackRotation = Object.freeze({ x: 0.10, y: 0.20, z: -0.54 });
-    this.weaponBackPosition = Object.freeze({ x: -0.39, y: 0.88, z: 0.18 });
-    this.weaponBackRotation = Object.freeze({ x: 0.12, y: 0.18, z: -0.66 });
+    this.longWeaponBackPosition = Object.freeze({ x: -0.44, y: 0.76, z: 0.28 });
+    this.longWeaponBackRotation = Object.freeze({ x: 0.18, y: -0.12, z: -0.84 });
+    this.weaponBackPosition = Object.freeze({ x: -0.40, y: 0.82, z: 0.26 });
+    this.weaponBackRotation = Object.freeze({ x: 0.16, y: -0.10, z: -0.76 });
     this.weaponDrawBlend = 0;
-    this.weaponSheatheDelay = 1.0;
+    this.weaponSheatheDelay = 0;
     this.lastAttackFinishedAt = Number.NEGATIVE_INFINITY;
     this.lastUpdateElapsed = 0;
     this.#resetWeaponPose();
     this.attackStyle = 'swing';
     this.activeAttackStyle = this.attackStyle;
+    this.activeComboStyle = 'blade';
+    this.attackComboStage = 1;
+    this.attackComboLength = 3;
+    this.attackIsFinisher = false;
     this.attackDuration = 0.78;
     this.attackElapsed = this.attackDuration;
     this.isAttacking = false;
@@ -226,6 +233,10 @@ export class Pawn {
     this.isParrying = false;
     this.parryDuration = 0.40;
     this.parryElapsed = 0;
+    this.isRecovering = false;
+    this.recoveryLockDuration = 0.35;
+    this.recoveryLockElapsed = 0;
+    this.recoveryComboStyle = 'blade';
     this.dashGhosts = this.#createDashAfterimages();
     this.setPersistentStats(options.stats);
     this.setEquipment(options.equipment ?? options.stats?.equipment);
@@ -357,9 +368,100 @@ export class Pawn {
       part.position.copy(position);
       if (options.rotation) part.rotation.set(...options.rotation);
       if (options.scale) part.scale.set(...options.scale);
-      root.add(part);
+      (options.parent ?? root).add(part);
       return part;
     };
+
+    if (definition.id === 'farmer') {
+      const strawMaterial = new THREE.MeshStandardMaterial({
+        color: 0xb49245,
+        roughness: 0.99,
+        metalness: 0,
+        flatShading: true
+      });
+      addAccentPart(
+        this.classAccentVisual,
+        'farmer-straw-hat-crown',
+        new THREE.ConeGeometry(0.35, 0.27, 9, 1, false),
+        strawMaterial,
+        new THREE.Vector3(0, 2.04, 0.01),
+        { rotation: [0, 0.08, -0.025], outlineScale: 1.055 }
+      );
+      addAccentPart(
+        this.classAccentVisual,
+        'farmer-straw-hat-brim',
+        new THREE.CylinderGeometry(0.47, 0.47, 0.055, 10, 1, false),
+        strawMaterial,
+        new THREE.Vector3(0, 1.92, 0.01),
+        { rotation: [0.02, 0, -0.025], outlineScale: 1.045 }
+      );
+      return;
+    }
+
+    if (definition.id === 'vagrant') {
+      const beltMaterial = new THREE.MeshStandardMaterial({
+        color: 0x17161a,
+        roughness: 0.98,
+        metalness: 0.02,
+        flatShading: true
+      });
+      const hoodMaterial = new THREE.MeshStandardMaterial({
+        color: 0x17181d,
+        roughness: 0.99,
+        metalness: 0,
+        side: THREE.DoubleSide,
+        flatShading: true
+      });
+      addAccentPart(
+        this.classAccentVisual,
+        'vagrant-dark-waist-belt',
+        new THREE.BoxGeometry(0.76, 0.11, 0.44, 1, 1, 1),
+        beltMaterial,
+        new THREE.Vector3(0, 0.77, 0.01),
+        { rotation: [0.015, 0, -0.025], outlineScale: 1.045 }
+      );
+      addAccentPart(
+        this.classAccentVisual,
+        'vagrant-shadow-hood-cowl',
+        new THREE.CylinderGeometry(0.25, 0.39, 0.34, 8, 1, true),
+        hoodMaterial,
+        new THREE.Vector3(0, 1.66, 0.055),
+        { rotation: [0.03, 0, 0], outlineScale: 1.045 }
+      );
+      return;
+    }
+
+    if (definition.id === 'novice_student') {
+      const coverMaterial = new THREE.MeshStandardMaterial({
+        color: 0x272446,
+        roughness: 0.91,
+        metalness: 0.02,
+        flatShading: true
+      });
+      const pageMaterial = new THREE.MeshStandardMaterial({
+        color: 0xb9aa8c,
+        roughness: 0.99,
+        metalness: 0,
+        flatShading: true
+      });
+      addAccentPart(
+        this.classAccentVisual,
+        'student-belt-spellbook-cover',
+        new THREE.BoxGeometry(0.29, 0.36, 0.10, 1, 1, 1),
+        coverMaterial,
+        new THREE.Vector3(-0.39, 0.69, 0.13),
+        { rotation: [0.08, -0.18, 0.11], outlineScale: 1.075 }
+      );
+      addAccentPart(
+        this.classAccentVisual,
+        'student-belt-spellbook-pages',
+        new THREE.BoxGeometry(0.23, 0.30, 0.115, 1, 1, 1),
+        pageMaterial,
+        new THREE.Vector3(-0.39, 0.69, 0.13),
+        { rotation: [0.08, -0.18, 0.11], outlineScale: 1.025 }
+      );
+      return;
+    }
 
     if (definition.id === 'deserter') {
       const shieldMaterial = new THREE.MeshStandardMaterial({
@@ -558,7 +660,7 @@ export class Pawn {
       part.position.copy(position);
       if (options.rotation) part.rotation.set(...options.rotation);
       if (options.scale) part.scale.set(...options.scale);
-      root.add(part);
+      (options.parent ?? root).add(part);
       return part;
     };
 
@@ -657,6 +759,112 @@ export class Pawn {
       return root;
     }
 
+    if (itemId === 'dual_daggers') {
+      const makeBlade = (side, x, roll) => {
+        const pivot = new THREE.Group();
+        pivot.name = `dual-daggers-${side}-hand-pivot`;
+        pivot.position.set(x, 0, 0);
+        pivot.rotation.z = roll;
+        root.add(pivot);
+        addGearPart(
+          `dual-daggers-${side}-blade`,
+          new THREE.BoxGeometry(0.082, 0.39, 0.042),
+          metalMaterial,
+          new THREE.Vector3(0, 0.28, 0),
+          { parent: pivot, outlineScale: 1.12, edgeThreshold: 10 }
+        );
+        addGearPart(
+          `dual-daggers-${side}-tip`,
+          new THREE.ConeGeometry(0.058, 0.16, 4, 1, false),
+          metalMaterial,
+          new THREE.Vector3(0, 0.555, 0),
+          { parent: pivot, rotation: [0, Math.PI * 0.25, 0], outlineScale: 1.13 }
+        );
+        addGearPart(
+          `dual-daggers-${side}-guard`,
+          new THREE.BoxGeometry(0.24, 0.058, 0.09),
+          metalMaterial,
+          new THREE.Vector3(0, 0.045, 0),
+          { parent: pivot, outlineScale: 1.13, edgeThreshold: 10 }
+        );
+        addGearPart(
+          `dual-daggers-${side}-grip`,
+          new THREE.CylinderGeometry(0.045, 0.054, 0.23, 5, 1, false),
+          gripMaterial,
+          new THREE.Vector3(0, -0.105, 0),
+          { parent: pivot, outlineScale: 1.14 }
+        );
+        return pivot;
+      };
+      makeBlade('right', 0.13, -0.08);
+      makeBlade('left', -0.34, 0.10);
+      woodMaterial.dispose();
+      return root;
+    }
+
+    if (itemId === 'spear') {
+      addGearPart(
+        'spear-long-ash-shaft',
+        new THREE.CylinderGeometry(0.038, 0.052, 1.92, 7, 1, false),
+        woodMaterial,
+        new THREE.Vector3(0, 0.68, 0),
+        { outlineScale: 1.13 }
+      );
+      addGearPart(
+        'spear-leaf-tip',
+        new THREE.ConeGeometry(0.13, 0.48, 4, 1, false),
+        metalMaterial,
+        new THREE.Vector3(0, 1.88, 0),
+        { rotation: [0, Math.PI * 0.25, 0], outlineScale: 1.12 }
+      );
+      addGearPart(
+        'spear-hand-wrap',
+        new THREE.CylinderGeometry(0.058, 0.058, 0.42, 6, 1, false),
+        gripMaterial,
+        new THREE.Vector3(0, 0.06, 0),
+        { outlineScale: 1.11 }
+      );
+      return root;
+    }
+
+    if (itemId === 'war_mace') {
+      addGearPart(
+        'war-mace-two-hand-shaft',
+        new THREE.CylinderGeometry(0.065, 0.082, 1.36, 7, 1, false),
+        gripMaterial,
+        new THREE.Vector3(0, 0.38, 0),
+        { outlineScale: 1.13 }
+      );
+      addGearPart(
+        'war-mace-heavy-head',
+        new THREE.BoxGeometry(0.48, 0.46, 0.43),
+        metalMaterial,
+        new THREE.Vector3(0, 1.18, 0),
+        { rotation: [0.08, 0.18, 0.04], outlineScale: 1.09, edgeThreshold: 8 }
+      );
+      for (const [index, x, z] of [
+        [0, 0.27, 0],
+        [1, -0.27, 0],
+        [2, 0, 0.24],
+        [3, 0, -0.24]
+      ]) {
+        addGearPart(
+          `war-mace-head-spike-${index}`,
+          new THREE.ConeGeometry(0.075, 0.22, 4),
+          metalMaterial,
+          new THREE.Vector3(x, 1.18, z),
+          {
+            rotation: z !== 0
+              ? [z > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, 0, 0]
+              : [0, 0, x > 0 ? -Math.PI * 0.5 : Math.PI * 0.5],
+            outlineScale: 1.12
+          }
+        );
+      }
+      woodMaterial.dispose();
+      return root;
+    }
+
     if (itemId === 'dagger' || itemId === 'ritual_dagger') {
       const prefix = itemId === 'ritual_dagger' ? 'ritual-dagger' : 'dagger';
       addGearPart(
@@ -744,7 +952,12 @@ export class Pawn {
   #createDaggerSheathVisual() {
     const root = new THREE.Group();
     const ritual = this.weaponItemId === 'ritual_dagger';
-    root.name = ritual ? 'cultist-ritual-dagger-belt-sheath' : 'vagrant-dagger-belt-sheath';
+    const dual = this.weaponItemId === 'dual_daggers';
+    root.name = dual
+      ? 'dual-daggers-twin-belt-sheaths'
+      : ritual
+        ? 'cultist-ritual-dagger-belt-sheath'
+        : 'vagrant-dagger-belt-sheath';
     root.position.set(
       this.daggerBeltPosition.x,
       this.daggerBeltPosition.y,
@@ -768,21 +981,25 @@ export class Pawn {
       metalness: 0.18,
       flatShading: true
     });
-    const sheath = createInkMesh(
-      new THREE.BoxGeometry(0.13, 0.54, 0.075, 1, 1, 1),
-      sheathMaterial,
-      { outlineScale: 1.10, edgeThreshold: 10 }
-    );
-    sheath.name = 'dagger-empty-sheath';
-    sheath.position.y = 0.30;
-    const binding = createInkMesh(
-      new THREE.BoxGeometry(0.19, 0.075, 0.10, 1, 1, 1),
-      bindingMaterial,
-      { outlineScale: 1.10, edgeThreshold: 10 }
-    );
-    binding.name = 'dagger-sheath-binding';
-    binding.position.y = 0.055;
-    root.add(sheath, binding);
+    const offsets = dual ? [-0.15, 0.15] : [0];
+    for (let index = 0; index < offsets.length; index += 1) {
+      const sheath = createInkMesh(
+        new THREE.BoxGeometry(0.13, 0.54, 0.075, 1, 1, 1),
+        sheathMaterial,
+        { outlineScale: 1.10, edgeThreshold: 10 }
+      );
+      sheath.name = dual ? `dual-dagger-empty-sheath-${index + 1}` : 'dagger-empty-sheath';
+      sheath.position.set(offsets[index], 0.30, index === 0 ? -0.02 : 0.02);
+      sheath.rotation.z = dual ? (index === 0 ? -0.12 : 0.12) : 0;
+      const binding = createInkMesh(
+        new THREE.BoxGeometry(0.19, 0.075, 0.10, 1, 1, 1),
+        bindingMaterial,
+        { outlineScale: 1.10, edgeThreshold: 10 }
+      );
+      binding.name = dual ? `dual-dagger-sheath-binding-${index + 1}` : 'dagger-sheath-binding';
+      binding.position.set(offsets[index], 0.055, index === 0 ? -0.02 : 0.02);
+      root.add(sheath, binding);
+    }
     return root;
   }
 
@@ -899,7 +1116,12 @@ export class Pawn {
         rotation: this.daggerBeltRotation
       };
     }
-    if (this.weaponItemId === 'pitchfork' || this.weaponItemId === 'oak_stick') {
+    if ([
+      'pitchfork',
+      'oak_stick',
+      'spear',
+      'war_mace'
+    ].includes(this.weaponItemId)) {
       return { position: this.longWeaponBackPosition, rotation: this.longWeaponBackRotation };
     }
     return { position: this.weaponBackPosition, rotation: this.weaponBackRotation };
@@ -919,6 +1141,11 @@ export class Pawn {
       THREE.MathUtils.lerp(sheath.rotation.z, this.weaponRestRotation.z, blend),
       'YXZ'
     );
+    this.weaponPivot.userData.carrySlot = blend > 0.05
+      ? 'HAND'
+      : getItemDefinition(this.weaponItemId)?.sheathed === true
+        ? 'BELT'
+        : 'BACK';
   }
 
   #blendCurrentWeaponPoseFromSheath(drawBlend) {
@@ -951,6 +1178,18 @@ export class Pawn {
 
   #updateWeaponSwing(progress) {
     if (!this.weaponVisual) return;
+    if (this.activeComboStyle === 'dual_daggers') {
+      this.#updateDualDaggersCombo(progress);
+      return;
+    }
+    if (this.activeComboStyle === 'spear') {
+      this.#updateSpearCombo(progress);
+      return;
+    }
+    if (this.activeComboStyle === 'heavy_two_hand') {
+      this.#updateHeavyTwoHandCombo(progress);
+      return;
+    }
     if (this.activeAttackStyle === 'dagger_slash') {
       this.#updateDaggerSlash(progress);
       return;
@@ -1076,6 +1315,177 @@ export class Pawn {
     this.weaponSwingYaw = yaw;
     this.weaponPivot.position.set(x, y, z);
     this.weaponPivot.rotation.set(pitch, yaw, roll, 'YXZ');
+  }
+
+  #updateDualDaggersCombo(progress) {
+    const safeProgress = THREE.MathUtils.clamp(Number(progress) || 0, 0, 1);
+    const drawProgress = THREE.MathUtils.clamp(safeProgress / 0.13, 0, 1);
+    const drawBlend = 1 - Math.pow(1 - drawProgress, 3);
+    this.weaponDrawBlend = drawBlend;
+    this.weaponPivot.position.set(
+      this.weaponRestPosition.x,
+      this.weaponRestPosition.y,
+      this.weaponRestPosition.z
+    );
+    this.weaponPivot.rotation.set(
+      this.weaponRestRotation.x,
+      this.weaponRestRotation.y,
+      this.weaponRestRotation.z,
+      'YXZ'
+    );
+    const right = this.weaponVisual.getObjectByName('dual-daggers-right-hand-pivot');
+    const left = this.weaponVisual.getObjectByName('dual-daggers-left-hand-pivot');
+    if (!right || !left) return;
+    right.position.set(0.13, 0, 0);
+    left.position.set(-0.34, 0, 0);
+    right.rotation.set(0, 0, -0.08);
+    left.rotation.set(0, 0, 0.10);
+
+    const strike = THREE.MathUtils.clamp((safeProgress - 0.20) / 0.40, 0, 1);
+    const recovery = THREE.MathUtils.clamp((safeProgress - 0.60) / 0.40, 0, 1);
+    const arc = Math.sin(strike * Math.PI) * (1 - recovery * 0.32);
+    const sweep = THREE.MathUtils.smoothstep(strike, 0, 1);
+    if (this.attackComboStage === 1) {
+      right.rotation.y = THREE.MathUtils.lerp(-1.05, 1.34, sweep);
+      right.rotation.z -= arc * 0.62;
+      right.position.z = -arc * 0.22;
+      left.rotation.y = -0.34;
+      this.parts['right-arm'].rotation.x -= arc * 0.72;
+    } else if (this.attackComboStage === 2) {
+      left.rotation.y = THREE.MathUtils.lerp(1.05, -1.34, sweep);
+      left.rotation.z += arc * 0.62;
+      left.position.z = -arc * 0.22;
+      right.rotation.y = 0.34;
+      this.parts['left-arm'].rotation.x -= arc * 0.72;
+    } else {
+      const cross = THREE.MathUtils.lerp(0.18, -0.68, sweep);
+      right.rotation.set(-arc * 0.24, THREE.MathUtils.lerp(-1.22, 0.58, sweep), cross - 0.70);
+      left.rotation.set(-arc * 0.24, THREE.MathUtils.lerp(1.22, -0.58, sweep), -cross + 0.70);
+      right.position.set(0.17 - sweep * 0.13, arc * 0.08, -arc * 0.30);
+      left.position.set(-0.38 + sweep * 0.13, arc * 0.08, -arc * 0.30);
+      this.parts['left-arm'].rotation.x -= arc * 0.88;
+      this.parts['right-arm'].rotation.x -= arc * 0.88;
+      this.visual.rotation.z += Math.sin(safeProgress * Math.PI) * 0.085;
+    }
+    this.weaponSwingYaw = this.attackComboStage === 2 ? -sweep : sweep;
+    this.#blendCurrentWeaponPoseFromSheath(drawBlend);
+  }
+
+  #updateSpearCombo(progress) {
+    const safeProgress = THREE.MathUtils.clamp(Number(progress) || 0, 0, 1);
+    const drawProgress = THREE.MathUtils.clamp(safeProgress / 0.16, 0, 1);
+    const drawBlend = 1 - Math.pow(1 - drawProgress, 3);
+    this.weaponDrawBlend = drawBlend;
+    let x = this.weaponRestPosition.x;
+    let y = this.weaponRestPosition.y;
+    let z = this.weaponRestPosition.z;
+    let pitch = this.weaponRestRotation.x;
+    let yaw = 0;
+    let roll = this.weaponRestRotation.z;
+
+    if (this.attackComboStage < 3) {
+      const side = this.attackComboStage === 1 ? -1 : 1;
+      const windup = THREE.MathUtils.clamp(safeProgress / 0.32, 0, 1);
+      const strike = THREE.MathUtils.clamp((safeProgress - 0.32) / 0.30, 0, 1);
+      const recovery = THREE.MathUtils.clamp((safeProgress - 0.62) / 0.38, 0, 1);
+      const extension = safeProgress < 0.32
+        ? THREE.MathUtils.lerp(0, -0.18, THREE.MathUtils.smoothstep(windup, 0, 1))
+        : safeProgress < 0.62
+          ? THREE.MathUtils.lerp(-0.18, 0.68, 1 - Math.pow(1 - strike, 3))
+          : THREE.MathUtils.lerp(0.68, 0, THREE.MathUtils.smoothstep(recovery, 0, 1));
+      x += side * Math.sin(safeProgress * Math.PI) * 0.08;
+      z -= extension;
+      pitch = THREE.MathUtils.lerp(0.12, -0.22, strike);
+      yaw = side * THREE.MathUtils.lerp(0.24, -0.10, strike);
+      roll = THREE.MathUtils.lerp(-1.28, -1.62, strike);
+      this.parts['left-arm'].rotation.x -= Math.sin(safeProgress * Math.PI) * 0.56;
+      this.parts['right-arm'].rotation.x -= Math.sin(safeProgress * Math.PI) * 0.70;
+    } else {
+      const windup = THREE.MathUtils.clamp(safeProgress / 0.42, 0, 1);
+      const strike = THREE.MathUtils.clamp((safeProgress - 0.42) / 0.27, 0, 1);
+      const recovery = THREE.MathUtils.clamp((safeProgress - 0.69) / 0.31, 0, 1);
+      if (safeProgress < 0.42) {
+        const eased = THREE.MathUtils.smoothstep(windup, 0, 1);
+        y += eased * 0.30;
+        z += eased * 0.15;
+        pitch = THREE.MathUtils.lerp(this.weaponRestRotation.x, -1.12, eased);
+        roll = THREE.MathUtils.lerp(this.weaponRestRotation.z, -2.12, eased);
+      } else if (safeProgress < 0.69) {
+        const eased = 1 - Math.pow(1 - strike, 3);
+        y += THREE.MathUtils.lerp(0.30, -0.18, eased);
+        z -= THREE.MathUtils.lerp(-0.15, 0.40, eased);
+        pitch = THREE.MathUtils.lerp(-1.12, 0.42, eased);
+        roll = THREE.MathUtils.lerp(-2.12, -0.76, eased);
+      } else {
+        const eased = THREE.MathUtils.smoothstep(recovery, 0, 1);
+        y = THREE.MathUtils.lerp(this.weaponRestPosition.y - 0.18, this.weaponRestPosition.y, eased);
+        z = THREE.MathUtils.lerp(this.weaponRestPosition.z - 0.40, this.weaponRestPosition.z, eased);
+        pitch = THREE.MathUtils.lerp(0.42, this.weaponRestRotation.x, eased);
+        roll = THREE.MathUtils.lerp(-0.76, this.weaponRestRotation.z, eased);
+      }
+      const strength = Math.sin(safeProgress * Math.PI);
+      this.parts['left-arm'].rotation.x -= strength * 0.88;
+      this.parts['right-arm'].rotation.x -= strength * 0.92;
+      this.visual.rotation.z += strength * 0.055;
+    }
+    this.weaponSwingYaw = yaw;
+    this.weaponPivot.position.set(x, y, z);
+    this.weaponPivot.rotation.set(pitch, yaw, roll, 'YXZ');
+    this.#blendCurrentWeaponPoseFromSheath(drawBlend);
+  }
+
+  #updateHeavyTwoHandCombo(progress) {
+    const safeProgress = THREE.MathUtils.clamp(Number(progress) || 0, 0, 1);
+    const drawProgress = THREE.MathUtils.clamp(safeProgress / 0.20, 0, 1);
+    const drawBlend = 1 - Math.pow(1 - drawProgress, 3);
+    this.weaponDrawBlend = drawBlend;
+    let x = this.weaponRestPosition.x;
+    let y = this.weaponRestPosition.y;
+    let z = this.weaponRestPosition.z;
+    let pitch = this.weaponRestRotation.x;
+    let yaw = 0;
+    let roll = this.weaponRestRotation.z;
+    const strength = Math.sin(safeProgress * Math.PI);
+    if (this.attackComboStage === 1) {
+      const sweep = THREE.MathUtils.clamp((safeProgress - 0.27) / 0.34, 0, 1);
+      yaw = THREE.MathUtils.lerp(-1.42, 1.52, 1 - Math.pow(1 - sweep, 3));
+      roll = THREE.MathUtils.lerp(-1.54, -0.88, sweep);
+      pitch = THREE.MathUtils.lerp(0.24, -0.34, sweep);
+      x += strength * 0.05;
+      z -= strength * 0.13;
+      this.visual.rotation.z += strength * 0.13;
+    } else {
+      const windup = THREE.MathUtils.clamp(safeProgress / 0.46, 0, 1);
+      const slam = THREE.MathUtils.clamp((safeProgress - 0.46) / 0.22, 0, 1);
+      const recovery = THREE.MathUtils.clamp((safeProgress - 0.68) / 0.32, 0, 1);
+      if (safeProgress < 0.46) {
+        const eased = THREE.MathUtils.smoothstep(windup, 0, 1);
+        y += eased * 0.40;
+        z += eased * 0.16;
+        pitch = THREE.MathUtils.lerp(this.weaponRestRotation.x, -1.24, eased);
+        roll = THREE.MathUtils.lerp(this.weaponRestRotation.z, -2.18, eased);
+      } else if (safeProgress < 0.68) {
+        const eased = 1 - Math.pow(1 - slam, 4);
+        y += THREE.MathUtils.lerp(0.40, -0.27, eased);
+        z -= THREE.MathUtils.lerp(-0.16, 0.48, eased);
+        pitch = THREE.MathUtils.lerp(-1.24, 0.52, eased);
+        roll = THREE.MathUtils.lerp(-2.18, -0.62, eased);
+      } else {
+        const eased = THREE.MathUtils.smoothstep(recovery, 0, 1);
+        y = THREE.MathUtils.lerp(this.weaponRestPosition.y - 0.27, this.weaponRestPosition.y, eased);
+        z = THREE.MathUtils.lerp(this.weaponRestPosition.z - 0.48, this.weaponRestPosition.z, eased);
+        pitch = THREE.MathUtils.lerp(0.52, this.weaponRestRotation.x, eased);
+        roll = THREE.MathUtils.lerp(-0.62, this.weaponRestRotation.z, eased);
+      }
+      this.visual.rotation.z -= strength * 0.07;
+    }
+    this.parts['left-arm'].rotation.x -= strength * 0.84;
+    this.parts['right-arm'].rotation.x -= strength * 0.92;
+    this.parts.torso.rotation.x += this.attackComboStage === 2 ? strength * 0.30 : strength * 0.14;
+    this.weaponSwingYaw = yaw;
+    this.weaponPivot.position.set(x, y, z);
+    this.weaponPivot.rotation.set(pitch, yaw, roll, 'YXZ');
+    this.#blendCurrentWeaponPoseFromSheath(drawBlend);
   }
 
   #setHeavyAuraStrength(strength) {
@@ -1465,6 +1875,24 @@ export class Pawn {
     }
   }
 
+  #updateRecoveryLockVisual(progress) {
+    const safeProgress = THREE.MathUtils.clamp(Number(progress) || 0, 0, 1);
+    const settle = 1 - THREE.MathUtils.smoothstep(safeProgress, 0.18, 1);
+    const heavy = this.recoveryComboStyle === 'heavy_two_hand';
+    const fatigue = settle * (heavy ? 1 : 0.72);
+    this.visual.position.y -= fatigue * 0.045;
+    this.visual.rotation.x = THREE.MathUtils.lerp(0, 0.12, fatigue);
+    this.visual.rotation.z += Math.sin(safeProgress * Math.PI) * 0.035;
+    this.parts.torso.rotation.x = THREE.MathUtils.lerp(0, 0.24, fatigue);
+    this.parts.hood.rotation.x = THREE.MathUtils.lerp(0, 0.12, fatigue);
+    this.parts['left-arm'].rotation.x = THREE.MathUtils.lerp(0.08, -0.34, fatigue);
+    this.parts['right-arm'].rotation.x = THREE.MathUtils.lerp(-0.08, -0.48, fatigue);
+    this.parts['left-leg'].rotation.x = THREE.MathUtils.lerp(0, 0.12, fatigue);
+    this.parts['right-leg'].rotation.x = THREE.MathUtils.lerp(0, -0.10, fatigue);
+    this.weaponDrawBlend = 1;
+    this.#applyWeaponCarryPose(1);
+  }
+
   update(delta, elapsed, velocity) {
     this.lastUpdateElapsed = Number.isFinite(Number(elapsed)) ? Number(elapsed) : this.lastUpdateElapsed;
     const speed = velocity.length();
@@ -1474,7 +1902,13 @@ export class Pawn {
       1
     );
 
-    if (speed > 0.05 && !this.isAttacking && !this.isHeavyAttacking && !this.isParrying) {
+    if (
+      speed > 0.05 &&
+      !this.isAttacking &&
+      !this.isHeavyAttacking &&
+      !this.isParrying &&
+      !this.isRecovering
+    ) {
       const targetAngle = Math.atan2(-velocity.x, -velocity.z);
       const angleDelta = Math.atan2(
         Math.sin(targetAngle - this.facingAngle),
@@ -1561,6 +1995,30 @@ export class Pawn {
       return;
     }
 
+    if (this.isRecovering) {
+      this.recoveryLockElapsed = Math.min(
+        this.recoveryLockDuration,
+        this.recoveryLockElapsed + delta
+      );
+      this.#hideDashAfterimages();
+      this.attackSweep.visible = false;
+      this.attackSweepMaterial.opacity = 0;
+      this.heavyCleaveArc.visible = false;
+      this.heavyCleaveMaterial.opacity = 0;
+      this.whipLine.visible = false;
+      this.whipLineMaterial.opacity = 0;
+      this.#setHeavyAuraStrength(0);
+      this.#updateRecoveryLockVisual(
+        this.recoveryLockDuration > 0
+          ? this.recoveryLockElapsed / this.recoveryLockDuration
+          : 1
+      );
+      if (this.recoveryLockElapsed >= this.recoveryLockDuration) {
+        this.cancelRecoveryLock();
+      }
+      return;
+    }
+
     if (!this.isAttacking) {
       this.#hideDashAfterimages();
       this.attackSweep.visible = false;
@@ -1614,8 +2072,14 @@ export class Pawn {
       const sweepProgress = (progress - sweepStart) / (sweepEnd - sweepStart);
       this.attackSweep.visible = true;
       this.attackSweep.rotation.y = this.facingAngle;
-      if (this.activeAttackStyle === 'thrust') {
+      if (
+        this.activeAttackStyle === 'thrust' ||
+        (this.activeComboStyle === 'spear' && this.attackComboStage < 3)
+      ) {
         this.attackSweep.scale.set(0.34, 1, 1.18);
+      } else if (this.activeComboStyle === 'heavy_two_hand') {
+        const slamScale = this.attackComboStage === 2 ? 1.18 : 1.08;
+        this.attackSweep.scale.setScalar(slamScale);
       } else {
         this.attackSweep.scale.setScalar(1);
       }
@@ -1632,20 +2096,52 @@ export class Pawn {
       this.attackSweepMaterial.opacity = 0;
       this.whipLine.visible = false;
       this.whipLineMaterial.opacity = 0;
+      // CombatSystem aynı güncellemede sonraki kombo aşamasını başlatabilir.
+      // Silahı burada aniden kına ışınlamak yerine bir kare daha elde tutmak,
+      // zincirler arasındaki görünür pivot sıçramasını engeller.
       this.weaponDrawBlend = 1;
       this.lastAttackFinishedAt = this.lastUpdateElapsed;
       this.#applyWeaponCarryPose(1);
     }
   }
 
-  startAttack(duration = 0.78, attackStyle = this.attackStyle) {
-    if (this.isAttacking || this.isDashing || this.isHeavyAttacking || this.isParrying) return false;
+  startAttack(duration = 0.78, attackStyle = this.attackStyle, options = {}) {
+    const chained = options.chained === true;
+    if (
+      (this.isAttacking && !chained) ||
+      this.isDashing ||
+      this.isHeavyAttacking ||
+      this.isParrying ||
+      this.isRecovering
+    ) return false;
     this.attackDuration = Math.max(0.20, duration);
     this.attackElapsed = 0;
     this.isAttacking = true;
-    this.activeAttackStyle = ['thrust', 'dagger_slash', 'whip'].includes(attackStyle)
+    this.activeAttackStyle = [
+      'thrust',
+      'dagger_slash',
+      'whip',
+      'dual_daggers',
+      'spear',
+      'heavy_two_hand'
+    ].includes(attackStyle)
       ? attackStyle
       : 'swing';
+    this.activeComboStyle = typeof options.comboStyle === 'string'
+      ? options.comboStyle
+      : this.activeAttackStyle;
+    this.attackComboLength = Math.max(
+      1,
+      Math.min(3, Math.floor(Number(options.comboLength) || 3))
+    );
+    this.attackComboStage = Math.max(
+      1,
+      Math.min(this.attackComboLength, Math.floor(Number(options.comboStage) || 1))
+    );
+    this.attackIsFinisher = options.finisher === true ||
+      this.attackComboStage === this.attackComboLength;
+    this.weaponDrawBlend = 1;
+    this.#applyWeaponCarryPose(1);
     this.attackSweep.rotation.y = this.facingAngle;
     return true;
   }
@@ -1656,6 +2152,7 @@ export class Pawn {
       this.isAttacking ||
       this.isHeavyAttacking ||
       this.isParrying ||
+      this.isRecovering ||
       !direction
     ) return false;
     this.dashDirection.copy(direction);
@@ -1672,7 +2169,13 @@ export class Pawn {
   }
 
   startHeavyCleave(options = {}) {
-    if (this.isAttacking || this.isDashing || this.isHeavyAttacking || this.isParrying) return false;
+    if (
+      this.isAttacking ||
+      this.isDashing ||
+      this.isHeavyAttacking ||
+      this.isParrying ||
+      this.isRecovering
+    ) return false;
     this.heavyWindupDuration = Math.max(
       0.10,
       Number(options.windupDuration) || 0.58
@@ -1713,7 +2216,7 @@ export class Pawn {
     this.heavyCleaveArc.visible = false;
     this.heavyCleaveMaterial.opacity = 0;
     this.heavyCleaveArc.scale.setScalar(1);
-    this.weaponDrawBlend = 1;
+    this.weaponDrawBlend = 0;
     this.lastAttackFinishedAt = this.lastUpdateElapsed;
     this.whipLine.visible = false;
     this.whipLineMaterial.opacity = 0;
@@ -1746,7 +2249,13 @@ export class Pawn {
   }
 
   startParry(duration = 0.40) {
-    if (this.isDashing || this.isAttacking || this.isHeavyAttacking || this.isParrying) {
+    if (
+      this.isDashing ||
+      this.isAttacking ||
+      this.isHeavyAttacking ||
+      this.isParrying ||
+      this.isRecovering
+    ) {
       return false;
     }
     this.parryDuration = Math.max(0.08, Number(duration) || 0.40);
@@ -1769,6 +2278,29 @@ export class Pawn {
     return true;
   }
 
+  startRecoveryLock(duration = 0.35, options = {}) {
+    if (this.isDashing || this.isHeavyAttacking || this.isParrying) return false;
+    this.isAttacking = false;
+    this.recoveryLockDuration = Math.max(0.05, Number(duration) || 0.35);
+    this.recoveryLockElapsed = 0;
+    this.recoveryComboStyle = typeof options.comboStyle === 'string'
+      ? options.comboStyle
+      : this.activeComboStyle;
+    this.isRecovering = true;
+    this.weaponDrawBlend = 1;
+    this.#applyWeaponCarryPose(1);
+    return true;
+  }
+
+  cancelRecoveryLock() {
+    const wasRecovering = this.isRecovering;
+    this.isRecovering = false;
+    this.recoveryLockElapsed = this.recoveryLockDuration;
+    this.lastAttackFinishedAt = this.lastUpdateElapsed;
+    this.weaponDrawBlend = 1;
+    return wasRecovering;
+  }
+
   cancelAttack() {
     this.isAttacking = false;
     this.attackElapsed = this.attackDuration;
@@ -1784,9 +2316,12 @@ export class Pawn {
     this.parts['right-leg'].rotation.x = 0;
     this.parts['left-arm'].rotation.x = 0.08;
     this.parts['right-arm'].rotation.x = -0.08;
-    this.weaponDrawBlend = 1;
+    this.weaponDrawBlend = 0;
+    this.attackComboStage = 1;
+    this.attackComboLength = 3;
+    this.attackIsFinisher = false;
     this.lastAttackFinishedAt = this.lastUpdateElapsed;
-    this.#applyWeaponCarryPose(1);
+    this.#applyWeaponCarryPose(0);
   }
 
   setOriginClass(classId = DEFAULT_CLASS_ID) {
@@ -1855,10 +2390,18 @@ export class Pawn {
       this.weaponDrawBlend = 0;
       this.lastAttackFinishedAt = Number.NEGATIVE_INFINITY;
       const weaponDefinition = getItemDefinition(this.weaponItemId);
-      this.attackStyle = ['thrust', 'dagger_slash', 'whip'].includes(weaponDefinition?.attackStyle)
+      this.attackStyle = [
+        'thrust',
+        'dagger_slash',
+        'whip',
+        'dual_daggers',
+        'spear',
+        'heavy_two_hand'
+      ].includes(weaponDefinition?.attackStyle)
         ? weaponDefinition.attackStyle
         : 'swing';
       this.activeAttackStyle = this.attackStyle;
+      this.activeComboStyle = weaponDefinition?.comboStyle ?? this.attackStyle;
       if (this.weaponItemId === 'rusty_sword') {
         this.weaponVisual = this.#createRustySwordVisual();
         this.weaponPivot.add(this.weaponVisual);
@@ -1868,7 +2411,10 @@ export class Pawn {
         'oak_stick',
         'broken_sword',
         'whip',
-        'ritual_dagger'
+        'ritual_dagger',
+        'dual_daggers',
+        'spear',
+        'war_mace'
       ].includes(this.weaponItemId)) {
         this.weaponVisual = this.#createOriginWeaponVisual(this.weaponItemId);
         if (this.weaponVisual) this.weaponPivot.add(this.weaponVisual);
@@ -1895,10 +2441,15 @@ export class Pawn {
       weapon: this.weaponItemId,
       selectedClass: this.classId,
       attackStyle: this.attackStyle,
+      comboStyle: this.activeComboStyle,
+      comboStage: this.attackComboStage,
+      comboLength: this.attackComboLength,
+      comboFinisher: this.attackIsFinisher,
       hasWeaponVisual: Boolean(this.weaponVisual),
       daggerSheathed: getItemDefinition(this.weaponItemId)?.sheathed === true &&
         this.weaponDrawBlend < 0.05,
       weaponSheathed: this.weaponDrawBlend < 0.05,
+      weaponCarrySlot: this.weaponPivot.userData.carrySlot ?? 'BACK',
       weaponDrawBlend: this.weaponDrawBlend,
       weaponPivotY: this.weaponPivot.position.y,
       weaponMeshCount: this.weaponVisual

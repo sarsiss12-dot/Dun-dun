@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#171820">
-  <title>Grimdark Roguelite — Faz 13A</title>
+  <title>Grimdark Roguelite — Faz 14</title>
   <style>
     :root {
       color-scheme: dark;
@@ -2372,6 +2372,137 @@
       cursor: wait;
     }
 
+    #merchant-overlay {
+      position: absolute;
+      z-index: 29;
+      inset: 0;
+      display: grid;
+      overflow: auto;
+      place-items: center;
+      padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      background: rgba(6, 4, 10, 0.91);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease-out;
+    }
+
+    #merchant-overlay.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #merchant-panel {
+      width: min(760px, 100%);
+      padding: clamp(17px, 4vw, 28px);
+      border: 2px solid #625087;
+      color: #ddd4eb;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(148, 114, 205, 0.20), transparent 43%),
+        linear-gradient(155deg, #21192b, #0d0a12 72%);
+      box-shadow: inset 0 0 0 2px #332645, 8px 10px 0 rgba(0, 0, 0, 0.82);
+      text-align: center;
+    }
+
+    #merchant-panel > p,
+    #merchant-panel > h1 {
+      margin: 0;
+    }
+
+    #merchant-kicker {
+      color: #a98ad7;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.19em;
+    }
+
+    #merchant-panel h1 {
+      margin-top: 7px;
+      color: #e5d4b0;
+      font-size: clamp(25px, 7vw, 42px);
+      letter-spacing: 0.10em;
+    }
+
+    #merchant-ashes,
+    #merchant-message {
+      margin-top: 9px !important;
+      color: #d0b669;
+      font: 900 clamp(10px, 2.6vw, 13px)/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.08em;
+    }
+
+    #merchant-message {
+      min-height: 1.35em;
+      color: #a99cb8;
+    }
+
+    #merchant-slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+      margin-top: 16px;
+    }
+
+    .merchant-offer {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-width: 0;
+      padding: 13px;
+      border: 2px solid #403553;
+      background: #19131f;
+      box-shadow: inset 0 0 0 1px #5b4776;
+    }
+
+    .merchant-offer h2 {
+      margin: 0;
+      color: #dccd9c;
+      font-size: clamp(12px, 3vw, 16px);
+      line-height: 1.25;
+    }
+
+    .merchant-offer p {
+      margin: 8px 0 12px;
+      color: #8f8499;
+      font-size: clamp(9px, 2.25vw, 11px);
+      line-height: 1.45;
+    }
+
+    .merchant-offer button,
+    #merchant-close-button {
+      min-height: 54px;
+      padding: 10px;
+      border: 2px solid #382b49;
+      color: #f1dfb0;
+      background: #5b4778;
+      box-shadow: inset 0 0 0 2px #856bab, 3px 4px 0 #050407;
+      font: 900 clamp(10px, 2.6vw, 13px)/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .merchant-offer button:disabled {
+      color: #706978;
+      background: #2a252e;
+      box-shadow: inset 0 0 0 2px #45404a, 2px 3px 0 #050407;
+      cursor: default;
+    }
+
+    #merchant-close-button {
+      width: 100%;
+      margin-top: 13px;
+      color: #cbb9b0;
+      background: #4c303d;
+      box-shadow: inset 0 0 0 2px #76505e, 3px 4px 0 #050407;
+    }
+
+    .merchant-offer button:focus-visible,
+    #merchant-close-button:focus-visible {
+      outline: 2px solid #ead38e;
+      outline-offset: 3px;
+    }
+
     @media (max-width: 680px) {
       #pause-button {
         top: max(58px, calc(env(safe-area-inset-top) + 48px));
@@ -2437,6 +2568,28 @@
 
       .shrine-choice {
         min-height: 76px;
+      }
+
+      #merchant-slots {
+        grid-template-columns: 1fr;
+      }
+
+      .merchant-offer {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+        grid-template-rows: auto auto;
+        text-align: left;
+      }
+
+      .merchant-offer p {
+        grid-column: 1;
+        margin-bottom: 0;
+      }
+
+      .merchant-offer button {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        align-self: stretch;
+        margin-left: 10px;
       }
     }
 
@@ -2512,7 +2665,8 @@
         min-height: 52px;
       }
 
-      #shrine-overlay {
+      #shrine-overlay,
+      #merchant-overlay {
         align-items: start;
         padding-top: 8px;
         padding-bottom: 8px;
@@ -2547,6 +2701,45 @@
 
       .shrine-choice span {
         margin-top: 4px;
+      }
+
+      #merchant-panel {
+        padding: 10px 14px;
+      }
+
+      #merchant-panel h1 {
+        margin-top: 2px;
+        font-size: 23px;
+      }
+
+      #merchant-slots {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 7px;
+      }
+
+      .merchant-offer {
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+        padding: 8px;
+        text-align: center;
+      }
+
+      .merchant-offer p {
+        grid-column: 1;
+        margin: 4px 0 6px;
+      }
+
+      .merchant-offer button {
+        grid-column: 1;
+        grid-row: auto;
+        min-height: 46px;
+        margin-left: 0;
+      }
+
+      #merchant-close-button {
+        min-height: 44px;
+        margin-top: 7px;
       }
     }
 
@@ -2810,6 +3003,16 @@
       </div>
     </div>
   </section>
+  <section id="merchant-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="merchant-title">
+    <div id="merchant-panel">
+      <p id="merchant-kicker">THE COLLECTOR // HER TEKLİF BİR KEZ</p>
+      <h1 id="merchant-title">TOPLAYICI</h1>
+      <p id="merchant-ashes">KASA // 0 KÜL</p>
+      <p id="merchant-message" role="status" aria-live="polite">KÜLÜN VARSA, KARANLIKTA HER ŞEYİN BİR BEDELİ VARDIR.</p>
+      <div id="merchant-slots" aria-label="Tüccar teklifleri"></div>
+      <button id="merchant-close-button" type="button">ALIŞVERİŞİ BİTİR</button>
+    </div>
+  </section>
   <section id="pause-overlay" hidden data-active="false" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pause-title">
     <div id="pause-panel">
       <p id="pause-kicker">PAUSE // SETTINGS</p>
@@ -2866,8 +3069,12 @@
   </section>
 
   <script type="module">
-    import { ATMOSPHERE_MODES, RenderEngine } from './renderEngine.js';
-    import { AudioManager } from './audioManager.js';
+    import {
+      ATMOSPHERE_MODES,
+      PoisonStatusParticleField,
+      RenderEngine
+    } from './renderEngine.js';
+    import { AudioManager, BGM_MODES } from './audioManager.js';
     import { Pawn } from './pawn.js';
     import { Controls, HapticFeedback } from './controls.js';
     import {
@@ -2889,6 +3096,7 @@
       GAME_TRANSITION_REASONS,
       DungeonRunStats,
       GameStateManager,
+      MerchantOverlayUI,
       PauseSettingsMenu,
       STATE_DUNGEON,
       STATE_LOBBY,
@@ -2899,8 +3107,12 @@
     import { BlacksmithUI } from './blacksmithUI.js';
     import { InventoryUI } from './inventoryUI.js';
     import {
+      ANCIENT_ESSENCE_DUPLICATE_ASH_REWARD,
+      ANCIENT_ESSENCE_ITEM_ID,
       ASH_HEART_ITEM_ID,
+      CHEST_LOOT_ITEM_IDS,
       RELIC_DUPLICATE_ASH_REWARD,
+      formatItemBonus,
       getItemDefinition
     } from './items.js';
     import { DashSkill, HeavyCleaveSkill, ParrySkill } from './skills.js';
@@ -2912,9 +3124,15 @@
     import { SkillTreeUI } from './skillTree.js';
     import { ASH_KNIGHT_PRESET, AshKnightBoss } from './boss.js';
     import {
+      CORRUPTED_ANCIENT_PRESET,
+      CorruptedAncientBoss
+    } from './bossAct2.js';
+    import {
       ACT_ONE_PRESET,
       ACT_TWO_PRESET,
       MAP_NODE_TYPES,
+      MERCHANT_OFFER_TYPES,
+      MERCHANT_PRESET,
       OverworldHudUI,
       OverworldMapUI,
       SHRINE_EVENT_CHOICES,
@@ -2972,6 +3190,7 @@
     const chestOpenButton = document.querySelector('#chest-open-button');
     const deathPenalty = document.querySelector('#death-penalty');
     const bossHud = document.querySelector('#boss-hud');
+    const bossName = document.querySelector('#boss-name');
     const bossHealthTrack = document.querySelector('#boss-health-track');
     const bossHealthFill = document.querySelector('#boss-health-fill');
     const bossPhase = document.querySelector('#boss-phase');
@@ -3004,6 +3223,11 @@
     const shrineAshButton = document.querySelector('#shrine-ash-button');
     const shrineHealPreview = document.querySelector('#shrine-heal-preview');
     const shrineAshPreview = document.querySelector('#shrine-ash-preview');
+    const merchantOverlay = document.querySelector('#merchant-overlay');
+    const merchantAshes = document.querySelector('#merchant-ashes');
+    const merchantMessage = document.querySelector('#merchant-message');
+    const merchantSlots = document.querySelector('#merchant-slots');
+    const merchantCloseButton = document.querySelector('#merchant-close-button');
 
     let engine;
     let stateManager;
@@ -3046,7 +3270,8 @@
         className: saveManager.classDefinition.name.toLocaleUpperCase('tr-TR'),
         currentHp: expedition?.currentHp ?? effectiveStats.maxHp,
         maxHp: expedition?.maxHp ?? effectiveStats.maxHp,
-        runAshesEarned: expedition?.runAshesEarned ?? 0
+        runAshesEarned: expedition?.runAshesEarned ?? 0,
+        availableAshes: snapshot.ashes
       });
     };
     removeSaveListener = saveManager.subscribe((snapshot) => {
@@ -3078,7 +3303,9 @@
     const resetBossUi = () => {
       bossHud.hidden = true;
       bossHud.dataset.phase = '1';
+      bossName.textContent = ASH_KNIGHT_PRESET.name;
       bossHealthFill.style.transform = 'scaleX(1)';
+      bossHealthTrack.setAttribute('aria-valuemax', String(ASH_KNIGHT_PRESET.maxHp));
       bossHealthTrack.setAttribute('aria-valuenow', String(ASH_KNIGHT_PRESET.maxHp));
       bossPhase.textContent = 'FAZ I // KARA ÇELİK';
     };
@@ -3246,8 +3473,18 @@
       shrineAshButton.disabled = false;
     };
 
+    const resetMerchantUi = () => {
+      merchantOverlay.hidden = true;
+      merchantOverlay.classList.remove('is-visible');
+      merchantOverlay.setAttribute('aria-hidden', 'true');
+      merchantCloseButton.disabled = false;
+      merchantMessage.textContent = 'KÜLÜN VARSA, KARANLIKTA HER ŞEYİN BİR BEDELİ VARDIR.';
+      merchantSlots.replaceChildren();
+    };
+
     const resetMapUi = () => {
       resetShrineUi();
+      resetMerchantUi();
       overworldMapScreen.hidden = true;
       mapChooseButton.disabled = false;
       mapBackButton.disabled = false;
@@ -3332,7 +3569,8 @@
     try {
       engine = new RenderEngine(root, { createStarterTile: false });
       stateManager = new GameStateManager(engine, {
-        services: { saveManager }
+        services: { saveManager, audioManager },
+        audioManager
       });
       pauseMenu = new PauseSettingsMenu({
         button: pauseButton,
@@ -3421,7 +3659,7 @@
         syncModeButton(engine.setAtmosphereMode(ATMOSPHERE_MODES.GRIMDARK));
         showLobbyUi();
         hideSacrificeNotice();
-        hudTitle.textContent = 'FAZ 13A // KÖKEN OCAĞI & DEMİRCİ';
+        hudTitle.textContent = 'FAZ 15 // KÖKEN OCAĞI & DEMİRCİ';
         const surrenderNotice = payload?.reason === GAME_TRANSITION_REASONS.RUN_SURRENDERED
           ? `KARANLIKTAN DÖNDÜN // +${payload.committedRunAshes ?? 0} KÜL KORUNDU // ${payload.sacrificedItemName ? `${String(payload.sacrificedItemName).toLocaleUpperCase('tr-TR')} KURBAN EDİLDİ` : 'KURBAN EDİLECEK BOŞTA EŞYA YOKTU'}`
           : '';
@@ -3695,14 +3933,18 @@
           });
         } else {
           services.saveManager.reconcileExpeditionMaxHp(
-            services.saveManager.effectiveStats.maxHp
+            Math.max(
+              services.saveManager.expedition.maxHp,
+              services.saveManager.effectiveStats.maxHp
+            )
           );
         }
 
-        hudTitle.textContent = 'FAZ 13A // İKİ BÖLÜMLÜ SEFER HARİTASI';
+        hudTitle.textContent = 'FAZ 15 // TOPLAYICI ROTASI // İKİ BÖLÜMLÜ SEFER';
         status.textContent = `ACT I: KÜL ZİNDANI // ACT II: KARANLIK ORMAN // İKSİR x${services.saveManager.expeditionFlask.charges}`;
         let mapUi;
         let shrineUi;
+        let merchantUi;
         const refreshMap = () => {
           const expedition = services.saveManager.expedition;
           if (!expedition) return;
@@ -3765,6 +4007,134 @@
         });
         scope.defer(() => shrineUi.dispose());
 
+        const hashMerchantSeed = (value) => {
+          let hash = 2166136261;
+          for (const character of String(value)) {
+            hash ^= character.charCodeAt(0);
+            hash = Math.imul(hash, 16777619);
+          }
+          return hash >>> 0;
+        };
+        const getPurchasedMerchantTypes = (node, expedition) => {
+          const prefix = `${node.id}:`;
+          return (expedition?.merchantPurchaseIds ?? [])
+            .filter((purchaseId) => purchaseId.startsWith(prefix))
+            .map((purchaseId) => purchaseId.slice(prefix.length).split(':')[0]);
+        };
+        const getPurchasedMerchantItem = (node, expedition) => {
+          const prefix = `${node.id}:${MERCHANT_OFFER_TYPES.RANDOM_ITEM}:`;
+          const purchase = (expedition?.merchantPurchaseIds ?? [])
+            .find((purchaseId) => purchaseId.startsWith(prefix));
+          return purchase ? purchase.slice(prefix.length) : null;
+        };
+        const createMerchantContext = (node) => {
+          const snapshot = services.saveManager.snapshot;
+          const expedition = snapshot.expedition;
+          const offerSeed = hashMerchantSeed(`${expedition?.seed ?? 0}:${node.id}:COLLECTOR`);
+          const purchasedItemId = getPurchasedMerchantItem(node, expedition);
+          const orderedPool = CHEST_LOOT_ITEM_IDS.map((_, index, pool) => (
+            pool[(index + offerSeed) % pool.length]
+          ));
+          const selectedItemId = purchasedItemId ?? orderedPool.find(
+            (itemId) => !snapshot.inventory.includes(itemId)
+          ) ?? null;
+          const item = getItemDefinition(selectedItemId);
+          const offers = [
+            Object.freeze({
+              type: MERCHANT_OFFER_TYPES.FLASK_REFILL,
+              title: 'KÜL MATARASINI DOLDUR',
+              description: `Tüm şarjları yeniler // ${snapshot.expedition?.flaskCharges ?? 0}/${ASH_FLASK_PRESET.capacity}`,
+              cost: MERCHANT_PRESET.flaskRefillCost,
+              disabledReason: snapshot.expedition?.flaskCharges >= ASH_FLASK_PRESET.capacity
+                ? 'MATARA DOLU'
+                : ''
+            }),
+            Object.freeze({
+              type: MERCHANT_OFFER_TYPES.RANDOM_ITEM,
+              title: item?.name?.toLocaleUpperCase('tr-TR') ?? 'EŞYA HAVUZU TÜKENDİ',
+              description: item
+                ? `${formatItemBonus(item)} // ÇANTAYA EKLENİR`
+                : 'Satılabilecek yeni eşya kalmadı.',
+              cost: MERCHANT_PRESET.randomItemCost,
+              itemId: item?.id ?? null,
+              disabledReason: item ? '' : 'TÜM EŞYALAR SAHİP'
+            }),
+            Object.freeze({
+              type: MERCHANT_OFFER_TYPES.MAX_HP,
+              title: `DAYANIKLILIK +${MERCHANT_PRESET.maxHpIncrease}`,
+              description: `Bu sefer boyunca Maks. HP +${MERCHANT_PRESET.maxHpIncrease}; mevcut HP de artar.`,
+              cost: MERCHANT_PRESET.maxHpCost,
+              disabledReason: ''
+            })
+          ];
+          const offset = offerSeed % offers.length;
+          return Object.freeze({
+            offers: Object.freeze(offers.map((_, index) => offers[(index + offset) % offers.length])),
+            ashes: snapshot.ashes,
+            purchasedOfferTypes: Object.freeze(getPurchasedMerchantTypes(node, expedition))
+          });
+        };
+
+        let activeMerchantNode = null;
+        const completeMerchantNode = () => {
+          const node = activeMerchantNode;
+          activeMerchantNode = null;
+          pauseMenu?.setBlocked(false);
+          if (!node) return;
+          const completion = services.saveManager.completeExpeditionNode(node.id);
+          if (!completion.success) {
+            status.textContent = `TOPLAYICI DÜĞÜMÜ TAMAMLANAMADI // ${completion.reason}`;
+            refreshMap();
+            return;
+          }
+          manager.dispatchSignal(GAME_STATE_SIGNALS.MERCHANT_RESOLVED, {
+            nodeId: node.id,
+            depth: node.depth,
+            runAshesSpent: services.saveManager.expedition?.runAshesSpent ?? 0
+          });
+          manager.dispatchSignal(GAME_STATE_SIGNALS.MAP_NODE_CLEARED, {
+            nodeId: node.id,
+            nodeType: node.type,
+            depth: node.depth,
+            instant: true
+          });
+          refreshMap();
+          status.textContent = 'TOPLAYICI GERİDE KALDI // BİR SONRAKİ ROTA AÇILDI';
+        };
+
+        merchantUi = new MerchantOverlayUI({
+          overlay: merchantOverlay,
+          slots: merchantSlots,
+          closeButton: merchantCloseButton,
+          ashesElement: merchantAshes,
+          messageElement: merchantMessage,
+          getContext: () => activeMerchantNode
+            ? createMerchantContext(activeMerchantNode)
+            : Object.freeze({ offers: [], ashes: services.saveManager.ashes }),
+          onPurchase: (offer) => {
+            const result = services.saveManager.purchaseMerchantOffer(offer.type, {
+              itemId: offer.itemId
+            });
+            if (result.success) {
+              manager.dispatchSignal(GAME_STATE_SIGNALS.MERCHANT_PURCHASED, {
+                nodeId: activeMerchantNode?.id,
+                offerType: offer.type,
+                itemId: result.itemId,
+                cost: result.cost,
+                ashesRemaining: result.ashesRemaining,
+                flaskCharges: result.flaskCharges,
+                currentHp: result.currentHp,
+                maxHp: result.maxHp
+              });
+              syncMapHud(result.data);
+              status.textContent = `TOPLAYICI // ${offer.title} // -${result.cost} KÜL`;
+            }
+            return result;
+          },
+          onClose: completeMerchantNode
+        });
+        scope.defer(() => merchantUi.dispose());
+
         const onChooseNode = (node) => {
           const selection = services.saveManager.selectExpeditionNode(node.id);
           if (!selection.success) {
@@ -3782,6 +4152,16 @@
             mapBackButton.disabled = true;
             shrineUi.open(services.saveManager.expeditionHealth);
             status.textContent = 'KÜL SUNAĞI // BİR ADAK SEÇ';
+            return;
+          }
+
+          if (node.type === MAP_NODE_TYPES.MERCHANT) {
+            activeMerchantNode = node;
+            mapChooseButton.disabled = true;
+            mapBackButton.disabled = true;
+            pauseMenu?.setBlocked(true);
+            merchantUi.open(createMerchantContext(node));
+            status.textContent = 'THE COLLECTOR // ÜÇ TEKLİFTEN İSTEDİĞİNİ SATIN AL';
             return;
           }
 
@@ -3805,7 +4185,7 @@
         refreshMap();
 
         const onBack = () => {
-          if (shrineUi.opened) return;
+          if (shrineUi.opened || merchantUi.opened) return;
           mapBackButton.disabled = true;
           mapNodeStatus.textContent = 'SEFER KİLİTLİ';
           status.textContent = 'LOBİYE DÖNÜŞ YALNIZCA ÖLÜM VEYA BOSS ZAFERİYLE AÇILIR';
@@ -3820,6 +4200,7 @@
         return {
           dispose() {
             shrineUi.dispose();
+            merchantUi.dispose();
             mapUi.dispose();
             resetMapUi();
             engine.setWorldPaused(false);
@@ -3840,9 +4221,13 @@
         }
         const encounterConfig = getNodeEncounterConfig(mapNode);
         const nodeDefinition = getMapNodeDefinition(mapNode);
-        const isBossNode = mapNode.type === MAP_NODE_TYPES.BOSS;
         const isActBossNode = isActOneBossNode(mapNode);
         const isActTwoFinale = isActTwoFinalNode(mapNode);
+        const isBossNode = isActBossNode || isActTwoFinale;
+        const dungeonEncounterType = DUNGEON_ENCOUNTER_TYPES[mapNode.type];
+        const activeBossPreset = isActTwoFinale
+          ? CORRUPTED_ANCIENT_PRESET
+          : ASH_KNIGHT_PRESET;
         const actDescriptor = getActDescriptor(mapNode);
         const biomeId = getBiomeIdForMapNode(mapNode);
         const dungeonSeed = `${expedition.seed}:${mapNode.id}`;
@@ -3852,8 +4237,11 @@
           cellSize: 2,
           seed: dungeonSeed,
           biomeId,
-          encounterType: DUNGEON_ENCOUNTER_TYPES[mapNode.type],
-          enemyHpMultiplier: encounterConfig.enemyHpMultiplier
+          encounterType: dungeonEncounterType,
+          enemyHpMultiplier: encounterConfig.enemyHpMultiplier,
+          bossRelicItemId: isActTwoFinale
+            ? ANCIENT_ESSENCE_ITEM_ID
+            : ASH_HEART_ITEM_ID
         });
         engine.setDungeonBiome(dungeon.biome.id);
         syncModeButton(engine.setAtmosphereMode(ATMOSPHERE_MODES.GRIMDARK));
@@ -3875,7 +4263,7 @@
           maxHp: expedition.maxHp
         });
         const className = services.saveManager.classDefinition.name.toLocaleUpperCase('tr-TR');
-        hudTitle.textContent = `FAZ 13A // ACT ${actDescriptor.act} // ${nodeDefinition.label} // ${className}`;
+        hudTitle.textContent = `FAZ 15 // ACT ${actDescriptor.act} // ${nodeDefinition.label} // ${className}`;
         dashButton.textContent = usesParry ? 'SİPER' : 'KAÇIN';
         hint.innerHTML = usesParry
           ? 'ÇİFT DOKUN + SÜRÜKLE / KOŞ · Q / İKSİR · SPACE / SALDIR<br>E/F BASILI: NİŞAN · BIRAK: AĞIR · SHIFT: SİPER'
@@ -3884,6 +4272,8 @@
         const dummyField = new EnemyDummyField(dungeon.getDummyDescriptors(), {
           decalFloorY: dungeon.floorTop,
           decalPalette: dungeon.biome.combat,
+          maximumGroundMarks: 50,
+          internalPoisonVisuals: false,
           elite: mapNode.type === MAP_NODE_TYPES.ELITE,
           eliteGlowColor: 0xd8642a
         });
@@ -3904,8 +4294,13 @@
         let victoryOpen = false;
         let bossEncounterStarted = false;
         let bossDefeated = false;
+        let playerStunRemaining = 0;
+        let applyPlayerStun = () => false;
         let encounterCleared = !isBossNode && dummyField.livingCount === 0;
         dungeon.setExitPortalActive(encounterCleared);
+        bossName.textContent = activeBossPreset.name;
+        bossHealthTrack.setAttribute('aria-valuemax', String(activeBossPreset.maxHp));
+        bossHealthTrack.setAttribute('aria-valuenow', String(activeBossPreset.maxHp));
         const syncBossHealthUi = ({ hp, maxHp, ratio, healthRatio, phase }) => {
           const safeRatio = Math.max(
             0,
@@ -3915,64 +4310,152 @@
           bossHealthTrack.setAttribute('aria-valuemax', String(maxHp));
           bossHealthTrack.setAttribute('aria-valuenow', String(Math.max(0, Math.ceil(hp))));
           bossHud.dataset.phase = String(phase);
-          bossPhase.textContent = phase === 2
-            ? 'FAZ II // HİDDET // GROUND SLAM'
-            : 'FAZ I // KARA ÇELİK';
+          bossPhase.textContent = isActTwoFinale
+            ? phase === 2
+              ? 'FAZ II // ZEHİR NOVASI (9 SN DÖNGÜ)'
+              : 'FAZ I // KÖK PATLAMASI'
+            : phase === 2
+              ? 'FAZ II // HİDDET // GROUND SLAM'
+              : 'FAZ I // KARA ÇELİK';
         };
-        const boss = isBossNode ? new AshKnightBoss({
+        let activeBossReference = null;
+        let previousBossHp = activeBossPreset.maxHp;
+        const sharedBossOptions = {
           position: dungeon.getBossEncounterDescriptor()?.position,
           pawn,
           dungeon,
           haptics,
-          onHealthChanged: syncBossHealthUi,
-          onPhaseChanged: () => {
-            engine.triggerCameraShake(1.35);
-            status.textContent = 'KÜL ŞÖVALYESİ // FAZ II // KOR HİDDETİ';
-          },
-          onAttackImpact: ({ mode, applied }) => {
-            engine.triggerTactileCameraFeedback(
-              mode === 'GROUND_SLAM' ? 'bossSlam' : 'playerDamage'
-            );
-            if (applied) status.textContent = mode === 'GROUND_SLAM'
-              ? 'GROUND SLAM // 45 HAM HASAR'
-              : 'GENİŞ SAVURMA // 35 HAM HASAR';
-          },
-          onDeath: ({ rewardAshes, position }) => {
-            if (bossDefeated) return;
-            bossDefeated = true;
-            encounterCleared = true;
-            dungeon.setBossGatesLocked(false);
-            dungeon.setExitPortalActive(true);
-            const bossChestRevealed = dungeon.revealBossChest();
-            services.saveManager.addExpeditionAshes(rewardAshes, 'ASH_KNIGHT');
-            runSummary.recordEnemyKill({
-              ashEarned: rewardAshes,
-              source: 'ASH_KNIGHT'
-            });
-            runSummary.markBossDefeated();
-            ashFeedback.show(rewardAshes, position);
-            const rewardTextPosition = position.clone();
-            rewardTextPosition.y += 1.25;
-            ashFeedback.showText('KÜL ŞÖVALYESİ DÜŞTÜ', rewardTextPosition, {
-              className: 'item-reward-float'
-            });
-            bossPhase.textContent = `YENİLDİ // +${rewardAshes} KÜL // SANDIK & PORTAL`;
-            manager.dispatchSignal(GAME_STATE_SIGNALS.BOSS_DEFEATED, {
-              rewardAshes,
-              seed: dungeon.seed
-            });
-            if (bossChestRevealed) {
-              manager.dispatchSignal(GAME_STATE_SIGNALS.BOSS_CHEST_REVEALED, {
-                chestId: dungeon.getBossChestDescriptor()?.id,
-                itemId: ASH_HEART_ITEM_ID,
-                seed: dungeon.seed
-              });
+          onHealthChanged: (bossHealthState) => {
+            syncBossHealthUi(bossHealthState);
+            const nextHp = Math.max(0, Number(bossHealthState?.hp) || 0);
+            const maxHp = Math.max(1, Number(bossHealthState?.maxHp) || activeBossPreset.maxHp);
+            const damage = Math.max(0, previousBossHp - nextHp);
+            if (nextHp <= 0 || damage + 1e-6 >= maxHp * 0.25) {
+              const bloodPosition = activeBossReference?.position ?? sharedBossOptions.position;
+              if (bloodPosition) {
+                dummyField.decalField.addMark(
+                  bloodPosition,
+                  nextHp <= 0 ? 'death' : 'critical'
+                );
+              }
             }
-            engine.triggerCameraShake(2.0);
-            syncEscapeAvailability();
-            status.textContent = `KÜL ŞÖVALYESİ YENİLDİ // +${rewardAshes} KÜL // BOSS SANDIĞI BELİRDİ`;
+            previousBossHp = nextHp;
           }
-        }) : null;
+        };
+        const boss = !isBossNode
+          ? null
+          : isActTwoFinale
+            ? new CorruptedAncientBoss({
+                ...sharedBossOptions,
+                onPhaseChanged: () => {
+                  engine.triggerCameraShake(1.55);
+                  status.textContent = 'LANETLİ KADİM // FAZ II // ZEHİR NOVASI';
+                },
+                onAttackImpact: ({ mode, applied, stunDuration = 0 }) => {
+                  engine.triggerTactileCameraFeedback(
+                    mode === 'ROOT_BURST' || mode === 'POISON_NOVA'
+                      ? 'bossSlam'
+                      : 'playerDamage'
+                  );
+                  if (applied && stunDuration > 0) applyPlayerStun(stunDuration);
+                  if (mode === 'ROOT_BURST') {
+                    status.textContent = applied
+                      ? 'KÖK PATLAMASI // 35 HAM HASAR // SERSEMLEDİN'
+                      : 'KÖK PATLAMASI // KAÇINILDI';
+                  } else if (mode === 'POISON_NOVA') {
+                    status.textContent = 'ZEHİR NOVASI // 8 ZEHİRLİ MERMİ';
+                  }
+                },
+                onDeath: ({ rewardAshes, position }) => {
+                  if (bossDefeated) return;
+                  bossDefeated = true;
+                  encounterCleared = true;
+                  dungeon.setBossGatesLocked(false);
+                  dungeon.setExitPortalTheme('FOREST_VICTORY');
+                  dungeon.setExitPortalActive(true);
+                  const bossChestRevealed = dungeon.revealBossChest();
+                  services.saveManager.addExpeditionAshes(rewardAshes, 'CORRUPTED_ANCIENT');
+                  runSummary.recordEnemyKill({
+                    ashEarned: rewardAshes,
+                    source: 'CORRUPTED_ANCIENT'
+                  });
+                  runSummary.markBossDefeated();
+                  ashFeedback.show(rewardAshes, position);
+                  const rewardTextPosition = position.clone();
+                  rewardTextPosition.y += 2.4;
+                  ashFeedback.showText('LANETLİ KADİM ÇÖKTÜ', rewardTextPosition, {
+                    className: 'item-reward-float'
+                  });
+                  bossPhase.textContent = `YENİLDİ // +${rewardAshes} KÜL // KADİM ÖZ & PORTAL`;
+                  manager.dispatchSignal(GAME_STATE_SIGNALS.BOSS_DEFEATED, {
+                    bossId: 'corrupted_ancient',
+                    rewardAshes,
+                    seed: dungeon.seed
+                  });
+                  if (bossChestRevealed) {
+                    manager.dispatchSignal(GAME_STATE_SIGNALS.BOSS_CHEST_REVEALED, {
+                      chestId: dungeon.getBossChestDescriptor()?.id,
+                      itemId: ANCIENT_ESSENCE_ITEM_ID,
+                      seed: dungeon.seed
+                    });
+                  }
+                  engine.triggerCameraShake(2.25);
+                  syncEscapeAvailability();
+                  status.textContent = `LANETLİ KADİM YENİLDİ // +${rewardAshes} KÜL // YEŞİL BOSS SANDIĞI BELİRDİ`;
+                }
+              })
+            : new AshKnightBoss({
+                ...sharedBossOptions,
+                onPhaseChanged: () => {
+                  engine.triggerCameraShake(1.35);
+                  status.textContent = 'KÜL ŞÖVALYESİ // FAZ II // KOR HİDDETİ';
+                },
+                onAttackImpact: ({ mode, applied }) => {
+                  engine.triggerTactileCameraFeedback(
+                    mode === 'GROUND_SLAM' ? 'bossSlam' : 'playerDamage'
+                  );
+                  if (applied) status.textContent = mode === 'GROUND_SLAM'
+                    ? 'GROUND SLAM // 45 HAM HASAR'
+                    : 'GENİŞ SAVURMA // 35 HAM HASAR';
+                },
+                onDeath: ({ rewardAshes, position }) => {
+                  if (bossDefeated) return;
+                  bossDefeated = true;
+                  encounterCleared = true;
+                  dungeon.setBossGatesLocked(false);
+                  dungeon.setExitPortalActive(true);
+                  const bossChestRevealed = dungeon.revealBossChest();
+                  services.saveManager.addExpeditionAshes(rewardAshes, 'ASH_KNIGHT');
+                  runSummary.recordEnemyKill({
+                    ashEarned: rewardAshes,
+                    source: 'ASH_KNIGHT'
+                  });
+                  runSummary.markBossDefeated();
+                  ashFeedback.show(rewardAshes, position);
+                  const rewardTextPosition = position.clone();
+                  rewardTextPosition.y += 1.25;
+                  ashFeedback.showText('KÜL ŞÖVALYESİ DÜŞTÜ', rewardTextPosition, {
+                    className: 'item-reward-float'
+                  });
+                  bossPhase.textContent = `YENİLDİ // +${rewardAshes} KÜL // SANDIK & PORTAL`;
+                  manager.dispatchSignal(GAME_STATE_SIGNALS.BOSS_DEFEATED, {
+                    bossId: 'ash_knight',
+                    rewardAshes,
+                    seed: dungeon.seed
+                  });
+                  if (bossChestRevealed) {
+                    manager.dispatchSignal(GAME_STATE_SIGNALS.BOSS_CHEST_REVEALED, {
+                      chestId: dungeon.getBossChestDescriptor()?.id,
+                      itemId: ASH_HEART_ITEM_ID,
+                      seed: dungeon.seed
+                    });
+                  }
+                  engine.triggerCameraShake(2.0);
+                  syncEscapeAvailability();
+                  status.textContent = `KÜL ŞÖVALYESİ YENİLDİ // +${rewardAshes} KÜL // BOSS SANDIĞI BELİRDİ`;
+                }
+              });
+        activeBossReference = boss;
         if (boss) {
           scope.add(boss.object3d);
           scope.defer(() => boss.dispose());
@@ -3997,8 +4480,15 @@
           audioManager,
           haptics,
           onHitStop: ({ duration }) => engine.requestHitStop(duration),
-          onStandardAttackImpact: ({ hits }) => {
-            if (hits > 0) engine.triggerTactileCameraFeedback('normalHit');
+          onStandardAttackImpact: ({ hits, comboFinisher, groundSlam }) => {
+            if (groundSlam) {
+              engine.triggerCameraShake(0.92);
+              if (hits > 0) engine.triggerTactileCameraFeedback('heavyHit');
+            } else if (hits > 0) {
+              engine.triggerTactileCameraFeedback(
+                comboFinisher ? 'heavyHit' : 'normalHit'
+              );
+            }
           },
           onEnemyKilled: ({ amount, position }) => {
             services.saveManager.addExpeditionAshes(amount, 'ENEMY_KILL');
@@ -4060,14 +4550,17 @@
           const item = getItemDefinition(chestEvent.itemId);
           if (!item) return;
           if (chestEvent.isBossChest) {
-            const relicResult = services.saveManager.claimRelic(ASH_HEART_ITEM_ID, {
-              duplicateAshReward: RELIC_DUPLICATE_ASH_REWARD
+            const duplicateAshReward = item.id === ANCIENT_ESSENCE_ITEM_ID
+              ? ANCIENT_ESSENCE_DUPLICATE_ASH_REWARD
+              : RELIC_DUPLICATE_ASH_REWARD;
+            const relicResult = services.saveManager.claimRelic(item.id, {
+              duplicateAshReward
             });
             if (!relicResult.success) return;
             runSummary.recordItem(item, {
               duplicate: relicResult.duplicate,
               ashCompensation: relicResult.ashAwarded,
-              source: 'BOSS_RELIC_DUPLICATE'
+              source: relicResult.duplicate ? 'BOSS_RELIC_DUPLICATE' : 'BOSS_RELIC'
             });
             if (relicResult.added) {
               ashFeedback.showText(`ESER: ${item.name}`, chestEvent.position, {
@@ -4080,7 +4573,7 @@
                 chestEvent.position,
                 { className: 'ash-reward-float' }
               );
-              status.textContent = `KÜL KALBİ KOPYASI // +${relicResult.ashAwarded} KÜL`;
+              status.textContent = `${item.name.toLocaleUpperCase('tr-TR')} KOPYASI // +${relicResult.ashAwarded} KÜL`;
             }
             manager.dispatchSignal(GAME_STATE_SIGNALS.BOSS_RELIC_CLAIMED, {
               itemId: item.id,
@@ -4170,6 +4663,7 @@
           etherealBarrierReduction: runStats.classMechanics.etherealBarrierReduction,
           etherealBarrierCooldown: runStats.classMechanics.etherealBarrierCooldown,
           visualTarget: pawn.object3d,
+          bloodDecalField: dummyField.decalField,
           haptics,
           healthFill: document.querySelector('#health-fill'),
           healthValue: document.querySelector('#health-value'),
@@ -4200,6 +4694,39 @@
         });
         boss?.setPlayerHealth(playerHealth);
         scope.defer(() => playerHealth.dispose());
+
+        const poisonStatusTargets = [];
+        const poisonStatusParticles = new PoisonStatusParticleField({
+          maximumTargets: Math.max(12, dummyField.targets.length + 2),
+          particlesPerTarget: 4,
+          targetProvider: () => {
+            poisonStatusTargets.length = 0;
+            for (const target of dummyField.targets) {
+              if (!target.alive || target.poisonTimer <= 0) continue;
+              poisonStatusTargets.push({
+                id: target.id,
+                position: target.position,
+                radius: target.radius
+              });
+            }
+            if (playerHealth.isPoisoned) {
+              poisonStatusTargets.push({
+                id: 'player',
+                position: pawn.object3d.position,
+                radius: 0.40
+              });
+            }
+            if (boss?.alive && boss.isPoisoned) {
+              poisonStatusTargets.push({
+                id: 'boss',
+                position: boss.position,
+                radius: Math.max(0.55, Number(boss.radius) || 0.55)
+              });
+            }
+            return poisonStatusTargets;
+          }
+        });
+        scope.add(poisonStatusParticles.object3d);
 
         ashFlask = new AshFlaskSystem({
           playerHealth,
@@ -4301,6 +4828,30 @@
         });
         scope.defer(() => heavyCleaveSkill.dispose());
 
+        const setPlayerActionSystemsEnabled = (enabled) => {
+          const active = Boolean(enabled) && !isGameOver && !victoryOpen;
+          controls.setEnabled(active);
+          combat.setEnabled(active);
+          dashSkill.setEnabled(active);
+          heavyCleaveSkill.setEnabled(active);
+          ashFlask.setEnabled(active);
+          return active;
+        };
+        applyPlayerStun = (duration) => {
+          if (isGameOver || victoryOpen) return false;
+          const safeDuration = Math.max(0, Number(duration) || 0);
+          if (safeDuration <= 0) return false;
+          playerStunRemaining = Math.max(playerStunRemaining, safeDuration);
+          heavyHoldArmed = false;
+          controls.cancelHeavyAim();
+          controls.cancelSprint('ROOT_STUN');
+          combat.cancelHeavyAim('ROOT_STUN');
+          combat.updateSprint(0, { requested: false, moving: false });
+          setPlayerActionSystemsEnabled(false);
+          status.textContent = `KÖKLER TARAFINDAN SERSEMLETİLDİN // ${safeDuration.toFixed(2)} SN`;
+          return true;
+        };
+
         enemyAI = new EnemyAIController({
           dummyField,
           dungeon,
@@ -4377,17 +4928,22 @@
             nodeSummary.ashesEarned;
           const actCleared = isActBossNode || isActTwoFinale;
           const actNumber = isActTwoFinale ? ACT_TWO_PRESET.act : ACT_ONE_PRESET.act;
+          const victoryBonusAsh = isActBossNode
+            ? ACT_ONE_PRESET.victoryBonusAsh
+            : isActTwoFinale
+              ? ACT_TWO_PRESET.victoryBonusAsh
+              : 0;
           const summary = Object.freeze({
             ...nodeSummary,
             ashesEarned: isActBossNode
               ? Math.max(0, runAshesEarned - ACT_ONE_PRESET.victoryBonusAsh)
-              : isActTwoFinale
-                ? runAshesEarned
-                : nodeSummary.ashesEarned,
+              : isActTwoFinale ? runAshesEarned : nodeSummary.ashesEarned,
             actCleared,
             actNumber,
-            victoryBonusAsh: isActBossNode ? ACT_ONE_PRESET.victoryBonusAsh : 0,
-            totalAshesWithBonus: actCleared ? runAshesEarned : nodeSummary.ashesEarned
+            victoryBonusAsh,
+            totalAshesWithBonus: isActTwoFinale
+              ? runAshesEarned + victoryBonusAsh
+              : actCleared ? runAshesEarned : nodeSummary.ashesEarned
           });
           manager.dispatchSignal(GAME_STATE_SIGNALS.MAP_NODE_CLEARED, {
             nodeId: mapNode.id,
@@ -4403,12 +4959,13 @@
           status.textContent = isActBossNode
             ? `${ACT_ONE_PRESET.title} // +${ACT_ONE_PRESET.victoryBonusAsh} KÜL // ORMAN ROTASI AÇILDI`
             : isActTwoFinale
-              ? `${ACT_TWO_PRESET.title} // KARANLIK ORMAN TEMİZLENDİ`
+              ? `${ACT_TWO_PRESET.title} // +${ACT_TWO_PRESET.victoryBonusAsh} ZAFER PRİMİ`
               : `${nodeDefinition.label} TAMAMLANDI // DUNGEON CLEARED`;
           manager.dispatchSignal(GAME_STATE_SIGNALS.DUNGEON_CLEARED, summary);
           if (actCleared) {
             manager.dispatchSignal(GAME_STATE_SIGNALS.ACT_CLEARED, summary);
           }
+          audioManager.setBgmMode(BGM_MODES.CHILL);
           showVictory(summary);
         };
         const onVictoryLobby = () => {
@@ -4473,10 +5030,17 @@
               controls.cancelSprint('PAUSED');
               combat.updateSprint(0, { requested: false, moving: false });
             }
-            controls.setEnabled(!paused);
+            controls.setEnabled(!paused && playerStunRemaining <= 0);
           },
           update(delta, elapsed) {
             if (isGameOver || victoryOpen) return;
+            if (playerStunRemaining > 0) {
+              playerStunRemaining = Math.max(0, playerStunRemaining - delta);
+              if (playerStunRemaining <= 0) {
+                setPlayerActionSystemsEnabled(true);
+                status.textContent = 'KÖK SERSEMLETMESİ SONA ERDİ';
+              }
+            }
             overlayFailsafeTimer += delta;
             if (overlayFailsafeTimer >= 0.25) {
               overlayFailsafeTimer = 0;
@@ -4534,7 +5098,9 @@
               }
             }
             if (controls.consumeHeavyAimStarted()) {
-              heavyHoldArmed = heavyCleaveSkill.canHeavyCleave && !dashSkill.isDashing;
+              heavyHoldArmed = heavyCleaveSkill.canHeavyCleave &&
+                !dashSkill.isDashing &&
+                !combat.recoveryLocked;
               if (heavyHoldArmed && rangedHeavyAimEnabled) {
                 combat.beginHeavyAim({
                   maximumDuration: 1.0,
@@ -4573,6 +5139,7 @@
             dungeon.updateChests(delta);
             dungeon.updateExitPortal(delta, elapsed);
             dungeon.updateBreakables(delta, elapsed);
+            dungeon.updateForestGrass(delta, elapsed);
             dungeon.resolvePawnMovement(
               previousPosition,
               pawn.object3d.position,
@@ -4612,11 +5179,12 @@
               bossHud.hidden = false;
               syncBossHealthUi(boss.state);
               manager.dispatchSignal(GAME_STATE_SIGNALS.BOSS_ENCOUNTER_STARTED, {
+                bossId: isActTwoFinale ? 'corrupted_ancient' : 'ash_knight',
                 seed: dungeon.seed,
                 gateCount: dungeonStats.bossGateLeaves
               });
               engine.triggerCameraShake(1.25);
-              status.textContent = 'BOSS KARŞILAŞMASI // KÜL ŞÖVALYESİ // KAPILAR MÜHÜRLENDİ';
+              status.textContent = `BOSS KARŞILAŞMASI // ${activeBossPreset.name} // GEÇİTLER MÜHÜRLENDİ`;
             }
             boss?.update(delta, elapsed);
             if (isGameOver) return;
@@ -4637,7 +5205,10 @@
             nearbyChest = dungeon.getNearbyClosedChest(pawn.object3d.position);
             chestOpenButton.hidden = !nearbyChest;
             chestOpenButton.disabled = !nearbyChest;
-            chestOpenButton.textContent = nearbyChest?.isBossChest ? 'KÜL KALBİNİ AL' : 'AÇ';
+            const nearbyChestItem = getItemDefinition(nearbyChest?.itemId);
+            chestOpenButton.textContent = nearbyChest?.isBossChest
+              ? `${nearbyChestItem?.name?.toLocaleUpperCase('tr-TR') ?? 'ESER'} AL`
+              : 'AÇ';
             portalIsNear = dungeon.isPawnNearExitPortal(pawn.object3d.position);
             extractButton.hidden = !portalIsNear || Boolean(nearbyChest);
             extractButton.disabled = !portalIsNear || Boolean(nearbyChest);
@@ -4659,6 +5230,7 @@
             }
             ashFeedback.update(delta);
             playerHealth.update(delta);
+            poisonStatusParticles.update(delta, elapsed);
             enemyAI.update(delta);
             syncEscapeAvailability();
             dashSkill.finishFrame();
@@ -4677,6 +5249,9 @@
                 : dashSkill.isDashing ? 'KAÇIN' : dashSkill.state.state;
               const heavyState = heavyCleaveSkill.state.state;
               const combatState = combat.state;
+              const recoveryState = combatState.recoveryLocked
+                ? `TOPARLAN ${combatState.recoveryLockRemaining.toFixed(2)} SN`
+                : '--';
               const sprintState = controls.sprintActive ? 'KOŞU' : 'YÜRÜ';
               const aimState = combatState.heavyAim.active
                 ? `NİŞAN ${combatState.heavyAim.spreadDegrees.toFixed(0)}°`
@@ -4688,7 +5263,7 @@
                 : isBossNode && bossDefeated
                   ? ' // BOSS YENİLDİ'
                   : '';
-              status.textContent = `${className} // ${dungeonStats.biomeName} // HP ${Math.ceil(playerHealth.health)} // İKSİR x${ashFlask.charges} // ${sprintState} // ${aimState} // ${iframeState} // ${barrierState} // ${gritState} // ${dashState} // AĞIR ${heavyState} // Z ${combatState.poisonedDummies} // SŞ ${combatState.stunnedDummies} // M ${combatState.activeMagicProjectiles} // K ${services.saveManager.ashes}${bossState}${exitState}${chestState} // S ${dungeonStats.seed} // D ${dummyField.livingCount}/${dungeonStats.enemyDummies} // U ${enemyAI.awakeCount} // T ${enemyAI.telegraphCount} // V ${combat.totalHits} // Ö ${combat.totalKills} // X ${position.x.toFixed(1)} Z ${position.z.toFixed(1)}`;
+              status.textContent = `${className} // ${dungeonStats.biomeName} // HP ${Math.ceil(playerHealth.health)} // İKSİR x${ashFlask.charges} // ${sprintState} // ${aimState} // ${recoveryState} // ${iframeState} // ${barrierState} // ${gritState} // ${dashState} // AĞIR ${heavyState} // Z ${combatState.poisonedDummies} // SŞ ${combatState.stunnedDummies} // M ${combatState.activeMagicProjectiles} // K ${services.saveManager.ashes}${bossState}${exitState}${chestState} // S ${dungeonStats.seed} // D ${dummyField.livingCount}/${dungeonStats.enemyDummies} // U ${enemyAI.awakeCount} // T ${enemyAI.telegraphCount} // V ${combat.totalHits} // Ö ${combat.totalKills} // X ${position.x.toFixed(1)} Z ${position.z.toFixed(1)}`;
             }
           },
           onAtmosphereModeChanged(mode) {

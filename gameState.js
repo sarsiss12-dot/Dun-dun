@@ -1,9 +1,14 @@
 import * as THREE from 'three';
+import { BGM_MODES } from './audioManager.js';
 
 export const STATE_LOBBY = 'STATE_LOBBY';
 export const STATE_MAP = 'STATE_MAP';
 export const STATE_DUNGEON = 'STATE_DUNGEON';
 export const GAME_STATES = Object.freeze([STATE_LOBBY, STATE_MAP, STATE_DUNGEON]);
+
+export function getBgmModeForGameState(state) {
+  return state === STATE_DUNGEON ? BGM_MODES.COMBAT : BGM_MODES.CHILL;
+}
 export const GAME_TRANSITION_REASONS = Object.freeze({
   OPEN_MAP: 'OPEN_MAP',
   MAP_RETURN_LOBBY: 'MAP_RETURN_LOBBY',
@@ -35,6 +40,8 @@ export const GAME_STATE_SIGNALS = Object.freeze({
   EXPEDITION_HEALTH_CHANGED: 'EXPEDITION_HEALTH_CHANGED',
   ASH_FLASK_USED: 'ASH_FLASK_USED',
   SHRINE_RESOLVED: 'SHRINE_RESOLVED',
+  MERCHANT_PURCHASED: 'MERCHANT_PURCHASED',
+  MERCHANT_RESOLVED: 'MERCHANT_RESOLVED',
   RUN_LOCK_REDIRECTED: 'RUN_LOCK_REDIRECTED',
   PAUSE_CHANGED: 'PAUSE_CHANGED',
   EXPEDITION_ABANDONED: 'EXPEDITION_ABANDONED',
@@ -134,6 +141,164 @@ export class DungeonRunStats {
       bossDefeated: this.bossDefeated,
       cleared: this.cleared
     });
+  }
+}
+
+export class MerchantOverlayUI {
+  constructor(options = {}) {
+    const required = ['overlay', 'slots', 'closeButton'];
+    for (const key of required) {
+      if (!options[key]?.addEventListener) {
+        throw new TypeError(`MerchantOverlayUI geçerli bir ${key} öğesi bekler.`);
+      }
+    }
+    this.overlay = options.overlay;
+    this.slots = options.slots;
+    this.closeButton = options.closeButton;
+    this.ashesElement = options.ashesElement ?? null;
+    this.messageElement = options.messageElement ?? null;
+    this.document = options.document ?? this.overlay.ownerDocument ?? globalThis.document;
+    this.onPurchase = typeof options.onPurchase === 'function'
+      ? options.onPurchase
+      : () => Object.freeze({ success: false, reason: 'NO_PURCHASE_HANDLER' });
+    this.onClose = typeof options.onClose === 'function' ? options.onClose : () => {};
+    this.getContext = typeof options.getContext === 'function' ? options.getContext : null;
+    this.opened = false;
+    this.resolving = false;
+    this.resolved = false;
+    this.offers = [];
+    this.ashes = 0;
+    this.purchasedOfferTypes = new Set();
+    this.boundClose = () => this.close({ resolve: true });
+    this.boundSlots = (event) => this.#handleOfferClick(event);
+    this.boundKeydown = (event) => this.#handleKeydown(event);
+    this.closeButton.addEventListener('click', this.boundClose);
+    this.slots.addEventListener('click', this.boundSlots);
+    this.document?.addEventListener?.('keydown', this.boundKeydown, true);
+  }
+
+  open(context = {}) {
+    this.opened = true;
+    this.resolving = false;
+    this.resolved = false;
+    this.#applyContext(context);
+    this.overlay.hidden = false;
+    this.overlay.classList.add('is-visible');
+    this.overlay.setAttribute('aria-hidden', 'false');
+    this.#render();
+    this.slots.querySelector('button:not(:disabled)')?.focus?.({ preventScroll: true });
+    return true;
+  }
+
+  close(options = {}) {
+    if (!this.opened) return false;
+    const shouldResolve = options.resolve !== false && !this.resolved;
+    this.opened = false;
+    this.resolving = false;
+    this.overlay.hidden = true;
+    this.overlay.classList.remove('is-visible');
+    this.overlay.setAttribute('aria-hidden', 'true');
+    if (shouldResolve) {
+      this.resolved = true;
+      this.onClose();
+    }
+    return true;
+  }
+
+  refresh(context = this.getContext?.() ?? {}) {
+    this.#applyContext(context);
+    this.#render();
+  }
+
+  #applyContext(context = {}) {
+    this.offers = Array.isArray(context.offers) ? [...context.offers] : this.offers;
+    this.ashes = Math.max(0, Math.floor(Number(context.ashes) || 0));
+    this.purchasedOfferTypes = new Set(
+      Array.isArray(context.purchasedOfferTypes) ? context.purchasedOfferTypes : []
+    );
+  }
+
+  #render() {
+    if (this.ashesElement) this.ashesElement.textContent = `KASA // ${this.ashes} KÜL`;
+    const fragment = this.document?.createDocumentFragment?.();
+    const target = fragment ?? this.slots;
+    if (fragment) this.slots.replaceChildren();
+    else this.slots.textContent = '';
+
+    for (const offer of this.offers.slice(0, 3)) {
+      const card = this.document.createElement('article');
+      card.className = 'merchant-offer';
+      card.dataset.offerType = String(offer.type);
+      const title = this.document.createElement('h2');
+      title.textContent = String(offer.title ?? offer.type);
+      const detail = this.document.createElement('p');
+      detail.textContent = String(offer.description ?? '');
+      const button = this.document.createElement('button');
+      button.type = 'button';
+      button.dataset.merchantOffer = String(offer.type);
+      const purchased = this.purchasedOfferTypes.has(offer.type);
+      const disabledReason = purchased
+        ? 'SATIN ALINDI'
+        : offer.disabledReason || (this.ashes < offer.cost ? 'YETERSİZ KÜL' : '');
+      button.disabled = Boolean(disabledReason) || this.resolving;
+      button.textContent = purchased
+        ? 'SATIN ALINDI'
+        : disabledReason
+          ? String(disabledReason)
+          : `SATIN AL // ${offer.cost} KÜL`;
+      card.append(title, detail, button);
+      target.append(card);
+    }
+    if (fragment) this.slots.append(fragment);
+    this.closeButton.disabled = this.resolving;
+  }
+
+  #handleOfferClick(event) {
+    const button = event.target?.closest?.('[data-merchant-offer]');
+    if (!button || !this.opened || this.resolving || button.disabled) return;
+    const offer = this.offers.find((candidate) => candidate.type === button.dataset.merchantOffer);
+    if (!offer) return;
+    this.resolving = true;
+    this.#render();
+    let result;
+    try {
+      result = this.onPurchase(offer);
+    } catch (error) {
+      console.error('Tüccar alışverişi uygulanamadı.', error);
+      result = Object.freeze({ success: false, reason: 'PURCHASE_HANDLER_FAILED' });
+    }
+    this.resolving = false;
+    if (this.messageElement) {
+      this.messageElement.textContent = result?.success
+        ? `${offer.title} ALINDI // -${result.cost ?? offer.cost} KÜL`
+        : result?.reason === 'INSUFFICIENT_ASHES'
+          ? 'KÜLÜN YETMİYOR.'
+          : result?.reason === 'FLASK_ALREADY_FULL'
+            ? 'MATARA ZATEN DOLU.'
+            : result?.reason === 'ITEM_ALREADY_OWNED'
+              ? 'BU EŞYA ZATEN ÇANTANDA.'
+              : 'TOPLAYICI TEKLİFİ GERİ ÇEKTİ.';
+    }
+    this.refresh(this.getContext?.() ?? {});
+  }
+
+  #handleKeydown(event) {
+    if (!this.opened) return;
+    if (event.code === 'Escape' || event.key === 'Escape') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.close({ resolve: true });
+    }
+  }
+
+  dispose() {
+    this.close({ resolve: false });
+    this.closeButton.removeEventListener('click', this.boundClose);
+    this.slots.removeEventListener('click', this.boundSlots);
+    this.document?.removeEventListener?.('keydown', this.boundKeydown, true);
+    this.onPurchase = () => Object.freeze({ success: false, reason: 'DISPOSED' });
+    this.onClose = () => {};
+    this.getContext = null;
   }
 }
 
@@ -554,6 +719,7 @@ export class GameStateManager {
     }
     this.engine = engine;
     this.services = Object.freeze({ ...(options.services ?? {}) });
+    this.audioManager = options.audioManager ?? this.services.audioManager ?? null;
     this.factories = new Map();
     this.active = null;
     this.transitioning = false;
@@ -628,6 +794,7 @@ export class GameStateManager {
       }
 
       this.transitionCount += 1;
+      this.audioManager?.setBgmMode?.(getBgmModeForGameState(state));
       const event = Object.freeze({
         state,
         previousState,

@@ -36,7 +36,7 @@ export const AI_PRESET = Object.freeze({
   wolfFlankRadius: 2.65,
   wolfAttackStartDistance: 3.35,
   wolfAttackHitDistance: 1.58,
-  wolfAttackWindupDuration: 0.50,
+  wolfAttackWindupDuration: 0.40,
   wolfAttackStrikeDuration: 0.26,
   wolfAttackRecoveryDuration: 0.42,
   wolfDamage: 20,
@@ -523,7 +523,14 @@ export class ForestHazardField {
           this.playerPosition.z - puddle.position.z
         );
         if (distance <= this.puddleRadius && !this.playerHealth?.isDead) {
-          const result = this.playerHealth?.takeDamage(this.damagePerSecond, puddle.sourceIndex);
+          const result = this.playerHealth?.takeDamage(
+            this.damagePerSecond,
+            puddle.sourceIndex,
+            {
+              damageType: 'poison',
+              poisonDuration: 1.15
+            }
+          );
           if (result?.applied) this.totalDotTicks += 1;
         }
       }
@@ -739,6 +746,12 @@ export class EnemyAIController {
         AI_PRESET.poisonPuddleDamagePerSecond * this.enemyDamageMultiplier
     });
     this.object3d = this.hazardField.object3d;
+    this.wolfLungeTelegraphGeometry = null;
+    this.wolfLungeTelegraphMaterial = null;
+    this.wolfLungeTelegraphMesh = null;
+    this.wolfLungeTelegraphPositions = null;
+    this.wolfLungeTelegraphCount = 0;
+    this.#buildWolfLungeTelegraphs();
     this.#buildVisionDebug();
   }
 
@@ -795,6 +808,67 @@ export class EnemyAIController {
     this.debugObject3d.visible = false;
     this.#updateVisionDebug();
     this.debugVisionMesh.instanceColor?.setUsage(THREE.DynamicDrawUsage);
+  }
+
+  #buildWolfLungeTelegraphs() {
+    const wolfCount = this.states.filter((state) => state.type === 'shadow_wolf').length;
+    if (wolfCount <= 0) return;
+    this.wolfLungeTelegraphPositions = new Float32Array(wolfCount * 2 * 3);
+    this.wolfLungeTelegraphGeometry = new THREE.BufferGeometry();
+    this.wolfLungeTelegraphGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(this.wolfLungeTelegraphPositions, 3)
+    );
+    this.wolfLungeTelegraphGeometry.setDrawRange(0, 0);
+    this.wolfLungeTelegraphMaterial = new THREE.LineBasicMaterial({
+      color: 0xff2738,
+      transparent: true,
+      opacity: 0.54,
+      depthWrite: false,
+      depthTest: true,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    });
+    this.wolfLungeTelegraphMesh = new THREE.LineSegments(
+      this.wolfLungeTelegraphGeometry,
+      this.wolfLungeTelegraphMaterial
+    );
+    this.wolfLungeTelegraphMesh.name = 'shadow-wolf-lunge-ground-target-lines';
+    this.wolfLungeTelegraphMesh.frustumCulled = false;
+    this.wolfLungeTelegraphMesh.renderOrder = 7;
+    this.object3d.add(this.wolfLungeTelegraphMesh);
+  }
+
+  #beginWolfLungeTelegraphs() {
+    this.wolfLungeTelegraphCount = 0;
+    this.wolfLungeTelegraphGeometry?.setDrawRange(0, 0);
+  }
+
+  #appendWolfLungeTelegraph(target, progress = 0) {
+    if (!this.wolfLungeTelegraphPositions || !target) return;
+    const offset = this.wolfLungeTelegraphCount * 6;
+    if (offset + 5 >= this.wolfLungeTelegraphPositions.length) return;
+    const y = 0.058;
+    this.wolfLungeTelegraphPositions[offset] = target.position.x;
+    this.wolfLungeTelegraphPositions[offset + 1] = y;
+    this.wolfLungeTelegraphPositions[offset + 2] = target.position.z;
+    this.wolfLungeTelegraphPositions[offset + 3] = this.playerPosition.x;
+    this.wolfLungeTelegraphPositions[offset + 4] = y;
+    this.wolfLungeTelegraphPositions[offset + 5] = this.playerPosition.z;
+    this.wolfLungeTelegraphCount += 1;
+    if (this.wolfLungeTelegraphMaterial) {
+      this.wolfLungeTelegraphMaterial.opacity = Math.max(
+        this.wolfLungeTelegraphMaterial.opacity,
+        THREE.MathUtils.lerp(0.34, 0.88, THREE.MathUtils.clamp(progress, 0, 1))
+      );
+    }
+  }
+
+  #commitWolfLungeTelegraphs() {
+    if (!this.wolfLungeTelegraphGeometry) return;
+    this.wolfLungeTelegraphGeometry.setDrawRange(0, this.wolfLungeTelegraphCount * 2);
+    const position = this.wolfLungeTelegraphGeometry.getAttribute('position');
+    if (position) position.needsUpdate = true;
   }
 
   #updateVisionDebug() {
@@ -1157,11 +1231,21 @@ export class EnemyAIController {
 
   #updateAttacks(delta) {
     this.telegraphCount = 0;
+    this.#beginWolfLungeTelegraphs();
+    if (this.wolfLungeTelegraphMaterial) this.wolfLungeTelegraphMaterial.opacity = 0.34;
     for (const state of this.states) {
       const target = this.dummyField.targets[state.index];
       if (target?.alive && target.stunTimer > 0) {
         state.mode = 'STUNNED';
-        if (state.attackPhase === 'WINDUP') this.telegraphCount += 1;
+        if (state.attackPhase === 'WINDUP') {
+          this.telegraphCount += 1;
+          if (state.type === 'shadow_wolf') {
+            const frozenProgress = state.profile.windupDuration > 0
+              ? state.attackWindupElapsed / state.profile.windupDuration
+              : 0;
+            this.#appendWolfLungeTelegraph(target, frozenProgress);
+          }
+        }
         continue;
       }
       if (!target?.alive || !state.awake || this.playerHealth?.isDead) {
@@ -1193,6 +1277,9 @@ export class EnemyAIController {
         this.dummyField.faceTarget(state.index, this.playerPosition, windupTurnResponse);
         state.mode = 'WINDUP';
         this.telegraphCount += 1;
+        if (state.type === 'shadow_wolf') {
+          this.#appendWolfLungeTelegraph(target, progress);
+        }
 
         if (progress >= 1) {
           state.attackPhase = 'STRIKE';
@@ -1296,6 +1383,7 @@ export class EnemyAIController {
       this.dummyField.setAttackTelegraph(state.index, 0.28);
       this.telegraphCount += 1;
     }
+    this.#commitWolfLungeTelegraphs();
   }
 
   #resolveEnemyAttack(state, target) {
@@ -1387,6 +1475,8 @@ export class EnemyAIController {
       this.awakeCount = 0;
       this.attackReadyCount = 0;
       this.telegraphCount = 0;
+      this.#beginWolfLungeTelegraphs();
+      this.#commitWolfLungeTelegraphs();
       for (const state of this.states) {
         state.attackReady = false;
         this.#cancelAttack(state);
@@ -1483,6 +1573,7 @@ export class EnemyAIController {
       shadowWolves: this.states.filter((state) => state.type === 'shadow_wolf').length,
       corruptedTreants: this.states.filter((state) => state.type === 'corrupted_treant').length,
       totalWolfLunges: this.totalWolfLunges,
+      activeWolfLungeTelegraphs: this.wolfLungeTelegraphCount,
       totalTreantCasts: this.totalTreantCasts,
       poisonHazards: this.hazardField.stats,
       awakeEnemies: this.awakeCount,
@@ -1500,6 +1591,15 @@ export class EnemyAIController {
 
   dispose() {
     this.setEnabled(false);
+    if (this.wolfLungeTelegraphMesh) {
+      this.object3d.remove(this.wolfLungeTelegraphMesh);
+      this.wolfLungeTelegraphGeometry?.dispose();
+      this.wolfLungeTelegraphMaterial?.dispose();
+      this.wolfLungeTelegraphMesh = null;
+      this.wolfLungeTelegraphGeometry = null;
+      this.wolfLungeTelegraphMaterial = null;
+      this.wolfLungeTelegraphPositions = null;
+    }
     this.hazardField.dispose();
     if (this.debugVisionMesh) {
       this.debugVisionMesh.geometry.dispose();

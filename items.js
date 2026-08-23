@@ -12,6 +12,8 @@ export const EQUIPMENT_SLOT_NAMES = Object.freeze([
 
 export const ASH_HEART_ITEM_ID = 'ash_heart';
 export const RELIC_DUPLICATE_ASH_REWARD = 75;
+export const ANCIENT_ESSENCE_ITEM_ID = 'ancient_essence';
+export const ANCIENT_ESSENCE_DUPLICATE_ASH_REWARD = 150;
 export const STARTING_WEAPON_IDS = Object.freeze([
   'pitchfork',
   'dagger',
@@ -32,12 +34,15 @@ export const ITEM_DATABASE = Object.freeze({
     name: 'Paslı Dirgen',
     type: ITEM_TYPES.WEAPON,
     damage: 12,
+    staminaCost: 14,
     attackRange: 2.10,
     attackArcDegrees: 32,
     attackDuration: 0.72,
     attackCooldown: 0.92,
     attackHitTime: 0.31,
     attackStyle: 'thrust',
+    comboStyle: 'spear',
+    comboLength: 3,
     description: 'Toprağı sürmekten çok uzaktaki eti delmeye yarayan paslı bir dirgen.'
   }),
   dagger: Object.freeze({
@@ -52,6 +57,8 @@ export const ITEM_DATABASE = Object.freeze({
     attackCooldown: 0.55,
     attackHitTime: 0.15,
     attackStyle: 'dagger_slash',
+    comboStyle: 'dagger',
+    comboLength: 3,
     sheathed: true,
     drawFraction: 0.22,
     strikeFraction: 0.56,
@@ -62,7 +69,15 @@ export const ITEM_DATABASE = Object.freeze({
     name: 'Meşe Sopa',
     type: ITEM_TYPES.WEAPON,
     damage: 10,
+    staminaCost: 12,
+    attackRange: 1.52,
+    attackArcDegrees: 78,
+    attackDuration: 0.62,
+    attackCooldown: 0.76,
+    attackHitTime: 0.27,
     attackStyle: 'swing',
+    comboStyle: 'blade',
+    comboLength: 3,
     description: 'Bir talebenin ilk asası; büyüden çok nasır taşır.'
   }),
   broken_sword: Object.freeze({
@@ -77,6 +92,8 @@ export const ITEM_DATABASE = Object.freeze({
     attackCooldown: 0.80,
     attackHitTime: 0.28,
     attackStyle: 'swing',
+    comboStyle: 'blade',
+    comboLength: 3,
     description: 'Firarın son tanığı; yarım namlusu hâlâ bir darbeyi karşılayacak kadar çeliktir.'
   }),
   whip: Object.freeze({
@@ -91,6 +108,8 @@ export const ITEM_DATABASE = Object.freeze({
     attackCooldown: 0.88,
     attackHitTime: 0.34,
     attackStyle: 'whip',
+    comboStyle: 'whip',
+    comboLength: 3,
     description: 'Mezar iplerinden örülmüş uzun kırbaç; kaçanı yakalar, ölüyü rahatsız eder.'
   }),
   ritual_dagger: Object.freeze({
@@ -105,16 +124,88 @@ export const ITEM_DATABASE = Object.freeze({
     attackCooldown: 0.60,
     attackHitTime: 0.17,
     attackStyle: 'dagger_slash',
+    comboStyle: 'dagger',
+    comboLength: 3,
     sheathed: true,
     drawFraction: 0.22,
     strikeFraction: 0.56,
     description: 'Oluklarında sahibinin kanı kuruyan, kızıl bir ayin bıçağı.'
+  }),
+  dual_daggers: Object.freeze({
+    id: 'dual_daggers',
+    name: 'Çift Bıçak',
+    type: ITEM_TYPES.WEAPON,
+    damage: 7,
+    staminaCost: 6,
+    attackRange: 1.34,
+    attackArcDegrees: 76,
+    attackDuration: 0.30,
+    attackCooldown: 0.38,
+    attackHitTime: 0.13,
+    attackStyle: 'dual_daggers',
+    comboStyle: 'dual_daggers',
+    comboLength: 3,
+    comboWindowStart: 0.46,
+    comboWindowEnd: 0.94,
+    finisherDamageMultiplier: 1.50,
+    sheathed: true,
+    compatibleClasses: Object.freeze(['vagrant', 'grave_robber', 'cultist']),
+    description: 'Bir sağdan, bir soldan; üçüncü kesişte karanlığa bir X çizer.'
+  }),
+  spear: Object.freeze({
+    id: 'spear',
+    name: 'Uzun Mızrak',
+    type: ITEM_TYPES.WEAPON,
+    damage: 14,
+    staminaCost: 13,
+    attackRange: 2.85,
+    attackArcDegrees: 30,
+    attackDuration: 0.50,
+    attackCooldown: 0.68,
+    attackHitTime: 0.24,
+    attackStyle: 'spear',
+    comboStyle: 'spear',
+    comboLength: 3,
+    comboWindowStart: 0.52,
+    comboWindowEnd: 0.93,
+    finisherDamageMultiplier: 1.50,
+    compatibleClasses: Object.freeze(['farmer', 'deserter']),
+    description: 'İki seri saplamayı yukarıdan inen ağır bir bitirişe bağlayan uzun harp mızrağı.'
+  }),
+  war_mace: Object.freeze({
+    id: 'war_mace',
+    name: 'Kül Balyozu',
+    type: ITEM_TYPES.WEAPON,
+    damage: 23,
+    staminaCost: 20,
+    attackRange: 1.92,
+    attackArcDegrees: 118,
+    attackDuration: 0.82,
+    attackCooldown: 1.12,
+    attackHitTime: 0.43,
+    attackStyle: 'heavy_two_hand',
+    comboStyle: 'heavy_two_hand',
+    comboLength: 2,
+    comboWindowStart: 0.58,
+    comboWindowEnd: 0.94,
+    finisherDamageMultiplier: 1.50,
+    compatibleClasses: Object.freeze(['farmer', 'deserter']),
+    description: 'İlk savuruş alan açar; ikinci vuruş zemini ve kamerayı birlikte sarsar.'
   }),
   rusty_sword: Object.freeze({
     id: 'rusty_sword',
     name: 'Paslı Kılıç',
     type: ITEM_TYPES.WEAPON,
     bonusDamage: 10,
+    staminaCost: 15,
+    attackRange: 1.62,
+    attackArcDegrees: 86,
+    attackDuration: 0.66,
+    attackCooldown: 0.82,
+    attackHitTime: 0.28,
+    attackStyle: 'swing',
+    comboStyle: 'blade',
+    comboLength: 3,
     description: 'Körleşmiş ağzı hâlâ et ve kemik için yeterince ağır.'
   }),
   rusty_cuirass: Object.freeze({
@@ -140,13 +231,26 @@ export const ITEM_DATABASE = Object.freeze({
     relic: true,
     unique: true,
     description: 'Kül Şövalyesi\'nin sönmeyen özü; kana güç, bedene dayanıklılık taşır.'
+  }),
+  ancient_essence: Object.freeze({
+    id: ANCIENT_ESSENCE_ITEM_ID,
+    name: 'Kadim Öz',
+    type: ITEM_TYPES.ACCESSORY,
+    bonusMaxHp: 15,
+    normalAttackPoisonDamage: 2,
+    relic: true,
+    unique: true,
+    description: 'Lanetli Kadim\'den sökülen yeşil öz; bedeni güçlendirir ve normal vuruşlara zehirli artçı hasar ekler.'
   })
 });
 
 export const CHEST_LOOT_TABLE = Object.freeze([
-  Object.freeze({ itemId: ITEM_DATABASE.rusty_sword.id, weight: 50 }),
-  Object.freeze({ itemId: ITEM_DATABASE.rusty_cuirass.id, weight: 30 }),
-  Object.freeze({ itemId: ITEM_DATABASE.blood_ring.id, weight: 20 })
+  Object.freeze({ itemId: ITEM_DATABASE.rusty_sword.id, weight: 30 }),
+  Object.freeze({ itemId: ITEM_DATABASE.rusty_cuirass.id, weight: 22 }),
+  Object.freeze({ itemId: ITEM_DATABASE.blood_ring.id, weight: 18 }),
+  Object.freeze({ itemId: ITEM_DATABASE.dual_daggers.id, weight: 10 }),
+  Object.freeze({ itemId: ITEM_DATABASE.spear.id, weight: 10 }),
+  Object.freeze({ itemId: ITEM_DATABASE.war_mace.id, weight: 10 })
 ]);
 
 export const CHEST_LOOT_ITEM_IDS = Object.freeze(
@@ -225,6 +329,25 @@ export function getWeaponCombatProfile(itemId, fallback = {}) {
     attackStyle: isWeapon && typeof item.attackStyle === 'string'
       ? item.attackStyle
       : String(fallback.attackStyle ?? 'swing'),
+    comboStyle: isWeapon && typeof item.comboStyle === 'string'
+      ? item.comboStyle
+      : String(fallback.comboStyle ?? item?.attackStyle ?? 'blade'),
+    comboLength: Math.max(1, Math.min(
+      3,
+      Math.floor(Number(item?.comboLength ?? fallback.comboLength) || 3)
+    )),
+    comboWindowStart: Math.max(0.20, Math.min(
+      0.88,
+      Number(item?.comboWindowStart ?? fallback.comboWindowStart) || 0.52
+    )),
+    comboWindowEnd: Math.max(0.55, Math.min(
+      0.99,
+      Number(item?.comboWindowEnd ?? fallback.comboWindowEnd) || 0.94
+    )),
+    finisherDamageMultiplier: Math.max(
+      1,
+      Number(item?.finisherDamageMultiplier ?? fallback.finisherDamageMultiplier) || 1.50
+    ),
     sheathed: item?.sheathed === true,
     drawFraction: numberOrFallback('drawFraction'),
     strikeFraction: numberOrFallback('strikeFraction')
@@ -235,14 +358,21 @@ export function getEquipmentBonuses(equipment = {}) {
   let bonusDamage = 0;
   let bonusMaxHp = 0;
   let damageReduction = 0;
+  let normalAttackPoisonDamage = 0;
   for (const slot of EQUIPMENT_SLOT_NAMES) {
     const item = getItemDefinition(equipment?.[slot]);
     if (!item || item.type !== slot) continue;
     bonusDamage += Math.max(0, Number(item.bonusDamage) || 0);
     bonusMaxHp += Math.max(0, Number(item.bonusMaxHp) || 0);
     damageReduction += Math.max(0, Number(item.damageReduction) || 0);
+    normalAttackPoisonDamage += Math.max(0, Number(item.normalAttackPoisonDamage) || 0);
   }
-  return Object.freeze({ bonusDamage, damageReduction, bonusMaxHp });
+  return Object.freeze({
+    bonusDamage,
+    damageReduction,
+    bonusMaxHp,
+    normalAttackPoisonDamage
+  });
 }
 
 export function formatItemBonus(itemOrId) {
@@ -259,6 +389,8 @@ export function formatItemBonus(itemOrId) {
       if (item.attackStyle === 'thrust') details.push('UZUN SAPLAMA');
       if (item.attackStyle === 'dagger_slash') details.push('BEL KINI // SERİ KESİŞ');
       if (item.attackStyle === 'whip') details.push('3.0 MENZİL // AĞIR: ÇEKME');
+      if (item.comboLength === 3) details.push('3 VURUŞ KOMBO');
+      if (item.comboLength === 2) details.push('2 VURUŞ KOMBO');
       return details.join(' // ');
     }
     return `+${item.bonusDamage ?? 0} HASAR`;
@@ -268,6 +400,9 @@ export function formatItemBonus(itemOrId) {
     const details = [];
     if (Number(item.bonusDamage) > 0) details.push(`+${item.bonusDamage} HASAR`);
     if (Number(item.bonusMaxHp) > 0) details.push(`+${item.bonusMaxHp} MAKS. HP`);
+    if (Number(item.normalAttackPoisonDamage) > 0) {
+      details.push(`NORMAL VURUŞ +${item.normalAttackPoisonDamage} ZEHİR`);
+    }
     return details.length > 0 ? details.join(' // ') : 'AKSESUAR';
   }
   return 'EKİPMAN';

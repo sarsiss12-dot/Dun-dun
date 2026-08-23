@@ -28,6 +28,9 @@ import {
 } from './skillTree.js';
 import {
   ACT_TWO_PRESET,
+  MAP_NODE_TYPES,
+  MERCHANT_OFFER_TYPES,
+  MERCHANT_PRESET,
   canSelectMapNode,
   generateOverworldMap,
   getMapNode,
@@ -226,6 +229,12 @@ function normaliseExpedition(value, fallbackMaxHp = 100, snapshotFallback = {}) 
     : 0;
   const maxHp = Math.max(1, normaliseHealth(value.maxHp, fallbackMaxHp));
   const currentHp = normaliseHealth(value.currentHp, maxHp, maxHp);
+  const merchantPurchaseIds = Array.isArray(value.merchantPurchaseIds)
+    ? [...new Set(value.merchantPurchaseIds
+        .filter((purchaseId) => typeof purchaseId === 'string')
+        .map((purchaseId) => purchaseId.trim())
+        .filter((purchaseId) => purchaseId.length > 0 && purchaseId.length <= 160))]
+    : [];
   return {
     id: typeof value.id === 'string' && value.id.trim() !== ''
       ? value.id.trim()
@@ -239,7 +248,9 @@ function normaliseExpedition(value, fallbackMaxHp = 100, snapshotFallback = {}) 
     currentHp,
     maxHp,
     runAshesEarned: normaliseAshes(value.runAshesEarned),
+    runAshesSpent: normaliseAshes(value.runAshesSpent),
     flaskCharges: normaliseFlaskCharges(value.flaskCharges),
+    merchantPurchaseIds,
     snapshot: normaliseRunSnapshot(value.snapshot, snapshotFallback)
   };
 }
@@ -257,7 +268,9 @@ function immutableExpedition(expedition) {
     currentHp: expedition.currentHp,
     maxHp: expedition.maxHp,
     runAshesEarned: expedition.runAshesEarned,
+    runAshesSpent: expedition.runAshesSpent,
     flaskCharges: expedition.flaskCharges,
+    merchantPurchaseIds: Object.freeze([...expedition.merchantPurchaseIds]),
     snapshot: immutableRunSnapshot(expedition.snapshot)
   });
 }
@@ -829,7 +842,9 @@ export class SaveManager {
       currentHp: maxHp,
       maxHp,
       runAshesEarned: 0,
+      runAshesSpent: 0,
       flaskCharges: ASH_FLASK_PRESET.capacity,
+      merchantPurchaseIds: [],
       snapshot: {
         ashes: this.data.ashes,
         weaponUpgrades: { ...this.data.weaponUpgrades },
@@ -930,7 +945,7 @@ export class SaveManager {
       success: true,
       reason: 'MAP_NODE_COMPLETED',
       node,
-      expeditionFinished: node.type === 'BOSS',
+      expeditionFinished: node.depth === ACT_TWO_PRESET.finalDepth,
       data
     });
   }
@@ -1142,6 +1157,158 @@ export class SaveManager {
     });
   }
 
+  purchaseMerchantOffer(offerType, options = {}) {
+    if (!this.loaded) this.load();
+    const expedition = this.data.expedition;
+    if (!expedition) {
+      return Object.freeze({
+        success: false,
+        reason: 'NO_ACTIVE_EXPEDITION',
+        offerType,
+        cost: 0,
+        data: this.snapshot
+      });
+    }
+
+    const activeNode = getMapNode(expedition.map, expedition.activeNodeId);
+    if (activeNode?.type !== MAP_NODE_TYPES.MERCHANT) {
+      return Object.freeze({
+        success: false,
+        reason: 'MERCHANT_NODE_NOT_ACTIVE',
+        offerType,
+        cost: 0,
+        data: this.snapshot
+      });
+    }
+
+    const purchasePrefix = `${activeNode.id}:${offerType}`;
+    if (expedition.merchantPurchaseIds.some((entry) => (
+      entry === purchasePrefix || entry.startsWith(`${purchasePrefix}:`)
+    ))) {
+      return Object.freeze({
+        success: false,
+        reason: 'OFFER_ALREADY_PURCHASED',
+        offerType,
+        purchaseId: purchasePrefix,
+        cost: 0,
+        data: this.snapshot
+      });
+    }
+
+    let cost = 0;
+    let itemId = null;
+    if (offerType === MERCHANT_OFFER_TYPES.FLASK_REFILL) {
+      cost = MERCHANT_PRESET.flaskRefillCost;
+      if (expedition.flaskCharges >= ASH_FLASK_PRESET.capacity) {
+        return Object.freeze({
+          success: false,
+          reason: 'FLASK_ALREADY_FULL',
+          offerType,
+          purchaseId: purchasePrefix,
+          cost,
+          data: this.snapshot
+        });
+      }
+    } else if (offerType === MERCHANT_OFFER_TYPES.RANDOM_ITEM) {
+      cost = MERCHANT_PRESET.randomItemCost;
+      itemId = typeof options.itemId === 'string' ? options.itemId : null;
+      const item = getItemDefinition(itemId);
+      if (!item || isRelicItem(item)) {
+        return Object.freeze({
+          success: false,
+          reason: 'INVALID_MERCHANT_ITEM',
+          offerType,
+          purchaseId: purchasePrefix,
+          cost,
+          itemId,
+          data: this.snapshot
+        });
+      }
+      if (this.data.inventory.includes(itemId)) {
+        return Object.freeze({
+          success: false,
+          reason: 'ITEM_ALREADY_OWNED',
+          offerType,
+          purchaseId: purchasePrefix,
+          cost,
+          itemId,
+          data: this.snapshot
+        });
+      }
+    } else if (offerType === MERCHANT_OFFER_TYPES.MAX_HP) {
+      cost = MERCHANT_PRESET.maxHpCost;
+    } else {
+      return Object.freeze({
+        success: false,
+        reason: 'UNKNOWN_MERCHANT_OFFER',
+        offerType,
+        cost: 0,
+        data: this.snapshot
+      });
+    }
+
+    if (this.data.ashes < cost) {
+      return Object.freeze({
+        success: false,
+        reason: 'INSUFFICIENT_ASHES',
+        offerType,
+        purchaseId: purchasePrefix,
+        cost,
+        ashes: this.data.ashes,
+        data: this.snapshot
+      });
+    }
+
+    const purchaseId = itemId
+      ? `${purchasePrefix}:${itemId}`
+      : purchasePrefix;
+    const nextExpedition = {
+      ...expedition,
+      runAshesSpent: Math.min(
+        Number.MAX_SAFE_INTEGER,
+        expedition.runAshesSpent + cost
+      ),
+      merchantPurchaseIds: [...expedition.merchantPurchaseIds, purchaseId]
+    };
+    let inventory = [...this.data.inventory];
+    if (offerType === MERCHANT_OFFER_TYPES.FLASK_REFILL) {
+      nextExpedition.flaskCharges = ASH_FLASK_PRESET.capacity;
+    } else if (offerType === MERCHANT_OFFER_TYPES.RANDOM_ITEM) {
+      inventory.push(itemId);
+    } else if (offerType === MERCHANT_OFFER_TYPES.MAX_HP) {
+      nextExpedition.maxHp = Math.min(
+        Number.MAX_SAFE_INTEGER,
+        expedition.maxHp + MERCHANT_PRESET.maxHpIncrease
+      );
+      nextExpedition.currentHp = Math.min(
+        nextExpedition.maxHp,
+        expedition.currentHp + MERCHANT_PRESET.maxHpIncrease
+      );
+    }
+
+    const data = this.save({
+      ...this.data,
+      ashes: this.data.ashes - cost,
+      inventory,
+      expedition: nextExpedition
+    });
+    return Object.freeze({
+      success: true,
+      reason: 'MERCHANT_PURCHASED',
+      offerType,
+      purchaseId,
+      nodeId: activeNode.id,
+      cost,
+      itemId,
+      ashesRemaining: data.ashes,
+      flaskCharges: data.expedition.flaskCharges,
+      currentHp: data.expedition.currentHp,
+      maxHp: data.expedition.maxHp,
+      runAshesSpent: data.expedition.runAshesSpent,
+      data
+    });
+  }
+
   resetExpedition(reason = 'EXPEDITION_RESET') {
     if (!this.loaded) this.load();
     const previousExpedition = immutableExpedition(this.data.expedition);
@@ -1176,7 +1343,10 @@ export class SaveManager {
 
     const previousExpedition = immutableExpedition(expedition);
     const snapshot = expedition.snapshot;
-    const lostRunAshes = Math.max(0, this.data.ashes - snapshot.ashes);
+    const lostRunAshes = Math.max(
+      0,
+      expedition.runAshesEarned - expedition.runAshesSpent
+    );
     const data = this.save({
       ...this.data,
       ashes: snapshot.ashes,
@@ -1234,10 +1404,10 @@ export class SaveManager {
     const inventory = sacrificedItemId
       ? this.data.inventory.filter((itemId) => itemId !== sacrificedItemId)
       : [...this.data.inventory];
-    const remainingAshes = Math.min(
+    const remainingAshes = Math.max(0, Math.min(
       Number.MAX_SAFE_INTEGER,
-      expedition.snapshot.ashes + committedRunAshes
-    );
+      expedition.snapshot.ashes + committedRunAshes - expedition.runAshesSpent
+    ));
     const data = this.save({
       ...this.data,
       ashes: remainingAshes,
@@ -1252,6 +1422,7 @@ export class SaveManager {
       reason: String(options.reason ?? 'PLAYER_SURRENDERED'),
       committedRunAshes,
       forfeitedRunAshes,
+      runAshesSpent: expedition.runAshesSpent,
       lostRunAshes: forfeitedRunAshes,
       sacrificedItemId,
       eligibleItemIds: Object.freeze([...eligibleItemIds]),
@@ -1288,7 +1459,7 @@ export class SaveManager {
         success: false,
         reason: 'ACT_TWO_FINALE_NOT_COMPLETED',
         victoryBonusAsh: 0,
-        totalRunAshes: expedition.runAshesEarned,
+        totalRunAshes: Math.max(0, expedition.runAshesEarned - expedition.runAshesSpent),
         data: this.snapshot
       });
     }
@@ -1297,10 +1468,11 @@ export class SaveManager {
       options.victoryBonusAsh ?? ACT_TWO_PRESET.victoryBonusAsh
     );
     const previousExpedition = immutableExpedition(expedition);
-    const totalRunAshes = Math.min(
+    const grossRunAshes = Math.min(
       Number.MAX_SAFE_INTEGER,
       expedition.runAshesEarned + victoryBonusAsh
     );
+    const totalRunAshes = Math.max(0, grossRunAshes - expedition.runAshesSpent);
     const restoredMaxHp = this.effectiveStats.maxHp;
     const data = this.save({
       ...this.data,
@@ -1315,6 +1487,8 @@ export class SaveManager {
       success: true,
       reason: 'ACT_TWO_CLEARED',
       victoryBonusAsh,
+      grossRunAshes,
+      runAshesSpent: expedition.runAshesSpent,
       totalRunAshes,
       restoredHp: restoredMaxHp,
       restoredMaxHp,

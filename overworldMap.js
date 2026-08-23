@@ -1,4 +1,4 @@
-const MAP_VERSION = 2;
+const MAP_VERSION = 4;
 export const MAP_FINAL_DEPTH = 8;
 
 export const MAP_NODE_TYPES = Object.freeze({
@@ -6,6 +6,7 @@ export const MAP_NODE_TYPES = Object.freeze({
   ELITE: 'ELITE',
   TREASURE: 'TREASURE',
   REST: 'REST',
+  MERCHANT: 'MERCHANT',
   BOSS: 'BOSS'
 });
 
@@ -21,7 +22,7 @@ export const ACT_TWO_PRESET = Object.freeze({
   act: 2,
   startDepth: 5,
   finalDepth: MAP_FINAL_DEPTH,
-  victoryBonusAsh: 0,
+  victoryBonusAsh: 500,
   kicker: 'ACT II CLEARED',
   title: 'BÖLÜM 2 TAMAMLANDI'
 });
@@ -55,6 +56,13 @@ export const MAP_NODE_DEFINITIONS = Object.freeze({
     color: '#4c8e85',
     glow: '#87d2c6'
   }),
+  [MAP_NODE_TYPES.MERCHANT]: Object.freeze({
+    label: 'TOPLAYICI',
+    shortLabel: 'T',
+    description: 'Kül karşılığında matara, rastgele teçhizat veya seferlik +10 Maks. HP.',
+    color: '#7761a8',
+    glow: '#bfa9ff'
+  }),
   [MAP_NODE_TYPES.BOSS]: Object.freeze({
     label: 'KÜL ŞÖVALYESİ',
     shortLabel: 'B',
@@ -84,6 +92,19 @@ const FOREST_NODE_DEFINITIONS = Object.freeze({
     ...MAP_NODE_DEFINITIONS[MAP_NODE_TYPES.REST],
     label: 'AY SUNAĞI',
     description: 'Ormanın sessiz sunağında yaralarını sar veya Küle dua et.'
+  }),
+  [MAP_NODE_TYPES.MERCHANT]: Object.freeze({
+    ...MAP_NODE_DEFINITIONS[MAP_NODE_TYPES.MERCHANT],
+    label: 'ORMAN TOPLAYICISI',
+    description: 'Ay ışığındaki seyyar Toplayıcı, Kül karşılığında üç teklif sunar.'
+  }),
+  [MAP_NODE_TYPES.BOSS]: Object.freeze({
+    ...MAP_NODE_DEFINITIONS[MAP_NODE_TYPES.BOSS],
+    label: 'LANETLİ KADİM',
+    shortLabel: 'K',
+    description: 'Act 2’nin en derin açıklığı; Lanetli Kadim’in kök ve zehir arenası.',
+    color: '#244224',
+    glow: '#74ef68'
   })
 });
 
@@ -91,12 +112,7 @@ export function getMapNodeDefinition(nodeOrType) {
   const node = typeof nodeOrType === 'string' ? null : nodeOrType;
   const type = typeof nodeOrType === 'string' ? nodeOrType : nodeOrType?.type;
   if (node?.depth === ACT_TWO_PRESET.finalDepth) {
-    return Object.freeze({
-      ...FOREST_NODE_DEFINITIONS[MAP_NODE_TYPES.ELITE],
-      label: 'ORMANIN KALBİ',
-      shortLabel: 'K',
-      description: 'Act 2’nin en derin açıklığı; yoğun bir elit orman sürüsü.'
-    });
+    return FOREST_NODE_DEFINITIONS[MAP_NODE_TYPES.BOSS];
   }
   if (node?.depth >= ACT_TWO_PRESET.startDepth) {
     return FOREST_NODE_DEFINITIONS[type] ?? MAP_NODE_DEFINITIONS[type] ?? null;
@@ -149,6 +165,17 @@ export const MAP_ENCOUNTER_CONFIGS = Object.freeze({
     hasBoss: false,
     instant: true
   }),
+  [MAP_NODE_TYPES.MERCHANT]: Object.freeze({
+    nodeType: MAP_NODE_TYPES.MERCHANT,
+    width: 15,
+    height: 15,
+    enemyHpMultiplier: 1,
+    enemyDamageMultiplier: 1,
+    ashRewardMultiplier: 1,
+    chestCount: 0,
+    hasBoss: false,
+    instant: true
+  }),
   [MAP_NODE_TYPES.BOSS]: Object.freeze({
     nodeType: MAP_NODE_TYPES.BOSS,
     width: 15,
@@ -160,6 +187,19 @@ export const MAP_ENCOUNTER_CONFIGS = Object.freeze({
     hasBoss: true,
     instant: false
   })
+});
+
+const ACT_TWO_FINALE_ENCOUNTER_CONFIG = Object.freeze({
+  nodeType: MAP_NODE_TYPES.BOSS,
+  width: 21,
+  height: 21,
+  enemyHpMultiplier: 1,
+  enemyDamageMultiplier: 1,
+  ashRewardMultiplier: 1,
+  chestCount: 0,
+  hasBoss: true,
+  instant: false,
+  finale: true
 });
 
 function hashString(value) {
@@ -283,7 +323,13 @@ export function generateOverworldMap(seed) {
       resolvedSeed,
       2,
       shuffle(
-        [MAP_NODE_TYPES.BATTLE, MAP_NODE_TYPES.TREASURE, MAP_NODE_TYPES.ELITE],
+        [
+          MAP_NODE_TYPES.MERCHANT,
+          ...shuffle(
+            [MAP_NODE_TYPES.BATTLE, MAP_NODE_TYPES.TREASURE, MAP_NODE_TYPES.ELITE],
+            random
+          ).slice(0, 2)
+        ],
         random
       )
     ),
@@ -310,7 +356,13 @@ export function generateOverworldMap(seed) {
       resolvedSeed,
       6,
       shuffle(
-        [MAP_NODE_TYPES.BATTLE, MAP_NODE_TYPES.TREASURE, MAP_NODE_TYPES.ELITE],
+        [
+          MAP_NODE_TYPES.MERCHANT,
+          ...shuffle(
+            [MAP_NODE_TYPES.BATTLE, MAP_NODE_TYPES.TREASURE, MAP_NODE_TYPES.ELITE],
+            random
+          ).slice(0, 2)
+        ],
         random
       )
     ),
@@ -319,7 +371,7 @@ export function generateOverworldMap(seed) {
       7,
       shuffle([MAP_NODE_TYPES.REST, MAP_NODE_TYPES.ELITE], random)
     ),
-    makeLayer(resolvedSeed, 8, [MAP_NODE_TYPES.ELITE])
+    makeLayer(resolvedSeed, 8, [MAP_NODE_TYPES.BOSS])
   ];
   const layers = [...actOneLayers, ...actTwoLayers];
   for (let index = actOneLayers.length - 1; index < layers.length - 1; index += 1) {
@@ -379,6 +431,11 @@ export function normaliseOverworldMap(value) {
   const grouped = Array.from({ length: MAP_FINAL_DEPTH }, (_, index) => (
     nodes.filter((node) => node.depth === index + 1).sort((a, b) => a.index - b.index)
   ));
+  // Phase 13A önizleme kayıtlarındaki ELITE finalini kimlikleri ve bağlantıları
+  // bozmadan gerçek Act 2 BOSS düğümüne yükselt.
+  if (grouped[7].length === 1 && grouped[7][0].type === MAP_NODE_TYPES.ELITE) {
+    grouped[7][0].type = MAP_NODE_TYPES.BOSS;
+  }
   const validCounts = grouped[0].length >= 2 && grouped[0].length <= 3 &&
     grouped[1].length === 3 && grouped[2].length === 2 && grouped[3].length === 1 &&
     grouped[4].length >= 2 && grouped[4].length <= 3 && grouped[5].length === 3 &&
@@ -386,7 +443,7 @@ export function normaliseOverworldMap(value) {
   if (!validCounts || grouped[0].some((node) => node.type !== MAP_NODE_TYPES.BATTLE) ||
     grouped[3][0]?.type !== MAP_NODE_TYPES.BOSS ||
     grouped[4].some((node) => node.type !== MAP_NODE_TYPES.BATTLE) ||
-    grouped[7][0]?.type !== MAP_NODE_TYPES.ELITE) return null;
+    grouped[7][0]?.type !== MAP_NODE_TYPES.BOSS) return null;
 
   const nodeById = new Map(nodes.map((node) => [node.id, node]));
   for (const node of nodes) {
@@ -432,7 +489,11 @@ export function isActTwoNode(node) {
 }
 
 export function isActTwoFinalNode(node) {
-  return Boolean(node && node.depth === ACT_TWO_PRESET.finalDepth);
+  return Boolean(
+    node &&
+    node.type === MAP_NODE_TYPES.BOSS &&
+    node.depth === ACT_TWO_PRESET.finalDepth
+  );
 }
 
 export function getSelectableNodeIds(map, progress = {}) {
@@ -454,6 +515,9 @@ export function canSelectMapNode(map, progress, nodeId) {
 }
 
 export function getNodeEncounterConfig(nodeOrType) {
+  if (typeof nodeOrType !== 'string' && isActTwoFinalNode(nodeOrType)) {
+    return ACT_TWO_FINALE_ENCOUNTER_CONFIG;
+  }
   const type = typeof nodeOrType === 'string' ? nodeOrType : nodeOrType?.type;
   return MAP_ENCOUNTER_CONFIGS[type] ?? null;
 }
@@ -461,6 +525,20 @@ export function getNodeEncounterConfig(nodeOrType) {
 export const SHRINE_EVENT_CHOICES = Object.freeze({
   HEAL: 'HEAL',
   PRAY_FOR_ASH: 'PRAY_FOR_ASH'
+});
+
+export const MERCHANT_OFFER_TYPES = Object.freeze({
+  FLASK_REFILL: 'FLASK_REFILL',
+  RANDOM_ITEM: 'RANDOM_ITEM',
+  MAX_HP: 'MAX_HP'
+});
+
+export const MERCHANT_PRESET = Object.freeze({
+  flaskRefillCost: 100,
+  randomItemCost: 400,
+  maxHpCost: 600,
+  maxHpIncrease: 10,
+  slots: 3
 });
 
 export const SHRINE_EVENT_PRESET = Object.freeze({
@@ -532,7 +610,8 @@ export class OverworldHudUI {
       this.hpTrack.setAttribute('aria-valuenow', String(Math.ceil(currentHp)));
     }
     if (this.ashesValue) {
-      this.ashesValue.textContent = String(Math.max(0, Math.floor(Number(state.runAshesEarned) || 0)));
+      const shownAshes = state.availableAshes ?? state.runAshesEarned;
+      this.ashesValue.textContent = String(Math.max(0, Math.floor(Number(shownAshes) || 0)));
     }
     return Object.freeze({ classId, currentHp, maxHp, ratio });
   }
@@ -848,6 +927,8 @@ export class OverworldMapUI {
       this.chooseButton.disabled = !node || !this.availableIds.has(node.id);
       this.chooseButton.textContent = node?.type === MAP_NODE_TYPES.REST
         ? 'SUNAĞA YAKLAŞ'
+        : node?.type === MAP_NODE_TYPES.MERCHANT
+          ? 'TOPLAYICIYA YAKLAŞ'
         : node?.type === MAP_NODE_TYPES.BOSS
           ? 'ZİRVEYE ÇIK'
           : 'BU ROTAYI SEÇ';

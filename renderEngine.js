@@ -262,6 +262,311 @@ export function isFiniteVector3(value) {
     Number.isFinite(value.y) && Number.isFinite(value.z);
 }
 
+export function enableProceduralWind(material, options = {}) {
+  if (!material?.isMaterial) {
+    throw new TypeError('Prosedürel rüzgâr geçerli bir Three.js materyali bekler.');
+  }
+  const amplitude = Math.max(0.005, Math.min(0.30, Number(options.amplitude) || 0.105));
+  const speed = Math.max(0.1, Math.min(5, Number(options.speed) || 1.45));
+  const windUniform = { value: 0 };
+  material.userData.proceduralWindUniform = windUniform;
+  material.userData.proceduralWindAmplitude = amplitude;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.proceduralWindTime = windUniform;
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+      float windTip = clamp(position.y * 1.75, 0.0, 1.0);
+      float windPhase = proceduralWindTime * ${speed.toFixed(3)}
+        + instanceMatrix[3].x * 0.31
+        + instanceMatrix[3].z * 0.27;
+      transformed.x += sin(windPhase + position.y * 2.1) * ${amplitude.toFixed(4)} * windTip;
+      transformed.z += cos(windPhase * 0.73 + position.y) * ${(amplitude * 0.36).toFixed(4)} * windTip;`
+    );
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <common>',
+      '#include <common>\nuniform float proceduralWindTime;'
+    );
+  };
+  material.customProgramCacheKey = () => `procedural-wind-v1-${amplitude}-${speed}`;
+  material.needsUpdate = true;
+  return material;
+}
+
+export function updateProceduralWind(material, elapsed) {
+  const uniform = material?.userData?.proceduralWindUniform;
+  if (!uniform) return false;
+  uniform.value = Number.isFinite(Number(elapsed)) ? Number(elapsed) : uniform.value;
+  return true;
+}
+
+export const BLOOD_DECAL_PRESET = Object.freeze({
+  maximumMarks: 50,
+  elevation: 0.018,
+  criticalDamageRatio: 0.25
+});
+
+function createIrregularBloodDecalGeometry() {
+  const radii = [1.00, 0.67, 1.11, 0.76, 1.18, 0.64, 1.04, 0.82, 1.13, 0.71];
+  const positions = [];
+  for (let index = 0; index < radii.length; index += 1) {
+    const nextIndex = (index + 1) % radii.length;
+    const angle = (index / radii.length) * Math.PI * 2;
+    const nextAngle = (nextIndex / radii.length) * Math.PI * 2;
+    positions.push(
+      0, 0, 0,
+      Math.cos(nextAngle) * radii[nextIndex] * 0.5, 0,
+      Math.sin(nextAngle) * radii[nextIndex] * 0.5,
+      Math.cos(angle) * radii[index] * 0.5, 0,
+      Math.sin(angle) * radii[index] * 0.5
+    );
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function deterministicVisualNoise(sequence, salt) {
+  const value = Math.sin((sequence + 1) * 12.9898 + salt * 78.233) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function normaliseDecalPalette(colors, fallback) {
+  if (!Array.isArray(colors) || colors.length === 0) return [...fallback];
+  const palette = colors
+    .map((color) => Number(color))
+    .filter((color) => Number.isFinite(color))
+    .map((color) => Math.max(0, Math.min(0xffffff, Math.trunc(color))));
+  return palette.length > 0 ? palette : [...fallback];
+}
+
+/**
+ * Tek bir InstancedMesh içinde, katı 50 iz sınırıyla çalışan FIFO kan havuzu.
+ * Kapasite dolunca en eski instance aynı slotta ezilir; iz başına geometri veya
+ * materyal yaratılmadığı için uzun seanslarda GPU/bellek büyümesi oluşmaz.
+ */
+export class PersistentBloodDecalField {
+  constructor(options = {}) {
+    this.capacity = Math.max(1, Math.min(
+      BLOOD_DECAL_PRESET.maximumMarks,
+      Math.floor(Number(options.capacity) || BLOOD_DECAL_PRESET.maximumMarks)
+    ));
+    this.floorY = Number.isFinite(Number(options.floorY)) ? Number(options.floorY) : -0.04;
+    this.elevation = Math.max(
+      0.006,
+      Number(options.elevation ?? BLOOD_DECAL_PRESET.elevation) || BLOOD_DECAL_PRESET.elevation
+    );
+    this.activeCount = 0;
+    this.totalMarks = 0;
+    this.evictedMarks = 0;
+    this.writeCursor = 0;
+    this.marks = new Array(this.capacity);
+    this.transform = new THREE.Object3D();
+    this.color = new THREE.Color();
+    this.hitPalette = normaliseDecalPalette(
+      options.hitPalette,
+      [0x6b161b, 0x4a0d12, 0x7a2023]
+    );
+    this.deathPalette = normaliseDecalPalette(
+      options.deathPalette,
+      [0x3a090d, 0x540c13, 0x26070a]
+    );
+
+    const material = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.90,
+      depthWrite: false,
+      depthTest: true,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
+    });
+    this.mesh = new THREE.InstancedMesh(
+      createIrregularBloodDecalGeometry(),
+      material,
+      this.capacity
+    );
+    this.mesh.name = 'phase-15-persistent-blood-decals-fifo';
+    this.mesh.count = 0;
+    this.mesh.visible = false;
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 2;
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.setColorAt(0, new THREE.Color(0x4a0d12));
+    this.mesh.instanceColor?.setUsage?.(THREE.DynamicDrawUsage);
+
+    this.object3d = new THREE.Group();
+    this.object3d.name = 'persistent-blood-decal-pool-max-50';
+    this.object3d.add(this.mesh);
+  }
+
+  addMark(position, kind = 'critical') {
+    if (!isFiniteVector3(position)) return -1;
+    const index = this.writeCursor;
+    const sequence = this.totalMarks;
+    const isDeath = kind === 'death';
+    const rotation = deterministicVisualNoise(
+      sequence,
+      position.x * 0.37 + position.z * 0.19
+    ) * Math.PI * 2;
+    const widthNoise = deterministicVisualNoise(sequence, 1.71);
+    const depthNoise = deterministicVisualNoise(sequence, 2.93);
+    const baseWidth = isDeath ? 1.30 : 0.82;
+    const baseDepth = isDeath ? 1.02 : 0.61;
+    const scaleX = baseWidth * THREE.MathUtils.lerp(0.78, 1.24, widthNoise);
+    const scaleZ = baseDepth * THREE.MathUtils.lerp(0.74, 1.27, depthNoise);
+    const y = this.floorY + this.elevation + (sequence % 4) * 0.001;
+
+    this.transform.position.set(position.x, y, position.z);
+    this.transform.rotation.set(0, rotation, 0);
+    this.transform.scale.set(scaleX, 1, scaleZ);
+    this.transform.updateMatrix();
+    this.mesh.setMatrixAt(index, this.transform.matrix);
+
+    const palette = isDeath ? this.deathPalette : this.hitPalette;
+    this.color.setHex(palette[sequence % palette.length]);
+    this.mesh.setColorAt(index, this.color);
+    if (this.activeCount >= this.capacity && this.marks[index]) this.evictedMarks += 1;
+    this.marks[index] = Object.freeze({
+      sequence,
+      kind: isDeath ? 'death' : 'critical',
+      x: position.x,
+      y,
+      z: position.z,
+      scaleX,
+      scaleZ
+    });
+
+    this.totalMarks += 1;
+    this.writeCursor = (this.writeCursor + 1) % this.capacity;
+    this.activeCount = Math.min(this.capacity, this.activeCount + 1);
+    this.mesh.count = this.activeCount;
+    this.mesh.visible = true;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    return index;
+  }
+
+  clear() {
+    this.activeCount = 0;
+    this.writeCursor = 0;
+    this.marks.fill(undefined);
+    this.mesh.count = 0;
+    this.mesh.visible = false;
+  }
+
+  get drawCalls() {
+    return this.activeCount > 0 ? 1 : 0;
+  }
+
+  get stats() {
+    return Object.freeze({
+      activeCount: this.activeCount,
+      capacity: this.capacity,
+      totalMarks: this.totalMarks,
+      evictedMarks: this.evictedMarks,
+      fifoBounded: true
+    });
+  }
+}
+
+export class PoisonStatusParticleField {
+  constructor(options = {}) {
+    this.maximumTargets = Math.max(1, Math.min(96, Math.floor(Number(options.maximumTargets) || 48)));
+    this.particlesPerTarget = Math.max(2, Math.min(8, Math.floor(Number(options.particlesPerTarget) || 4)));
+    this.capacity = this.maximumTargets * this.particlesPerTarget;
+    this.targetProvider = typeof options.targetProvider === 'function'
+      ? options.targetProvider
+      : () => [];
+    this.transform = new THREE.Object3D();
+    this.elapsed = 0;
+    this.activeTargetCount = 0;
+
+    const geometry = new THREE.SphereGeometry(0.045, 5, 3);
+    const material = new THREE.MeshBasicMaterial({
+      color: options.color ?? 0x73ed68,
+      transparent: true,
+      opacity: 0.84,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    });
+    this.mesh = new THREE.InstancedMesh(geometry, material, this.capacity);
+    this.mesh.name = 'phase-15-instanced-poison-status-bubbles';
+    this.mesh.count = 0;
+    this.mesh.visible = false;
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 7;
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+    this.object3d = new THREE.Group();
+    this.object3d.name = 'poison-status-particle-field';
+    this.object3d.add(this.mesh);
+  }
+
+  setTargetProvider(provider) {
+    this.targetProvider = typeof provider === 'function' ? provider : () => [];
+  }
+
+  update(delta, elapsed = this.elapsed + delta) {
+    const safeDelta = Math.max(0, Math.min(Number(delta) || 0, 0.10));
+    this.elapsed = Number.isFinite(Number(elapsed)) ? Number(elapsed) : this.elapsed + safeDelta;
+    let targets = [];
+    try {
+      const supplied = this.targetProvider();
+      if (Array.isArray(supplied)) targets = supplied;
+    } catch (error) {
+      console.error('Zehir statü hedefleri okunamadı.', error);
+    }
+    const activeTargets = targets
+      .filter((target) => target?.active !== false && isFiniteVector3(target?.position))
+      .slice(0, this.maximumTargets);
+    this.activeTargetCount = activeTargets.length;
+    let instanceIndex = 0;
+
+    for (let targetIndex = 0; targetIndex < activeTargets.length; targetIndex += 1) {
+      const target = activeTargets[targetIndex];
+      const radius = Math.max(0.18, Number(target.radius) || 0.36);
+      const identity = Number.isFinite(Number(target.id))
+        ? Number(target.id)
+        : String(target.id ?? targetIndex).length * 1.713 + targetIndex;
+      for (let particleIndex = 0; particleIndex < this.particlesPerTarget; particleIndex += 1) {
+        const speed = 0.42 + particleIndex * 0.055;
+        const cycle = (this.elapsed * speed + identity * 0.173 + particleIndex * 0.233) % 1;
+        const phase = this.elapsed * (2.2 + particleIndex * 0.31) + identity + particleIndex * 1.71;
+        const orbit = radius * (0.58 + particleIndex * 0.07);
+        const pulse = 0.68 + Math.sin(phase * 2.1) * 0.18;
+        this.transform.position.set(
+          target.position.x + Math.cos(phase) * orbit,
+          (Number(target.position.y) || 0) + 0.16 + cycle * 1.42,
+          target.position.z + Math.sin(phase) * orbit
+        );
+        this.transform.rotation.set(phase * 0.21, phase, -phase * 0.14);
+        this.transform.scale.setScalar(Math.max(0.12, pulse * (1 - cycle * 0.32)));
+        this.transform.updateMatrix();
+        this.mesh.setMatrixAt(instanceIndex, this.transform.matrix);
+        instanceIndex += 1;
+      }
+    }
+
+    this.mesh.count = instanceIndex;
+    this.mesh.visible = instanceIndex > 0;
+    if (instanceIndex > 0) this.mesh.instanceMatrix.needsUpdate = true;
+    return Object.freeze({ targets: this.activeTargetCount, particles: instanceIndex });
+  }
+
+  get drawCalls() {
+    return this.mesh.visible ? 1 : 0;
+  }
+}
+
 export class HitStopController {
   constructor(options = {}) {
     this.maximumDuration = Math.max(
@@ -575,6 +880,7 @@ export class RenderEngine {
     this.directionalLight.target.name = 'failsafe-world-key-target';
     this.directionalLight.target.position.set(0, 0, 0);
     this.scene.add(this.directionalLight, this.directionalLight.target);
+    this.coreLightingGeneration = 1;
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: false,
@@ -792,12 +1098,111 @@ export class RenderEngine {
     return object;
   }
 
+  #removeCoreLighting() {
+    const ambient = this.ambientLight;
+    const directional = this.directionalLight;
+    const directionalTarget = directional?.target;
+
+    if (ambient?.parent) ambient.parent.remove(ambient);
+    if (directional?.parent) directional.parent.remove(directional);
+    if (directionalTarget?.parent) directionalTarget.parent.remove(directionalTarget);
+
+    // DirectionalLight gölge kullanmasa bile gelecekte etkinleştirilebilecek
+    // shadow map kaynaklarını sahne geçişinde güvenle serbest bırak.
+    directional?.shadow?.map?.dispose?.();
+    if (directional?.shadow) directional.shadow.map = null;
+
+    this.ambientLight = null;
+    this.directionalLight = null;
+  }
+
+  #recreateCoreLightingAndFog() {
+    const mode = ATMOSPHERE_PRESETS[this.atmosphereMode]
+      ? this.atmosphereMode
+      : ATMOSPHERE_MODES.DEBUG;
+    const preset = ATMOSPHERE_PRESETS[mode];
+    const biomeAtmosphere = this.dungeonBiome?.atmosphere?.[mode] ?? {};
+    const fog = biomeAtmosphere.fog ?? preset.fog;
+    const fogColor = finiteColor(fog?.color, this.options.fogColor);
+    const outdoors = this.dungeonBiome?.outdoors === true;
+
+    this.#removeCoreLighting();
+
+    this.ambientLight = new THREE.AmbientLight(
+      finiteColor(biomeAtmosphere.ambientColor, preset.ambientColor),
+      Math.max(0.04, finiteNumber(
+        biomeAtmosphere.ambientIntensity,
+        preset.ambientIntensity,
+        0,
+        20
+      ))
+    );
+    this.ambientLight.name = `core-ambient-light-${this.coreLightingGeneration + 1}`;
+
+    this.directionalLight = new THREE.DirectionalLight(
+      finiteColor(
+        biomeAtmosphere.directionalColor,
+        preset.directionalColor ?? LIGHTING_PRESET.directionalColor
+      ),
+      Math.max(0.025, finiteNumber(
+        biomeAtmosphere.directionalIntensity,
+        preset.directionalIntensity ?? LIGHTING_PRESET.directionalIntensity,
+        0,
+        10
+      ))
+    );
+    this.directionalLight.name = outdoors
+      ? `procedural-pale-moon-directional-light-${this.coreLightingGeneration + 1}`
+      : `failsafe-world-key-light-${this.coreLightingGeneration + 1}`;
+    this.directionalLight.position.set(
+      outdoors ? -7.5 : 4.5,
+      outdoors ? 12.0 : 8.0,
+      outdoors ? 5.0 : 3.5
+    );
+    this.directionalLight.castShadow = false;
+    this.directionalLight.target.name =
+      `failsafe-world-key-target-${this.coreLightingGeneration + 1}`;
+    this.directionalLight.target.position.set(0, 0, 0);
+    this.scene.add(
+      this.ambientLight,
+      this.directionalLight,
+      this.directionalLight.target
+    );
+    this.directionalLight.target.updateMatrixWorld();
+
+    // Fog da dispose sırasında kopmuş/eski referansa bağlı kalmasın: her oda
+    // yüklemesinde yeni bir Fog/FogExp2 örneği kurulur.
+    if (fog.type === 'exp2') {
+      this.scene.fog = new THREE.FogExp2(
+        fogColor,
+        finiteNumber(fog.density, 0.085, 0.0001, 0.5)
+      );
+    } else {
+      const near = finiteNumber(fog.near, FOG_PRESET.near, 0.01, 1000);
+      const far = finiteNumber(fog.far, FOG_PRESET.far, near + 0.1, 2000);
+      this.scene.fog = new THREE.Fog(fogColor, near, far);
+    }
+    if (!this.scene.background?.isColor) this.scene.background = new THREE.Color(fogColor);
+    else this.scene.background.setHex(fogColor);
+    this.renderer?.setClearColor?.(fogColor, 1);
+
+    this.coreLightingGeneration += 1;
+    this.scene.userData.coreLightingGeneration = this.coreLightingGeneration;
+    return this.coreLightingGeneration;
+  }
+
   setAtmosphereMode(mode) {
     const normalizedMode = String(mode ?? '').trim().toUpperCase();
     const preset = ATMOSPHERE_PRESETS[normalizedMode];
     if (!preset) {
       throw new RangeError(`Bilinmeyen atmosfer modu: ${mode}`);
     }
+
+    const coreLightsDetached = !this.ambientLight || !this.directionalLight ||
+      this.ambientLight.parent !== this.scene ||
+      this.directionalLight.parent !== this.scene ||
+      this.directionalLight.target?.parent !== this.scene;
+    if (coreLightsDetached) this.#recreateCoreLightingAndFog();
 
     const biomeAtmosphere = this.dungeonBiome?.atmosphere?.[normalizedMode] ?? {};
     const fog = biomeAtmosphere.fog ?? preset.fog;
@@ -888,20 +1293,9 @@ export class RenderEngine {
     const outdoors = this.dungeonBiome.outdoors === true;
     this.scene.userData.outdoors = outdoors;
     this.scene.userData.hasCeiling = this.dungeonBiome.hasCeiling !== false;
-    this.directionalLight.name = outdoors
-      ? 'procedural-pale-moon-directional-light'
-      : 'failsafe-world-key-light';
-    this.directionalLight.position.set(
-      outdoors ? -7.5 : 4.5,
-      outdoors ? 12.0 : 8.0,
-      outdoors ? 5.0 : 3.5
-    );
-    this.directionalLight.target.position.set(0, 0, 0);
-    this.directionalLight.target.updateMatrixWorld();
+    // Sahne temizliği eski ışık referanslarını silebildiği için burada hiçbir
+    // ışık örneğini yeniden kullanma. Geçişin kendisi taze nesneler kurar.
     this.resetTransientVisualState();
-    if (this.postMaterial && this.atmosphereMode) {
-      this.setAtmosphereMode(this.atmosphereMode);
-    }
     return this.dungeonBiome;
   }
 
@@ -909,15 +1303,11 @@ export class RenderEngine {
     const mode = ATMOSPHERE_PRESETS[this.atmosphereMode]
       ? this.atmosphereMode
       : ATMOSPHERE_MODES.DEBUG;
+    const generation = this.#recreateCoreLightingAndFog();
     this.setAtmosphereMode(mode);
-    this.ambientLight.intensity = Math.max(0.04, Number(this.ambientLight.intensity) || 0);
-    this.directionalLight.intensity = Math.max(
-      0.025,
-      Number(this.directionalLight.intensity) || 0
-    );
-    if (!this.scene.fog?.color?.isColor) this.setAtmosphereMode(mode);
     return Object.freeze({
       mode,
+      generation,
       ambientIntensity: this.ambientLight.intensity,
       directionalIntensity: this.directionalLight.intensity,
       fogType: this.scene.fog?.isFogExp2 ? 'exp2' : 'linear'
@@ -1324,11 +1714,15 @@ export class RenderEngine {
       !Number.isFinite(fog.color.r) ||
       !Number.isFinite(fog.color.g) ||
       !Number.isFinite(fog.color.b);
-    const lightColorInvalid = !this.ambientLight.color?.isColor ||
+    const coreLightsDetached = !this.ambientLight || !this.directionalLight ||
+      this.ambientLight.parent !== this.scene ||
+      this.directionalLight.parent !== this.scene ||
+      this.directionalLight.target?.parent !== this.scene;
+    const lightColorInvalid = coreLightsDetached || !this.ambientLight?.color?.isColor ||
       !Number.isFinite(this.ambientLight.color.r) ||
       !Number.isFinite(this.ambientLight.color.g) ||
       !Number.isFinite(this.ambientLight.color.b) ||
-      !this.directionalLight.color?.isColor ||
+      !this.directionalLight?.color?.isColor ||
       !Number.isFinite(this.directionalLight.color.r) ||
       !Number.isFinite(this.directionalLight.color.g) ||
       !Number.isFinite(this.directionalLight.color.b);
@@ -1338,6 +1732,7 @@ export class RenderEngine {
     if (
       fogInvalid ||
       lightColorInvalid ||
+      coreLightsDetached ||
       !Number.isFinite(this.ambientLight.intensity) ||
       this.ambientLight.intensity <= 0.001 ||
       !Number.isFinite(this.directionalLight.intensity) ||
@@ -1380,6 +1775,8 @@ export class RenderEngine {
   dispose() {
     this.stop();
     this.resizeObserver.disconnect();
+
+    this.#removeCoreLighting();
 
     this.scene.traverse((object) => {
       if (object.geometry) object.geometry.dispose();
