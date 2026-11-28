@@ -27,7 +27,20 @@ export function paint(geometry: T.BufferGeometry, shade: number) {
   return geometry
 }
 
-export function slab(width: number, height: number, depth: number, bevel: number, rng: () => number) {
+// Dungeon boundaries can be seen only from the playable side. Keep side
+// bevels so seams and silhouettes retain the same shading from inside.
+function keepInterior(geometry: T.BufferGeometry, axis: 1 | 2, direction: -1 | 1) {
+  const normal = geometry.getAttribute('normal')
+  const indices: number[] = []
+  for (let vertex = 0; vertex < normal.count; vertex += 3) {
+    const component = axis === 1 ? normal.getY(vertex) : normal.getZ(vertex)
+    if (component * direction >= -.45) indices.push(vertex, vertex + 1, vertex + 2)
+  }
+  geometry.setIndex(indices)
+  return geometry
+}
+
+export function slab(width: number, height: number, depth: number, bevel: number, rng: () => number, interior?: { axis: 1 | 2; direction: -1 | 1 }) {
   const x = width / 2, y = height / 2
   const c = () => bevel * (.8 + rng() * 1.6)
   const points = [[-x + c(), -y], [x - c(), -y], [x, -y + c()], [x, y - c()], [x - c(), y],
@@ -39,7 +52,8 @@ export function slab(width: number, height: number, depth: number, bevel: number
   const p = geometry.getAttribute('position')
   const uv = geometry.getAttribute('uv')
   for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / width + .5, p.getY(i) / height + .5)
-  return paint(geometry, .64 + rng() * .33)
+  paint(geometry, .64 + rng() * .33)
+  return interior ? keepInterior(geometry, interior.axis, interior.direction) : geometry
 }
 
 export class Batch {
