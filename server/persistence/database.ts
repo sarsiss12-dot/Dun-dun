@@ -1,0 +1,73 @@
+import { Worker } from 'node:worker_threads'
+import type { Character } from '../../shared/rpg/save.js'
+
+export type CharacterDraft = Pick<Character, 'name' | 'race' | 'root' | 'look'>
+export interface StoredCharacter { character: Character; revision: number }
+type Operations = {
+  signup: { args: []; result: { session: string; recovery: string } }
+  signIn: { args: [recovery: string, previous?: string]; result: string | undefined }
+  revoke: { args: [session: string]; result: void }
+  list: { args: [session: string]; result: StoredCharacter[] | undefined }
+  create: { args: [session: string, draft: CharacterDraft]; result: StoredCharacter | undefined }
+  owned: { args: [session: string, id: string]; result: StoredCharacter | undefined }
+  award: { args: [character: string, event: string, xp: number, gold: number]; result: boolean }
+}
+export type DatabaseOperations = { [K in keyof Operations]: (...args: Operations[K]['args']) => Operations[K]['result'] }
+export type DatabaseRequest = { id: number; op: keyof Operations; args: unknown[] }
+
+export class Database {
+  private readonly worker: Worker
+  private readonly pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>()
+  private serial = 0
+  private closed = false
+  private initialized = false
+  get available() { return this.initialized && !this.closed }
+  readonly ready: Promise<void>
+
+  constructor(path: string) {
+    this.worker = new Worker(new URL('./sqlite-worker.js', import.meta.url), { workerData: path })
+    this.ready = new Promise((resolve, reject) => {
+      this.worker.once('message', reply => {
+        if (reply.ready) { this.initialized = true; resolve() }
+        else reject(new Error('Veritabanı başlatılamadı.'))
+      })
+      this.worker.once('error', reject)
+      this.worker.once('exit', () => reject(new Error('Veritabanı kapandı.')))
+    })
+    this.worker.on('message', reply => {
+      const request = this.pending.get(reply.id)
+      if (!request) return
+      this.pending.delete(reply.id)
+      if (reply.error) request.reject(new Error('Veritabanı işlemi geri alındı.'))
+      else request.resolve(reply.value)
+    })
+    this.worker.on('error', () => this.fail())
+    this.worker.on('exit', () => this.fail())
+  }
+
+  private fail() {
+    this.closed = true
+    for (const request of this.pending.values()) request.reject(new Error('Veritabanına erişilemiyor.'))
+    this.pending.clear()
+  }
+
+  async call<K extends keyof Operations>(op: K, ...args: Operations[K]['args']): Promise<Operations[K]['result']> {
+    await this.ready
+    if (this.closed || this.pending.size >= 256) throw new Error('Veritabanı şu anda kullanılamıyor.')
+    const id = ++this.serial
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve: value => resolve(value as Operations[K]['result']), reject })
+      this.worker.postMessage({ id, op, args })
+    })
+  }
+
+  async close() {
+    if (this.closed) return
+    this.closed = true
+    // Worker messages are FIFO. Earlier accepted transactions finish before close.
+    await new Promise<void>(resolve => {
+      this.worker.once('exit', () => resolve())
+      this.worker.postMessage(null)
+    })
+  }
+}

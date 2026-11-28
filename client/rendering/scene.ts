@@ -55,9 +55,8 @@ export class LabScene {
   private readonly tip = new T.Vector3()
   private readonly target = new T.Vector3()
   private style: Style = 'B'
-  private outfit: Outfit = 'armor'
-  private outfitPlayer = ''
-  private avatar?: Character
+  private readonly outfits = new Map<string, { outfit: Outfit; avatar?: Pick<Character, 'race' | 'look' | 'gear'> }>()
+  private handsOwner = ''
   private quality: Quality
   private adaptive = 1
   private load = 0
@@ -186,6 +185,8 @@ export class LabScene {
   reset() {
     this.effects.reset()
     this.shoulder.reset()
+    for (const id of this.outfits.keys()) this.setOutfit(id, 'armor')
+    this.outfits.clear()
   }
   private clearHands() {
     if (!this.hands) return
@@ -195,8 +196,11 @@ export class LabScene {
   }
   private drawHands(player: Actor, dt: number, visible: boolean) {
     if (!visible) { if (this.hands) this.hands.rig.root.visible = false; return }
+    if (this.handsOwner !== player.id) this.clearHands()
     if (!this.hands) {
-      const rig = makeCharacter('human', this.outfit, this.avatar)
+      const appearance = this.outfits.get(player.id)
+      this.handsOwner = player.id
+      const rig = makeCharacter('human', appearance?.outfit ?? player.kit, appearance?.avatar)
       const arms = new Set<T.Object3D>()
       for (const arm of rig.arms) arm.lower.traverse(node => arms.add(node))
       rig.root.traverse(node => {
@@ -222,12 +226,11 @@ export class LabScene {
     }
     return { world: read(this.models.get(id)), hands: read(this.hands) }
   }
-  setOutfit(playerId: string, outfit: Outfit, avatar?: Character) {
-    if (this.outfitPlayer === playerId && this.outfit === outfit && this.avatar === avatar) return
-    this.clearHands()
-    this.outfitPlayer = playerId
-    this.outfit = outfit
-    this.avatar = avatar
+  setOutfit(playerId: string, outfit: Outfit, avatar?: Pick<Character, 'race' | 'look' | 'gear'>) {
+    const current = this.outfits.get(playerId)
+    if (current?.outfit === outfit && current.avatar === avatar) return
+    if (this.handsOwner === playerId) this.clearHands()
+    this.outfits.set(playerId, { outfit, avatar })
     const model = this.models.get(playerId)
     if (!model) return
     model.rig.root.removeFromParent()
@@ -237,7 +240,8 @@ export class LabScene {
   private ensureModel(actor: Actor) {
     let animation = this.models.get(actor.id)
     if (!animation) {
-      animation = new Animator(makeCharacter(actor.kind, actor.id === this.outfitPlayer ? this.outfit : actor.kit, actor.id === this.outfitPlayer ? this.avatar : undefined, actor.role))
+      const appearance = this.outfits.get(actor.id)
+      animation = new Animator(makeCharacter(actor.kind, appearance?.outfit ?? actor.kit, appearance?.avatar, actor.role))
       this.models.set(actor.id, animation)
       this.scene.add(animation.rig.root)
       animation.rig.root.rotation.y = actor.yaw
@@ -250,6 +254,7 @@ export class LabScene {
       model.rig.root.removeFromParent()
       this.release(model.rig.root)
       this.models.delete(id)
+      this.outfits.delete(id)
     }
     const time = performance.now() / 1000
     this.rim.intensity = this.view === 'outfit' ? 1.58 : this.style === 'B' ? .64 : 1.22

@@ -33,7 +33,7 @@ test('save migration validates names, slots, scope, duplicate instances and worl
   save.slots[0] = c
   save.worlds.push({ v:1, id:'world-a', name:'Kül Kapısı', seed:12, generator:2, options:dungeonOptions({}), depth:0, wins:0 })
   const decoded = decodeSave({ ...save, v:0 })!
-  assert.equal(decoded.v,1)
+  assert.equal(decoded.v,2)
   assert.deepEqual(decoded.slots[0]?.bag,[])
   assert.equal(decoded.worlds[0].id,'world-a')
   assert.equal(decodeSave({ ...save, slots: [...save.slots,make()] }),undefined)

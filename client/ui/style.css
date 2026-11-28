@@ -208,3 +208,13 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .boss-meter i{height:100%;display:block;background:#a6475a;transform-origin:left}
 .rpg-progress{font-size:.69rem;color:#ded3c0}
 #app[data-mode=dungeon] .dungeon-map{top:max(110px,calc(env(safe-area-inset-top) + 103px))}
+
+.online-profile { display:grid; gap:.45rem; margin-bottom:.75rem; }
+.online-profile code:not([hidden]) { display:block; user-select:text; overflow-wrap:anywhere; padding:.35rem; background:#171820; color:#f0d79a; }
+.online-profile-fields { display:grid; gap:.35rem; margin:.5rem 0; }
+.online-profile output { color:#d7c5a6; }
+
+.meter.mana{height:3px}
+.meter.mana i{background:#7071b7}
+.quick-techniques:not([hidden]){display:flex;gap:.25rem;margin-top:.2rem}
+.quick-techniques button{pointer-events:auto;padding:3px 8px;font-size:.69rem;min-height:27px}

@@ -17,6 +17,8 @@ export interface Dungeon {
   seed: number; version: number; checksum: string; cells: Cell[]; links: Link[]; entities: DungeonEntity[]
   walls: Solid[]; ceilings: Solid[]; corridors: Solid[]; props: Prop[]; enemies: Lab['enemySpawns']; ground: Ground[]
 }
+export const roomAt = (dungeon: Dungeon | undefined, point: Vec2) => dungeon?.cells.find(cell =>
+  Math.abs(point.x - cell.x) < HALF && Math.abs(point.z - cell.z) < HALF)
 type Graph = Pick<Dungeon, 'cells' | 'links' | 'entities'>
 const DIRECTIONS = [[1, 0], [0, -1], [-1, 0], [0, 1]] as const
 const overlaps = (a: Vec2, b: Vec2) => Math.abs(a.x - b.x) < HALF * 2 && Math.abs(a.z - b.z) < HALF * 2

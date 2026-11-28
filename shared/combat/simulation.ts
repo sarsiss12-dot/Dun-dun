@@ -1,33 +1,39 @@
+import type { Race } from '../rpg/races.js'
+import type { RootKit } from '../characters/kit.js'
 import { ENEMIES, enemyRule, type EnemyRole } from './enemies.js'
 import { gravity, support } from '../world/ground.js'
-import type { ItemKey } from '../rpg/items.js'
+import { CONSUMABLES, type Consumable, type Item, type ItemKey } from '../rpg/items.js'
 import { HAZARDS } from '../world/hazards.js'
 import type { Kit } from '../characters/kit.js'
 import { sweptBlade } from './sweep.js'
 import { createBody, type Region } from '../characters/body.js'
 import { clipSegment, moveBody } from '../world/collision.js'
 import { generateLab, type Lab, type Solid, type Vec2 } from '../world/lab.js'
+import { validCheckpoint, type SimCheckpoint } from './checkpoint.js'
 import { seededRandom } from '../world/random.js'
 import { GAITS, gaitFor, type Gait } from './locomotion.js'
 import { weaponRule, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack } from './rules.js'
 
 export interface Command {
   x: number; z: number; sprint?: boolean; walk?: boolean; block?: boolean
-  attack?: 'light' | 'heavy'; dodge?: boolean; parry?: boolean; interact?: boolean; targetYaw?: number; facingYaw?: number
+  attack?: 'light' | 'heavy'; technique?: 'class' | 'race'; dodge?: boolean; parry?: boolean; interact?: boolean; targetYaw?: number; facingYaw?: number
 }
-export type Action = 'idle' | Attack | 'dodge' | 'block' | 'parry' | 'hit' | 'stagger' | 'dead'
+export type Action = 'idle' | Attack | 'dodge' | 'block' | 'parry' | 'hit' | 'stagger' | 'cast' | 'consume' | 'dead'
 export interface Actor extends Vec2 {
   y: number; fall: number; role?: EnemyRole; pattern: number; strikes: number
   id: string; kit: Kit; swingKit: Kit; kind: 'human' | 'skeleton' | 'guard'; yaw: number; hp: number; maxHp: number
   stamina: number; posture: number; action: Action; elapsed: number; regen: number
   speed: number; motionX: number; motionZ: number; dodgeX: number; dodgeZ: number;
   attackYaw: number; gait: Gait; stride: number; targets: Set<string>
-  carrying?: ItemKey[]; bagSpace?: number; maxStamina?: number; staminaRate?: number; damageScale?: number; defense?: number; dodgeScale?: number
+  carrying?: ItemKey[]; bagSpace?: number; maxStamina?: number; staminaRate?: number; damageScale?: number; defense?: number; dodgeScale?: number; mobility?: number
+  mana?: number; maxMana?: number
+  rpg?: { race: Race; technique?: RootKit; manaRate: number; spellPower: number;
+    classCooldown: number; raceCooldown: number; empowered: boolean; souls: number; spark?: boolean; consuming?: Consumable; poison?: number; curse?: number }
   body: ReturnType<typeof createBody>; alert: boolean; cooldown: number; gold: number
 }
 export interface CombatEvent extends Vec2 {
-  type: 'bossAlive' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
-  target?: string; source?: string; yaw: number; region?: Region; amount?: number; item?: ItemKey; lootId?: number
+  type: 'bossAlive' | 'spell' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
+  target?: string; source?: string; yaw: number; region?: Region; amount?: number; item?: ItemKey; instance?: Item; lootId?: number
 }
 export const combatRule = (actor: Actor, attack: Attack) => attack === 'enemy' ?
   enemyRule(actor.role,actor.pattern) : weaponRule(attack,actor.swingKit)
@@ -41,6 +47,8 @@ export function createActor(id: string, kind: Actor['kind'], point: Vec2 & { y?:
 }
 function begin(actor: Actor, action: Action, cost = 0) {
   actor.action = action
+  if (actor.rpg) actor.rpg.consuming = undefined
+  if (actor.rpg) { actor.rpg.empowered = false; actor.rpg.spark = false }
   if (attackAction(action)) { actor.attackYaw = actor.yaw; actor.swingKit = actor.kit }
   if (action === 'dead') {
     actor.gait = 'idle'
@@ -55,7 +63,7 @@ export class Simulation {
   readonly lab: Lab
   readonly actors: Actor[] = []
   readonly broken = new Set<number>()
-  readonly drops: (Vec2 & { id: number; amount: number; item?: ItemKey })[] = []
+  readonly drops: (Vec2 & { id: number; amount: number; item?: ItemKey; instance?: Item })[] = []
   readonly events: CombatEvent[] = []
   readonly open = new Set<number>()
   readonly keys = new Set<number>()
@@ -64,7 +72,7 @@ export class Simulation {
   private immutableObstacles: Solid[] = []
   private readonly threatened = new Map<string, { id: string; until: number }>()
   private readonly focuses = new Map<string, { id: string; until: number }>()
-  private readonly random: () => number
+  private readonly random: ReturnType<typeof seededRandom>
   tick = 0
 
   constructor(seed?: number, enemies = true, private combatLoot = false, lab = generateLab(seed) as Lab, private localRpgLoot = false) {
@@ -77,6 +85,34 @@ export class Simulation {
       if (point.role) enemy.hp = enemy.maxHp = ENEMIES[point.role].hp
       this.actors.push(enemy)
     })
+  }
+  checkpoint(): SimCheckpoint {
+    return structuredClone({
+      tick: this.tick, random: this.random.state(),
+      actors: this.actors.map(actor => ({ ...actor, targets: [...actor.targets] })),
+      broken: [...this.broken], open: [...this.open], keys: [...this.keys], escaped: [...this.escaped],
+      drops: this.drops, threatened: [...this.threatened], focuses: [...this.focuses]
+    })
+  }
+  restore(saved: SimCheckpoint) {
+    if (!validCheckpoint(saved) || saved.actors.length !== this.actors.length ||
+        saved.actors.some((actor,i) => {
+          const initial = this.actors[i]
+          return initial.id !== actor.id || initial.kind !== actor.kind || initial.role !== actor.role
+        })) return false
+    const data = structuredClone(saved)
+    for (const [i, actor] of data.actors.entries()) Object.assign(this.actors[i], actor, { targets: new Set(actor.targets) })
+    for (const id of data.broken) this.broken.add(id)
+    for (const id of data.open) this.open.add(id)
+    for (const id of data.keys) this.keys.add(id)
+    for (const id of data.escaped) this.escaped.add(id)
+    for (const [id,focus] of data.threatened) this.threatened.set(id, focus)
+    for (const [id,focus] of data.focuses) this.focuses.set(id, focus)
+    this.drops.push(...data.drops)
+    this.tick = data.tick
+    this.random.restore(data.random)
+    this.invalidateWalls()
+    return true
   }
   addPlayer(id: string, point = this.lab.spawn, kit: Kit = 'armor') {
     const actor = createActor(id, 'human', { ...point, y: support(this.lab.dungeon?.ground,point.x,point.z) ?? 0 }, kit)
@@ -149,6 +185,8 @@ export class Simulation {
       for (const actor of this.actors) {
         if (actor.hp <= 0 || Math.abs(actor.y - (trap.y ?? 0)) > .65 || Math.abs(actor.x - trap.x) > hazard.x || Math.abs(actor.z - trap.z) > hazard.z ||
             (actor.action === 'dodge' && withinTicks(actor.elapsed, DODGE.safeStart, DODGE.safeEnd))) continue
+        if (actor.rpg && trap.hazard === 'darts') actor.rpg.poison = 240
+        if (actor.rpg && trap.hazard === 'curse') actor.rpg.curse = actor.rpg.race === 'human' ? 360 : 240
         const damage = hazard.damage + (this.lab.dungeon!.options.difficulty - 1) * 4
         actor.hp = Math.max(0, actor.hp - damage)
         begin(actor, actor.hp > 0 ? 'hit' : 'dead')
@@ -212,6 +250,25 @@ export class Simulation {
   }
   private advanceActor(actor: Actor, cmd: Command | undefined, solids: Lab['solids'], emit = true) {
     actor.elapsed++
+    if (emit && actor.rpg) {
+      const rpg = actor.rpg
+      rpg.classCooldown = Math.max(0, rpg.classCooldown - 1)
+      rpg.raceCooldown = Math.max(0, rpg.raceCooldown - 1)
+      if (rpg.poison) {
+        rpg.poison--
+        if (rpg.poison % 60 === 0) actor.hp = Math.max(1,actor.hp-2)
+      }
+      if (rpg.curse) rpg.curse--
+      actor.mana = Math.min(actor.maxMana ?? 0, (actor.mana ?? 0) + rpg.manaRate * (rpg.curse ? .3 : 1))
+      if (actor.action === 'consume' && rpg.consuming && actor.elapsed >= CONSUMABLES[rpg.consuming].ticks) {
+        this.applySupply(actor,rpg.consuming)
+        begin(actor,'idle')
+      }
+      if (actor.action === 'cast' && rpg.spark && actor.elapsed === 16) this.spark(actor)
+      if (rpg.race === 'reptile' && actor.action === 'idle' && actor.regen === 0 && this.tick % 60 === 0 &&
+          !this.actors.some(enemy => enemy.kind !== 'human' && enemy.hp > 0 && Math.hypot(enemy.x-actor.x,enemy.z-actor.z) < 5))
+        actor.hp = Math.min(actor.maxHp, actor.hp + 1)
+    }
     if (actor.regen > 0) actor.regen--
     if (--actor.cooldown < 0) actor.cooldown = 0
     if (actor.regen === 0 && actor.action !== 'block') actor.stamina = Math.min(actor.maxStamina ?? 100, actor.stamina + (actor.staminaRate ?? .49))
@@ -219,7 +276,7 @@ export class Simulation {
 
     const rule = attackAction(actor.action) ? combatRule(actor,actor.action) : undefined
     const duration = rule ? rule.windup + rule.active + rule.recovery :
-      ({ dodge: DODGE.duration, parry: PARRY.duration, hit: 16, stagger: 48 } as Partial<Record<Action, number>>)[actor.action]
+      ({ dodge: DODGE.duration, parry: PARRY.duration, cast: 34, hit: 16, stagger: 48 } as Partial<Record<Action, number>>)[actor.action]
     if (duration !== undefined && actor.elapsed >= duration) begin(actor, 'idle')
 
     const x = cmd?.x ?? 0, z = cmd?.z ?? 0
@@ -234,7 +291,9 @@ export class Simulation {
         actor.dodgeZ = magnitude > .06 ? z / magnitude : -Math.cos(actor.yaw)
         begin(actor, 'dodge', DODGE.cost)
       } else if (cmd?.parry && actor.stamina >= PARRY.cost) begin(actor, 'parry', PARRY.cost)
-      else if (cmd?.attack) {
+      else if (emit && cmd?.technique && this.technique(actor, cmd.technique)) {
+        // The resolved technique consumes this attack opportunity.
+      } else if (cmd?.attack) {
         const attack = actor.kind === 'human' ? cmd.attack : 'enemy'
         if (actor.stamina >= weaponRule(attack, actor.kit).cost) {
           begin(actor, attack, weaponRule(attack, actor.kit).cost)
@@ -257,7 +316,7 @@ export class Simulation {
       actor.gait = gaitFor(magnitude, { sprint, walk: cmd?.walk, block: actor.action === 'block',
         locked: cmd?.targetYaw !== undefined, enemy: actor.kind !== 'human' })
       if (actor.gait === 'sprint') { actor.stamina -= .37; actor.regen = STAMINA_DELAY }
-      const pace = (actor.action === 'block' ? 1.45 : GAITS[actor.gait].pace) * (actor.role ? ENEMIES[actor.role].move : 1)
+      const pace = (actor.action === 'block' ? 1.45 : GAITS[actor.gait].pace) * (actor.role ? ENEMIES[actor.role].move : actor.mobility ?? 1)
       dx = mx * pace / 60
       dz = mz * pace / 60
     } else if (actor.action === 'dodge') {
@@ -303,6 +362,111 @@ export class Simulation {
     }
   }
 
+  useSupply(actor: Actor, item: Consumable) {
+    if (!actor.rpg || actor.hp <= 0 || (actor.action !== 'idle' && actor.action !== 'block')) return false
+    begin(actor,'consume')
+    actor.rpg.consuming = item
+    return true
+  }
+  private applySupply(actor: Actor, item: Consumable) {
+    const effect = CONSUMABLES[item].effect
+    const rpg = actor.rpg!
+    if (item === 'bandage' || item === 'health') {
+      actor.hp = Math.min(actor.maxHp,actor.hp + Math.round(effect * (rpg.race === 'ashborn' ? .72 : 1)))
+      if (item === 'bandage') for (const part of Object.values(actor.body)) {
+        part.damage = Math.max(0,part.damage-18)
+        if (part.state === 'wounded' && part.damage < 45) part.state = 'healthy'
+      }
+    } else if (item === 'vigor') actor.stamina = Math.min(actor.maxStamina ?? 100,actor.stamina+effect)
+    else if (item === 'mana') actor.mana = Math.min(actor.maxMana ?? 0,(actor.mana ?? 0)+effect)
+    else if (item === 'antidote') rpg.poison = 0
+    else rpg.curse = 0
+  }
+  private targetsInReach(actor: Actor, reach: number, arc = Math.PI) {
+    return this.actors.filter(target => target.kind !== 'human' && target.hp > 0 && Math.abs(target.y-actor.y) <= .85 &&
+      Math.hypot(target.x-actor.x,target.z-actor.z) <= reach &&
+      Math.abs(angleDelta(heading(target.x-actor.x,target.z-actor.z),actor.yaw)) <= arc &&
+      clipSegment({ ...actor, y: actor.y + 1 }, { ...target, y: target.y + 1 }, this.walls, 0) === 1)
+  }
+  private spark(actor: Actor) {
+    const target = this.targetsInReach(actor, 6, .23).sort((a,b) => Math.hypot(a.x-actor.x,a.z-actor.z)-Math.hypot(b.x-actor.x,b.z-actor.z))[0]
+    this.events.push({ type:'spell', x: target?.x ?? actor.x+Math.sin(actor.yaw)*2, z: target?.z ?? actor.z+Math.cos(actor.yaw)*2,
+      source:actor.id, target:target?.id, yaw:actor.yaw })
+    if (target) this.harm(actor,target,Math.round(19 * (actor.rpg?.spellPower ?? 1)),14,'torso')
+  }
+  private technique(actor: Actor, kind: 'class' | 'race') {
+    const rpg = actor.rpg
+    if (!rpg) return false
+    if (kind === 'class') {
+      if (!rpg.technique || rpg.classCooldown > 0) return false
+      if (rpg.technique === 'farmer') {
+        const cost = weaponRule('heavy',actor.kit).cost
+        if (actor.stamina < cost) return false
+        begin(actor,'heavy',cost)
+        rpg.empowered = true
+        rpg.classCooldown = 300
+      } else if (rpg.technique === 'drifter') {
+        const target = this.targetsInReach(actor,1.9,.9)[0]
+        if (!target || actor.stamina < 12) return false
+        begin(actor,'cast',12)
+        this.harm(actor,target,7,44,'torso')
+        rpg.classCooldown = 300
+      } else {
+        if ((actor.mana ?? 0) < 9) return false
+        actor.mana! -= 9
+        begin(actor,'cast')
+        rpg.classCooldown = 180
+        rpg.spark = true
+        return true
+      }
+      return true
+    }
+    if (rpg.raceCooldown > 0) return false
+    if (rpg.race === 'human') actor.stamina = Math.min(actor.maxStamina ?? 100, actor.stamina + 28)
+    else if (rpg.race === 'elf') {
+      actor.dodgeX = Math.sin(actor.yaw)
+      actor.dodgeZ = Math.cos(actor.yaw)
+      begin(actor,'dodge')
+    } else if (rpg.race === 'reptile') {
+      rpg.poison = rpg.curse = 0
+      actor.body = createBody()
+      actor.hp = Math.min(actor.maxHp,actor.hp + 10)
+    } else {
+      if (rpg.race === 'ashborn' && rpg.souls < 1) return false
+      const targets = this.targetsInReach(actor,rpg.race === 'dwarf' ? 2.2 : 2.8)
+      if (!targets.length) return false
+      begin(actor,'cast')
+      for (const target of targets) this.harm(actor,target,rpg.race === 'orc' ? 1 : rpg.race === 'dwarf' ? 13 : 20,55,'torso')
+      if (rpg.race === 'ashborn') {
+        rpg.souls = 0
+        actor.hp = Math.min(actor.maxHp,actor.hp + 6)
+      }
+    }
+    rpg.raceCooldown = 720
+    this.events.push({ type:'spell', x:actor.x,z:actor.z,source:actor.id,yaw:actor.yaw })
+    return true
+  }
+  private harm(actor: Actor, target: Actor, damage: number, posture: number, region: Region) {
+    target.body[region].damage += damage
+    if (target.body[region].damage >= 45) target.body[region].state = 'wounded'
+    target.hp = Math.max(0,target.hp-damage)
+    if (target.kind !== 'human') this.threatened.set(target.id,{ id:actor.id,until:this.tick+150 })
+    target.posture += posture
+    const stagger = target.posture >= 55 || target.stamina === 0
+    if (stagger) {
+      target.posture = 0
+      if (actor.rpg?.race === 'orc') actor.stamina = Math.min(actor.maxStamina ?? 100,actor.stamina+8)
+    }
+    begin(target,target.hp <= 0 ? 'dead' : stagger ? 'stagger' : 'hit')
+    this.events.push({ ...target,type:target.kind === 'human' ? 'blood' : 'bone',source:actor.id,target:target.id,region,yaw:actor.attackYaw })
+    if (target.hp > 0) return
+    this.events.push({ ...target,type:'death',source:actor.id,target:target.id })
+    if (target.kind !== 'human' && actor.rpg?.race === 'ashborn') actor.rpg.souls = Math.min(5,actor.rpg.souls + 1)
+    if (this.combatLoot && target.kind !== 'human') this.drops.push({
+      id: -(this.actors.indexOf(target) + 1), x:target.x, z:target.z, amount:target.role ? ENEMIES[target.role].gold : 7
+    })
+  }
+
   private resolveSwing(actor: Actor) {
     if (!attackAction(actor.action)) return
     const rule = combatRule(actor,actor.action)
@@ -334,22 +498,9 @@ export class Simulation {
         if (target.stamina > 0) continue
       }
       const region: Region = progress < .29 ? 'leftArm' : progress > .71 ? 'rightArm' : 'torso'
-      const damage = Math.max(1, Math.round(rule.damage * (actor.damageScale ?? 1) - (target.defense ?? 0)))
-      target.body[region].damage += damage
-      if (target.body[region].damage >= 45) target.body[region].state = 'wounded'
-      target.hp = Math.max(0, target.hp - damage)
-      if (target.kind !== 'human') this.threatened.set(target.id, { id: actor.id, until: this.tick + 150 })
-      target.posture += rule.posture
-      const stagger = target.posture >= 55 || target.stamina === 0
-      if (stagger) target.posture = 0
-      begin(target, target.hp <= 0 ? 'dead' : stagger ? 'stagger' : 'hit')
-      this.events.push({ ...target, type: target.kind === 'human' ? 'blood' : 'bone', source: actor.id, target: target.id, region, yaw: actor.attackYaw })
-      if (target.hp <= 0) {
-        this.events.push({ ...target, type: 'death', source: actor.id, target: target.id })
-        if (this.combatLoot && target.kind !== 'human') this.drops.push({
-          id: -(this.actors.indexOf(target) + 1), x: target.x, z: target.z, amount: target.role ? ENEMIES[target.role].gold : 7
-        })
-      }
+      const power = actor.rpg?.empowered ? 1.32 : 1
+      const damage = Math.max(1, Math.round(rule.damage * (actor.damageScale ?? 1) * power - (target.defense ?? 0)))
+      this.harm(actor, target, damage, rule.posture * power, region)
     }
     if (actor.kind !== 'human') return
     for (const entity of this.lab.dungeon?.entities ?? []) {

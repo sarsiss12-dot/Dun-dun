@@ -1,4 +1,6 @@
 import { ENEMIES } from '../../shared/combat/enemies.js'
+import type { Character } from '../../shared/rpg/save.js'
+import { configureCharacter } from '../../shared/combat/character.js'
 import { randomUUID } from 'node:crypto'
 import { MemoryCharacters } from '../persistence/characters.js'
 import { levelForXp, XP_CLEAR, XP_KILL } from '../../shared/rpg/progression.js'
@@ -13,11 +15,18 @@ interface Participant extends Omit<Member, 'kit' | 'xp' | 'level'> {
   identity: GuestIdentity; kit: Kit; slot: number; ack: number; seen: number; last: number; held?: Command
   inputs: Move[]; expires: number; token: string
 }
+interface Progress {
+  character: Character
+  persist: (event: string, xp: number, gold: number) => void
+  release: () => void
+}
 const INPUT_MAX = 24
 export class Room {
   simulation: Simulation
   private readonly repository = new MemoryCharacters()
   private readonly worldId = randomUUID()
+  private readonly persistent = new Map<string, Progress>()
+  private runId = randomUUID()
   private readonly scored = new Set<string>()
   private members = new Map<string, Participant>()
   private events: EventEnvelope[] = []
@@ -33,12 +42,13 @@ export class Room {
     this.simulation = new Simulation(undefined, enemies, enemies, lab)
   }
   get size() { return this.members.size }
-  add(id: string, name = 'Gezgin', kit: Kit = 'armor', token = id) {
+  add(id: string, name = 'Gezgin', kit: Kit = 'armor', token = id, progress?: Progress) {
     let slot = 0
     const taken = new Set([...this.members.values()].map(m => m.slot))
     while (taken.has(slot)) slot++
-    const identity = { sessionId: randomUUID(), characterId: randomUUID(), worldId: this.worldId }
-    this.repository.put({ id: identity.characterId, ownerId: id, xp: 0 })
+    const identity = { sessionId: randomUUID(), characterId: progress?.character.id ?? randomUUID(), worldId: this.worldId }
+    if (progress) this.persistent.set(id, progress)
+    this.repository.put({ id: identity.characterId, ownerId: id, xp: progress?.character.xp ?? 0 })
     this.repository.acquire(identity.characterId, id, identity.sessionId)
     this.members.set(id, { identity, id, name, kit, slot, ack: 0, seen: 0, last: 0, inputs: [], ready: false, connected: true, expires: 0, token })
     if (!this.host) this.host = id
@@ -47,7 +57,9 @@ export class Room {
   identity(id: string) { return this.members.get(id)!.identity }
   private spawn(id: string, slot: number, kit: Kit) {
     const spawn = this.simulation.lab.spawn
-    this.simulation.addPlayer(id, { x: spawn.x + (slot % 2) * 2.2, z: spawn.z - Math.floor(slot / 2) * 1.6 }, kit)
+    const actor = this.simulation.addPlayer(id, { x: spawn.x + (slot % 2) * 2.2, z: spawn.z - Math.floor(slot / 2) * 1.6 }, kit)
+    const character = this.persistent.get(id)?.character
+    if (character) configureCharacter(actor,character)
   }
   ready(id: string, ready: boolean) {
     const member = this.members.get(id)
@@ -59,6 +71,7 @@ export class Room {
     if (reset && this.stage !== 'playing') return 'ready' as const
     this.stage = 'playing'
     this.epoch++
+    this.runId = randomUUID()
     this.result = 'active'
     this.events = []
     this.scored.clear()
@@ -77,6 +90,8 @@ export class Room {
   remove(id: string) {
     const member = this.members.get(id)
     if (member) this.repository.release(member.identity.characterId, member.identity.sessionId)
+    this.persistent.get(id)?.release()
+    this.persistent.delete(id)
     this.members.delete(id)
     const i = this.simulation.actors.findIndex(a => a.id === id)
     if (i >= 0) this.simulation.actors.splice(i, 1)
@@ -97,9 +112,16 @@ export class Room {
     member.expires = 0
     return member.id
   }
+  revoke(token: string) {
+    const member = [...this.members.values()].find(value => value.token === token)
+    if (!member) return false
+    this.remove(member.id)
+    return true
+  }
   prune(now: number) {
     for (const [id, member] of this.members) if (!member.connected && member.expires <= now) this.remove(id)
   }
+  dispose() { for (const id of this.members.keys()) this.remove(id) }
   input(id: string, packet: Move) {
     const member = this.members.get(id)
     if (this.stage !== 'playing' || this.result !== 'active' || !member?.connected || packet.sequence <= member.seen || (packet.epoch !== undefined && packet.epoch !== this.epoch)) return
@@ -127,14 +149,18 @@ export class Room {
       member.last = this.simulation.tick
       member.ack = frame.sequence
       member.held = held
-      commands.set(id, { ...held, attack: frame.attack, dodge: frame.dodge, parry: frame.parry, interact: frame.interact })
+      commands.set(id, { ...held, attack: frame.attack, dodge: frame.dodge, parry: frame.parry, technique: frame.technique, interact: frame.interact })
     }
     this.simulation.step(commands)
     const humans = this.simulation.actors.filter(actor => actor.kind === 'human')
     if (humans.length && humans.every(actor => actor.hp <= 0)) this.result = 'failed'
     else if (this.simulation.escaped.size) {
       this.result = 'success'
-      for (const human of humans) this.award(human.id, XP_CLEAR)
+      for (const human of humans) this.award(human.id, XP_CLEAR, 'clear')
+    }
+    if (this.result !== 'active') for (const human of humans) {
+      this.persistent.get(human.id)?.persist(this.runId + ':gold', 0,
+        this.result === 'success' ? human.gold : Math.floor(human.gold / 2))
     }
     for (const e of this.simulation.events) {
       const { type, x, z, source, target, yaw, region, amount } = e
@@ -142,7 +168,7 @@ export class Room {
         const enemy = this.simulation.actors.find(actor => actor.id === target)
         if (enemy && enemy.kind !== 'human') {
           this.scored.add(target)
-          this.award(source, enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind])
+          this.award(source, enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind], target)
         }
       }
       this.events.push({ id: ++this.eventID, type, x, z, source, target, yaw, region, amount })
@@ -150,11 +176,12 @@ export class Room {
     if (this.events.length > 36) this.events.splice(0, this.events.length - 36)
     this.tickMs = performance.now() - start
   }
-  private award(player: string, xp: number) {
+  private award(player: string, xp: number, source: string) {
     const member = this.members.get(player)
     if (!member) return
     const character = this.repository.load(member.identity.characterId)
     if (character) this.repository.put({ ...character, xp: character.xp + xp })
+    this.persistent.get(player)?.persist(this.runId + ':' + source, xp, 0)
   }
   peers(): Peer[] {
     return this.simulation.actors.map(actor => ({
@@ -167,7 +194,9 @@ export class Room {
     return { type: 'snapshot', result: this.result, sequence: ++this.sequence, tick: this.simulation.tick, epoch: this.epoch, room,
       stage: this.stage, host: this.host, members: [...this.members.values()].map(({ id, name, kit, ready, connected, identity }) => {
         const xp = this.repository.load(identity.characterId)?.xp ?? 0
-        return { id, name, kit: kit === 'armor' ? 'farmer' : kit, ready, connected, xp, level: levelForXp(xp) }
+        const character = this.persistent.get(id)?.character
+        const avatar = character && { race: character.race, look: character.look, gear: character.gear, root: character.root }
+        return { id, name, kit: kit === 'armor' ? 'farmer' : kit, ready, connected, xp, level: levelForXp(xp), avatar }
       }),
       world: { kind: dungeon ? 'dungeon' : 'lab', seed, generator: dungeon?.version ?? 0, checksum: dungeon?.checksum, options: dungeon?.options },
       open: [...this.simulation.open], keys: [...this.simulation.keys], escaped: [...this.simulation.escaped],

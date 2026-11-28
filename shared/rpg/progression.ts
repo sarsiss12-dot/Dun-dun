@@ -8,19 +8,18 @@ export const XP_KILL = { skeleton: 38, guard: 64 }
 export const XP_CLEAR = 90
 export const xpForLevel = (level: number) => 50 * (level - 1) * level
 export const levelForXp = (xp: number) => Math.min(100, Math.floor((1 + Math.sqrt(1 + Math.max(0,xp) / 12.5)) / 2))
-export function statsFor(stats: Stats, race: Race, equipment: Gear) {
+export function statsFor(stats: Stats, race: Race, equipment: Gear, skills: readonly string[] = []) {
+  const labor = skills.includes('farm-labor'), instinct = skills.includes('street-sense'), curiosity = skills.includes('curious-mind')
+  const weight = Object.values(equipment).filter(item => template(item).slot !== 'bag').reduce((n,item) => n+template(item).weight,0)
+  const load = weight/(stats.strength*3 || 1)
+  const mobility = load >= 1 ? .68 : load > .68 ? .82 : load > .42 ? .92 : 1
   return {
-    hp: 96 + 4 * stats.endurance + RACES[race].hp, stamina: 75 + 5 * stats.endurance, mana: 14 + stats.intelligence * 6,
-    physicalDamage: 1 + (stats.strength - 5) * .045, magicDamage: 1 + (stats.intelligence - 5) * .055,
-    physicalDefense: stats.endurance * .12 + (equipment.torso?.template === 'plate' ? 3 : equipment.torso?.template === 'leather' ? 1 : 0),
-    magicDefense: stats.willpower * .2, staminaRegen: .39 + stats.endurance * .02,
-    manaRegen: (.1 + stats.willpower * .015) * (race === 'orc' ? .75 : 1),
-    carryWeight: stats.strength * 3, equipmentWeight: Object.values(equipment).reduce((n, item) => n + template(item).weight, 0),
-    posture: 45 + 2 * stats.endurance, dodge: RACES[race].dodge
+    hp: 96 + 4 * stats.endurance + RACES[race].hp, stamina: 75 + 5 * stats.endurance + (labor ? 8 : 0), mana: 14 + stats.intelligence * 6 + (curiosity ? 10 : 0),
+    physicalDamage: 1 + (stats.strength - 5) * .045 + (equipment.right?.rank ?? 0) * .08 - (equipment.right?.durability === 0 ? .25 : 0), magicDamage: 1 + (stats.intelligence - 5) * .055,
+    physicalDefense: stats.endurance * .12 + (equipment.torso?.template === 'plate' ? 3 : equipment.torso?.template === 'leather' ? 1 : 0) + (equipment.torso?.rank ?? 0) * .65,
+    magicDefense: stats.willpower * .2, staminaRegen: .39 + stats.endurance * .02 + (labor ? .06 : 0),
+    manaRegen: (.1 + stats.willpower * .015 + (curiosity ? .05 : 0)) * (race === 'orc' ? .75 : 1),
+    carryWeight: stats.strength * 3, equipmentWeight: weight, mobility,
+    posture: 45 + 2 * stats.endurance, dodge: RACES[race].dodge * (instinct ? 1.10 : 1) * mobility
   }
 }
-export interface SkillDefinition { id: string; level: number; sp: number; classId?: string; prerequisites: readonly string[]; effect: string }
-export const SKILLS: readonly SkillDefinition[] = [
-  { id: 'steady-guard', level: 5, sp: 2, prerequisites: [], effect: 'Blok duruş maliyetini düşürür.' },
-  { id: 'strong-grip', level: 5, sp: 2, classId: 'farmer-1', prerequisites: [], effect: 'Duruş hasarını artırır.' }
-]

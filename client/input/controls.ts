@@ -2,7 +2,7 @@ import type { Command } from '../../shared/combat/simulation.js'
 
 import { cameraRelative } from './direction.js'
 
-type Pulse = 'light' | 'heavy' | 'dodge' | 'parry' | 'lock' | 'interact'
+type Pulse = 'light' | 'heavy' | 'dodge' | 'parry' | 'lock' | 'interact' | 'class' | 'race'
 export class Controls {
   cameraKey = 'KeyV'
   deadzone = .12
@@ -17,7 +17,7 @@ export class Controls {
   constructor(canvas: HTMLElement, joystick: HTMLElement, buttons: HTMLElement, look: (x: number, y: number) => void, presentation: (action: 'camera' | 'fullscreen') => void, allowed: () => boolean) {
     const { signal } = this.abort
     const knob = joystick.querySelector<HTMLElement>('span')!
-    const map: Record<string, Pulse> = { Space: 'dodge', KeyQ: 'lock', KeyE: 'interact', KeyF: 'heavy', KeyR: 'parry' }
+    const map: Record<string, Pulse> = { Space: 'dodge', KeyQ: 'lock', KeyE: 'interact', KeyF: 'heavy', KeyR: 'parry', KeyG: 'class', KeyB: 'race' }
     window.addEventListener('keydown', e => {
       if (e.target instanceof HTMLElement && (e.target.closest('select, input, dialog') || (e.code === 'Space' && e.target.closest('button')))) return
       if (!allowed()) return
@@ -113,6 +113,7 @@ export class Controls {
     for (const held of this.held.values()) window.clearTimeout(held.timer)
     this.held.clear()
   }
+  queueTechnique(which: 'class' | 'race') { this.pulses.add(which) }
   takeLock() { return this.pulses.delete('lock') }
   sample(viewYaw: number) {
     const pressed = (key: string) => Number(this.keys.has(key))
@@ -128,7 +129,9 @@ export class Controls {
       dodge: this.pulses.delete('dodge'), parry: this.pulses.delete('parry'),
       interact: this.pulses.delete('interact')
     }
-    const heavy = this.pulses.delete('heavy'), light = this.pulses.delete('light')
+    const classSkill = this.pulses.delete('class'), racial = this.pulses.delete('race')
+    if (classSkill || racial) command.technique = classSkill ? 'class' : 'race'
+    const heavy =  this.pulses.delete('heavy'), light = this.pulses.delete('light')
     if (heavy || light) command.attack = heavy ? 'heavy' : 'light'
     return command
   }

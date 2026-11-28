@@ -40,7 +40,7 @@ async function boot(page, persist = false) {
 async function smoke() {
   const response = await fetch(server.url + '/health')
   assert.equal(response.status, 200)
-  assert.equal((await response.json()).version, '0.1.0-alpha.4')
+  assert.equal((await response.json()).version, '0.1.0-alpha.5')
   const result = await verifyCoop(server.url)
   result.test = result.checks
   return result

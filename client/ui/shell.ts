@@ -1,3 +1,4 @@
+import { loadOnlineProfile } from './online-profile.js'
 import { dungeonOptions, type DungeonOptions } from '../../shared/world/dungeon-options.js'
 import { DungeonMap } from './dungeon-map.js'
 import type { Dungeon } from '../../shared/world/dungeon.js'
@@ -33,7 +34,7 @@ export interface ShellActions {
   presentation: (kind: 'camera' | 'fullscreen' | 'install') => void; clearInput: () => void;
   enter: (lab: boolean) => void; explore: (seed: number, options?: DungeonOptions) => void; menu: () => void; restart: () => void
   settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; connect: (request: Omit<Join, 'type' | 'v' | 'token'>) => void
-  spectate: () => void; rpg: (mode: 'slots' | 'worlds') => void; roomAction: (action: 'ready' | 'start' | 'reset') => void
+  inventory: () => void; technique: (kind: 'class' | 'race') => void; spectate: () => void; rpg: (mode: 'slots' | 'worlds') => void; roomAction: (action: 'ready' | 'start' | 'reset') => void
 }
 export class Shell {
   readonly host: HTMLElement
@@ -61,6 +62,7 @@ export class Shell {
   private currentHp = -1
   private currentStamina = -1
   private prevGold = -1
+  private priorMana = -1
   constructor(private root: HTMLElement, private value: Preferences, private actions: ShellActions) {
     root.innerHTML = `
       <div class="viewport"></div>
@@ -92,7 +94,9 @@ export class Shell {
           <div class="vitals"><div class="hud-place"><i class="diamond"></i>${tr.vault}</div>
             <div class="meter hp" title="${tr.health}"><i></i></div>
             <div class="meter stamina" title="${tr.stamina}"><i></i></div>
+            <div class="meter mana" title="Mana" hidden><i></i></div>
             <div class="gold"><i class="diamond"></i><span>0</span> ${tr.gold}</div><small class="rpg-progress" hidden></small>
+            <div class="quick-techniques" hidden><button data-action="skill-race" title="Irk yeteneği · B">Irk</button><button data-action="skill-class" title="Kök tekniği · G">Teknik</button><button data-action="combat-bag" title="Sefer çantası · H">Çanta</button></div>
           </div>
           <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="perf">${tr.perf}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
         </div>
@@ -178,6 +182,8 @@ export class Shell {
       if (action === 'fullscreen' || action === 'install') this.actions.presentation(action)
       if (action === 'menu') this.actions.menu()
       if (action === 'restart') this.actions.restart()
+      if (action === 'combat-bag') this.actions.inventory()
+      if (action === 'skill-race' || action === 'skill-class') this.actions.technique(action === 'skill-class' ? 'class' : 'race')
       if (action === 'spectate') this.actions.spectate()
       if (action === 'mouse') {
         const canvas = this.host.querySelector('canvas')
@@ -202,7 +208,8 @@ export class Shell {
         if (name.reportValidity() && (action === 'create-room' || code.reportValidity())) {
           this.dialog.close()
           this.actions.connect({ mode: action === 'create-room' ? 'create' : 'join', room: code.value, name: name.value, kit: this.value.rootKit,
-            world: this.dialog.querySelector<HTMLInputElement>('[name=procedural]')?.checked ? 'dungeon' : 'lab' })
+            world: this.dialog.querySelector<HTMLInputElement>('[name=procedural]')?.checked ? 'dungeon' : 'lab',
+            characterId: this.dialog.querySelector<HTMLSelectElement>('[name="online-character"]')?.value || undefined })
         }
       }
       if (action === 'explore') {
@@ -246,7 +253,7 @@ export class Shell {
     const name = page === 'worlds' ? 'Prosedürel Keşif' : tr[page as 'characters' | 'worlds' | 'multiplayer' | 'notes']
     this.dialog.innerHTML = `<div class="dialog-head"><h2>${name}</h2><button data-close>${tr.close}</button></div>` +
       (page === 'multiplayer'
-        ? '<p>1–4 gezgin birlikte savaşabilir. Başlangıç kökünü ana menüden seç.</p>' +
+        ? '<div class="online-profile"><output aria-live="polite"></output><code hidden></code><details hidden></details></div>' +
           '<label>Gezgin adı <input name="traveller" value="Gezgin" maxlength="24" required></label>' +
           '<label>Oda kodu <input name="room" maxlength="16" autocomplete="off" required></label>' +
           '<label><input type="checkbox" name="procedural"> Prosedürel oda</label><button data-action="create-room">Oda oluştur</button> <button data-action="connect">Odaya katıl</button>'
@@ -260,6 +267,8 @@ export class Shell {
             '<button type="button" data-action="explore">Mahzene in</button> <button data-action="rpg-worlds">Kayıtlı dünyalar</button>'
           : `<p>${page === 'notes' ? tr.notesText : tr.stage}</p>`)
     this.dialog.showModal()
+    const online = this.dialog.querySelector<HTMLElement>('.online-profile')
+    if (online) void loadOnlineProfile(online)
   }
   private change(key: string, raw: string) {
     const next = { ...this.value, quality: { ...this.value.quality } }
@@ -385,6 +394,12 @@ export class Shell {
     el.hidden = !text
     if (el.textContent !== text) el.textContent = text
   }
+  techniques(enabled: boolean, classSkill: boolean, bag = false) {
+    const panel = this.hud.querySelector<HTMLElement>('.quick-techniques')!
+    panel.hidden = !enabled
+    panel.querySelector<HTMLButtonElement>('[data-action="combat-bag"]')!.hidden = !bag
+    panel.querySelector<HTMLButtonElement>('[data-action="skill-class"]')!.hidden = !classSkill
+  }
   hudFrame(player: Actor, nearDrop: boolean, victory: boolean, interaction?: string) {
     if (player.hp !== this.currentHp) {
       this.barHp.style.transform = 'scaleX(' + player.hp / player.maxHp + ')'
@@ -395,6 +410,12 @@ export class Shell {
     if (stamina !== this.currentStamina) {
       this.barSp.style.transform = 'scaleX(' + stamina / (player.maxStamina ?? 100) + ')'
       this.currentStamina = stamina
+    }
+    const mana = Math.round(player.mana ?? 0), meter = this.hud.querySelector<HTMLElement>('.mana')!
+    if (this.priorMana !== mana || meter.hidden === Boolean(player.maxMana)) {
+      this.priorMana = mana
+      meter.hidden = !player.maxMana
+      meter.querySelector('i')!.style.transform = 'scaleX(' + (mana / (player.maxMana || 1)) + ')'
     }
     this.dead.hidden = player.hp > 0
     this.hud.classList.toggle('has-interaction', nearDrop && player.hp > 0)
