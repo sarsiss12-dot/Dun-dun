@@ -1,11 +1,11 @@
 # Sanat yönü
 
-Kül Mahzeni bir taş tonoz, yan revaklar, düzensiz döşeme, uzakta demir parmaklıkla çerçevelenen mihrap ve yakın planda silahlı insan silüeti kullanır. Meşale noktaları sıcaktır. Soğuk dolgu zemin ve düşmanları okunur tutar. Aynı doğma noktası, odanın ölçüsü ve perspektif A/B/C boyunca kullanılır. Pozlar ve ortam ışığı zamana bağlı küçük hareketler içerir.
+**Painted Fantasy Grimdark (B)** ana menünün, oyunun ve grafik laboratuvarının açılış yönü. Oyuncu grafik profilini sanat yönünden bağımsız ayarlar. Stylized Medieval (A) ve Arcane Fantasy (C) laboratuvardaki açılır **Sanat karşılaştırması** panelinde durur. Karşılaştırma seçimi oturum içindir. Ana menü ve Oyuna Gir her zaman B kullanır.
 
-| Yön | Malzeme ve ışık | Süs ve efekt |
-| --- | --- | --- |
-| A Stylized Medieval | Sıcak kireçtaşı, toprak, mat zemin, daha baskın sıcak meşaleler | Demir çanaklar, bakır mihrap işareti, hafif sis |
-| B Painted Fantasy | Mavimsi taş, turkuaz kumaş, fırça dokulu yüzey, yumuşak dolgu | Yan sancaklar, yosun, toprak renkli toz ve yeşil mühür |
-| C Arcane Fantasy | Mor taş, altın donatı, mavi nokta ışığı, daha yoğun sis | Kristal kümeleri, hareketli çift halka, daha fazla havada işaret ve mor toz |
+Kül Mahzeni’nde taş tonoz ve yan koridorlar soğuk mavi-gri. Ana geçiş, kemik silüetleri, kilit halkası ve düşman hazırlık işareti okunur kalır. Turuncu meşale havuzları taşın sıcak ve soğuk bölgelerini ayırır. B ortam ışığı 2,05’ten 0,94’e, ana yön ışığı 2,10’dan 0,72’ye indi. Yakın meşaleler önceki B’ye göre yaklaşık iki kat güçlüdür. Işık bütçesi kalite profilini izler. Oyuncu ton eşleme parlaklığını ayarlayabilir.
 
-Bir sonraki fazda B’nin malzeme ayrımını C’nin kristal ve ışık düzeniyle dene. İnsan modelinin önden yüzünü, arkadan pelerin ve silah silüetini ve telefon ölçeğinde savaş okunaklılığını beraber değerlendir. Sanat yönü seçimi kullanıcı değerlendirmesine açık.
+Taş dokusuna nem, kararma ve aşınmış derzler eklendi. Yırtık sancaklar, paslı halkalar ve zincirler, eski duvar çizikleri, yosun, kafatasları ve ritüel kalıntıları salonu yaşanmış gösterir. Yönlü koyu kırmızı taze damlalar ve kahverengi-kızıl kuru izler aynı görsel dili taşır. Kan ayarının kapalı konumu taze ve kuru kanı gizler. İskeletler kemik parçacığı üretmeye devam eder.
+
+Başlangıç görüntüsü düşük statü hissi taşır. Çiftçi yamalı toprak tonlu gömlek, pantolon, eski bot ve dirgen taşır. Serseri yırtık başlık ve pelerin, ip kemer ve paslı hançer taşır. Öğrenci yamalı mat yeşil cübbe, kumaş ayakkabı ve budaklı ahşap asa taşır. Üçü de Grafik Laboratuvarı’nda aynı insansı rig üzerinde seçilebilir.
+
+P2 kanıtları, üç sınıf ekipmanı ve sıcak/soğuk ışık karşılaştırması [sonuç raporunda](../reports/P2-RESULT.md).

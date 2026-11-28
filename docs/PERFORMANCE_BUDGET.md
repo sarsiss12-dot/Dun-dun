@@ -11,4 +11,6 @@ Android önceliği sürdürülebilir 30 FPS (33.3 ms), güçlü cihazlarda 60 FP
 
 Zemin instancing, statik mesh batching, dinamik ışık kotası, uzak yüz detayı kısma, frustum culling, parçacık havuzu ve iz kotası var. Çizim/üçgen sayısı Three.js render bilgisidir ve gölge/post işlem geçişlerini kapsayabilir. Fizik sayacı collider, avatar ve aktif parça sayısıdır. JS heap, Chromium sağlayabilirse gözlem amaçlıdır ve GC döngüsüyle dalgalanır. Geometry/texture sayacı yalnız renderer’a yüklenen kaynakları sayar.
 
-Gerçek Android cihazında hedef/ısınma/uzun süreli bellek doğrulaması sonraki fazda yapılacak. SwiftShader ve mobil viewport emülasyonu uyumluluk kanıtıdır. [Ölçümler](../reports/measurements.json).
+Kullanıcının alpha.1 Android saha referansı Ultra’da yaklaşık 35 FPS. Model, çözünürlük, termal durum ve cihaz süresi ayrıntıları paylaşılmadı. Alpha.2 için fiziksel Android doğrulaması açık. SwiftShader, yazılım kare maliyeti ve iş yükü karşılaştırması sağlar. [P2 ölçümleri](../reports/P2-RESULT.md).
+
+P2 sabit ışık sayısını ve aynı mobil profil çözünürlüğünü korur. Meşale farkı yoğunluk ve renk üzerinden sağlanır. Grimdark çevre işaretleri malzemeye göre birleştirilir, dövüş parçaları havuzdan ve dekoratif toz profil bütçesinden beslenir. Yerel kıyaslamada iki production derleme aynı Chromium, çözünürlük ve grafik profiliyle çalışır.

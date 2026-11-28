@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { seededRandom } from '../../shared/world/random.js'
 import { Batch, lathe, mesh, paint, tube } from './geometry.js'
+import { dressGrimdark } from './grime.js'
 import { ART, type Style, type SurfaceLibrary } from './materials.js'
 
 export function urn(parent: T.Object3D, m: SurfaceLibrary, x: number, z: number) {
@@ -41,7 +42,7 @@ function banner(batch: Batch, m: SurfaceLibrary, x: number, z: number, yaw: numb
   const position = geo.getAttribute('position')
   for (let i = 0; i < position.count; i++) {
     const xx = position.getX(i), y = position.getY(i), t = .5 - y / length
-    position.setXYZ(i, xx * (1 - .05 * t), y + Math.max(0, t - .72) * Math.abs(xx) * 1.5,
+    position.setXYZ(i, xx * (1 - .05 * t), y + Math.max(0, t - .72) * (Math.abs(xx) * 1.5 + Math.max(0, Math.sin(xx * 39 + seed)) * 1.8),
       Math.sin(xx * 15 + t * 3 + seed) * .048 * (t + .15))
   }
   geo.computeVertexNormals()
@@ -161,6 +162,7 @@ export function dressHall(group: T.Group, m: SurfaceLibrary, seed: number) {
   mesh(chest, new T.BoxGeometry(.14, .13, .055), m.iron, 0, .39, .324)
   medieval.build(variations.A)
   painted.build(variations.B)
+  const grime = dressGrimdark(variations.B, m)
   arcane.build(variations.C)
   const relics = { A: new T.Group(), B: new T.Group(), C: new T.Group() }
   for (const style of ['A', 'B', 'C'] as const) {
@@ -189,24 +191,30 @@ export function dressHall(group: T.Group, m: SurfaceLibrary, seed: number) {
   beacon.position.set(0, 2.7, -11.45)
   group.add(beacon)
   return {
-    extra, torches, beacon, variations,
-    animate(time: number, style: Style, count: number, camera: T.Vector3) {
-      const nearest = [...torches].sort((a, b) => a.light.position.distanceToSquared(camera) - b.light.position.distanceToSquared(camera))
+    extra, torches, beacon, variations, grime,
+    animate(time: number, style: Style, count: number, camera: T.Vector3, blood: number, particleBudget: number) {
+      const nearest = torches.filter(torch => style !== 'B' || torch.index !== 2).sort((a, b) => a.light.position.distanceToSquared(camera) - b.light.position.distanceToSquared(camera))
       const active = new Set(nearest.slice(0, Math.max(0, count - 1)))
       for (const { flame, light, aura, index } of torches) {
         const flicker = Math.sin(time * 11 + index * 2) * .07 + Math.sin(time * 17.3 + index) * .055
         light.visible = active.has(torches[index])
-        light.intensity = (29 + flicker * 75) * (style === 'A' ? 1.19 : 1)
+        flame.visible = aura.visible = style !== 'B' || index !== 2
+        light.intensity = (29 + flicker * 65) * (style === 'B' ? 2.15 : style === 'A' ? 1.19 : 1)
+        light.color.setHex(style === 'B' ? 0xff9a56 : 0xffa96d)
+        light.distance = style === 'B' ? 9 : 10
         flame.scale.set(1 - flicker, 1 + flicker, 1 - flicker)
         flame.rotation.z = flicker * .33
         aura.scale.set(1.28 + flicker, 1.52 + flicker * 2, 1)
       }
       air.visible = style !== 'A'
+      dustGeometry.setDrawRange(0, Math.min(165, particleBudget))
+      grime.red.visible = blood > 0
+      grime.dried.opacity = .59 + blood * .29
       air.position.set(Math.sin(time * .13) * .35, Math.sin(time * .39) * .28, 0)
       dustMaterial.color.setHex(style === 'C' ? 0xc3a6fe : 0xd8bf9e)
       beacon.visible = count > 0
       beacon.color.setHex(ART[style].magic)
-      beacon.intensity = style === 'A' ? 20 : 38 + Math.sin(time * 2.4) * 4
+      beacon.intensity = style === 'A' ? 20 : style === 'B' ? 24 : 38 + Math.sin(time * 2.4) * 4
       relics[style].rotation.y = Math.sin(time * .5) * .29
       relics[style].position.y = 2.45 + (style === 'A' ? 0 : Math.sin(time * 1.6) * .13)
     }

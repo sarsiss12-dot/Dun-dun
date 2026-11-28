@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Batch, lathe, mesh, tube } from './geometry.js'
 import { paintedTexture } from './materials.js'
+import { CLOTH, hood, patch, simpleWeapon, type Outfit } from './starting-kit.js'
 import { shield, sword, type EquipmentMaterials } from './equipment.js'
 
 function loft(rings: [number, number, number, number][], segments = 24, head = false) {
@@ -47,14 +48,14 @@ function joint(parent: T.Object3D, name: string, x: number, y: number, z: number
 function surface(color: number, roughness = .83, metalness = 0, map?: T.Texture) {
   return new T.MeshStandardMaterial({ color, roughness, metalness, map: map ?? null })
 }
-function makeCloak(parent: T.Group, m: T.Material, border: T.Material) {
+function makeCloak(parent: T.Group, m: T.Material, border: T.Material, torn = false) {
   const width = .62, length = .86
   const geo = new T.PlaneGeometry(width, length, 20, 22)
   const p = geo.getAttribute('position')
   const si: number[] = [], sw: number[] = []
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), t = .5 - p.getY(i) / length
-    p.setXYZ(i, x * (.73 + t * .42), -t * length + (t ** 10) * Math.abs(x) * .19,
+    p.setXYZ(i, x * (.73 + t * .42), -t * length + (t ** 10) * (Math.abs(x) * .19 + (torn ? .15 * Math.abs(Math.sin(x * 39)) : 0)),
       Math.sin(x * 26 + t * .8) * (.011 + t * .029) - t * .09)
     const index = t < .5 ? 0 : 1
     const blend = t < .5 ? t * 2 : (t - .5) * 2
@@ -146,8 +147,10 @@ function boneLimb(parent: T.Group, length: number, radius: number, bone: T.Mater
     [radius * .49, -length * .27], [radius * .92, -length * .07], [radius * .55, .005]], 10), bone)
   if (shin) mesh(parent, tube([[.038, -.014, -.012], [.057, -length * .43, -.013], [.043, -length * .91, 0]], radius * .4, 6), bone)
 }
-export function makeCharacter(kind: 'human' | 'skeleton' | 'guard') {
+export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outfit = 'armor') {
   const undead = kind !== 'human'
+  const starter = !undead && outfit !== 'armor' ? outfit : undefined
+  const cloth = starter ? CLOTH[starter] : undefined
   const root = new T.Group()
   const hips = joint(root, 'pelvis', 0, .87, 0)
   const torso = joint(hips, 'spine', 0, .045, 0)
@@ -155,16 +158,17 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard') {
   const detail = joint(head, 'faceDetails', 0, 0, 0)
   const steelTexture = paintedTexture('metal', 540)
   const clothTexture = paintedTexture('cloth', 412)
-  const bone = surface(0xd3c4a5)
+  const bone = surface(0xcec0a0)
   const m: EquipmentMaterials = {
-    steel: surface(undead ? 0x6e6964 : 0x899aaa, .46, .56, steelTexture),
-    edge: surface(0xcbd7dc, .42, .52, steelTexture), gold: surface(0xc3a46d, .56, .42, steelTexture),
-    leather: surface(0x66504a, .95, 0, clothTexture),
-    fabric: surface(undead ? 0x5e343a : 0x35687b, .89, 0, clothTexture)
+    steel: surface(undead ? 0x6e6964 : starter ? 0x605352 : 0x899aaa, .46, .56, steelTexture),
+    edge: surface(starter ? 0x9d7f67 : 0xcbd7dc, .42, .52, steelTexture), gold: surface(cloth?.trim ?? 0xc3a46d, .68, starter ? 0 : .42, starter ? clothTexture : steelTexture),
+    leather: surface(starter === 'farmer' ? 0x6e543c : 0x66504a, .95, 0, clothTexture),
+    fabric: surface(undead ? 0x5e343a : cloth?.top ?? 0x35687b, .89, 0, clothTexture)
   }
-  const under = surface(0x303d4a, .98, 0, clothTexture)
+  const under = surface(cloth?.base ?? 0x303d4a, .98, 0, clothTexture)
   const cloakMat = new T.MeshStandardMaterial({ color: 0x305d75, roughness: .96, map: clothTexture, side: T.DoubleSide })
   face(head, undead, detail)
+  if (starter === 'drifter') hood(head, m.fabric, m.gold)
   let cloak: T.Bone[] = []
   if (undead) {
     mesh(torso, tube([[0, .02, -.035], [0, .24, -.043], [0, .44, -.027], [0, .61, .015]], .042), bone)
@@ -181,6 +185,28 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard') {
         [.49, .151, .09, .02]], 18), m.steel)
       mesh(head, loft([[.159, .116, .111, -.01], [.204, .12, .113, -.009], [.247, .096, .099, -.011],
         [.28, .067, .063, -.017], [.301, .005, .01, -.016]], 23), m.steel)
+    }
+  } else if (starter) {
+    mesh(torso, loft([[.389, .075, .073, 0], [.51, .073, .067, 0], [.598, .071, .064, .011]], 14), m.leather)
+    mesh(torso, loft([[-.13, .196, .126, 0], [.02, .171, .109, 0], [.22, .203, .125, .008],
+      [.375, .245, .133, .005], [.453, .225, .112, -.01], [.506, .097, .082, 0]], 22), m.fabric)
+    mesh(hips, loft([[-.16, .203, .126, 0], [.04, .185, .12, 0], [.13, .172, .11, 0]], 16), under)
+    const waist = lathe([[.181, -.017], [.183, -.009], [.18, .009], [.178, .016]], 24).scale(1.06, 1, .72)
+    mesh(hips, waist, starter === 'drifter' ? m.gold : m.leather, 0, -.02, .006)
+    patch(torso, m.gold, -.09, .239, .134, .083, .104, -.22)
+    patch(torso, m.leather, .098, .115, -.123, .09, .10, .11)
+    mesh(torso, tube([[-.092, .487, .059], [-.023, .339, .146], [.054, .265, .141]], .008, 5), m.gold)
+    if (starter === 'student') {
+      mesh(hips, loft([[-.54, .252, .146, -.014], [-.43, .246, .14, -.006], [-.20, .22, .127, 0],
+        [-.02, .19, .123, 0]], 22), m.fabric)
+      patch(hips, m.gold, .083, -.344, .132, .079, .126, .18)
+      patch(hips, m.leather, -.098, -.455, .132, .098, .111, -.08)
+    } else if (starter === 'drifter') {
+      cloak = makeCloak(torso, new T.MeshStandardMaterial({ color: 0x514144, roughness: .98, map: clothTexture, side: T.DoubleSide }), m.gold, true)
+      mesh(hips, tube([[.07, -.017, .137], [.119, -.078, .144], [.117, -.168, .147]], .01, 6), m.gold)
+    } else {
+      mesh(torso, tube([[.16, .439, .095], [.147, .301, .122], [.123, .052, .117]], .009, 5), m.leather)
+      patch(hips, m.gold, -.073, -.13, .119, .09, .093, .12)
     }
   } else {
     mesh(torso, loft([[.35, .083, .073, 0], [.49, .084, .071, 0], [.59, .072, .065, .013]], 16), m.leather)
@@ -215,6 +241,12 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard') {
       ellipsoid(hand, bone, [0, -.04, 0], [.051, .068, .03])
       if (kind === 'guard') mesh(upper, loft([[-.139, .073, .084, 0], [-.087, .113, .106, 0],
         [.004, .123, .109, .004], [.074, .038, .045, .017]], 16), m.steel)
+    } else if (starter) {
+      ellipsoid(upper, m.fabric, [-side * .014, -.023, 0], [.079, .086, .073], 12)
+      mesh(upper, loft([[-.3, .063, .06, 0], [-.235, .071, .075, 0], [-.11, .088, .08, .003], [.038, .069, .071, 0]], 17), m.fabric)
+      mesh(lower, loft([[-.261, .044, .051, 0], [-.186, .059, .061, 0], [-.069, .068, .071, 0], [.014, .059, .054, 0]], 16), starter === 'farmer' ? under : m.fabric)
+      mesh(lower, lathe([[.046, 0], [.056, .016], [.052, .046]], 11), m.gold, 0, -.237, 0)
+      ellipsoid(hand, m.leather, [0, -.052, 0], [.049, .071, .036])
     } else {
       mesh(upper, loft([[-.303, .063, .061, 0], [-.205, .077, .077, -.008], [-.108, .09, .081, .008], [.035, .065, .075, 0]]), under)
       mesh(upper, loft([[-.14, .084, .1, 0], [-.105, .122, .118, .007], [-.037, .139, .125, .003],
@@ -240,6 +272,14 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard') {
     } else {
       mesh(upper, loft([[-.41, .065, .069, .001], [-.293, .084, .088, -.009], [-.131, .105, .109, 0],
         [.005, .099, .08, 0]], 22), under)
+      if (starter) {
+        mesh(lower, loft([[-.36, .055, .061, 0], [-.21, .072, .072, 0], [-.12, .073, .077, 0], [.021, .064, .069, 0]], 16), under)
+        if (starter === 'farmer' && side < 0) patch(lower, m.gold, 0, -.096, .08, .074, .094, -.22)
+        if (starter !== 'student') mesh(lower, lathe([[.056, 0], [.064, .043], [.075, .108]], 14), m.leather, 0, -.35, 0)
+        ellipsoid(foot, starter === 'student' ? m.fabric : m.leather, [0, -.039, .063], [.072, .06, .135])
+        ellipsoid(foot, under, [0, -.073, .058], [.076, .02, .132])
+        return { upper, lower, foot }
+      }
       ellipsoid(lower, m.steel, [0, -.017, .028], [.077, .091, .085])
       mesh(lower, loft([[-.354, .055, .065, .006], [-.245, .066, .071, -.006], [-.127, .081, .089, -.012],
         [-.068, .078, .078, 0]], 19), m.leather)
@@ -251,8 +291,8 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard') {
     }
     return { upper, lower, foot }
   })
-  const blade = sword(arms[1].hand, m)
-  if (kind !== 'skeleton') shield(arms[0].hand, m, kind === 'guard')
+  const blade = starter ? simpleWeapon(arms[1].hand, starter, m) : sword(arms[1].hand, m)
+  if (kind !== 'skeleton' && !starter) shield(arms[0].hand, m, kind === 'guard')
   // Merge geometries that live on the same rigid joint and use the same material.
   // The joints remain independent for gear swapping, blending and future regional damage.
   const joints: T.Group[] = []

@@ -1,3 +1,5 @@
+import { applyHudLayout, combatButtons, HudEditor } from './hud-editor.js'
+import type { Outfit } from '../assets/starting-kit.js'
 import type { Actor } from '../../shared/combat/simulation.js'
 import { LAB_SEED } from '../../shared/world/lab.js'
 import type { Style } from '../assets/materials.js'
@@ -23,13 +25,14 @@ const select = (key: string, label: string, values: [unknown, string][]) => `<la
 
 export interface ShellActions {
   enter: (lab: boolean) => void; menu: () => void; restart: () => void
-  settings: (preferences: Preferences) => void; connect: (room: string) => void
+  settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; connect: (room: string) => void
 }
 export class Shell {
   readonly host: HTMLElement
   readonly joystick: HTMLElement
   readonly touch: HTMLElement
   readonly settings: HTMLDialogElement
+  private readonly editor: HudEditor
   private readonly menu: HTMLElement
   private readonly hud: HTMLElement
   private readonly perf: HTMLElement
@@ -40,6 +43,7 @@ export class Shell {
   private readonly barSp: HTMLElement
   private readonly gold: HTMLElement
   private readonly prompt: HTMLElement
+  private inspecting = false
   private currentHp = -1
   private prevGold = -1
   constructor(private root: HTMLElement, private value: Preferences, private actions: ShellActions) {
@@ -75,35 +79,47 @@ export class Shell {
           </div>
           <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="perf">${tr.perf}</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
         </div>
-        <div class="lab-tools"><span>${tr.styleLabel}</span><div>${(['A','B','C'] as const).map(style => `<button data-style="${style}" aria-label="${tr.style[style]}">${style}</button>`).join('')}</div>
-          <small class="style-name"></small><button data-action="restart">${tr.restart}</button>
+        <div class="lab-tools">
+          <button data-action="restart">${tr.restart}</button>
+          <div class="lab-options">
+            ${select('outfit', tr.outfitLabel, Object.entries(tr.outfit))}
+            <button data-action="inspect" hidden>${tr.inspect}</button>
+            <details><summary>${tr.compare}</summary><div>${(['A','B','C'] as const).map(style => `<button data-style="${style}" aria-label="${tr.style[style]}">${style}</button>`).join('')}</div><small class="style-name"></small></details>
+          </div>
         </div>
         <aside class="perf" hidden></aside>
         <div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div>
         <div class="defeat" hidden><h2>${tr.defeat}</h2><button data-action="restart">${tr.restart}</button></div>
         <div class="controls-hint">${tr.controls}</div>
-        <div class="joystick" aria-label="${tr.movement}"><span></span></div>
-        <div class="touch-buttons">
-          ${([['lock','◎',tr.lock], ['interact','◇',tr.interaction], ['parry','↶',tr.parry], ['block','⬘',tr.block], ['dodge','➲',tr.dodge], ['heavy','✧',tr.heavy], ['light','╱',tr.light]]).map(([action, icon, label]) =>
-            `<button data-action="${action}" aria-label="${label}">${icon}</button>`).join('')}
-        </div>
+        <div class="joystick" data-control="stick" aria-label="${tr.movement}"><span></span></div>
+        <div class="touch-buttons">${combatButtons()}</div>
+        <div class="rotate-hint">${tr.hud.rotate}</div>
       </section>
       <dialog class="settings">
         <div class="dialog-head"><div><div class="eyebrow">${tr.realm}</div><h2>${tr.settings}</h2></div><button data-close>${tr.close}</button></div>
         <p>${tr.settingsDesc}</p>
         <div class="setting-list">
-          ${select('style', tr.styleLabel, Object.entries(tr.style))}
           ${select('profile', tr.quality, Object.entries(tr.profile))}
           ${settingOptions.map(({ key, label, values }) => select(key, label, values)).join('')}
           ${select('cameraDistance', tr.options.cameraDistance, [[2.6, tr.values.near], [3.45, tr.values.normal], [4.6, tr.values.far]])}
           ${select('sensitivity', tr.options.sensitivity, [[.62, tr.values.slow], [1, tr.values.normal], [1.45, tr.values.fast]])}
+          ${select('brightness', tr.brightness, [[.95, '76%'], [1.1, '88%'], [1.25, '100%'], [1.5, '120%'], [1.75, '140%']])}
+          ${select('vibration', tr.vibration, [[false, tr.values.off], [true, tr.values.on]])}
           ${select('sound', tr.options.sound, [[false, tr.values.off], [true, tr.values.on]])}
         </div>
+        <footer class="settings-footer"><button data-action="hud-edit">${tr.hud.edit}</button></footer>
       </dialog>
+      <dialog class="hud-editor-dialog"></dialog>
       <dialog class="information"></dialog>`
     const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!
     this.host = find('.viewport'); this.joystick = find('.joystick'); this.touch = find('.touch-buttons')
     this.settings = find<HTMLDialogElement>('.settings'); this.dialog = find<HTMLDialogElement>('.information')
+    this.editor = new HudEditor(find<HTMLDialogElement>('.hud-editor-dialog'), hud => {
+      const next = { ...this.value, hud }
+      this.sync(next)
+      this.actions.settings(next)
+    })
+    this.editor.dialog.addEventListener('close', () => this.settings.showModal())
     this.menu = find('.menu'); this.hud = find('.hud'); this.perf = find('.perf')
     this.dead = find('.defeat'); this.status = find('.screen-status')
     this.barHp = find('.hp i'); this.barSp = find('.stamina i'); this.gold = find('.gold span'); this.prompt = find('.loot-prompt')
@@ -126,6 +142,14 @@ export class Shell {
         if (document.pointerLockElement) document.exitPointerLock()
         else void Promise.resolve(canvas?.requestPointerLock()).catch(() => undefined)
       }
+      if (action === 'hud-edit') {
+        this.settings.close()
+        this.editor.open(this.value.hud)
+      }
+      if (action === 'inspect') {
+        this.inspect(!this.inspecting)
+        this.actions.inspect(this.inspecting)
+      }
       if (action === 'perf') this.perf.hidden = !this.perf.hidden
       if (style) this.change('style', style)
       if (close !== undefined) button.closest('dialog')?.close()
@@ -140,6 +164,13 @@ export class Shell {
     })
     this.settings.addEventListener('close', () => {
       if (!this.hud.hidden) this.host.querySelector('canvas')?.focus()
+    })
+    root.querySelector<HTMLSelectElement>('[data-setting="outfit"]')!.addEventListener('change', e => {
+      const outfit = (e.target as HTMLSelectElement).value as Outfit
+      this.actions.outfit(outfit)
+      if (outfit === 'armor' && this.inspecting) this.actions.inspect(false)
+      this.inspect(outfit !== 'armor' && this.inspecting)
+      ;(e.target as HTMLSelectElement).blur()
     })
     this.settings.addEventListener('change', e => {
       const field = e.target as HTMLSelectElement
@@ -161,14 +192,15 @@ export class Shell {
       next.profile = raw as Profile
       next.quality = { ...QUALITY[next.profile] }
     } else if (key === 'style') next.style = raw as Style
-    else if (key === 'sound') next.sound = raw === 'true'
-    else if (key === 'cameraDistance' || key === 'sensitivity') next[key] = Number(raw)
+    else if (key === 'sound' || key === 'vibration') next[key] = raw === 'true'
+    else if (key === 'cameraDistance' || key === 'sensitivity' || key === 'brightness') next[key] = Number(raw)
     else Object.assign(next.quality, { [key]: raw === 'true' ? true : raw === 'false' ? false : Number(raw) })
     this.sync(next)
     this.actions.settings(next)
   }
   sync(value: Preferences) {
     this.value = value
+    applyHudLayout(this.hud, value.hud)
     this.root.querySelector<HTMLElement>('.style-name')!.textContent = tr.style[value.style]
     for (const element of this.root.querySelectorAll<HTMLButtonElement>('[data-style]')) {
       element.setAttribute('aria-pressed', String(element.dataset.style === value.style))
@@ -178,11 +210,18 @@ export class Shell {
       field.value = String(key in value ? value[key as keyof Preferences] : value.quality[key as keyof Quality])
     }
   }
+  private inspect(active: boolean) {
+    this.inspecting = active
+    const button = this.hud.querySelector<HTMLButtonElement>('[data-action="inspect"]')!
+    button.hidden = this.hud.querySelector<HTMLSelectElement>('[data-setting="outfit"]')!.value === 'armor'
+    button.textContent = active ? tr.inspectBack : tr.inspect
+  }
   scene(mode: 'menu' | 'lab' | 'game' | 'online') {
     this.menu.hidden = mode !== 'menu'
     this.hud.hidden = mode === 'menu'
     this.root.dataset.mode = mode
     this.dead.hidden = true
+    this.inspect(false)
     this.status.textContent = ''
     this.prompt.textContent = ''
   }
@@ -194,6 +233,7 @@ export class Shell {
     }
     this.barSp.style.transform = 'scaleX(' + player.stamina / 100 + ')'
     this.dead.hidden = player.hp > 0
+    this.hud.classList.toggle('has-interaction', nearDrop && player.hp > 0)
     const loot = nearDrop ? tr.interact : ''
     if (this.prompt.textContent !== loot) this.prompt.textContent = loot
     if (this.prevGold !== player.gold) { this.gold.textContent = String(player.gold); this.prevGold = player.gold }
@@ -204,5 +244,6 @@ export class Shell {
     if (this.perf.hidden) return
     this.perf.innerHTML = Object.entries(numbers).map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')
   }
+  get modalOpen() { return this.settings.open || this.editor.dialog.open || this.dialog.open }
   get metricsVisible() { return !this.perf.hidden }
 }

@@ -26,15 +26,15 @@ async function check(page, fn, input) {
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 async function shot(page, name) {
   await paint(page)
-  if (process.env.ABYSS_REUSE_CAPTURES === '1' && name !== '12-android-yatay') {
+  if (process.env.ABYSS_REUSE_CAPTURES === '1' && !['14-android-yatay', '16-performans'].includes(name)) {
     const existing = await access(path(name)).then(() => true, () => false)
     if (existing) return
   }
   await page.screenshot({ path: path(name), timeout: 30_000, scale: 'css' })
 }
-async function boot(page) {
+async function boot(page, persist = false) {
   observe(page)
-  await page.goto(server.url + '/?capture', { waitUntil: 'networkidle' })
+  await page.goto(server.url + '/?capture' + (persist ? '&persist' : ''), { waitUntil: 'networkidle' })
   await check(page, () => Boolean(window.abyss))
 }
 function next(ws, predicate) {
@@ -57,7 +57,7 @@ async function join(room, version = 1) {
 async function smoke() {
   const response = await fetch(server.url + '/health')
   assert.equal(response.status, 200)
-  assert.equal((await response.json()).version, '0.1.0-alpha.1')
+  assert.equal((await response.json()).version, '0.1.0-alpha.2')
   const index = await fetch(server.url)
   assert.match(await index.text(), /Dun &amp; Dun/)
   const first = await join('QA-42'), second = await join('QA-42')
@@ -80,7 +80,7 @@ async function choose(page, key, value) {
   await page.locator('[data-setting="' + key + '"]').selectOption(value)
 }
 async function desktop() {
-  const page = await engine.newPage({ viewport: { width: 1280, height: 720 } })
+  const page = await engine.newPage({ viewport: { width: 1120, height: 630 } })
   const critical = process.env.ABYSS_CRITICAL_ONLY === '1'
   await boot(page)
   result.renderer = await page.locator('canvas').evaluate(c => {
@@ -89,22 +89,35 @@ async function desktop() {
     return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
   })
   if (!critical) await shot(page, '01-ana-menu')
+  assert.equal((await state(page)).prefs.style, 'B')
   await button(page, 'Grafik Laboratuvarı').click()
+  assert.equal((await state(page)).lighting.ambient, .94)
   if (!critical) {
     await page.evaluate(() => window.abyss.compare(true))
-    const styles = ['Stylized Medieval', 'Painted Fantasy', 'Arcane Fantasy']
+    await page.locator('.lab-options summary').click()
+    const styles = ['Stylized Medieval', 'Painted Fantasy Grimdark', 'Arcane Fantasy']
     for (const [i, style] of styles.entries()) {
       await button(page, 'Yeniden başlat').click()
       await button(page, style).click()
       const snapshot = await state(page)
       assert.equal(snapshot.prefs.style, 'ABC'[i])
       assert.deepEqual([snapshot.player.x, snapshot.player.z], [0, 7.4])
-      await shot(page, ['02-stil-a', '03-stil-b', '04-stil-c'][i])
+      await shot(page, ['02-deneysel-a', '03-grimdark-b', '04-deneysel-c'][i])
     }
-    for (const [view, name] of [['hero-front', '05-insan-yuz'], ['hero-back', '06-insan-arka'], ['enemy', '07-iskelet'], ['hall', '08-mahzen-detay']]) {
+    await button(page, 'Painted Fantasy Grimdark').click()
+    await page.locator('.lab-options summary').click()
+    for (const [view, name] of [['hero-front', '05-insan-yuz'], ['torch', '06-mesale'], ['corridor', '07-karanlik-koridor']]) {
       await page.evaluate(v => window.abyss.view(v), view)
       await shot(page, name)
     }
+    for (const [id, name] of [['farmer','08-ciftci'], ['drifter','09-serseri'], ['student','10-ogrenci']]) {
+      await choose(page, 'outfit', id)
+      assert.equal((await state(page)).outfit, id)
+      if (id === 'farmer') await button(page, 'Görünümü incele').click()
+      await shot(page, name)
+    }
+    await button(page, 'Oyuna dön').click()
+    await choose(page, 'outfit', 'armor')
     await page.evaluate(() => window.abyss.view())
     await button(page, 'Ayarlar').click()
     for (const profile of ['low', 'high', 'ultra', 'medium']) {
@@ -115,12 +128,22 @@ async function desktop() {
     await choose(page, 'blood', '0')
     assert.equal((await state(page)).prefs.quality.blood, 0)
     await choose(page, 'blood', '0.7')
-    await shot(page, '13-grafik-ayarlari')
+    await choose(page, 'brightness', '1.5')
+    assert.equal((await state(page)).lighting.exposure, 1.5)
+    await choose(page, 'brightness', '1.25')
+    await shot(page, '17-grafik-ayarlari')
     await button(page, 'Kapat').click()
     await page.evaluate(() => window.abyss.compare(false))
-    await page.mouse.move(640, 325)
-    await page.mouse.move(685, 325, { steps: 4 })
+    await page.mouse.move(565, 320)
+    await page.mouse.move(665, 320, { steps: 4 })
     assert.notEqual((await state(page)).yaw, Math.PI)
+    assert.equal((await state(page)).player.facing, Math.PI)
+    await page.keyboard.press('f')
+    await check(page, () => window.abyss.state().player.action === 'heavy')
+    await page.mouse.move(700, 320)
+    const freeAim = await state(page)
+    assert.equal(freeAim.player.attackYaw, Math.PI)
+    assert.notEqual(freeAim.yaw, freeAim.player.attackYaw)
     await page.keyboard.press('q')
     await check(page, () => window.abyss.state().lock === 'bone-0')
     await page.keyboard.press('q')
@@ -141,7 +164,17 @@ async function desktop() {
     await paint(page)
     const clear = await state(page)
     assert.ok(clear.camera[2] - clear.player.z > 1.2, JSON.stringify(clear))
-    result.test.push('Mouse look, lock cycle, shoulder wall compression and extension')
+    await button(page, 'Yeniden başlat').click()
+    await page.keyboard.down('c')
+    await page.keyboard.down('w')
+    await check(page, () => window.abyss.state().player.gait === 'walk')
+    await page.keyboard.up('c')
+    await check(page, () => window.abyss.state().player.gait === 'run')
+    await page.keyboard.down('Shift')
+    await check(page, () => window.abyss.state().player.gait === 'sprint')
+    await page.keyboard.up('w')
+    await page.keyboard.up('Shift')
+    result.test.push('Mouse look, lock cycle, shoulder wall compression, PC walk, run and sprint')
   }
 
   await button(page, 'Yeniden başlat').click()
@@ -154,25 +187,33 @@ async function desktop() {
   await page.evaluate(() => window.abyss.freeze('fight'))
   await page.keyboard.press('f')
   await check(page, () => window.abyss.state().frozen)
-  await shot(page, '09-savas')
+  const lockedSwing = await state(page)
+  const opponent = lockedSwing.actors[0]
+  const direction = Math.atan2(opponent.x - lockedSwing.player.x, opponent.z - lockedSwing.player.z)
+  assert.ok(Math.abs(Math.sin(direction - lockedSwing.player.attackYaw)) < .18)
+  assert.ok(Math.cos(direction - lockedSwing.player.attackYaw) > .98)
+  await shot(page, '11-savas')
   await page.evaluate(() => window.abyss.freeze())
   await check(page, () => window.abyss.state().actors[0].hp < 85 || window.abyss.state().player.hp < 116)
   await check(page, () => window.abyss.state().player.action === 'idle')
   await page.evaluate(() => window.abyss.freeze('dodge'))
   await page.keyboard.press('Space')
   await check(page, () => window.abyss.state().frozen)
-  await shot(page, '10-dodge')
+  await shot(page, '12-dodge')
   await page.evaluate(() => window.abyss.freeze())
 
   await button(page, 'Yeniden başlat').click()
-  // One diagonal step puts the first urn directly on the forward sword arc.
+  // Move across, then face the urn with a forward step. Free attacks keep that facing.
   await page.keyboard.down('a')
   await check(page, () => window.abyss.state().player.x < -.7)
   await page.keyboard.up('a')
+  await page.keyboard.down('w')
+  await check(page, () => window.abyss.state().player.facing > 3)
+  await page.keyboard.up('w')
   await page.evaluate(() => window.abyss.freeze('break'))
   await page.keyboard.press('f')
   await check(page, () => window.abyss.state().frozen && window.abyss.state().broken.includes(0))
-  await shot(page, '11-kirilan-nesne')
+  await shot(page, '18-kirilan-nesne')
   await page.evaluate(() => window.abyss.freeze())
   const broke = await state(page)
   assert.equal(broke.drops, 1)
@@ -181,12 +222,18 @@ async function desktop() {
   await page.keyboard.up('w')
   await page.keyboard.press('e')
   await check(page, () => window.abyss.state().player.gold > 0 && window.abyss.state().drops === 0)
-  result.test.push('Attack, dodge, urn fragmentation and gold pickup')
+  result.test.push('Free camera aim, locked hit direction, dodge, urn fragmentation and gold pickup')
+
+  await button(page, 'Yeniden başlat').click()
+  await page.evaluate(() => window.abyss.freeze('blood'))
+  await check(page, () => window.abyss.state().frozen && window.abyss.state().player.hp < 116)
+  await shot(page, '13-kan-ve-gore')
+  await page.evaluate(() => window.abyss.freeze())
 
   await button(page, 'Yeniden başlat').click()
   await button(page, 'Performans').click()
   await check(page, () => document.querySelector('.perf').textContent.includes('FPS'))
-  await shot(page, '14-performans')
+  await shot(page, '16-performans')
   const metrics = () => page.locator('#app').getAttribute('data-metrics').then(JSON.parse)
   result.desktop = await metrics()
   const initial = await state(page)
@@ -216,12 +263,53 @@ async function desktop() {
 }
 async function mobile() {
   const page = await engine.newPage({ ...devices['Pixel 7'], viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 })
-  await boot(page)
+  await boot(page, true)
   await button(page, 'Grafik Laboratuvarı').click()
-  await shot(page, '12-android-yatay')
+  await shot(page, '14-android-yatay')
+  assert.equal(await page.locator('.touch-buttons button:visible').count(), 4)
+  await button(page, 'Ayarlar').click()
+  await button(page, 'Mobil HUD düzeni').click()
+  await shot(page, '15-hud-duzeni')
+  const editor = page.locator('.hud-editor-dialog')
+  const set = (key, value) => editor.locator('[data-layout="' + key + '"]').evaluate((input, next) => {
+    input.value = next
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }, value)
+  await set('stickSize', '92')
+  await set('buttonSize', '48')
+  await set('stickOpacity', '.65')
+  await set('buttonOpacity', '.8')
+  await set('scale', '1.1')
+  const handle = editor.locator('.hud-preview [data-control="attack"]')
+  const position = await handle.boundingBox()
+  const hX = position.x + position.width / 2, hY = position.y + position.height / 2
+  await page.mouse.move(hX, hY)
+  await page.mouse.down()
+  const area = await editor.locator('.hud-preview').boundingBox()
+  await page.mouse.move(area.x + .68 * area.width, area.y + .71 * area.height)
+  await page.mouse.up()
+  await button(page, 'Kaydet').click()
+  await button(page, 'Kapat').click()
+  const saved = (await state(page)).prefs.hud
+  assert.equal(saved.stickSize, 92)
+  assert.equal(saved.buttonSize, 48)
+  assert.ok(saved.positions.attack.x < .92 && saved.positions.attack.y < .83, JSON.stringify(saved))
+  await page.reload()
+  await check(page, () => window.abyss.state().prefs.hud.stickSize === 92)
+  assert.deepEqual((await state(page)).prefs.hud, saved)
+  await button(page, 'Grafik Laboratuvarı').click()
+  const resized = await page.locator('.joystick').boundingBox()
+  assert.ok(resized.width > 98 && resized.width < 105)
+  assert.ok((await button(page, 'Saldırı · basılı tut ağır').boundingBox()).width > 54)
+  await page.setViewportSize({ width: 740, height: 360 })
+  assert.ok((await button(page, 'Saldırı · basılı tut ağır').boundingBox()).x < 740)
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert.ok(await page.locator('.rotate-hint').isVisible())
+  assert.equal(await page.locator('.touch-buttons button:visible').count(), 0)
+  await page.setViewportSize({ width: 844, height: 390 })
   assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, visualViewport.scale]), [844, 390, 1])
   const stick = await page.locator('.joystick').boundingBox()
-  const attack = await button(page, 'Hafif saldırı').boundingBox()
+  const attack = await button(page, 'Saldırı · basılı tut ağır').boundingBox()
   const start = await state(page)
   const client = await page.context().newCDPSession(page)
   const finger = (id, x, y) => ({ id, x, y, radiusX: 5, radiusY: 5 })
@@ -235,8 +323,9 @@ async function mobile() {
   await touch('touchMove', [aMoved, bMoved])
   await check(page, ({ z, yaw }) => Math.abs(window.abyss.state().player.z - z) > .12 && window.abyss.state().yaw !== yaw,
     { z: start.player.z, yaw: start.yaw })
+  assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.getAttribute('data-control'), c), 'attack')
   await touch('touchStart', [aMoved, bMoved, c])
-  await check(page, () => window.abyss.state().player.action === 'light')
+  await check(page, () => window.abyss.state().player.action === 'heavy')
   await touch('touchEnd', [])
   await check(page, () => window.abyss.state().player.action === 'idle' || window.abyss.state().player.action === 'hit')
   const released = (await state(page)).player
@@ -244,16 +333,19 @@ async function mobile() {
   const stable = (await state(page)).player
   assert.ok(Math.hypot(stable.x - released.x, stable.z - released.z) < .14, JSON.stringify({ released, stable }))
   result.mobile = JSON.parse(await page.locator('#app').getAttribute('data-metrics'))
+  await button(page, 'Yeniden başlat').click()
+  await page.touchscreen.tap(c.x, c.y)
+  await check(page, () => window.abyss.state().player.action === 'light')
   await page.close()
-  result.test.push('Android landscape CSS viewport and three concurrent touch contacts including clean release')
+  result.test.push('Android landscape CSS viewport and three concurrent touch contacts including clean release, tap versus hold, resize, drag and IndexedDB reload')
 }
 
 try {
   await smoke()
   engine = await browser()
   result.browser = engine.version()
-  await desktop()
-  await mobile()
+  if (process.env.ABYSS_BROWSER_PART !== 'mobile') await desktop()
+  if (process.env.ABYSS_BROWSER_PART !== 'desktop') await mobile()
   assert.deepEqual(errors, [])
   result.test.push('No browser errors or external HTTP asset requests')
   await engine.close()
@@ -261,7 +353,7 @@ try {
   const [code, signal] = await server.stop()
   assert.deepEqual([code, signal], [0, null])
   result.test.push('Graceful SIGTERM shutdown')
-  await writeFile(new URL('../reports/measurements.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  if (!process.env.ABYSS_BROWSER_PART) await writeFile(new URL('../reports/measurements-p2.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
   console.log(JSON.stringify(result, null, 2))
 } finally {
   if (engine) await engine.close()

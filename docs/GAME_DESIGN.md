@@ -4,11 +4,11 @@ Bu belge kalıcı tasarım kararlarını ve hedef içerikleri saklar. Üretimdek
 
 ## Vizyon
 
-Android yatay ekran öncelikli ve PC uyumlu, gerçek omuz arkası 3D Soulslike aksiyon RPG. Roguelite dungeon zincirleri kalıcı karakter gelişimi, Abyss, sınıflar, ırklar, co-op, prosedürel ekonomi ve ganimet, sınırlı çanta, bölgesel hasar, dinamik rakipler, tuzaklar ve çevre etkileşimleriyle birleşir.
+Birincil platform Android, mobil oynanış yatay ekranda. PC uyumlu, gerçek omuz arkası 3D Soulslike aksiyon RPG. Roguelite dungeon zincirleri kalıcı karakter gelişimi, Abyss, sınıflar, ırklar, co-op, prosedürel ekonomi ve ganimet, sınırlı çanta, bölgesel hasar, dinamik rakipler, tuzaklar ve çevre etkileşimleriyle birleşir.
 
 Dungeon çekirdeği ileride krallıklar, şehirler, köyler, yollar, kaleler, nehirler, dağlar, biyomlar, NPC’ler, ticaret, siyasi ilişkiler, loncalar ve krallık savaşları olan prosedürel açık dünyaya büyür. Karakter, savaş, envanter, animasyon, dünya kaydı ve multiplayer sözleşmeleri bu geçişte yaşayabilmeli. Açık dünya chunk akışı, çok kat, sahne kimliği ve doğrulanabilir seed bu hedefi destekler.
 
-Özgün prosedürel varlıklar, orta detaylı el boyaması fantastik görünüm, okunabilir insansı anatomi ve düşük profilde bile okunur zemin/düşman/tuzaklar. Sanat yönü kalite profilinden bağımsız. Android multitouch, PC klavye/fare, daha sonra gamepad, özelleştirilebilir düğmeler, PWA ve APK.
+Özgün prosedürel varlıklar, orta detaylı el boyaması fantastik görünüm, okunabilir insansı anatomi ve düşük profilde bile okunur zemin/düşman/tuzaklar. Resmî sanat yönü B / Painted Fantasy Grimdark. Soğuk mahzen, sıcak meşale, stilize koyu kan ve yıpranmış yüzeyler hedeflenir. Sanat yönü kalite profilinden bağımsız. Android multitouch ve düzenlenebilir HUD, PC klavye/fare, daha sonra gamepad, özelleştirilebilir düğmeler, PWA ve APK.
 
 ## Karakter ve dünya
 
@@ -80,22 +80,15 @@ Her ırkta iki özgün pasif, bir aktif, doğal dezavantaj ve kendine özgü dod
 
 ### Sınıf ağacı
 
-Altı temel sınıf, 12 uzmanlık, 24 ileri sınıf. Her dal ayrı mekanik, aktif ve pasif yetenekler, kaynak ve taktikler sunar. Ağaç genişleyebilir. Ortak yetenek ağacı, silah ustalıkları ve sınıflar arası co-op komboları bulunur.
+Ana ilerleme yapısı **3 kök / 9 temel / 18 uzmanlık / 36 ileri dal**. Her temel sınıf iki uzmanlık açar, her uzmanlığın iki ileri dalı olur. İleri dal isimleri ve kuralları P8’de netleşir. Her ırk her sınıfı seçebilir. Irksal aktif/pasif yetenekler sınıf ağacından bağımsızdır.
 
-| Temel | Uzmanlık | İleri sınıflar |
+| Başlangıç kökü | Temel sınıflar | Görsel başlangıç ve yön |
 | --- | --- | --- |
-| Savaşçı | Şövalye | Muhafız, Savaş Lordu |
-| Savaşçı | Berserker | Kana Susamış, Yıkıcı |
-| Haydut | Suikastçı | Gölge Bıçağı, Zehir Ustası |
-| Haydut | Düellocu | Kılıç Dansçısı, Silahşör |
-| Büyücü | Elementalist | Alev Ustası, Buz Efendisi |
-| Büyücü | Arkanist | Savaş Büyücüsü, Rün Ustası |
-| Korucu | Avcı | Keskin Nişancı, Canavar Avcısı |
-| Korucu | İz Sürücü | Tuzak Ustası, Yaban Muhafızı |
-| Ruhban | Paladin | Tapınak Şövalyesi, Engizisyoncu |
-| Ruhban | Rahip | Ruh Şifacısı, Işık Habercisi |
-| Okültist | Nekromant | Ölüm Lordu, Kemik Çağıran |
-| Okültist | Lanetçi | Kan Büyücüsü, Uçurum Habercisi |
+| Çiftçi | Savaşçı, Barbar, Dövüşçü | Yamalı gömlek, yıpranmış pantolon, eski bot, basit eski dirgen. Yakın dövüş ve fiziksel güç. |
+| Serseri | Haydut, Okçu, Korucu | Yırtık kapüşon veya dış giyim, ip kemer, eskimiş deri/kumaş, paslı hançer. Çeviklik, gizlilik ve uzun menzil. Okçu bu kola bağlıdır. |
+| Öğrenci | Büyücü, Ruhban, Okültist | Yamalı cübbe, kumaş ayakkabı, basit ahşap asa. Yeni başlayan büyü, ritüel ve ruhbanlık. Okültist bu kola bağlıdır. |
+
+Oyuncu yoksul ve mütevazı başlar. Başlangıç ekipmanı basit gereçlerden ve paçavralardan oluşur. Kahramanlık silüeti ve donanımı ilerlemeyle kazanılır. Laboratuvardaki görüntüler ekipman konseptini doğrular. Ortak yetenek ağacı, silah ustalıkları ve sınıflar arası co-op komboları korunur. Uzmanlıkların ayrı mekanik, aktif/pasif, kaynak ve taktik farkları olacak.
 
 ### XP, SP ve istatistikler
 
@@ -103,7 +96,7 @@ XP karakter seviyesi ve uzmanlık erişimini, SP yetenek öğrenimi ve geliştir
 
 ## Savaş, bölgesel hasar ve kırılma
 
-Can, stamina, hazırlık/aktif/toparlanma, gerçek zamanlı hitbox veya sweep, kısa dodge dokunulmazlığı, yönlü blok, parry, duruş, stagger ve ölüm. Aynı saldırı hedefe bir kez işler. Okunabilir animasyon, silah izi, kontrollü hit-stop, kıvılcım, ses, parçacık ve kamera sarsıntısı. Hit-stop yalnız sunumda. Organik hedeflerde yönlü stilize kan, zemin/duvar izi ve kapatma ayarı. İskeletlerde kemik, golemlerde taş parçası. Fıçı/vazo kırılabilir, tek sefer ödül üretir, parçalar sınırlı ömürlü. Bu altyapı duvar, kapı, mobilya, sandık ve tuzaklara genişler.
+Can, stamina, hazırlık/aktif/toparlanma, gerçek zamanlı hitbox veya sweep, kısa dodge dokunulmazlığı, yönlü blok, parry, duruş, stagger ve ölüm. Aynı saldırı hedefe bir kez işler. Serbest kamerada savurma, saldırı başında karakterin kendi facing yönüne kilitlenir. Hedef kilidinde başlangıç yönü rakiptir. Hareket, bakış ve vuruş yönleri ayrı kalır. Okunabilir animasyon, silah izi, kontrollü hit-stop, kıvılcım, ses, parçacık ve kamera sarsıntısı. Hit-stop yalnız sunumda. Organik hedeflerde yönlü stilize kan, zemin/duvar izi ve kapatma ayarı. İskeletlerde kemik, golemlerde taş parçası. Fıçı/vazo kırılabilir, tek sefer ödül üretir, parçalar sınırlı ömürlü. Bu altyapı duvar, kapı, mobilya, sandık ve tuzaklara genişler.
 
 Baş, gövde, sağ/sol kol ve sağ/sol bacak sağlam, yaralı, kaybedilmiş olabilir. Ağır saldırı, kritik ve tuzak uzuv kaybı yaratabilir. Kol kaybı silah/kalkanı değiştirir, bacak kaybı hareket ve dodge’u değiştirir. Tek elli alternatif hareketler ve AI tepkileri gerekir. Boss’larda kırılabilir zırh ve özel uzuvlar. Bandaj kanamayı keser, rejenerasyon parşömeni uzuv getirir, ruhban da onarabilir. Abyss tüm uzuvları yeniler. Yaralanma oyuncuyu tamamen işlevsiz bırakmamalı.
 

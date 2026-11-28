@@ -1,13 +1,16 @@
 import type { Command } from '../../shared/combat/simulation.js'
 
+import { cameraRelative } from './direction.js'
+
 type Pulse = 'light' | 'heavy' | 'dodge' | 'parry' | 'lock' | 'interact'
 export class Controls {
   private abort = new AbortController()
   private keys = new Set<string>()
   private pulses = new Set<Pulse>()
-  private move: { id: number; x: number; y: number } | undefined
+  private move: { id: number; x: number; y: number; travel: number } | undefined
   private camera: { id: number; x: number; y: number } | undefined
   private block = new Set<number>()
+  private held = new Map<number, { kind: 'attack' | 'block'; since: number; timer?: number; fired: boolean }>()
   private analog = { x: 0, y: 0 }
   constructor(canvas: HTMLElement, joystick: HTMLElement, buttons: HTMLElement, look: (x: number, y: number) => void) {
     const { signal } = this.abort
@@ -15,13 +18,15 @@ export class Controls {
     const map: Record<string, Pulse> = { Space: 'dodge', KeyQ: 'lock', KeyE: 'interact', KeyF: 'heavy', KeyR: 'parry' }
     window.addEventListener('keydown', e => {
       if (e.target instanceof HTMLElement && (e.target.closest('select, input, dialog') || (e.code === 'Space' && e.target.closest('button')))) return
-      if (map[e.code] || ['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)) e.preventDefault()
+      if (map[e.code] || ['KeyW','KeyA','KeyS','KeyD','KeyC','ShiftLeft','ShiftRight'].includes(e.code)) e.preventDefault()
       this.keys.add(e.code)
       if (!e.repeat && map[e.code]) this.pulses.add(map[e.code])
     }, { signal })
     window.addEventListener('keyup', e => this.keys.delete(e.code), { signal })
     window.addEventListener('blur', () => {
       this.keys.clear(); this.pulses.clear(); this.block.clear()
+      for (const held of this.held.values()) window.clearTimeout(held.timer)
+      this.held.clear()
       this.move = this.camera = undefined
       this.analog = { x: 0, y: 0 }
       knob.style.transform = ''
@@ -46,24 +51,32 @@ export class Controls {
       }
       if (this.move?.id === e.pointerId) {
         const x = e.clientX - this.move.x, y = e.clientY - this.move.y
-        const scale = Math.max(38, Math.hypot(x, y))
+        const scale = Math.max(this.move.travel, Math.hypot(x, y))
         this.analog = { x: x / scale, y: y / scale }
-        knob.style.transform = 'translate(' + (this.analog.x * 25) + 'px,' + (this.analog.y * 25) + 'px)'
+        knob.style.transform = 'translate(' + (this.analog.x * this.move.travel * .71) + 'px,' + (this.analog.y * this.move.travel * .71) + 'px)'
       }
     }, { signal })
     joystick.addEventListener('pointerdown', e => {
       if (this.move) return
       e.preventDefault()
-      this.move = { id: e.pointerId, x: e.clientX, y: e.clientY }
+      this.move = { id: e.pointerId, x: e.clientX, y: e.clientY, travel: joystick.clientWidth * .45 }
       joystick.setPointerCapture(e.pointerId)
     }, { signal })
     for (const btn of buttons.querySelectorAll<HTMLButtonElement>('button')) {
       btn.addEventListener('pointerdown', e => {
         e.preventDefault()
         btn.setPointerCapture(e.pointerId)
-        const action = btn.dataset.action
-        if (action === 'block') this.block.add(e.pointerId)
-        else this.pulses.add(action as Pulse)
+        const action = btn.dataset.control
+        if (action === 'attack') {
+          const held = { kind: 'attack' as const, since: performance.now(), fired: false, timer: window.setTimeout(() => {
+            held.fired = true
+            this.pulses.add('heavy')
+          }, 320) }
+          this.held.set(e.pointerId, held)
+        } else if (action === 'block') {
+          this.block.add(e.pointerId)
+          this.held.set(e.pointerId, { kind: 'block', since: performance.now(), fired: false })
+        } else if (action === 'dodge' || action === 'lock' || action === 'interact') this.pulses.add(action)
       }, { signal })
     }
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) window.addEventListener(event, e => {
@@ -71,23 +84,37 @@ export class Controls {
         this.move = undefined; this.analog = { x: 0, y: 0 }; knob.style.transform = ''
       }
       if (this.camera?.id === e.pointerId) this.camera = undefined
+      const held = this.held.get(e.pointerId)
+      if (held) {
+        window.clearTimeout(held.timer)
+        this.held.delete(e.pointerId)
+        if (event === 'pointerup' && held.kind === 'attack' && !held.fired) {
+          this.pulses.add(performance.now() - held.since >= 320 ? 'heavy' : 'light')
+        }
+        if (event === 'pointerup' && held.kind === 'block' && performance.now() - held.since < 190) this.pulses.add('parry')
+      }
       if (e.pointerType !== 'mouse' || e.buttons === 0 || (e.buttons & 2) === 0) this.block.delete(e.pointerId)
     }, { signal, capture: true })
   }
-  sample(yaw: number, aim?: number) {
+  takeLock() { return this.pulses.delete('lock') }
+  sample(viewYaw: number) {
     const pressed = (key: string) => Number(this.keys.has(key))
     const x = pressed('KeyD') - pressed('KeyA') + this.analog.x
     const z = pressed('KeyW') - pressed('KeyS') - this.analog.y
     const block = this.block.size > 0
     const command: Command = {
-      x: -x * Math.cos(yaw) + z * Math.sin(yaw), z: x * Math.sin(yaw) + z * Math.cos(yaw),
+      ...cameraRelative({ x, z }, viewYaw),
+      walk: this.keys.has('KeyC'),
       sprint: this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'), block,
       dodge: this.pulses.delete('dodge'), parry: this.pulses.delete('parry'),
-      interact: this.pulses.delete('interact'), aim: aim ?? (block ? yaw : undefined)
+      interact: this.pulses.delete('interact')
     }
     const heavy = this.pulses.delete('heavy'), light = this.pulses.delete('light')
-    if (heavy || light) { command.attack = heavy ? 'heavy' : 'light'; command.aim ??= yaw }
-    return { command, lock: this.pulses.delete('lock') }
+    if (heavy || light) command.attack = heavy ? 'heavy' : 'light'
+    return command
   }
-  dispose() { this.abort.abort() }
+  dispose() {
+    for (const held of this.held.values()) window.clearTimeout(held.timer)
+    this.abort.abort()
+  }
 }

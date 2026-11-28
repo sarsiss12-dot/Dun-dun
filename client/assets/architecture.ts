@@ -8,7 +8,7 @@ export function buildHall(group: T.Group, m: SurfaceLibrary, seed: number) {
   const rng = seededRandom(seed)
   const stonework = new Batch()
   const trimwork = new Batch()
-  const tileVariants = Array.from({ length: 7 }, () => slab(.896 + rng() * .065, .897 + rng() * .065, .12, .045, rng).rotateX(-Math.PI / 2))
+  const tileVariants = Array.from({ length: 7 }, () => slab(.896 + rng() * .065, .897 + rng() * .065, .12, .045, rng, { axis: 2, direction: 1 }).rotateX(-Math.PI / 2))
   const counts = tileVariants.map(() => 0)
   const matrix = new T.Matrix4()
   const tint = new T.Color()
@@ -30,7 +30,7 @@ export function buildHall(group: T.Group, m: SurfaceLibrary, seed: number) {
       while (along < 12.1) {
         const w = Math.min(12.15 - along, .91 + rng() * .88)
         if (w < .09) break
-        stonework.solid(slab(w - .047, .598, .47, .068, rng), m.stone, x + rng() * .055, .32 + row * .635, along + w / 2, 0, Math.PI / 2)
+        stonework.solid(slab(w - .047, .598, .47, .068, rng, { axis: 2, direction: x < 0 ? 1 : -1 }), m.stone, x + rng() * .055, .32 + row * .635, along + w / 2, 0, Math.PI / 2)
         along += w
       }
     }
@@ -41,7 +41,7 @@ export function buildHall(group: T.Group, m: SurfaceLibrary, seed: number) {
       while (along < 9.05) {
         const w = Math.min(9.1 - along, 1.1 + rng() * .83)
         if (w < .09) break
-        stonework.solid(slab(w - .05, .595, .44, .074, rng), m.stone, along + w / 2, .32 + row * .635, z)
+        stonework.solid(slab(w - .05, .595, .44, .074, rng, { axis: 2, direction: z < 0 ? 1 : -1 }), m.stone, along + w / 2, .32 + row * .635, z)
         along += w
       }
     }
@@ -84,7 +84,7 @@ export function buildHall(group: T.Group, m: SurfaceLibrary, seed: number) {
     const y = 6.02 + Math.sin(a) * 2.93
     const tangent = Math.atan2(Math.cos(a) * 2.93, -Math.sin(a) * 8.63)
     const width = Math.hypot(Math.sin(a) * 8.63, Math.cos(a) * 2.93) * Math.PI / 18
-    const brick = slab(width + .025, .23, 1.923, .045, rng).rotateZ(tangent)
+    const brick = slab(width + .025, .23, 1.923, .045, rng, { axis: 1, direction: 1 }).rotateZ(tangent)
     stonework.solid(brick, m.stone, x, y, -14.5 + row * 1.92)
   }
   arch(0, 3.54, -14.65, 3.12, 2.69, false, 19)

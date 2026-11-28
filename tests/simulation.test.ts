@@ -11,7 +11,7 @@ import { decode } from '../shared/protocol/messages.js'
 function advance(sim: Simulation, count: number, command?: Command) {
   for (let i = 0; i < count; i++) sim.step(command ? new Map([['local', command]]) : new Map())
 }
-const light = { attack: 'light', x: 0, z: 0, aim: Math.PI } as const
+const light = { attack: 'light', x: 0, z: 0, targetYaw: Math.PI } as const
 
 test('lab seed determinism', () => {
   assert.deepEqual(generateLab(18), generateLab(18))
@@ -60,7 +60,7 @@ function incoming(elapsed: number, reaction: 'dodge' | 'parry', yaw: number) {
   player.yaw = yaw
   player.elapsed = elapsed - 1
   enemy.action = 'enemy'
-  enemy.yaw = Math.PI
+  enemy.yaw = enemy.attackYaw = Math.PI
   enemy.elapsed = ATTACKS.enemy.windup + 4
   sim.actors.push(enemy)
   advance(sim, 1)
@@ -122,4 +122,49 @@ test('room discards duplicate commands and times out stale movement', () => {
   room.step()
   assert.equal(room.peers()[0].z, first.z)
   assert.equal(decode('{"type":"move","sequence":2,"x":1e400,"z":0}'), undefined)
+})
+
+test('free look cannot supply combat facing and a swing keeps its initial heading', () => {
+  const sim = new Simulation(1, false)
+  const player = sim.addPlayer('local', { x: 1, z: 2 })
+  const forward = createActor('front', 'skeleton', { x: 1, z: .71 })
+  const behind = createActor('rear', 'skeleton', { x: 1, z: 3.29 })
+  for (const enemy of [forward, behind]) {
+    enemy.action = 'stagger'; enemy.elapsed = -100
+    sim.actors.push(enemy)
+  }
+  advance(sim, 1, { x: 0, z: 0, attack: 'heavy' })
+  advance(sim, ATTACKS.heavy.windup + ATTACKS.heavy.active, { x: 0, z: 1, targetYaw: 0 })
+  assert.equal(player.attackYaw, Math.PI)
+  assert.equal(player.yaw, Math.PI)
+  assert.equal(forward.hp, forward.maxHp - ATTACKS.heavy.damage)
+  assert.equal(behind.hp, behind.maxHp)
+})
+
+test('lock facing overrides strafe heading, dodge follows movement or retreats from facing', () => {
+  const sim = new Simulation(1, false)
+  const player = sim.addPlayer('local', { x: 1, z: 2 })
+  advance(sim, 5, { x: 1, z: 0, targetYaw: 0 })
+  assert.equal(player.yaw, 0)
+  assert.equal(player.gait, 'strafe')
+  const start = { x: player.x, z: player.z }
+  advance(sim, 5, { x: 1, z: 0, targetYaw: 0, dodge: true })
+  assert.ok(player.x > start.x)
+  assert.equal(player.z, start.z)
+  advance(sim, DODGE.duration)
+  const before = player.z
+  advance(sim, 6, { x: 0, z: 0, dodge: true })
+  assert.ok(player.z < before)
+})
+
+test('lock sends a sweep toward its target while sideways movement keeps travel independent', () => {
+  const sim = new Simulation(1, false)
+  const player = sim.addPlayer('local', { x: 1, z: 2 })
+  const target = createActor('target', 'skeleton', { x: 2.35, z: 2 })
+  target.action = 'stagger'; target.elapsed = -100
+  sim.actors.push(target)
+  advance(sim, 1, { x: 0, z: -1, attack: 'light', targetYaw: Math.PI / 2 })
+  advance(sim, ATTACKS.light.windup + ATTACKS.light.active)
+  assert.equal(player.attackYaw, Math.PI / 2)
+  assert.equal(target.hp, target.maxHp - ATTACKS.light.damage)
 })

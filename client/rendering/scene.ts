@@ -7,6 +7,7 @@ import type { Actor, Simulation } from '../../shared/combat/simulation.js'
 import { ATTACKS } from '../../shared/combat/rules.js'
 import { Animator } from '../animation/pose.js'
 import { altar, buildHall } from '../assets/architecture.js'
+import type { Outfit } from '../assets/starting-kit.js'
 import { makeCharacter } from '../assets/character.js'
 import { barrel, dressHall, urn } from '../assets/decor.js'
 import { mesh } from '../assets/geometry.js'
@@ -16,7 +17,7 @@ import { Effects } from './effects.js'
 import { contactShadows } from './contact.js'
 import type { Quality } from './quality.js'
 
-export type View = 'hero-front' | 'hero-back' | 'enemy' | 'hall'
+export type View = 'hero-front' | 'hero-back' | 'enemy' | 'hall' | 'torch' | 'corridor' | 'outfit'
 export class LabScene {
   readonly scene = new T.Scene()
   readonly camera = new T.PerspectiveCamera(57, 1, .065, 62)
@@ -44,6 +45,8 @@ export class LabScene {
   private readonly tip = new T.Vector3()
   private readonly target = new T.Vector3()
   private style: Style = 'B'
+  private outfit: Outfit = 'armor'
+  private outfitPlayer = ''
   private quality: Quality
   private adaptive = 1
   private load = 0
@@ -120,10 +123,21 @@ export class LabScene {
     const art = ART[style]
     this.hemi.color.setHex(art.ambient)
     this.rim.color.setHex(art.fill)
+    this.hemi.intensity = style === 'B' ? .94 : 2.05
+    this.hemi.groundColor.setHex(style === 'B' ? 0x55515c : 0x847776)
+    this.key.intensity = style === 'B' ? .72 : 2.1
+    this.rim.intensity = style === 'B' ? .64 : 1.22
     this.key.color.setHex(style === 'A' ? 0xffdab0 : style === 'B' ? 0xe9ddca : 0xe6d4f8)
     this.fog.color.setHex(art.fog)
-    this.fog.density = style === 'C' ? .046 : style === 'B' ? .033 : .021
+    this.fog.density = style === 'C' ? .046 : style === 'B' ? .035 : .021
     ;(this.scene.background as T.Color).setHex(art.fog)
+  }
+  lighting() {
+    return { ambient: this.hemi.intensity, exposure: this.renderer.toneMappingExposure,
+      torch: Math.max(...this.dressing.torches.filter(t => t.light.visible).map(t => t.light.intensity), 0) }
+  }
+  setBrightness(exposure: number) {
+    this.renderer.toneMappingExposure = exposure
   }
   setQuality(quality: Quality) {
     this.quality = quality
@@ -143,10 +157,20 @@ export class LabScene {
     this.effects.reset()
     this.shoulder.reset()
   }
+  setOutfit(playerId: string, outfit: Outfit) {
+    if (this.outfitPlayer === playerId && this.outfit === outfit) return
+    this.outfitPlayer = playerId
+    this.outfit = outfit
+    const model = this.models.get(playerId)
+    if (!model) return
+    model.rig.root.removeFromParent()
+    this.release(model.rig.root)
+    this.models.delete(playerId)
+  }
   private ensureModel(actor: Actor) {
     let animation = this.models.get(actor.id)
     if (!animation) {
-      animation = new Animator(makeCharacter(actor.kind))
+      animation = new Animator(makeCharacter(actor.kind, actor.id === this.outfitPlayer ? this.outfit : 'armor'))
       this.models.set(actor.id, animation)
       this.scene.add(animation.rig.root)
       animation.rig.root.rotation.y = actor.yaw
@@ -161,6 +185,7 @@ export class LabScene {
       this.models.delete(id)
     }
     const time = performance.now() / 1000
+    this.rim.intensity = this.view === 'outfit' ? 1.58 : this.style === 'B' ? .64 : 1.22
     const visualDt = this.effects.hitStop > 0 ? dt * .11 : dt
     let shadowCount = 0, telegraphCount = 0
     for (const actor of sim.actors) {
@@ -214,7 +239,7 @@ export class LabScene {
     this.effects.blade(blade.tip.getWorldPosition(this.tip), blade.root.getWorldPosition(this.pos),
       Boolean(attack && player.elapsed >= attack.windup && player.elapsed < attack.windup + attack.active))
     this.effects.update(dt, this.quality)
-    this.dressing.animate(time, this.style, this.quality.lights, this.camera.position)
+    this.dressing.animate(time, this.style, this.quality.lights, this.camera.position, this.quality.blood, this.quality.particles)
     this.lights = 3 + Number(this.dressing.beacon.visible) + this.dressing.torches.filter(t => t.light.visible).length
     this.renderer.info.reset()
     const started = performance.now()
@@ -231,6 +256,16 @@ export class LabScene {
     }
   }
   private inspectionCamera(view: View, player: Actor, sim: Simulation) {
+    if (view === 'torch') {
+      this.camera.position.set(-4.45, 2.06, 2.85)
+      this.camera.lookAt(-7.35, 2.02, .15)
+      return
+    }
+    if (view === 'corridor') {
+      this.camera.position.set(-7.42, 1.76, -2.68)
+      this.camera.lookAt(-8.15, 1.68, -12.64)
+      return
+    }
     if (view === 'hall') {
       this.camera.position.set(-4.8, 1.83, -5.6)
       this.camera.lookAt(0, 2.05, -12.1)
@@ -238,9 +273,10 @@ export class LabScene {
     }
     const actor = view === 'enemy' ? sim.actors.find(a => a.kind === 'guard') ?? player : player
     const forward = view === 'hero-back' ? -1 : 1
-    const close = view === 'hero-front' ? .68 : view === 'enemy' ? 2.3 : 1.82
-    this.camera.position.set(actor.x + Math.cos(actor.yaw) * .27 + Math.sin(actor.yaw) * close * forward,
-      view === 'hero-front' ? 1.73 : 1.71, actor.z - Math.sin(actor.yaw) * .27 + Math.cos(actor.yaw) * close * forward)
+    const close = view === 'hero-front' ? .68 : view === 'outfit' ? 2.35 : view === 'enemy' ? 2.3 : 1.82
+    const side = view === 'outfit' ? .79 : .27
+    this.camera.position.set(actor.x + Math.cos(actor.yaw) * side + Math.sin(actor.yaw) * close * forward,
+      view === 'hero-front' ? 1.73 : 1.71, actor.z - Math.sin(actor.yaw) * side + Math.cos(actor.yaw) * close * forward)
     this.target.set(actor.x, view === 'hero-front' ? 1.57 : 1.03, actor.z)
     this.camera.lookAt(this.target)
   }

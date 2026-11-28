@@ -4,7 +4,7 @@ import { seededRandom } from '../../shared/world/random.js'
 export type Style = 'A' | 'B' | 'C'
 export const ART = {
   A: { stone: 0xa28b70, floor: 0x827a6c, trim: 0x9b9b8c, cloth: 0x79382a, gold: 0x91734c, flame: 0xffa558, magic: 0xd89958, ambient: 0xbcc3cc, fill: 0xcad6de, fog: 0x28262a },
-  B: { stone: 0x778eab, floor: 0x647787, trim: 0x93a9b7, cloth: 0x255b70, gold: 0xbf9360, flame: 0xff9c51, magic: 0x56e1bc, ambient: 0x9bbde4, fill: 0xc8e0e8, fog: 0x283546 },
+  B: { stone: 0x929eaf, floor: 0x7a8793, trim: 0x829096, cloth: 0x65413c, gold: 0xa68454, flame: 0xff993e, magic: 0x86a7a3, ambient: 0xa9bcda, fill: 0x9aafc6, fog: 0x171c27 },
   C: { stone: 0x64648d, floor: 0x555570, trim: 0x9f94bf, cloth: 0x544482, gold: 0xe5b675, flame: 0xf9a45f, magic: 0x90a4ff, ambient: 0xaaa3ee, fill: 0xbdccff, fog: 0x242039 }
 } as const
 
@@ -33,6 +33,14 @@ export function paintedTexture(kind: 'stone' | 'floor' | 'cloth' | 'wood' | 'met
       gradient.addColorStop(1, 'transparent')
       ctx.fillStyle = gradient
       ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2)
+    }
+    for (let i = 0; i < 21; i++) {
+      const x = rng() * 192, y = rng() * 192, r = 11 + rng() * 31
+      const damp = ctx.createRadialGradient(x, y, 0, x, y, r)
+      damp.addColorStop(0, i % 3 ? 'rgba(34,44,38,.31)' : 'rgba(78,51,39,.34)')
+      damp.addColorStop(1, 'transparent')
+      ctx.fillStyle = damp
+      ctx.fillRect(x - r, y - r, r * 2, r * 2)
     }
     for (let i = 0; i < 8; i++) {
       let x = rng() * 192, y = rng() * 192
@@ -70,7 +78,8 @@ export function materials() {
   const magic = new T.MeshStandardMaterial({ roughness: .24, metalness: .21, emissiveIntensity: .48, flatShading: true })
   const flame = new T.MeshBasicMaterial({ color: 0xffb661, vertexColors: true })
   const soot = new T.MeshStandardMaterial({ color: 0x27242b, roughness: 1 })
-  const moss = new T.MeshStandardMaterial({ color: 0x536e48, roughness: 1, flatShading: true })
+  const bone = new T.MeshStandardMaterial({ color: 0xb9aa86, roughness: .94 })
+  const moss = new T.MeshStandardMaterial({ color: 0x4e5a3e, roughness: 1, flatShading: true })
   const style = (name: Style) => {
     const palette = ART[name]
     stone.color.setHex(palette.stone)
@@ -84,6 +93,6 @@ export function materials() {
     floor.roughness = name === 'C' ? .65 : .86
   }
   style('B')
-  return { stone, floor, trim, cloth, gold, iron, wood, magic, flame, soot, moss, style }
+  return { stone, floor, trim, cloth, gold, iron, wood, magic, flame, soot, moss, bone, style }
 }
 export type SurfaceLibrary = ReturnType<typeof materials>

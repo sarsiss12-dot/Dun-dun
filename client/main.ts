@@ -1,6 +1,8 @@
 import './ui/style.css'
 import { Simulation, type Actor } from '../shared/combat/simulation.js'
+import { GAITS, gaitFor } from '../shared/combat/locomotion.js'
 import { STEP, FixedClock } from '../shared/world/timestep.js'
+import type { Outfit } from './assets/starting-kit.js'
 import { LabAudio } from './audio/lab-audio.js'
 import { Controls } from './input/controls.js'
 import { Connection } from './networking/connection.js'
@@ -11,9 +13,11 @@ import { tr } from './ui/tr.js'
 
 async function main() {
   const root = document.getElementById('app')!
+  const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)')
   const params = new URLSearchParams(location.search)
   const capture = params.has('capture')
-  let prefs = capture ? defaults(matchMedia('(pointer:coarse)').matches) :
+  const persist = !capture || params.has('persist')
+  let prefs = !persist ? defaults(matchMedia('(pointer:coarse)').matches) :
     await loadPreferences(defaults(matchMedia('(pointer:coarse)').matches))
   let simulation = new Simulation()
   let player = simulation.addPlayer('local')
@@ -22,6 +26,8 @@ async function main() {
   let connection: Connection | undefined
   let roomId = ''
   let onlineId = ''
+  let labOutfit: Outfit = 'armor'
+  let inspectOutfit = false
   let controls: Controls
   let previous = new Map<string, { x: number; z: number }>()
   let clock = new FixedClock()
@@ -32,9 +38,10 @@ async function main() {
     const changedQuality = initial || Object.keys(value.quality).some(key =>
       value.quality[key as keyof Preferences['quality']] !== prefs.quality[key as keyof Preferences['quality']])
     prefs = value
-    if (changedStyle) scene?.setArt(value.style)
+    if (changedStyle) scene?.setArt(mode === 'lab' ? value.style : 'B')
     if (changedQuality) scene?.setQuality(value.quality)
     if (scene) {
+      scene.setBrightness(value.brightness)
       scene.shoulder.sensitivity = value.sensitivity
       scene.shoulder.distance = value.cameraDistance
     }
@@ -47,6 +54,8 @@ async function main() {
     peers.clear()
     clock = new FixedClock()
     scene?.reset()
+    bloodTick = -1000
+    inspectOutfit = false
     if (scene) { scene.shoulder.yaw = Math.PI; scene.shoulder.pitch = .21; scene.shoulder.locked = undefined; scene.view = undefined }
   }
   function enter(next: typeof mode) {
@@ -54,6 +63,8 @@ async function main() {
     mode = next
     reset()
     shell.scene(mode)
+    scene.setArt(mode === 'lab' ? prefs.style : 'B')
+    scene.setOutfit(player.id, mode === 'lab' ? labOutfit : 'armor')
     if (mode !== 'menu') {
       scene?.renderer.domElement.focus()
       void audio.start().catch(() => undefined)
@@ -64,7 +75,16 @@ async function main() {
     enter: lab => enter(lab ? 'lab' : 'game'),
     menu: () => enter('menu'),
     restart: () => { if (mode !== 'online') enter(mode) },
-    settings: value => { apply(value); if (!capture) void savePreferences(value) },
+    settings: value => { apply(value); if (persist) void savePreferences(value) },
+    outfit: outfit => {
+      labOutfit = outfit
+      if (mode === 'lab') scene.setOutfit(player.id, outfit)
+    },
+    inspect: active => {
+      inspectOutfit = active
+      scene.view = active ? 'outfit' : undefined
+      scene.shoulder.reset()
+    },
     connect: code => {
       onlineId = ''
       roomId = code
@@ -108,21 +128,25 @@ async function main() {
   }
   apply(prefs, true)
   controls = new Controls(scene.renderer.domElement, shell.joystick, shell.touch, (dx, dy) => {
-    if (mode !== 'menu' && !shell.settings.open) scene.shoulder.look(dx, dy)
+    if (mode !== 'menu' && !shell.modalOpen) scene.shoulder.look(dx, dy)
   })
   let raf = 0, last = performance.now(), prevDraw = last, lastMetric = last, measuredFrames = 0, simMs = 0
   let alpha = 0
-  let freezeOn: 'fight' | 'dodge' | 'break' | undefined
+  type Freeze = 'fight' | 'dodge' | 'break' | 'blood'
+  let freezeOn: Freeze | undefined
+  let bloodTick = -1000
   let frozen = false
   let compareFrame = false
   function frame(now: number) {
     const dt = (now - last) / 1000
     last = now
     if (frozen) { raf = requestAnimationFrame(frame); return }
-    if (mode !== 'menu' && !shell.settings.open && !compareFrame) alpha = clock.advance(dt, () => {
+    if (mode !== 'menu' && !shell.modalOpen && !portrait.matches && !compareFrame && !inspectOutfit) alpha = clock.advance(dt, () => {
       const began = performance.now()
-      const { command, lock } = controls.sample(scene.shoulder.yaw, scene.shoulder.aim(player, simulation.actors, STEP))
-      if (lock) scene.shoulder.cycle(player, simulation.actors)
+      if (controls.takeLock()) scene.shoulder.cycle(player, simulation.actors)
+      const targetYaw = scene.shoulder.trackTarget(player, simulation.actors, STEP)
+      const command = controls.sample(scene.shoulder.yaw)
+      command.targetYaw = targetYaw
       for (const actor of simulation.actors) {
         const point = previous.get(actor.id)
         if (point) { point.x = actor.x; point.z = actor.z }
@@ -137,11 +161,17 @@ async function main() {
           actor.motionZ = (target.z - actor.z) * 12
           actor.x += (target.x - actor.x) * .22; actor.z += (target.z - actor.z) * .22
           actor.yaw = target.yaw; actor.speed = target.speed
+          actor.gait = gaitFor(target.speed / GAITS.run.pace, { locked: false, enemy: false })
+          actor.stride = (actor.stride + target.speed * STEP / GAITS[actor.gait].stride) % 1
         }
       } else {
         simulation.step(new Map([[player.id, command]]))
         for (const e of simulation.events) {
           scene.effects.onEvent(e, prefs.quality, player.id)
+          if (e.type === 'blood' && e.target === player.id) {
+            bloodTick = simulation.tick
+            if (prefs.vibration) navigator.vibrate?.(25)
+          }
           audio.play(e, Math.hypot(player.x - e.x, player.z - e.z))
         }
       }
@@ -159,6 +189,7 @@ async function main() {
         const fighting = simulation.actors.some(a => a.kind !== 'human' && a.hp > 0 && Math.hypot(a.x - player.x, a.z - player.z) < 2.35)
         if ((freezeOn === 'fight' && fighting && player.action === 'heavy' && player.elapsed >= 14 && player.elapsed <= 40) ||
           (freezeOn === 'dodge' && player.action === 'dodge' && player.elapsed >= 8) ||
+          (freezeOn === 'blood' && simulation.tick - bloodTick < 12 && scene.effects.active > 0) ||
           (freezeOn === 'break' && simulation.broken.size > 0 && scene.effects.active > 0)) {
           frozen = true
           freezeOn = undefined
@@ -199,11 +230,12 @@ async function main() {
       view(value?: View) { scene.view = value },
       compare(active: boolean) { compareFrame = active },
       teardown,
-      freeze(value?: 'fight' | 'dodge' | 'break') { freezeOn = value; frozen = false },
+      freeze(value?: Freeze) { freezeOn = value; frozen = false },
       state() {
         const memory = scene.renderer.info.memory
-        return { mode, frozen, tick: simulation.tick, yaw: scene.shoulder.yaw, lock: scene.shoulder.locked,
-          player: { x: player.x, z: player.z, action: player.action, elapsed: player.elapsed, hp: player.hp, stamina: player.stamina, gold: player.gold },
+        return { mode, frozen, outfit: labOutfit, tick: simulation.tick, yaw: scene.shoulder.yaw, lock: scene.shoulder.locked,
+          lighting: scene.lighting(),
+          player: { x: player.x, z: player.z, action: player.action, facing: player.yaw, attackYaw: player.attackYaw, gait: player.gait, stride: player.stride, elapsed: player.elapsed, hp: player.hp, stamina: player.stamina, gold: player.gold },
           prefs, camera: scene.camera.position.toArray(), actors: simulation.actors.map((a: Actor) => ({ id: a.id, x: a.x, z: a.z, hp: a.hp, action: a.action, elapsed: a.elapsed })),
           broken: [...simulation.broken], drops: simulation.drops.length, effects: scene.effects.active, memory: { ...memory } }
       }

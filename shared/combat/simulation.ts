@@ -2,17 +2,19 @@ import { createBody, type Region } from '../characters/body.js'
 import { clipSegment, moveBody } from '../world/collision.js'
 import { ENEMY_SPAWNS, SPAWN, generateLab, type Lab, type Vec2 } from '../world/lab.js'
 import { seededRandom } from '../world/random.js'
+import { GAITS, gaitFor, type Gait } from './locomotion.js'
 import { ATTACKS, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack } from './rules.js'
 
 export interface Command {
-  x: number; z: number; sprint?: boolean; block?: boolean
-  attack?: 'light' | 'heavy'; dodge?: boolean; parry?: boolean; interact?: boolean; aim?: number
+  x: number; z: number; sprint?: boolean; walk?: boolean; block?: boolean
+  attack?: 'light' | 'heavy'; dodge?: boolean; parry?: boolean; interact?: boolean; targetYaw?: number
 }
 export type Action = 'idle' | Attack | 'dodge' | 'block' | 'parry' | 'hit' | 'stagger' | 'dead'
 export interface Actor extends Vec2 {
   id: string; kind: 'human' | 'skeleton' | 'guard'; yaw: number; hp: number; maxHp: number
   stamina: number; posture: number; action: Action; elapsed: number; regen: number
-  speed: number; motionX: number; motionZ: number; targets: Set<string>
+  speed: number; motionX: number; motionZ: number; dodgeX: number; dodgeZ: number;
+  attackYaw: number; gait: Gait; stride: number; targets: Set<string>
   body: ReturnType<typeof createBody>; alert: boolean; cooldown: number; gold: number
 }
 export interface CombatEvent extends Vec2 {
@@ -23,11 +25,16 @@ const attackAction = (action: Action): action is Attack => action === 'light' ||
 export function createActor(id: string, kind: Actor['kind'], point: Vec2): Actor {
   const maxHp = kind === 'human' ? 116 : kind === 'guard' ? 111 : 85
   return { ...point, id, kind, maxHp, hp: maxHp, yaw: Math.PI, stamina: 100, posture: 0,
-    action: 'idle', elapsed: 0, regen: 0, speed: 0, motionX: 0, motionZ: 0,
+    action: 'idle', elapsed: 0, regen: 0, speed: 0, motionX: 0, motionZ: 0, dodgeX: 0, dodgeZ: 0, attackYaw: Math.PI, gait: 'idle', stride: 0,
     targets: new Set(), body: createBody(), alert: false, cooldown: 0, gold: 0 }
 }
 function begin(actor: Actor, action: Action, cost = 0) {
   actor.action = action
+  if (attackAction(action)) actor.attackYaw = actor.yaw
+  if (action === 'dead') {
+    actor.gait = 'idle'
+    actor.speed = actor.motionX = actor.motionZ = 0
+  }
   actor.elapsed = 0
   actor.targets.clear()
   actor.stamina -= cost
@@ -92,10 +99,10 @@ export class Simulation {
     if (distance < (actor.kind === 'guard' ? 5.1 : 8.3) &&
       clipSegment({ ...actor, y: 1.45 }, { ...target, y: 1.45 }, this.lab.solids, 0) === 1) actor.alert = true
     if (!actor.alert) return
-    const aim = heading(dx, dz)
-    if (distance > 1.46) return { x: dx / distance, z: dz / distance, aim }
+    const targetYaw = heading(dx, dz)
+    if (distance > 1.46) return { x: dx / distance, z: dz / distance, targetYaw }
     const guard = actor.kind === 'guard' && actor.cooldown > 8
-    return { x: 0, z: 0, block: guard, aim, attack: actor.cooldown === 0 ? 'light' : undefined }
+    return { x: 0, z: 0, block: guard, targetYaw, attack: actor.cooldown === 0 ? 'light' : undefined }
   }
   private advanceActor(actor: Actor, cmd: Command | undefined, solids: Lab['solids']) {
     actor.elapsed++
@@ -113,11 +120,11 @@ export class Simulation {
     const magnitude = Math.hypot(x, z)
     const mx = x / Math.max(1, magnitude), mz = z / Math.max(1, magnitude)
     if (actor.action === 'idle' || actor.action === 'block') {
-      if (cmd?.aim !== undefined) actor.yaw = cmd.aim
+      if (cmd?.targetYaw !== undefined) actor.yaw = cmd.targetYaw
       else if (magnitude > .06) actor.yaw = heading(x, z)
       if (cmd?.dodge && actor.stamina >= DODGE.cost) {
-        actor.motionX = magnitude > .06 ? x / magnitude : -Math.sin(actor.yaw)
-        actor.motionZ = magnitude > .06 ? z / magnitude : -Math.cos(actor.yaw)
+        actor.dodgeX = magnitude > .06 ? x / magnitude : -Math.sin(actor.yaw)
+        actor.dodgeZ = magnitude > .06 ? z / magnitude : -Math.cos(actor.yaw)
         begin(actor, 'dodge', DODGE.cost)
       } else if (cmd?.parry && actor.stamina >= PARRY.cost) begin(actor, 'parry', PARRY.cost)
       else if (cmd?.attack) {
@@ -132,26 +139,34 @@ export class Simulation {
     }
 
     let dx = 0, dz = 0
+    actor.gait = 'idle'
     if (actor.action === 'idle' || actor.action === 'block') {
-      const sprint = cmd?.sprint && magnitude > .15 && actor.stamina > .4 && actor.action === 'idle'
-      if (sprint) { actor.stamina -= .37; actor.regen = STAMINA_DELAY }
-      const pace = actor.kind !== 'human' ? 2.05 : actor.action === 'block' ? 1.45 : sprint ? 5.75 : 3.55
+      const sprint = cmd?.sprint && actor.stamina > .4
+      actor.gait = gaitFor(magnitude, { sprint, walk: cmd?.walk, block: actor.action === 'block',
+        locked: cmd?.targetYaw !== undefined, enemy: actor.kind !== 'human' })
+      if (actor.gait === 'sprint') { actor.stamina -= .37; actor.regen = STAMINA_DELAY }
+      const pace = actor.action === 'block' ? 1.45 : GAITS[actor.gait].pace
       dx = mx * pace / 60
       dz = mz * pace / 60
     } else if (actor.action === 'dodge') {
       const pace = Math.max(0, Math.sin(Math.PI * Math.min(actor.elapsed + 5, 33) / 33)) * .155
-      dx = actor.motionX * pace
-      dz = actor.motionZ * pace
+      dx = actor.dodgeX * pace
+      dz = actor.dodgeZ * pace
     } else if (rule && actor.elapsed === rule.windup && actor.kind === 'human') {
-      dx = Math.sin(actor.yaw) * .16
-      dz = Math.cos(actor.yaw) * .16
+      dx = Math.sin(actor.attackYaw) * .16
+      dz = Math.cos(actor.attackYaw) * .16
     }
     const oldX = actor.x, oldZ = actor.z
     moveBody(actor, dx, dz, .31, solids)
-    actor.speed = Math.hypot(actor.x - oldX, actor.z - oldZ) * 60
-    if (actor.action !== 'dodge') { actor.motionX = dx * 60; actor.motionZ = dz * 60 }
-    if (actor.speed > .4 && (actor.action === 'idle' || actor.action === 'block') && this.tick % (actor.speed > 4 ? 14 : 20) === 0) {
-      this.events.push({ ...actor, type: 'step', source: actor.id })
+    actor.motionX = (actor.x - oldX) * 60
+    actor.motionZ = (actor.z - oldZ) * 60
+    actor.speed = Math.hypot(actor.motionX, actor.motionZ)
+    if (actor.gait !== 'idle') {
+      const previousStride = actor.stride
+      actor.stride = (actor.stride + actor.speed / (60 * GAITS[actor.gait].stride)) % 1
+      if (actor.speed > .4 && (actor.stride < previousStride || (previousStride < .5 && actor.stride >= .5))) {
+        this.events.push({ ...actor, type: 'step', source: actor.id })
+      }
     }
     if (cmd?.interact && actor.hp > 0) {
       const index = this.drops.findIndex(drop => Math.hypot(drop.x - actor.x, drop.z - actor.z) < 1.45)
@@ -173,7 +188,7 @@ export class Simulation {
     const toAngle = -rule.arc + (progress + .5 / rule.active) * rule.arc * 2
     const intersects = (point: Vec2, radius: number) => {
       const distance = Math.hypot(point.x - actor.x, point.z - actor.z)
-      const angle = angleDelta(heading(point.x - actor.x, point.z - actor.z), actor.yaw)
+      const angle = angleDelta(heading(point.x - actor.x, point.z - actor.z), actor.attackYaw)
       const margin = Math.asin(Math.min(1, radius / Math.max(.01, distance)))
       return distance <= rule.reach + radius && angle >= fromAngle - margin && angle <= toAngle + margin &&
         clipSegment({ ...actor, y: .96 }, { ...point, y: .96 }, this.lab.solids, 0) === 1
@@ -186,13 +201,13 @@ export class Simulation {
       const frontal = Math.abs(angleDelta(heading(actor.x - target.x, actor.z - target.z), target.yaw)) < 1.35
       if (frontal && target.action === 'parry' && withinTicks(target.elapsed, PARRY.start, PARRY.end)) {
         begin(actor, 'stagger')
-        this.events.push({ ...target, type: 'parry', source: actor.id, target: target.id, yaw: actor.yaw })
+        this.events.push({ ...target, type: 'parry', source: actor.id, target: target.id, yaw: actor.attackYaw })
         return
       }
       if (frontal && target.action === 'block') {
         target.stamina = Math.max(0, target.stamina - rule.posture * .52)
         target.regen = STAMINA_DELAY
-        this.events.push({ ...target, type: 'block', source: actor.id, target: target.id, yaw: actor.yaw })
+        this.events.push({ ...target, type: 'block', source: actor.id, target: target.id, yaw: actor.attackYaw })
         if (target.stamina > 0) continue
       }
       const region: Region = progress < .29 ? 'leftArm' : progress > .71 ? 'rightArm' : 'torso'
@@ -212,7 +227,7 @@ export class Simulation {
       this.broken.add(prop.id)
       const amount = 4 + Math.floor(this.random() * 9)
       this.drops.push({ id: prop.id, x: prop.x, z: prop.z, amount })
-      this.events.push({ ...prop, type: 'break', source: actor.id, yaw: actor.yaw, amount })
+      this.events.push({ ...prop, type: 'break', source: actor.id, yaw: actor.attackYaw, amount })
     }
   }
 }

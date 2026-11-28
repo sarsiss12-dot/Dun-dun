@@ -3,7 +3,7 @@ import { VERSION } from '../../shared/configuration/version.js'
 export const tr = {
   title: 'Dun & Dun', subtitle: 'Abyss', labor: 'Grafik Laboratuvarı', play: 'Oyuna Gir',
   characters: 'Karakterler', worlds: 'Dünyalar', multiplayer: 'Multiplayer', settings: 'Ayarlar', notes: 'Yapımcı Notları',
-  stage: 'Geliştirme aşamasında', build: 'TEMEL SÜRÜMÜ · P0 / P1', vault: 'Kül Mahzeni', realm: 'ABYSS ARŞİVİ',
+  stage: 'Geliştirme aşamasında', build: 'P2 · KÜL MAHZENİ', vault: 'Kül Mahzeni', realm: 'ABYSS ARŞİVİ',
   menuDesc: 'Kül Mahzeni’ne in. Kılıcını sına, karanlıkta yolunu bul.',
   seed: 'SAHNE TOHUMU', version: VERSION, back: 'Ana menü', close: 'Kapat', restart: 'Yeniden başlat',
   health: 'Can', stamina: 'Stamina', gold: 'Altın', styleLabel: 'Sanat yönü', quality: 'Grafik profili',
@@ -11,7 +11,7 @@ export const tr = {
   interact: 'E · Altını al', settingsDesc: 'Grafik ve kontrol değişiklikleri anında uygulanır.',
   notesText: 'Kül Mahzeni, üç sanat yönünü aynı geometri ve savaş kurallarıyla karşılaştıran oynanabilir prototiptir.',
   onlineText: 'Bağlantı odasında iki tarayıcıyla hareketi deneyebilirsin. Oda savaş ve kalıcı kayıt içermez.',
-  controls: 'WASD Hareket · Fare Kamera · Sol tık Saldırı · F Ağır · Sağ tık Blok · R Parry · Space Dodge · Q Kilit · E Al',
+  controls: 'WASD Hareket · C Yürü · Shift Sprint · Fare Kamera · Sol tık Saldırı · F Ağır · Sağ tık Blok · R Parry · Space Dodge · Q Kilit · E Al',
   webgl: '3D sahne başlatılamadı. WebGL 2 destekleyen bir tarayıcıda donanım hızlandırmayı kontrol et.',
   perf: 'Performans', framerate: 'FPS', frame: 'Kare süresi', calls: 'Çizim çağrısı', tris: 'Üçgen', lights: 'Işıklar',
   particles: 'Parçacık', bodies: 'Fizik nesnesi', sim: 'Simülasyon', memory: 'JS heap',
@@ -32,6 +32,18 @@ export const tr = {
     off: 'Kapalı', on: 'Açık', base: 'Temel', detailed: 'Ayrıntılı', little: 'Az', dense: 'Yoğun',
     moderate: 'Orta', full: 'Tam', near: 'Yakın', normal: 'Normal', far: 'Uzak', slow: 'Yavaş', fast: 'Hızlı'
   },
-  style: { A: 'Stylized Medieval', B: 'Painted Fantasy', C: 'Arcane Fantasy' },
+  outfit: { armor: 'Mahzen donanımı', farmer: 'Çiftçi', drifter: 'Serseri', student: 'Öğrenci' },
+  outfitLabel: 'Kök sınıf görünümü', inspect: 'Görünümü incele', inspectBack: 'Oyuna dön',
+  compare: 'Sanat karşılaştırması',
+  hud: {
+    edit: 'Mobil HUD düzeni', done: 'Kaydet', editorHint: 'Kontrolleri sürükle veya seçip yön tuşlarıyla taşı.',
+    preview: 'Yatay HUD önizlemesi', reset: 'Varsayılana dön', cancel: 'Vazgeç',
+    stickSize: 'Joystick boyutu', stickOpacity: 'Joystick opaklığı', buttonSize: 'Tuş boyutu',
+    buttonOpacity: 'Tuş opaklığı', scale: 'HUD ölçeği', rotate: 'Oynamak için cihazı yatay çevir.',
+    items: { stick: 'Hareket', attack: 'Saldırı · basılı tut ağır', block: 'Savunma · dokun parry', dodge: 'Dodge',
+      lock: 'Hedef kilidi', interact: 'Etkileşim' }
+  },
+  brightness: 'Parlaklık', vibration: 'Titreşim',
+  style: { A: 'Stylized Medieval', B: 'Painted Fantasy Grimdark', C: 'Arcane Fantasy' },
   profile: { low: 'Düşük', medium: 'Orta', high: 'Yüksek', ultra: 'Ultra' }
 } as const
