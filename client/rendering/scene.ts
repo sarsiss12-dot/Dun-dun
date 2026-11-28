@@ -1,0 +1,273 @@
+import * as T from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import type { Actor, Simulation } from '../../shared/combat/simulation.js'
+import { ATTACKS } from '../../shared/combat/rules.js'
+import { Animator } from '../animation/pose.js'
+import { altar, buildHall } from '../assets/architecture.js'
+import { makeCharacter } from '../assets/character.js'
+import { barrel, dressHall, urn } from '../assets/decor.js'
+import { mesh } from '../assets/geometry.js'
+import { ART, materials, type Style } from '../assets/materials.js'
+import { ShoulderCamera } from '../camera/shoulder.js'
+import { Effects } from './effects.js'
+import { contactShadows } from './contact.js'
+import type { Quality } from './quality.js'
+
+export type View = 'hero-front' | 'hero-back' | 'enemy' | 'hall'
+export class LabScene {
+  readonly scene = new T.Scene()
+  readonly camera = new T.PerspectiveCamera(57, 1, .065, 62)
+  readonly shoulder = new ShoulderCamera(this.camera)
+  readonly renderer: T.WebGLRenderer
+  readonly effects = new Effects()
+  private readonly composer: EffectComposer
+  private readonly bloom: UnrealBloomPass
+  private readonly m = materials()
+  private readonly hall = new T.Group()
+  private readonly dressing: ReturnType<typeof dressHall>
+  private readonly models = new Map<string, Animator>()
+  private readonly props = new Map<number, T.Object3D>()
+  private readonly coins: T.InstancedMesh
+  private readonly telegraphs: T.InstancedMesh
+  private readonly shadows = contactShadows()
+  private readonly ring: T.Mesh
+  private readonly hemi = new T.HemisphereLight(0xb4ceec, 0x847776, 2.05)
+  private readonly key = new T.DirectionalLight(0xf6d4b5, 2.1)
+  private readonly rim = new T.DirectionalLight(0xabc7ef, 1.22)
+  private readonly fog = new T.FogExp2(0x283546, .045)
+  private readonly observer: ResizeObserver
+  private readonly dummy = new T.Object3D()
+  private readonly pos = new T.Vector3()
+  private readonly tip = new T.Vector3()
+  private readonly target = new T.Vector3()
+  private style: Style = 'B'
+  private quality: Quality
+  private adaptive = 1
+  private load = 0
+  private performanceTimer = 0
+  lights = 0
+  view: View | undefined
+
+  constructor(private host: HTMLElement, sim: Simulation, quality: Quality) {
+    this.quality = quality
+    this.renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false })
+    this.renderer.toneMapping = T.ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 1.25
+    this.renderer.info.autoReset = false
+    this.renderer.shadowMap.type = T.PCFShadowMap
+    this.renderer.domElement.tabIndex = -1
+    this.renderer.domElement.setAttribute('aria-label', 'Abyss gerçek zamanlı 3D sahnesi')
+    host.append(this.renderer.domElement)
+    this.scene.background = new T.Color(0x283546)
+    this.key.position.set(2.4, 7.7, 8.3)
+    this.key.target.position.set(-1, 0, -.5)
+    this.key.shadow.camera.left = -10
+    this.key.shadow.camera.right = 10
+    this.key.shadow.camera.top = 14
+    this.key.shadow.camera.bottom = -15
+    this.key.shadow.camera.near = .25
+    this.key.shadow.camera.far = 33
+    this.key.shadow.normalBias = .04
+    this.key.shadow.bias = -.00021
+    this.key.shadow.radius = 2
+    this.rim.position.set(-7, 5, -10)
+    this.scene.add(this.key, this.key.target, this.hemi, this.rim, this.hall, this.effects.root)
+    buildHall(this.hall, this.m, sim.lab.seed)
+    altar(this.hall, this.m)
+    this.dressing = dressHall(this.hall, this.m, sim.lab.seed)
+    sim.lab.props.forEach(p => this.props.set(p.id, (p.kind === 'urn' ? urn : barrel)(this.hall, this.m, p.x, p.z)))
+    this.coins = new T.InstancedMesh(new T.CylinderGeometry(.095, .095, .035, 10), this.m.gold, sim.lab.props.length)
+    this.coins.frustumCulled = false
+    this.scene.add(this.coins)
+    this.telegraphs = new T.InstancedMesh(new T.TorusGeometry(.58, .026, 7, 38).rotateX(-Math.PI / 2),
+      new T.MeshBasicMaterial({ color: 0xff9255, transparent: true, opacity: .75, depthWrite: false }), 8)
+    this.telegraphs.frustumCulled = false
+    this.telegraphs.count = 0
+    this.scene.add(this.telegraphs, this.shadows)
+    this.ring = mesh(this.scene, new T.RingGeometry(.36, .39, 36),
+      new T.MeshBasicMaterial({ color: 0xffdd91, side: T.DoubleSide, transparent: true, opacity: .83 }))
+    this.ring.rotation.x = -Math.PI / 2
+    for (const actor of sim.actors) this.ensureModel(actor)
+
+    this.composer = new EffectComposer(this.renderer)
+    this.composer.addPass(new RenderPass(this.scene, this.camera))
+    this.bloom = new UnrealBloomPass(new T.Vector2(1, 1), .34, .38, .88)
+    this.composer.addPass(this.bloom)
+    this.composer.addPass(new OutputPass())
+    this.observer = new ResizeObserver(() => this.resize())
+    this.observer.observe(host)
+    this.setArt('B')
+    this.setQuality(quality)
+  }
+
+  private resize() {
+    const width = Math.max(1, this.host.clientWidth), height = Math.max(1, this.host.clientHeight)
+    const ratio = Math.min(1.6, Math.min(1.35, window.devicePixelRatio || 1) * this.quality.resolution * this.adaptive)
+    this.renderer.setPixelRatio(ratio)
+    this.renderer.setSize(width, height, false)
+    this.composer.setPixelRatio(ratio)
+    this.composer.setSize(width, height)
+    this.camera.aspect = width / height
+    this.camera.updateProjectionMatrix()
+  }
+  setArt(style: Style) {
+    this.style = style
+    this.m.style(style)
+    for (const key of ['A', 'B', 'C'] as const) this.dressing.variations[key].visible = key === style
+    const art = ART[style]
+    this.hemi.color.setHex(art.ambient)
+    this.rim.color.setHex(art.fill)
+    this.key.color.setHex(style === 'A' ? 0xffdab0 : style === 'B' ? 0xe9ddca : 0xe6d4f8)
+    this.fog.color.setHex(art.fog)
+    this.fog.density = style === 'C' ? .046 : style === 'B' ? .033 : .021
+    ;(this.scene.background as T.Color).setHex(art.fog)
+  }
+  setQuality(quality: Quality) {
+    this.quality = quality
+    this.adaptive = 1
+    this.load = this.performanceTimer = 0
+    this.renderer.shadowMap.enabled = this.key.castShadow = quality.shadow > 0
+    if (this.key.shadow.map?.width !== quality.shadow) {
+      this.key.shadow.map?.dispose()
+      this.key.shadow.map = null
+    }
+    this.key.shadow.mapSize.setScalar(Math.max(256, quality.shadow))
+    this.scene.fog = quality.fog ? this.fog : null
+    this.dressing.extra.visible = quality.decor
+    this.resize()
+  }
+  reset() {
+    this.effects.reset()
+    this.shoulder.reset()
+  }
+  private ensureModel(actor: Actor) {
+    let animation = this.models.get(actor.id)
+    if (!animation) {
+      animation = new Animator(makeCharacter(actor.kind))
+      this.models.set(actor.id, animation)
+      this.scene.add(animation.rig.root)
+      animation.rig.root.rotation.y = actor.yaw
+    }
+    return animation
+  }
+  draw(sim: Simulation, player: Actor, dt: number, playing: boolean, previous: ReadonlyMap<string, { x: number; z: number }>, alpha: number) {
+    for (const [id, model] of this.models) {
+      if (sim.actors.some(actor => actor.id === id)) continue
+      model.rig.root.removeFromParent()
+      this.release(model.rig.root)
+      this.models.delete(id)
+    }
+    const time = performance.now() / 1000
+    const visualDt = this.effects.hitStop > 0 ? dt * .11 : dt
+    let shadowCount = 0, telegraphCount = 0
+    for (const actor of sim.actors) {
+      const animator = this.ensureModel(actor)
+      const before = previous.get(actor.id) ?? actor
+      animator.rig.root.position.set(T.MathUtils.lerp(before.x, actor.x, alpha), 0, T.MathUtils.lerp(before.z, actor.z, alpha))
+      animator.rig.detail.visible = this.quality.detail > 0 && animator.rig.root.position.distanceToSquared(this.camera.position) < 70
+      animator.update(actor, visualDt)
+      if (shadowCount < 4) {
+        this.dummy.position.copy(animator.rig.root.position)
+        this.dummy.position.y = .021
+        this.dummy.rotation.set(0, actor.yaw, 0)
+        this.dummy.scale.setScalar(actor.action === 'dead' ? 1.24 : 1)
+        this.dummy.updateMatrix()
+        this.shadows.setMatrixAt(shadowCount++, this.dummy.matrix)
+      }
+      if (playing && telegraphCount < 8 && actor.action === 'enemy' && actor.elapsed < ATTACKS.enemy.windup) {
+        this.dummy.position.set(actor.x, .036, actor.z)
+        this.dummy.scale.setScalar(1 + Math.sin(time * 17) * .12)
+        this.dummy.updateMatrix()
+        this.telegraphs.setMatrixAt(telegraphCount++, this.dummy.matrix)
+      }
+    }
+    this.shadows.count = shadowCount
+    this.shadows.instanceMatrix.needsUpdate = true
+    this.telegraphs.count = telegraphCount
+    this.telegraphs.instanceMatrix.needsUpdate = true
+    this.dummy.scale.setScalar(1)
+    this.props.forEach((object, id) => { object.visible = !sim.broken.has(id) })
+    this.coins.count = sim.drops.length
+    sim.drops.forEach((drop, i) => {
+      this.dummy.position.set(drop.x, .17 + Math.sin(time * 4 + i) * .055, drop.z)
+      this.dummy.rotation.set(.45, time * 2.1 + i, .45)
+      this.dummy.updateMatrix()
+      this.coins.setMatrixAt(i, this.dummy.matrix)
+    })
+    if (this.coins.count) this.coins.instanceMatrix.needsUpdate = true
+    const locked = sim.actors.find(a => a.id === this.shoulder.locked && a.hp > 0)
+    this.ring.visible = Boolean(locked && playing)
+    if (locked) this.ring.position.set(locked.x, .052, locked.z)
+    const root = this.models.get(player.id)!.rig.root
+    if (this.view) this.inspectionCamera(this.view, player, sim)
+    else if (!playing) {
+      this.camera.position.set(2.6, 2.68 + Math.sin(time * .43) * .085, 10.85)
+      this.camera.lookAt(.15, 1.57, -6.5)
+    } else {
+      this.shoulder.update(root.position.x, root.position.z, dt, sim.solids, this.quality.shake ? Math.sin(time * 170) * this.effects.shake : 0)
+    }
+    const blade = this.models.get(player.id)!.rig.blade
+    const attack = player.action === 'light' || player.action === 'heavy' ? ATTACKS[player.action] : undefined
+    this.effects.blade(blade.tip.getWorldPosition(this.tip), blade.root.getWorldPosition(this.pos),
+      Boolean(attack && player.elapsed >= attack.windup && player.elapsed < attack.windup + attack.active))
+    this.effects.update(dt, this.quality)
+    this.dressing.animate(time, this.style, this.quality.lights, this.camera.position)
+    this.lights = 3 + Number(this.dressing.beacon.visible) + this.dressing.torches.filter(t => t.light.visible).length
+    this.renderer.info.reset()
+    const started = performance.now()
+    if (this.quality.bloom) this.composer.render()
+    else this.renderer.render(this.scene, this.camera)
+    this.load += performance.now() - started
+    if (++this.performanceTimer >= 80) {
+      const average = this.load / this.performanceTimer
+      const budget = 1000 / this.quality.fps
+      const next = average > budget * .71 ? Math.max(.7, this.adaptive - .08) :
+        average < budget * .36 ? Math.min(1, this.adaptive + .04) : this.adaptive
+      if (next !== this.adaptive) { this.adaptive = next; this.resize() }
+      this.load = this.performanceTimer = 0
+    }
+  }
+  private inspectionCamera(view: View, player: Actor, sim: Simulation) {
+    if (view === 'hall') {
+      this.camera.position.set(-4.8, 1.83, -5.6)
+      this.camera.lookAt(0, 2.05, -12.1)
+      return
+    }
+    const actor = view === 'enemy' ? sim.actors.find(a => a.kind === 'guard') ?? player : player
+    const forward = view === 'hero-back' ? -1 : 1
+    const close = view === 'hero-front' ? .68 : view === 'enemy' ? 2.3 : 1.82
+    this.camera.position.set(actor.x + Math.cos(actor.yaw) * .27 + Math.sin(actor.yaw) * close * forward,
+      view === 'hero-front' ? 1.73 : 1.71, actor.z - Math.sin(actor.yaw) * .27 + Math.cos(actor.yaw) * close * forward)
+    this.target.set(actor.x, view === 'hero-front' ? 1.57 : 1.03, actor.z)
+    this.camera.lookAt(this.target)
+  }
+  private release(root: T.Object3D) {
+    const geometries = new Set<T.BufferGeometry>(), materials = new Set<T.Material>(), textures = new Set<T.Texture>()
+    root.traverse(obj => {
+      if (obj instanceof T.InstancedMesh) obj.dispose()
+      if (obj instanceof T.SkinnedMesh) obj.skeleton.dispose()
+      if (obj instanceof T.Mesh || obj instanceof T.Points) geometries.add(obj.geometry)
+      if (obj instanceof T.Mesh || obj instanceof T.Sprite || obj instanceof T.Points) {
+        for (const material of Array.isArray(obj.material) ? obj.material : [obj.material]) materials.add(material)
+      }
+    })
+    for (const material of materials) {
+      for (const value of Object.values(material)) if (value instanceof T.Texture) textures.add(value)
+      material.dispose()
+    }
+    for (const texture of textures) texture.dispose()
+    for (const geometry of geometries) geometry.dispose()
+  }
+  dispose() {
+    this.observer.disconnect()
+    this.release(this.scene)
+    this.key.shadow.dispose()
+    for (const pass of this.composer.passes) pass.dispose()
+    this.composer.dispose()
+    this.renderer.dispose()
+    this.renderer.domElement.remove()
+  }
+}

@@ -1,0 +1,218 @@
+import { createBody, type Region } from '../characters/body.js'
+import { clipSegment, moveBody } from '../world/collision.js'
+import { ENEMY_SPAWNS, SPAWN, generateLab, type Lab, type Vec2 } from '../world/lab.js'
+import { seededRandom } from '../world/random.js'
+import { ATTACKS, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack } from './rules.js'
+
+export interface Command {
+  x: number; z: number; sprint?: boolean; block?: boolean
+  attack?: 'light' | 'heavy'; dodge?: boolean; parry?: boolean; interact?: boolean; aim?: number
+}
+export type Action = 'idle' | Attack | 'dodge' | 'block' | 'parry' | 'hit' | 'stagger' | 'dead'
+export interface Actor extends Vec2 {
+  id: string; kind: 'human' | 'skeleton' | 'guard'; yaw: number; hp: number; maxHp: number
+  stamina: number; posture: number; action: Action; elapsed: number; regen: number
+  speed: number; motionX: number; motionZ: number; targets: Set<string>
+  body: ReturnType<typeof createBody>; alert: boolean; cooldown: number; gold: number
+}
+export interface CombatEvent extends Vec2 {
+  type: 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death'
+  target?: string; source?: string; yaw: number; region?: Region; amount?: number
+}
+const attackAction = (action: Action): action is Attack => action === 'light' || action === 'heavy' || action === 'enemy'
+export function createActor(id: string, kind: Actor['kind'], point: Vec2): Actor {
+  const maxHp = kind === 'human' ? 116 : kind === 'guard' ? 111 : 85
+  return { ...point, id, kind, maxHp, hp: maxHp, yaw: Math.PI, stamina: 100, posture: 0,
+    action: 'idle', elapsed: 0, regen: 0, speed: 0, motionX: 0, motionZ: 0,
+    targets: new Set(), body: createBody(), alert: false, cooldown: 0, gold: 0 }
+}
+function begin(actor: Actor, action: Action, cost = 0) {
+  actor.action = action
+  actor.elapsed = 0
+  actor.targets.clear()
+  actor.stamina -= cost
+  if (cost) actor.regen = STAMINA_DELAY
+}
+export class Simulation {
+  readonly lab: Lab
+  readonly actors: Actor[] = []
+  readonly broken = new Set<number>()
+  readonly drops: (Vec2 & { id: number; amount: number })[] = []
+  readonly events: CombatEvent[] = []
+  private readonly random: () => number
+  tick = 0
+
+  constructor(seed?: number, enemies = true) {
+    this.lab = generateLab(seed)
+    this.random = seededRandom(this.lab.seed ^ 12345)
+    if (enemies) ENEMY_SPAWNS.forEach((point, i) => {
+      const enemy = createActor('bone-' + i, i === 0 ? 'skeleton' : 'guard', point)
+      enemy.yaw = 0
+      this.actors.push(enemy)
+    })
+  }
+  addPlayer(id: string, point = SPAWN) {
+    const actor = createActor(id, 'human', point)
+    this.actors.push(actor)
+    return actor
+  }
+  get solids() {
+    return [...this.lab.solids, ...this.lab.props.filter(p => !this.broken.has(p.id)).map(p => ({
+      ...p, width: p.radius * 1.45, depth: p.radius * 1.45
+    }))]
+  }
+  step(commands: ReadonlyMap<string, Command>) {
+    this.tick++
+    this.events.length = 0
+    const solids = this.solids
+    for (const actor of this.actors) {
+      if (actor.action === 'dead') { actor.elapsed++; continue }
+      const cmd = actor.kind === 'human' ? commands.get(actor.id) : this.enemyCommand(actor)
+      this.advanceActor(actor, cmd, solids)
+    }
+    // Actors occupy physical space even while the camera/renderer is disconnected.
+    for (let i = 0; i < this.actors.length; i++) for (let j = i + 1; j < this.actors.length; j++) {
+      const a = this.actors[i], b = this.actors[j]
+      if (a.hp <= 0 || b.hp <= 0 || a.action === 'dodge' || b.action === 'dodge') continue
+      const dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz)
+      if (length >= .66) continue
+      const amount = (.66 - length) * .5
+      const x = length > .0001 ? dx / length : 1, z = length > .0001 ? dz / length : 0
+      moveBody(a, -x * amount, -z * amount, .31, solids)
+      moveBody(b, x * amount, z * amount, .31, solids)
+    }
+    for (const actor of this.actors) this.resolveSwing(actor)
+  }
+  private enemyCommand(actor: Actor): Command | undefined {
+    const targets = this.actors.filter(a => a.kind === 'human' && a.hp > 0)
+    const target = targets.sort((a, b) => Math.hypot(a.x - actor.x, a.z - actor.z) - Math.hypot(b.x - actor.x, b.z - actor.z))[0]
+    if (!target) return
+    const dx = target.x - actor.x, dz = target.z - actor.z, distance = Math.hypot(dx, dz)
+    if (distance > 13) actor.alert = false
+    if (distance < (actor.kind === 'guard' ? 5.1 : 8.3) &&
+      clipSegment({ ...actor, y: 1.45 }, { ...target, y: 1.45 }, this.lab.solids, 0) === 1) actor.alert = true
+    if (!actor.alert) return
+    const aim = heading(dx, dz)
+    if (distance > 1.46) return { x: dx / distance, z: dz / distance, aim }
+    const guard = actor.kind === 'guard' && actor.cooldown > 8
+    return { x: 0, z: 0, block: guard, aim, attack: actor.cooldown === 0 ? 'light' : undefined }
+  }
+  private advanceActor(actor: Actor, cmd: Command | undefined, solids: Lab['solids']) {
+    actor.elapsed++
+    if (actor.regen > 0) actor.regen--
+    if (--actor.cooldown < 0) actor.cooldown = 0
+    if (actor.regen === 0 && actor.action !== 'block') actor.stamina = Math.min(100, actor.stamina + .49)
+    actor.posture = Math.max(0, actor.posture - .3)
+
+    const rule = attackAction(actor.action) ? ATTACKS[actor.action] : undefined
+    const duration = rule ? rule.windup + rule.active + rule.recovery :
+      ({ dodge: DODGE.duration, parry: PARRY.duration, hit: 16, stagger: 48 } as Partial<Record<Action, number>>)[actor.action]
+    if (duration !== undefined && actor.elapsed >= duration) begin(actor, 'idle')
+
+    const x = cmd?.x ?? 0, z = cmd?.z ?? 0
+    const magnitude = Math.hypot(x, z)
+    const mx = x / Math.max(1, magnitude), mz = z / Math.max(1, magnitude)
+    if (actor.action === 'idle' || actor.action === 'block') {
+      if (cmd?.aim !== undefined) actor.yaw = cmd.aim
+      else if (magnitude > .06) actor.yaw = heading(x, z)
+      if (cmd?.dodge && actor.stamina >= DODGE.cost) {
+        actor.motionX = magnitude > .06 ? x / magnitude : -Math.sin(actor.yaw)
+        actor.motionZ = magnitude > .06 ? z / magnitude : -Math.cos(actor.yaw)
+        begin(actor, 'dodge', DODGE.cost)
+      } else if (cmd?.parry && actor.stamina >= PARRY.cost) begin(actor, 'parry', PARRY.cost)
+      else if (cmd?.attack) {
+        const attack = actor.kind === 'human' ? cmd.attack : 'enemy'
+        if (actor.stamina >= ATTACKS[attack].cost) {
+          begin(actor, attack, ATTACKS[attack].cost)
+          if (attack === 'enemy') actor.cooldown = 82 + Math.floor(this.random() * 32)
+        }
+      } else if (cmd?.block && actor.stamina > 1) {
+        if (actor.action !== 'block') begin(actor, 'block')
+      } else if (actor.action === 'block') begin(actor, 'idle')
+    }
+
+    let dx = 0, dz = 0
+    if (actor.action === 'idle' || actor.action === 'block') {
+      const sprint = cmd?.sprint && magnitude > .15 && actor.stamina > .4 && actor.action === 'idle'
+      if (sprint) { actor.stamina -= .37; actor.regen = STAMINA_DELAY }
+      const pace = actor.kind !== 'human' ? 2.05 : actor.action === 'block' ? 1.45 : sprint ? 5.75 : 3.55
+      dx = mx * pace / 60
+      dz = mz * pace / 60
+    } else if (actor.action === 'dodge') {
+      const pace = Math.max(0, Math.sin(Math.PI * Math.min(actor.elapsed + 5, 33) / 33)) * .155
+      dx = actor.motionX * pace
+      dz = actor.motionZ * pace
+    } else if (rule && actor.elapsed === rule.windup && actor.kind === 'human') {
+      dx = Math.sin(actor.yaw) * .16
+      dz = Math.cos(actor.yaw) * .16
+    }
+    const oldX = actor.x, oldZ = actor.z
+    moveBody(actor, dx, dz, .31, solids)
+    actor.speed = Math.hypot(actor.x - oldX, actor.z - oldZ) * 60
+    if (actor.action !== 'dodge') { actor.motionX = dx * 60; actor.motionZ = dz * 60 }
+    if (actor.speed > .4 && (actor.action === 'idle' || actor.action === 'block') && this.tick % (actor.speed > 4 ? 14 : 20) === 0) {
+      this.events.push({ ...actor, type: 'step', source: actor.id })
+    }
+    if (cmd?.interact && actor.hp > 0) {
+      const index = this.drops.findIndex(drop => Math.hypot(drop.x - actor.x, drop.z - actor.z) < 1.45)
+      if (index >= 0) {
+        const [drop] = this.drops.splice(index, 1)
+        actor.gold += drop.amount
+        this.events.push({ ...drop, type: 'loot', source: actor.id, yaw: actor.yaw })
+      }
+    }
+  }
+
+  private resolveSwing(actor: Actor) {
+    if (!attackAction(actor.action)) return
+    const rule = ATTACKS[actor.action]
+    if (!withinTicks(actor.elapsed, rule.windup, rule.windup + rule.active)) return
+    if (actor.elapsed === rule.windup) this.events.push({ ...actor, type: 'swing', source: actor.id })
+    const progress = (actor.elapsed - rule.windup + .5) / rule.active
+    const fromAngle = -rule.arc + (progress - .5 / rule.active) * rule.arc * 2
+    const toAngle = -rule.arc + (progress + .5 / rule.active) * rule.arc * 2
+    const intersects = (point: Vec2, radius: number) => {
+      const distance = Math.hypot(point.x - actor.x, point.z - actor.z)
+      const angle = angleDelta(heading(point.x - actor.x, point.z - actor.z), actor.yaw)
+      const margin = Math.asin(Math.min(1, radius / Math.max(.01, distance)))
+      return distance <= rule.reach + radius && angle >= fromAngle - margin && angle <= toAngle + margin &&
+        clipSegment({ ...actor, y: .96 }, { ...point, y: .96 }, this.lab.solids, 0) === 1
+    }
+    for (const target of this.actors) {
+      if ((actor.kind === 'human') === (target.kind === 'human') || target.hp <= 0 ||
+        actor.targets.has(target.id) || !intersects(target, .31)) continue
+      actor.targets.add(target.id)
+      if (target.action === 'dodge' && withinTicks(target.elapsed, DODGE.safeStart, DODGE.safeEnd)) continue
+      const frontal = Math.abs(angleDelta(heading(actor.x - target.x, actor.z - target.z), target.yaw)) < 1.35
+      if (frontal && target.action === 'parry' && withinTicks(target.elapsed, PARRY.start, PARRY.end)) {
+        begin(actor, 'stagger')
+        this.events.push({ ...target, type: 'parry', source: actor.id, target: target.id, yaw: actor.yaw })
+        return
+      }
+      if (frontal && target.action === 'block') {
+        target.stamina = Math.max(0, target.stamina - rule.posture * .52)
+        target.regen = STAMINA_DELAY
+        this.events.push({ ...target, type: 'block', source: actor.id, target: target.id, yaw: actor.yaw })
+        if (target.stamina > 0) continue
+      }
+      const region: Region = progress < .29 ? 'leftArm' : progress > .71 ? 'rightArm' : 'torso'
+      target.body[region].damage += rule.damage
+      if (target.body[region].damage >= 45) target.body[region].state = 'wounded'
+      target.hp = Math.max(0, target.hp - rule.damage)
+      target.posture += rule.posture
+      const stagger = target.posture >= 55 || target.stamina === 0
+      if (stagger) target.posture = 0
+      begin(target, target.hp <= 0 ? 'dead' : stagger ? 'stagger' : 'hit')
+      this.events.push({ ...target, type: target.kind === 'human' ? 'blood' : 'bone', source: actor.id, target: target.id, region, yaw: actor.yaw })
+      if (target.hp <= 0) this.events.push({ ...target, type: 'death', source: actor.id, target: target.id })
+    }
+    if (actor.kind !== 'human') return
+    for (const prop of this.lab.props) {
+      if (this.broken.has(prop.id) || !intersects(prop, prop.radius)) continue
+      this.broken.add(prop.id)
+      const amount = 4 + Math.floor(this.random() * 9)
+      this.drops.push({ id: prop.id, x: prop.x, z: prop.z, amount })
+      this.events.push({ ...prop, type: 'break', source: actor.id, yaw: actor.yaw, amount })
+    }
+  }
+}

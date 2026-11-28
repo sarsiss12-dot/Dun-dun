@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: dun-and-dun-abyss
+    runtime: node
+    repo: https://github.com/sarsiss12-dot/Dun-dun
+    branch: codex/abyss-foundation-art0
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: NPM_CONFIG_INCLUDE
+        value: dev
