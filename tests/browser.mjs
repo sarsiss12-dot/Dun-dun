@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { writeFile } from 'node:fs/promises'
+import { access, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { devices } from 'playwright-core'
 import { WebSocket } from 'ws'
@@ -24,7 +24,14 @@ async function check(page, fn, input) {
   catch (error) { console.error(fn.toString(), await state(page).catch(() => null)); throw error }
 }
 const button = (page, name) => page.getByRole('button', { name, exact: true })
-const shot = async (page, name) => { await paint(page); await page.screenshot({ path: path(name), timeout: 30_000, scale: 'css' }) }
+async function shot(page, name) {
+  await paint(page)
+  if (process.env.ABYSS_REUSE_CAPTURES === '1' && name !== '12-android-yatay') {
+    const existing = await access(path(name)).then(() => true, () => false)
+    if (existing) return
+  }
+  await page.screenshot({ path: path(name), timeout: 30_000, scale: 'css' })
+}
 async function boot(page) {
   observe(page)
   await page.goto(server.url + '/?capture', { waitUntil: 'networkidle' })

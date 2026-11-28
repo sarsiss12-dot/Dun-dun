@@ -249,7 +249,7 @@ export class LabScene {
     root.traverse(obj => {
       if (obj instanceof T.InstancedMesh) obj.dispose()
       if (obj instanceof T.SkinnedMesh) obj.skeleton.dispose()
-      if (obj instanceof T.Mesh || obj instanceof T.Points) geometries.add(obj.geometry)
+      if (obj instanceof T.Mesh || obj instanceof T.Points || obj instanceof T.Sprite) geometries.add(obj.geometry)
       if (obj instanceof T.Mesh || obj instanceof T.Sprite || obj instanceof T.Points) {
         for (const material of Array.isArray(obj.material) ? obj.material : [obj.material]) materials.add(material)
       }

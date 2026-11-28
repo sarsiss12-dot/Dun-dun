@@ -10,7 +10,7 @@
 | `client/ui`, `client/audio`, `client/persistence` | DOM ve yerelleştirme, özgün ses sentezi, yaşatılabilir IndexedDB tercihleri |
 | `server/sessions`, `server/networking`, `server/simulation` | Oda ve bağlantı ömrü, Node/WebSocket aktarımı, paylaşılan simülasyonun zamanlanması |
 
-Savaş ve hareket sonuçları dünya koordinatlarından ve tick’lerden türetilir. Renderer, önceki ve güncel konumları okur. Hit-stop sadece poz geçişini yavaşlatır. Yapay zekâ aynı `Command` biçimini üretir. Hareket odası AI kapalı aynı Simulation sınıfını çalıştırır.
+Savaş ve hareket sonuçları dünya koordinatlarından ve tick’lerden türetilir. Renderer, önceki ve güncel konumları okur. Hit-stop sadece poz geçişini yavaşlatır. Sabit saat gecikmeyi kare başına en çok 200 ms telafi eder. Uzun askıya alma veya yazılım render tıkanıklığında yerel oyun saati duvar saatinin gerisinde kalabilir. Yapay zekâ aynı `Command` biçimini üretir. Hareket odası AI kapalı aynı Simulation sınıfını çalıştırır.
 
 Bu prototip için kinematik daire–AABB ve segment–AABB seçildi. Çarpışma modeli küçük, deterministik ve istemci/sunucu tarafından paylaşılabilir. Parçacıklar yerel yerçekimi, sekme ve uyuma kullanır. Çok katlı ortamlar geldiğinde yatay body çözümü, kapsül/zemin sorguları ve katmanlı collider indeksi ile değişecek. Ortak komut ve savaş olayları bu değişimden bağımsız kalmalı.
 

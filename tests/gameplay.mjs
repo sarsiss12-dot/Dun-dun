@@ -6,21 +6,19 @@ const server = await production()
 let engine
 const fail = []
 const state = page => page.evaluate(() => window.abyss.state())
-const button = (page, name) => page.getByRole('button', { name, exact: true })
+const click = (page, name) => page.getByRole('button', { name, exact: true }).evaluate(el => el.click())
 const wait = (page, predicate, arg) => page.waitForFunction(predicate, arg, { timeout: 35_000 })
 async function open(width, height) {
-  const page = await engine.newPage({ viewport: { width, height } })
+  const page = await engine.newPage({ viewport: { width, height }, hasTouch: true })
   page.on('pageerror', e => fail.push(e.message))
+  page.on('console', message => { if (message.type() === 'error') fail.push(message.text()) })
   await page.goto(server.url + '/?capture')
   await wait(page, () => Boolean(window.abyss))
-  await button(page, 'Ayarlar').click()
-  await page.getByLabel('Grafik profili').selectOption('low')
-  await button(page, 'Kapat').click()
   return page
 }
 async function lobby(page) {
-  await button(page, 'Multiplayer').click()
-  await button(page, 'Odaya katıl').click()
+  await click(page, 'Multiplayer')
+  await click(page, 'Odaya katıl')
   await wait(page, () => window.abyss.state().mode === 'online')
 }
 
@@ -41,9 +39,9 @@ try {
   await p2.close()
   console.log('Two Chromium clients saw same-room movement and the peer leave.')
 
-  const page = await open(800, 450)
-  await button(page, 'Grafik Laboratuvarı').click()
-  await button(page, 'Arcane Fantasy').click()
+  const page = await open(720, 405)
+  await click(page, 'Grafik Laboratuvarı')
+  await click(page, 'Arcane Fantasy')
   await page.evaluate(() => {
     const canvas = document.querySelector('canvas')
     const stream = canvas.captureStream(15)

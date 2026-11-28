@@ -151,7 +151,7 @@ export class Shell {
     const name = tr[page as 'characters' | 'worlds' | 'multiplayer' | 'notes']
     this.dialog.innerHTML = `<div class="dialog-head"><h2>${name}</h2><button data-close>${tr.close}</button></div>` +
       (page === 'multiplayer'
-        ? `<p>${tr.onlineText}</p><label>${tr.roomCode} <input value="${tr.defaultRoom}" maxlength="16" pattern="[a-zA-Z0-9-]{1,16}" required></label><button data-action="connect">${tr.joinRoom}</button>`
+        ? `<p>${tr.onlineText}</p><label>${tr.roomCode} <input value="${tr.defaultRoom}" maxlength="16" pattern="[a-zA-Z0-9\\-]{1,16}" required></label><button data-action="connect">${tr.joinRoom}</button>`
         : `<p>${page === 'notes' ? tr.notesText : tr.stage}</p>`)
     this.dialog.showModal()
   }
