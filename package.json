@@ -15,14 +15,15 @@
     "test:browser": "node tests/browser.mjs",
     "record:gameplay": "node tests/gameplay.mjs",
     "test:performance": "node tests/performance.mjs",
-    "test:soak": "node tests/alpha4-soak.mjs",
+    "test:soak": "node tests/alpha5-soak.mjs",
     "test:rpg": "node tests/alpha4-rpg.mjs",
     "test:camera": "node tests/alpha3-camera.mjs",
     "test:coop": "node tests/coop.mjs",
     "test:dungeon": "node tests/alpha3-dungeon.mjs",
     "test:lobby": "node tests/alpha3-lobby.mjs",
     "test:server-performance": "node tests/server-performance.mjs",
-    "test:storage": "node tests/alpha5-storage.mjs"
+    "test:storage": "node tests/alpha5-storage.mjs",
+    "test:expedition": "node tests/alpha5-browser.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",

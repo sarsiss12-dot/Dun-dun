@@ -56,7 +56,7 @@ test('Spark costs mana at windup, hits once with line of sight, and preserves co
   for(let i=0;i<40;i++) reloaded.step(new Map([[actor.id,{x:0,z:0,technique:'class'}]]))
   assert.equal(reloaded.actors[1].hp,enemy.hp)
   assert.equal(reloaded.actors[0].action,'idle')
-  lab.solids.push({x:0,z:2,width:3,depth:.6,height:2} as never)
+  sim.lab.solids.push({x:0,z:2,width:3,depth:.6,height:2})
   actor.rpg!.classCooldown = 0
   actor.action = 'idle'
   const hp = enemy.hp

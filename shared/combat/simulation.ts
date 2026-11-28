@@ -1,3 +1,4 @@
+import { DungeonNavigation } from '../world/navigation.js'
 import type { Race } from '../rpg/races.js'
 import type { RootKit } from '../characters/kit.js'
 import { ENEMIES, enemyRule, type EnemyRole } from './enemies.js'
@@ -32,7 +33,7 @@ export interface Actor extends Vec2 {
   body: ReturnType<typeof createBody>; alert: boolean; cooldown: number; gold: number
 }
 export interface CombatEvent extends Vec2 {
-  type: 'bossAlive' | 'spell' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
+  type: 'bossAlive' | 'disarm' | 'spell' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
   target?: string; source?: string; yaw: number; region?: Region; amount?: number; item?: ItemKey; instance?: Item; lootId?: number
 }
 export const combatRule = (actor: Actor, attack: Attack) => attack === 'enemy' ?
@@ -72,11 +73,16 @@ export class Simulation {
   private immutableObstacles: Solid[] = []
   private readonly threatened = new Map<string, { id: string; until: number }>()
   private readonly focuses = new Map<string, { id: string; until: number }>()
+  private readonly navigation?: DungeonNavigation
+  private readonly lostSight = new Map<string, { point: Vec2; until: number }>()
+  private readonly pursuit = new Map<string, { point?: Vec2; until: number; gates: number }>()
+  private gateRevision = 0
   private readonly random: ReturnType<typeof seededRandom>
   tick = 0
 
   constructor(seed?: number, enemies = true, private combatLoot = false, lab = generateLab(seed) as Lab, private localRpgLoot = false) {
     this.lab = lab
+    if (lab.dungeon) this.navigation = new DungeonNavigation(lab.dungeon)
     this.random = seededRandom(this.lab.seed ^ 12345)
     if (enemies) this.lab.enemySpawns.forEach((point, i) => {
       const enemy = createActor('bone-' + i, i === 0 ? 'skeleton' : 'guard', point)
@@ -91,7 +97,7 @@ export class Simulation {
       tick: this.tick, random: this.random.state(),
       actors: this.actors.map(actor => ({ ...actor, targets: [...actor.targets] })),
       broken: [...this.broken], open: [...this.open], keys: [...this.keys], escaped: [...this.escaped],
-      drops: this.drops, threatened: [...this.threatened], focuses: [...this.focuses]
+      drops: this.drops, threatened: [...this.threatened], focuses: [...this.focuses], lostSight: [...this.lostSight], pursuit: [...this.pursuit], gateRevision:this.gateRevision
     })
   }
   restore(saved: SimCheckpoint) {
@@ -101,6 +107,8 @@ export class Simulation {
           return initial.id !== actor.id || initial.kind !== actor.kind || initial.role !== actor.role
         })) return false
     const data = structuredClone(saved)
+    this.events.length = this.drops.length = 0
+    for (const collection of [this.broken,this.open,this.keys,this.escaped,this.threatened,this.focuses,this.lostSight,this.pursuit]) collection.clear()
     for (const [i, actor] of data.actors.entries()) Object.assign(this.actors[i], actor, { targets: new Set(actor.targets) })
     for (const id of data.broken) this.broken.add(id)
     for (const id of data.open) this.open.add(id)
@@ -108,10 +116,13 @@ export class Simulation {
     for (const id of data.escaped) this.escaped.add(id)
     for (const [id,focus] of data.threatened) this.threatened.set(id, focus)
     for (const [id,focus] of data.focuses) this.focuses.set(id, focus)
+    for (const [id,seen] of data.lostSight ?? []) this.lostSight.set(id,seen)
+    for (const [id,path] of data.pursuit ?? []) this.pursuit.set(id,path)
+    this.gateRevision = data.gateRevision ?? 0
     this.drops.push(...data.drops)
     this.tick = data.tick
     this.random.restore(data.random)
-    this.invalidateWalls()
+    this.obstacleTick = -1
     return true
   }
   addPlayer(id: string, point = this.lab.spawn, kit: Kit = 'armor') {
@@ -136,19 +147,27 @@ export class Simulation {
     }))]
   }
   get cameraSolids() {
-    return [...this.solids, ...(this.lab.dungeon?.ceilings ??
+    return [...this.solids, ...(this.lab.dungeon ? [...this.lab.dungeon.ceilings, ...this.lab.dungeon.stairs] :
       [{ x: 0, z: -1.5, width: 19, depth: 28, bottom: 6, height: 9 }])]
   }
-  invalidateWalls() { this.obstacleTick = -1 }
+  invalidateWalls() { this.obstacleTick = -1; this.gateRevision++ }
   nearbyInteraction(actor: Actor) {
     return this.drops.some(drop => Math.hypot(drop.x - actor.x, drop.z - actor.z) < 1.45) ||
-      Boolean(this.lab.dungeon?.entities.some(entity => entity.kind !== 'trap' && entity.kind !== 'secretWall' &&
+      Boolean(this.lab.dungeon?.entities.some(entity => entity.kind !== 'secretWall' && Math.abs(actor.y-(entity.y ?? 0)) < .72 &&
         (entity.kind === 'door' || (entity.kind === 'exit' ? !this.escaped.has(actor.id) : !this.open.has(entity.id))) && Math.hypot(entity.x - actor.x, entity.z - actor.z) < 1.46))
   }
   private interact(actor: Actor) {
-    const entity = this.lab.dungeon?.entities.find(item => item.kind !== 'trap' && item.kind !== 'secretWall' &&
+    const entity = this.lab.dungeon?.entities.find(item => item.kind !== 'secretWall' && Math.abs(actor.y-(item.y ?? 0)) < .72 &&
       (item.kind === 'door' || (item.kind === 'exit' ? !this.escaped.has(actor.id) : !this.open.has(item.id))) && Math.hypot(item.x - actor.x, item.z - actor.z) < 1.46)
-    if (!entity || entity.kind === 'trap' || entity.kind === 'secretWall') return
+    if (!entity || entity.kind === 'secretWall') return
+    if (entity.kind === 'trap') {
+      const hazard = HAZARDS[entity.hazard ?? 'spikes']
+      const phase = this.tick % hazard.period
+      if (phase >= hazard.warn) return
+      this.open.add(entity.id)
+      this.events.push({ ...entity,type:'disarm',source:actor.id,yaw:actor.yaw })
+      return
+    }
     if (entity.kind === 'door') {
       if (entity.lock !== undefined && !this.keys.has(entity.lock)) return
       if (this.open.has(entity.id)) {
@@ -179,7 +198,7 @@ export class Simulation {
   }
   private triggerTraps() {
     for (const trap of this.lab.dungeon?.entities ?? []) {
-      if (trap.kind !== 'trap') continue
+      if (trap.kind !== 'trap' || this.open.has(trap.id)) continue
       const hazard = HAZARDS[trap.hazard ?? 'spikes']
       if (this.tick % hazard.period !== hazard.strike) continue
       for (const actor of this.actors) {
@@ -234,11 +253,29 @@ export class Simulation {
       target = other
       best = score
     }
-    if (!target) { actor.alert = false; return }
+    if (!target) {
+      const spotted = this.lostSight.get(actor.id)
+      if (!actor.alert || !spotted || this.tick > spotted.until || !this.navigation) { actor.alert = false; return }
+      const distance = Math.hypot(spotted.point.x-actor.x,spotted.point.z-actor.z)
+      if (distance < .45 || distance > 20) { actor.alert = false; return }
+      let route = this.pursuit.get(actor.id)
+      if (!route || route.until < this.tick || route.gates !== this.gateRevision) {
+        route = { point:this.navigation.waypoint(actor,spotted.point,this.open),until:this.tick+18,gates:this.gateRevision }
+        this.pursuit.set(actor.id,route)
+      }
+      if (!route.point) return
+      const dx = route.point.x-actor.x, dz = route.point.z-actor.z, gap = Math.hypot(dx,dz)
+      return gap > .18 ? { x:dx/gap,z:dz/gap,targetYaw:heading(dx,dz) } : undefined
+    }
     if (focus?.id !== target.id || focus.until <= this.tick) this.focuses.set(actor.id, { id: target.id, until: this.tick + 60 })
     const dx = target.x - actor.x, dz = target.z - actor.z, distance = Math.hypot(dx, dz)
     if (distance < (profile ? profile.alert : actor.kind === 'guard' ? 5.1 : 8.3)) actor.alert = true
     if (!actor.alert) return
+    if (this.navigation) {
+      const last = this.lostSight.get(actor.id)
+      if (!last || last.until < this.tick + 150 || Math.abs(last.point.x-target.x) + Math.abs(last.point.z-target.z) > .4)
+        this.lostSight.set(actor.id,{ point:{x:target.x,z:target.z},until:this.tick+180 })
+    }
     const targetYaw = heading(dx, dz)
     if (profile && profile.retreat > distance && actor.cooldown > 12) return { x: -dx / distance, z: -dz / distance, targetYaw }
     if (distance > (profile ? profile.approach : 1.46)) return { x: dx / distance, z: dz / distance, targetYaw }

@@ -9,3 +9,9 @@
 ## Kısmi ve bekleyen
 
 Altı ırkın passif, aktif ID ve zayıflık bilgisinden sadece belirli modifier’lar simülasyona bağlı. İnsan sarf sınırı veri düzeyinde. Mana türetmesi, ilk beceri tanımları ve 1/5/15/30 sınıf eşikleri hazır. Yeteneği kullanma, sınıf geçişi ve ekipmanın oyunda tüm slotları değiştirmesi planlanıyor. Server ilerlemesi geçici misafir profili. Kalıcı online kimlik ve offline→online aktarım güven modeli açık.
+
+## Alpha.5 sınıf kullanımı
+
+**Uygulandı.** Seviye 5/15/30’da Abyss sınıf geçişi, seviye 2 kök yeteneği ve SP koşulları oynanabilir. Üç meslek ve tüm onaylı 66 düğüm korunur.
+
+**Kısmen uygulandı veya planlandı.** Geniş uzmanlık yetenekleri ve tam ırksal pasifler açık. [Yetenekler](SKILL_SYSTEM.md).

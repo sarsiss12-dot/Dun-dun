@@ -6,7 +6,7 @@ import { WebSocket, WebSocketServer } from 'ws'
 import { MAX_PEERS, PROTOCOL, ROOM_GRACE_MS, SNAPSHOT_HZ, decode, type ErrorCode, type ServerMessage } from '../../shared/protocol/messages.js'
 import { dungeonLab } from '../../shared/world/dungeon.js'
 import { Room } from '../sessions/room.js'
-import type { Database, StoredCharacter } from '../persistence/database.js'
+import type { Database, StoredCharacter, StoredWorld } from '../persistence/database.js'
 import { profileSession } from '../persistence/profile-api.js'
 import { runLoop } from '../simulation/loop.js'
 
@@ -14,6 +14,7 @@ interface Session { room: Room; clients: Set<WebSocket> }
 export function sockets(server: Server, database?: Database) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false })
   const rooms = new Map<string, Session>()
+  const activeWorlds = new Set<string>()
   const activeCharacters = new Set<string>()
   const credentials = new Map<WebSocket, string>()
   const sessionCredentials = new Map<string, string>()
@@ -70,17 +71,38 @@ export function sockets(server: Server, database?: Database) {
           session = existing
         } else {
           let stored: StoredCharacter | undefined
+          let world: StoredWorld | undefined
           if (command.characterId) {
-            try { if (credential) stored = await database?.call('owned', credential, command.characterId) }
+            try {
+              if (credential) {
+                stored = await database?.call('owned',credential,command.characterId)
+                if (command.mode === 'create' && command.worldId) world = await database?.call('ownedWorld',credential,command.worldId)
+              }
+            }
             catch { reject('session'); return }
             if (ws.readyState !== WebSocket.OPEN || stopping) return
             if (!stored || activeCharacters.has(stored.character.id)) { reject('session'); return }
           }
           if (command.mode === 'create') {
+            if (command.worldId && (!world || activeWorlds.has(world.world.id))) { reject('session'); return }
             if (rooms.size >= 32) { reject('capacity'); return }
             do { code = randomBytes(4).toString('hex').toUpperCase() } while (rooms.has(code))
-            const lab = command.world === 'dungeon' ? dungeonLab(command.seed ?? randomBytes(4).readUInt32LE(), command.options) : undefined
-            rooms.set(code, { room: new Room(false, true, lab), clients: new Set() })
+            const persisted = world?.world
+            const lab = (command.world === 'dungeon' || command.world === 'camp') ?
+              dungeonLab(persisted?.seed ?? command.seed ?? randomBytes(4).readUInt32LE(),persisted?.options ?? command.options) : undefined
+            if (persisted) activeWorlds.add(persisted.id)
+            rooms.set(code, { room: new Room(false,true,lab,command.world === 'camp',persisted && {
+              world:persisted,
+              release:() => { activeWorlds.delete(persisted.id) },
+              complete:(run,depth) => {
+                void database!.call('finishWorld',persisted.id,run,depth).then(ok => {
+                  if (!ok) throw new Error('Dünya değişti.')
+                }).catch(() => {
+                  console.error('Dünya ilerlemesi yazılamadı.')
+                  for (const client of rooms.get(code)?.clients ?? []) send(client,{type:'error',code:'storage'})
+                })
+              }
+            }), clients:new Set() })
           } else if (!/^[A-Z0-9-]{1,16}$/.test(code)) { reject('room'); return }
           const existing = rooms.get(code)
           if (!existing) { reject('room'); return }
@@ -119,6 +141,10 @@ export function sockets(server: Server, database?: Database) {
       }
       if (command.type === 'input') room.input(id, command)
       if (command.type === 'ready') room.ready(id, command.ready)
+      if (command.type === 'route' || command.type === 'camp-return') {
+        const error = command.type === 'route' ? room.chooseRoute(id,command.index) : room.returnCamp(id)
+        if (error) send(ws, { type:'error',code:error })
+      }
       if (command.type === 'start' || command.type === 'reset') {
         const error = room.start(id, command.type === 'reset')
         if (error) send(ws, { type: 'error', code: error })
@@ -134,7 +160,7 @@ export function sockets(server: Server, database?: Database) {
       session.clients.delete(ws)
       if (leave || status === 4001) session.room.remove(id)
       else session.room.disconnect(id, Date.now() + ROOM_GRACE_MS)
-      if (!session.room.size) rooms.delete(code)
+      if (!session.room.size) { session.room.dispose(); rooms.delete(code) }
     })
   })
   const stopLoop = runLoop(() => {
@@ -142,7 +168,7 @@ export function sockets(server: Server, database?: Database) {
     for (const [code, session] of rooms) {
       if (ticks % 60 === 0) {
         session.room.prune(Date.now())
-        if (!session.room.size) { rooms.delete(code); continue }
+        if (!session.room.size) { session.room.dispose(); rooms.delete(code); continue }
       }
       try { session.room.step() }
       catch (error) {

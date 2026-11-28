@@ -22,3 +22,9 @@ Prosedürel rota aynı dünya tanımından fizik, oda chunk’ları ve üretim k
 ## Alpha.4
 Uygulandı. `shared/rpg` sınıf, ırk, eşya, istatistik ve ödül modelini sağlar. `RpgStore` IndexedDB transaction’ında karakter, dünya ve Run ID sonuçlarını birlikte yazıp önceki arşivi saklar. `shared/protocol/delta.ts` aynı Snapshot biçimini başlangıç ve yeniden eşitleme sonrasında alan bazlı yamalarla üretir. Dikey hareket sunucuda hesaplanır.
 Kısmen uygulandı. Zemin sorgusu eğimli koridorları ve ayrı yükseklikleri destekler. Üst üste kat ve tam fiziksel merdiven planlandı. Online karakter deposu için arabirim ve RAM uygulaması var. Production kalıcı hesap deposu bekliyor.
+
+## Alpha.5 çalışma yolları
+
+**Uygulandı.** Simülasyon ve RNG, tercihlerden ayrı kontrol noktasına dönüştürülebilir. `shared/rpg` yerel kuralları içerir. `server/persistence` asenkron çağrılar, SQL worker ve HTTP oturum servisidir. Çevrimiçi oda yetkili simülasyonu, ortak güvenli Abyss ve 20 Hz delta ağı ayrı katmanlardır.
+
+**Kısmen uygulandı veya planlandı.** Aktif çevrimiçi odalar RAM’dedir. Kalıcı dünya derinliği ve karakter ödülleri worker’a yazılır. Otoriter sefer kurtarma, depolama sağlanmış kurulumlarda dahi açık. Ayrıntı [kalıcı kayıt tasarımında](PERSISTENCE.md).

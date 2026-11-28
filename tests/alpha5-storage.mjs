@@ -49,11 +49,17 @@ try {
   for (const name of ['Cem','Duru']) assert.equal((await request('characters','POST',cookieA,{ ...draft,name })).status,201)
   assert.equal((await request('characters','POST',cookieA,draft)).status,409)
   assert.deepEqual(await list(cookieB),[])
+  const createdWorld = await request('worlds','POST',cookieA,{ name:'Alacakaranlık', seed:31, depth:8 })
+  assert.equal(createdWorld.status,201)
+  const { world } = await createdWorld.json()
+  assert.equal(world.depth,0)
+  assert.equal((await (await request('profile','GET',cookieB)).json()).worlds.length,0)
   const second = await (await request('characters','POST',cookieB,{ ...draft,name:'Bora' })).json()
   checks.push('three profile slots, protected character listing, import cannot submit offline economy')
 
   assert.equal((await connect({ mode:'create', characterId:character.id },cookieB)).error,'session')
   assert.equal((await connect({ mode:'create', characterId:character.id })).error,'session')
+  assert.equal((await connect({ mode:'create',world:'camp',worldId:world.id },cookieB)).error,'session')
   const host = await connect({ mode:'create', characterId:character.id },cookieA)
   assert.equal(host.welcome.identity.characterId,character.id)
   assert.equal((await connect({ mode:'create', characterId:character.id },cookieA)).error,'session')
@@ -85,6 +91,8 @@ try {
       repository.call('award',character.id,'example-run:kill',105,29)])
     assert.deepEqual(awards,[true,false])
     assert.equal((await list(cookieA))[0].character.sp,2)
+    assert.deepEqual(await Promise.all([repository.call('finishWorld',world.id,'world-run',0),
+      repository.call('finishWorld',world.id,'world-run',0)]),[true,false])
   } finally { control.close() }
   await repository.close(); repository = undefined
   checks.push('SQLite rollback after ledger insert, same reward retried once, concurrent duplicate ignored, level SP credited')
@@ -101,6 +109,15 @@ try {
   assert.equal(rotated.status,200)
   assert.equal((await request('profile','GET',cookieA)).status,401)
   const current = auth(rotated)
+  const persistedWorld = (await (await request('profile','GET',current)).json()).worlds[0]
+  assert.equal(persistedWorld.revision,1)
+  assert.equal(persistedWorld.world.depth,1)
+  const camp = await connect({ mode:'create',characterId:character.id,world:'camp',worldId:world.id,seed:99 },current)
+  assert.equal(camp.welcome.identity.worldId,world.id)
+  await until(() => camp.latest?.camp?.depth === 1,'stored world loads in camp')
+  assert.equal(camp.latest.camp.options.length,3)
+  camp.send({type:'leave'})
+  await until(() => camp.socket.readyState === 3,'leave persisted world')
   const solo = await connect({ mode:'create',characterId:character.id },current)
   await until(() => solo.latest?.members[0]?.xp === 105,'persistent XP in solo lobby')
   solo.send({ type:'ready',ready:true })
@@ -110,7 +127,7 @@ try {
   assert.equal((await request('session','DELETE',current)).status,200)
   assert.equal((await request('profile','GET',current)).status,401)
   await until(() => solo.socket.readyState === 3,'revoked socket closed')
-  checks.push('real SIGTERM/restart with the same SQLite file, session rotation and live revocation')
+  checks.push('real SIGTERM/restart with the same SQLite file, session rotation, live revocation and isolated world progress')
   const result = { successful:checks.length, checks }
   await writeFile(new URL('../reports/alpha5-storage-tests.json',import.meta.url), JSON.stringify(result,null,2)+'\n')
   console.log(result)

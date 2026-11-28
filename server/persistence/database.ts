@@ -1,7 +1,10 @@
 import { Worker } from 'node:worker_threads'
-import type { Character } from '../../shared/rpg/save.js'
+import type { DungeonOptions } from '../../shared/world/dungeon-options.js'
+import type { Character, World } from '../../shared/rpg/save.js'
 
 export type CharacterDraft = Pick<Character, 'name' | 'race' | 'root' | 'look'>
+export type WorldDraft = { name: string; seed?: number; options: DungeonOptions }
+export interface StoredWorld { world: World; revision: number }
 export interface StoredCharacter { character: Character; revision: number }
 type Operations = {
   signup: { args: []; result: { session: string; recovery: string } }
@@ -10,6 +13,10 @@ type Operations = {
   list: { args: [session: string]; result: StoredCharacter[] | undefined }
   create: { args: [session: string, draft: CharacterDraft]; result: StoredCharacter | undefined }
   owned: { args: [session: string, id: string]; result: StoredCharacter | undefined }
+  worlds: { args: [session: string]; result: StoredWorld[] | undefined }
+  createWorld: { args: [session: string, draft: WorldDraft]; result: StoredWorld | undefined }
+  ownedWorld: { args: [session: string, id: string]; result: StoredWorld | undefined }
+  finishWorld: { args: [id: string, run: string, depth: number]; result: boolean }
   award: { args: [character: string, event: string, xp: number, gold: number]; result: boolean }
 }
 export type DatabaseOperations = { [K in keyof Operations]: (...args: Operations[K]['args']) => Operations[K]['result'] }

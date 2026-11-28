@@ -22,11 +22,15 @@
 - Alpha.4 V2 uzunluk ve biyom seçenekleri, gizli duvar, üç tuzak, iki fiziksel yükseklik ve Mezar Muhafızı.
 - Alpha.4 altı ırk, üç kayıtlı gezgin, ayrı kayıtlı dünyalar, 66 sınıf ağacı, XP/SP ve altın, ekipman, Abyss ve ortak depo.
 
+- Alpha.5 yerel seferde atomik kontrol noktası ve devam, üç seçenekli dallanma, sınıf geçişi, üç aktif ve üç pasif kök yeteneği.
+- Alpha.5 doğrulanmış profil, kimlik ve dünya kayıtları için opt-in SQLite, protokol 4, ortak güvenli Abyss, hazır kontrolü ve portal.
+- Alpha.5 altı çanta, altı sarf, yerel eşya bırakma/geri alma, alım/satım, tamir/geliştirme, gerçek basamaklar, kapı duyarlı takip, tuzak kapatma ve dört prosedürel ambiyans.
+
 ## Kısmen uygulanmış
 
-- P0/P1 tek salon topolojisinde seed kontrollü dekor ve kırılabilir yerleşimi. Bazı kapı, sandık ve basamaklar görsel. Prosedürel odalar düz zeminde ayrı oynanır. Çok kat ve geniş yerleşim P4 devamında.
+- P0/P1 tek salon topolojisinde seed kontrollü dekor ve kırılabilir yerleşimi. Alpha.5 prosedürel odaları iki fiziksel yükseklikte basamaklarla bağlar. Aynı XZ izdüşümünde üst üste kat, çok katlı minimap ve yapısal gezinme açık.
 - P0/P1 ayrı görünüm parçalı eklem rig’i, pelerin skinning’i ve poz geçişleri. P2 düz zeminli ayak hedefleri ekler. Tam gövde skinning’i, yüz iyileştirmesi, eğimli yüzey IK’si ve retarget açık.
-- P3 tam snapshot ile çalışır. Delta snapshot, kalıcı kimlik, oturum kurtarma ve gerçek ağ gecikme matrisi açık.
+- P3/Alpha.4 delta snapshot ve resync uygular. Alpha.5 SQLite ile doğrulanmış profil ve yazılmış karakter/dünya ilerlemesini korur. Süreç yeniden başlatmasında aktif oda/sefer kurtarma ve fiziksel WAN doğrulaması açık.
 - P0/P1 uzuv durum veri modeli, kollar/gövde temas eşlemesi ve darbe tepkisi. Tam bölgesel kapsama, ayrılma ve alternatif hareket P9.
 
 ## Planlanmış
@@ -37,8 +41,8 @@ Sınıf hattı **3/9/18/36** ilerler. Çiftçi → Savaşçı, Barbar, Dövüş�
 | Faz | Kapsam |
 | --- | --- |
 | P2 ek iyileştirmeler | Tam gövde skinning, eğimli zemine ayak yerleşimi, animasyon LOD’u ve gerçek cihazda görsel ayar kalibrasyonu |
-| P3 devam | Delta, kalıcı kimlik, uzun süreli bağlantı ve gerçek gecikme matrisi |
-| P4 devam | Çok kat, alternatif yollar ve gerçek gizli oda mekanizması, biyom şablonları ve ilk boss |
+| P3 devam | Durable aktif sefer, doğrulanmış çevrimiçi ekonomi ve fiziksel WAN gecikme matrisi |
+| P4 devam | Üst üste fiziksel katlar, kat filtreli harita, gelişmiş gezinme ve boss çeşitliliği |
 | P5 | Üç karakter slotu, canlı özelleştirme, bağımsız dünya kayıtları ve migrasyon, uzunluk/zorluk/seed, offline ve online karakter akışı |
 | P6 | Abyss, 100 yuvalı ortak depo altyapısı, tüccar ve demirci, SP, ölüm/dirilme/seyirci ve ödül aktarımı, dallanan zincir |
 | P7 | Sınırlı çanta ve altı ekonomik kademe, sarflar, düşürme ve toplama, nadirlik ve eşya mekanikleri, benzersiz kimlikli atomik takas |
@@ -52,6 +56,6 @@ Ekonomik değerler, XP/SP kuralları, bütün ırk yetenekleri, sınıf ağacı,
 
 ## Bloke veya dış doğrulama bekleyen
 
-- Alpha.2 ve alpha.3 Android fiziksel cihaz performansı, ısınma ve uzun süreli davranışı. Kullanıcının P0/P1 Ultra saha referansı yaklaşık 35 FPS. Prototip bu ortamda Chromium yazılım render’ında ölçülür.
-- Gerçek Render HTTPS/WSS deploy’u. Yapılandırma hazır, mevcut serviste dal değişimi ve canlı doğrulama beklenir.
+- Alpha.5 Android fiziksel cihaz performansı, ısınma ve uzun süreli davranışı. Kullanıcının P0/P1 Ultra saha referansı yaklaşık 35 FPS. Prototip bu ortamda Chromium yazılım render’ında ölçülür.
+- Render HTTPS/WSS deploy’u ve kalıcı sunucu depolaması. Free Blueprint geçici modda kalır. Yetkili kalıcı depolama ve canlı dağıtım gerekir.
 - Offline ilerlemenin online ekonomiye güvenli aktarımı. Sunucu otoritesiyle ayrı online başlangıç önerisinin ötesindeki model sonraki tasarım çalışmasına bağlı.

@@ -9,3 +9,9 @@ Arşiv boyutu 192 kB, üç karakter ve 80 dünya üst sınırı ile doğrulanır
 ## Kısmi ve bekleyen
 
 Sefer içi kayıt granülasyonu oda çıkışıdır. Sayfa kapanırsa devam eden simülasyon durumu RAM ile sona erer. Arşiv backup etkin seferi geri yüklemez. Eski jeneratör dünyasını birebir oynatma planlandı. Çevrimiçi kalıcı depo, hesap doğrulama ve korumalı ekonomi bekliyor. Render Free yerel dosyası oyuncu veritabanı olarak kullanılmaz.
+
+## Alpha.5 şema 2
+
+**Uygulandı.** Yerel aktif sefer, atomik checkpoint ve önceki kopya doğrulaması uygulanır. Online karakter/dünya yazımı isteğe bağlı SQLite worker’da tutulur.
+
+**Kısmen uygulandı veya planlandı.** Çevrimiçi sefer restart kurtarması ve eşya ekonomisi açık. [Kayıt ve kimlik](PERSISTENCE.md).

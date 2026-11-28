@@ -107,7 +107,9 @@ async function main() {
     offset.x = offset.z = 0
     clock = new FixedClock()
     scene?.setWorld(simulation.lab)
-    scene?.setCamp(mode === 'abyss')
+    const inCamp = mode === 'abyss' || roomState?.stage === 'camp'
+    scene?.setCamp(inCamp)
+    audio.ambience(inCamp ? 'camp' : dungeon?.dungeon?.options.biome ?? 'ash')
     scene?.reset()
     shell.setDungeon(mode === 'lobby' ? undefined : simulation.lab.dungeon)
     bloodTick = -1000
@@ -115,6 +117,7 @@ async function main() {
     if (scene) { scene.shoulder.yaw = Math.PI; scene.shoulder.pitch = .21; scene.shoulder.locked = undefined; scene.view = undefined }
   }
   function enter(next: typeof mode) {
+    bagDialog.close()
     if (next !== 'online' && next !== 'lobby') {
       connection?.dispose(); connection = undefined; roomState = undefined
     }
@@ -126,7 +129,6 @@ async function main() {
     scene.setOutfit(player.id, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit, run?.character ?? campCharacter)
     if (mode === 'abyss' && campCharacter) { shell.campTitle(); campProgress(campCharacter) }
     else shell.progress(run ? 'Sv. ' + levelForXp(run.character.xp) + ' · 0 XP' : '')
-    if (bagDialog.open) bagDialog.close()
     if (mode !== 'menu') {
       scene?.renderer.domElement.focus()
       void audio.start().catch(() => undefined)
@@ -244,7 +246,6 @@ async function main() {
   }
   const bagDialog = document.createElement('dialog')
   bagDialog.className = 'rpg-dialog run-bag'
-  root.append(bagDialog)
   function runItems() {
     return run ? [...run.character.bag.filter(item => !run!.spent.has(item.id)),...run.loot] : []
   }
@@ -329,9 +330,10 @@ async function main() {
       scene.view = active ? 'outfit' : undefined
       scene.shoulder.reset()
     },
-    roomAction: action => {
+    roomAction: (action,index) => {
       if (action === 'ready') connection?.send({ type: 'ready', ready: !roomState?.members.find(member => member.id === onlineId)?.ready })
-      else connection?.send({ type: action })
+      else if (action === 'route' && index !== undefined) connection?.send({ type:action,index })
+      else if (action !== 'route') connection?.send({ type:action })
     },
     connect: request => {
       run = undefined; campCharacter = undefined
@@ -389,6 +391,7 @@ async function main() {
       }
       if (event.type === 'bossAlive') shell.message('Çıkış mühürlü · Mezar Muhafızı ayakta.', true)
       if (event.type === 'exit' && !run) shell.message('Çıkış bulundu · Mahzen rotası tamamlandı.')
+      if (event.type === 'disarm') shell.message('Tuzak etkisizleştirildi.',true)
       if (event.type === 'key') shell.message('Demir anahtar bulundu.')
       if (event.type === 'chest') shell.message('Sandık açıldı.')
     }
@@ -403,7 +406,7 @@ async function main() {
         return
       }
     }
-    const next = packet.stage === 'playing' ? 'online' : 'lobby'
+    const next = packet.stage === 'lobby' ? 'lobby' : 'online'
     const changed = !roomState || packet.epoch !== roomState.epoch || mode !== next
     const priorResult = roomState?.result
     roomState = packet
@@ -418,7 +421,10 @@ async function main() {
     }
     shell.updateLobby(packet, onlineId)
     const member = packet.members.find(m => m.id === onlineId)
-    if (changed) shell.techniques(next === 'online' && Boolean(member?.avatar), false)
+    if (changed) {
+      shell.techniques(packet.stage === 'playing' && Boolean(member?.avatar), false)
+      if (packet.stage === 'camp') shell.campTitle()
+    }
     if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP')
     if (packet.result !== priorResult && packet.result !== 'active') shell.message(packet.result === 'success' ? 'Takım mahzenden çıktı.' : 'Takım yenildi.', true)
     simulation.tick = packet.tick
@@ -460,6 +466,7 @@ async function main() {
       if (!changed && next === 'online') playEvent(event)
     }
   }
+  root.append(bagDialog)
   shell.scene('menu')
   try { scene = new LabScene(shell.host, simulation, prefs.quality) }
   catch (error) {
@@ -483,7 +490,7 @@ async function main() {
   presentation = new BrowserPresentation(root, text => shell.platformStatus(text), active => shell.fullscreen(active))
   apply(prefs, true)
   controls = new Controls(scene.renderer.domElement, shell.joystick, shell.touch, (dx, dy) => {
-    if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !shell.modalOpen && !panel?.dialog.open) scene.shoulder.look(dx, dy)
+    if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open) scene.shoulder.look(dx, dy)
   }, present, () => !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !portrait.matches && !inspectOutfit)
   controls.cameraKey = prefs.cameraKey
   controls.deadzone = shell.currentHud().deadzone
@@ -514,7 +521,8 @@ async function main() {
         else previous.set(actor.id, { x: actor.x, z: actor.z })
       }
       if (mode === 'online') {
-        if (player.hp > 0 && connection?.input(command, scene.shoulder.locked, roomState?.epoch ?? 0)) simulation.predict(player, command)
+        const intent = roomState?.stage === 'camp' ? { x:command.x,z:command.z,walk:command.walk,sprint:command.sprint,facingYaw:command.facingYaw } : command
+        if (player.hp > 0 && connection?.input(intent, scene.shoulder.locked, roomState?.epoch ?? 0)) simulation.predict(player, intent)
         for (const actor of simulation.actors) {
           if (actor === player) continue
           const point = timeline.sample(actor.id, now)
@@ -535,7 +543,7 @@ async function main() {
         if (player.hp <= 0) finishRun(false)
         if (run && !run.finished) {
           const room = roomAt(simulation.lab.dungeon, player)?.id
-          const important = simulation.events.some(event => ['death','loot','break','item','chest','door','key'].includes(event.type))
+          const important = simulation.events.some(event => ['death','loot','break','item','chest','door','key','disarm'].includes(event.type))
           if (simulation.tick - checkpointTick >= 120 || important || (room !== undefined && room !== lastRoom)) checkpoint()
           lastRoom = room
         }
@@ -560,8 +568,7 @@ async function main() {
       scene.draw(simulation, player, Math.min(.08, renderElapsed / 1000), mode !== 'menu' && mode !== 'lobby', previous, alpha,
         { x: visual.x - player.x, z: visual.z - player.z }, spectator)
       const station = campNearby()
-      if (bagDialog.open) bagDialog.close()
-    if (mode !== 'menu') shell.hudFrame(player,
+      if (mode !== 'menu') shell.hudFrame(player,
         mode === 'abyss' ? Boolean(station) : simulation.nearbyInteraction(player),
         mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => a.kind !== 'human') && simulation.actors.filter(a => a.kind !== 'human').every(a => a.hp <= 0), station?.label)
       if (simulation.lab.dungeon) shell.map.reveal(simulation.open)

@@ -1,3 +1,4 @@
+import { dungeonOptions } from '../../shared/world/dungeon-options.js'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { appearance, RACES, type Race } from '../../shared/rpg/races.js'
 import { validName } from '../../shared/rpg/save.js'
@@ -43,8 +44,8 @@ export function profileApi(database: Database | undefined, revoke: (session: str
     try {
       if (method === 'GET' && path === '/api/profile') {
         const records = session && await database.call('list', session)
-        if (!records) json(401, { error: 'session' })
-        else json(200, { characters: records })
+        if (!records || !session) json(401, { error: 'session' })
+        else json(200, { characters: records, worlds:await database.call('worlds',session) })
         return
       }
       const now = Date.now(), address = request.socket.remoteAddress ?? ''
@@ -66,6 +67,16 @@ export function profileApi(database: Database | undefined, revoke: (session: str
       } else if (method === 'DELETE' && path === '/api/session') {
         if (session) { await database.call('revoke', session); revoke(session) }
         json(200, { ok: true }, sessionCookie(request))
+      } else if (method === 'POST' && path === '/api/worlds') {
+        if (!session || !await database.call('list',session)) { json(401,{error:'session'}); return }
+        const input = await body(request).catch(() => undefined)
+        if (!input || !validName(input.name) || (input.seed !== undefined &&
+            (typeof input.seed !== 'number' || !Number.isSafeInteger(input.seed) || input.seed < 0 || input.seed > 0xffffffff))) {
+          json(400,{error:'input'}); return
+        }
+        const world = await database.call('createWorld',session,{ name:input.name, seed:input.seed as number | undefined, options:dungeonOptions(input.options) })
+        if (!world) json(409,{error:'worlds'})
+        else json(201,world)
       } else if (method === 'POST' && path === '/api/characters') {
         if (!session || !await database.call('list', session)) { json(401, { error: 'session' }); return }
         const input = await body(request).catch(() => undefined)

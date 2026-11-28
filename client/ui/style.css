@@ -218,3 +218,8 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .meter.mana i{background:#7071b7}
 .quick-techniques:not([hidden]){display:flex;gap:.25rem;margin-top:.2rem}
 .quick-techniques button{pointer-events:auto;padding:3px 8px;font-size:.69rem;min-height:27px}
+
+.room-lobby.shared-camp{left:auto;right:max(8px,env(safe-area-inset-right));top:65px;transform:none;width:min(230px,33vw);padding:8px 10px;max-height:52dvh;overflow:auto}
+.room-lobby.shared-camp h2{font-size:1rem}
+.room-routes p{font-size:.74rem;margin:.3rem 0}
+.room-routes button{font-size:.7rem;padding:3px 6px}

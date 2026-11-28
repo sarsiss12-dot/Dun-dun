@@ -2,6 +2,7 @@ import { isRootKit } from '../characters/kit.js'
 import { RACES } from '../rpg/races.js'
 import { REGIONS } from '../characters/body.js'
 import { isConsumable, ITEMS } from '../rpg/items.js'
+import type { Vec2 } from '../world/lab.js'
 import type { Actor, Simulation } from './simulation.js'
 
 type SavedActor = Omit<Actor, 'targets'> & { targets: string[] }
@@ -17,6 +18,9 @@ export interface SimCheckpoint {
   drops: Simulation['drops']
   threatened: Focus[]
   focuses: Focus[]
+  lostSight?: [string,{ point:Vec2; until:number }][]
+  pursuit?: [string,{ point?:Vec2; until:number; gates:number }][]
+  gateRevision?: number
 }
 const finite = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1e9
 const integer = (value: unknown, max = 1e9) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max
@@ -31,11 +35,19 @@ const isKit = (value: unknown) => value === 'armor' || isRootKit(value)
 const focusList = (list: unknown) => Array.isArray(list) && list.length <= 100 && list.every(entry =>
   Array.isArray(entry) && entry.length === 2 && strings([entry[0], entry[1]?.id]) && integer(entry[1]?.until))
 
+const point = (value: Vec2 | undefined) => value && finite(value.x) && finite(value.z)
+
 export function validCheckpoint(value: unknown): value is SimCheckpoint {
   if (!value || typeof value !== 'object') return false
   const s = value as SimCheckpoint
   if (!integer(s.tick) || !integer(s.random, 0xffffffff) || !ids(s.broken) || !ids(s.open) || !ids(s.keys) ||
       !strings(s.escaped) || !focusList(s.threatened) || !focusList(s.focuses)) return false
+  if (s.gateRevision !== undefined && !integer(s.gateRevision)) return false
+  if (s.lostSight !== undefined && (!Array.isArray(s.lostSight) || s.lostSight.length > 100 ||
+    !s.lostSight.every(entry => Array.isArray(entry) && strings([entry[0]]) && point(entry[1]?.point) && integer(entry[1]?.until)))) return false
+  if (s.pursuit !== undefined && (!Array.isArray(s.pursuit) || s.pursuit.length > 100 ||
+    !s.pursuit.every(entry => Array.isArray(entry) && strings([entry[0]]) && integer(entry[1]?.until) &&
+      integer(entry[1]?.gates) && (!entry[1].point || point(entry[1].point))))) return false
   if (!Array.isArray(s.actors) || s.actors.length < 1 || s.actors.length > 100 ||
       !strings(s.actors.map(a => a?.id)) || new Set(s.actors.map(a => a.id)).size !== s.actors.length) return false
   if (!s.actors.every(a => points.every(key => finite(a[key])) && timers.every(key => integer(a[key])) &&

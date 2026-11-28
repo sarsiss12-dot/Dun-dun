@@ -114,3 +114,9 @@ Sesler ve müzik proje kodu veya proje içinde üretilen dosyalardan gelir. Men�
 ## Alpha.4 oynanabilir durum
 Uygulandı. Altı ırk, üç kök, üç gezgin yuvası, 66 sınıf veri düğümü, ayrı dünya kayıtları, sefer XP/SP/altın aktarımı, yerel çanta ve Abyss. Önceki ırk adları İnsan, Elf, Cüce, Ork, Külsoylu ve Sürüngen Halkı olarak korunur.
 Kısmen uygulandı. İki seviye eğimle bağlanıyor. Irksal modifier’lar yaşam, dodge ve mana hesaplarına bağlandı. Sınıf geçişi ve tam yetenek setleri planlandı. Çevrimiçi kalıcı ekonomi ve gerçek Android doğrulaması bekliyor.
+
+## Alpha.5 RPG döngüsü
+
+**Uygulandı.** Yerel sınıf geçişi, kök yetenekleri, üç rota, altı çanta ve altı sarf oyun akışına bağlandı. İsteğe bağlı doğrulanmış profil aynı çevrimiçi karakteri solo ve co-op dünyasında kullanır. Ev sahibinin dünya ilerlemesi katılımcı karakterlerin ilerlemesinden ayrıdır.
+
+**Kısmen uygulandı veya planlandı.** Yerel ve doğrulanmış ekonomi güven alanları ayrıdır. Sıfırdan başlama kuralı, onaylı ırklar ve 3/9/18/36 ağacı korunur. Tam ırk pasifleri, NPC hizmeti, sınıf yeteneği aileleri ve ticaret sonraki faza kalır.

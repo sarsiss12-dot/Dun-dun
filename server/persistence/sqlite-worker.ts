@@ -2,8 +2,9 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { parentPort, workerData } from 'node:worker_threads'
 import { levelForXp } from '../../shared/rpg/progression.js'
-import { newCharacter, type Character } from '../../shared/rpg/save.js'
-import type { DatabaseOperations, DatabaseRequest, StoredCharacter } from './database.js'
+import { DUNGEON_VERSION } from '../../shared/world/dungeon.js'
+import { newCharacter, validName, type Character, type World } from '../../shared/rpg/save.js'
+import type { DatabaseOperations, DatabaseRequest, StoredCharacter, StoredWorld } from './database.js'
 
 const port = parentPort!
 const db = new DatabaseSync(workerData)
@@ -25,9 +26,8 @@ function transaction<T>(run: () => T): T {
 db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=3000;')
 transaction(() => {
   const version = db.prepare('PRAGMA user_version').get()?.user_version
-  if (version === 1) return
-  if (version !== 0) throw new Error('Veritabanı şeması desteklenmiyor.')
-  db.exec(`
+  if (version !== 0 && version !== 1 && version !== 2) throw new Error('Veritabanı şeması desteklenmiyor.')
+  if (version === 0) db.exec(`
     CREATE TABLE profiles (
       id TEXT PRIMARY KEY, account TEXT NOT NULL UNIQUE, recovery TEXT NOT NULL UNIQUE
     ) STRICT;
@@ -44,6 +44,17 @@ transaction(() => {
     ) STRICT;
     PRAGMA user_version=1;
   `)
+  if (version !== 2) db.exec(`
+    CREATE TABLE worlds (
+      id TEXT PRIMARY KEY, profile TEXT NOT NULL REFERENCES profiles(id), revision INTEGER NOT NULL,
+      body TEXT NOT NULL CHECK(json_valid(body))
+    ) STRICT;
+    CREATE INDEX world_owner ON worlds(profile);
+    CREATE TABLE cleared_runs (
+      world TEXT NOT NULL REFERENCES worlds(id), run TEXT NOT NULL, depth INTEGER NOT NULL, PRIMARY KEY(world,run)
+    ) STRICT;
+    PRAGMA user_version=2;
+  `)
 })
 const profileFor = (session: string) => db.prepare('SELECT profile FROM sessions WHERE token=? AND expires>?')
   .get(digest(session), Date.now())?.profile as string | undefined
@@ -55,6 +66,9 @@ function addSession(profile: string) {
 }
 const stored = (row: Record<string, unknown>): StoredCharacter =>
   ({ character: JSON.parse(row.body as string) as Character, revision: row.revision as number })
+
+const persistedWorld = (row: Record<string, unknown>): StoredWorld =>
+  ({ world:JSON.parse(row.body as string) as World, revision:row.revision as number })
 
 const operations: DatabaseOperations = {
   signup: () => transaction(() => {
@@ -89,6 +103,35 @@ const operations: DatabaseOperations = {
     const row = db.prepare('SELECT body, revision FROM characters WHERE profile=? AND id=?').get(profile, id)
     return row && stored(row)
   },
+  worlds: session => {
+    const profile = profileFor(session)
+    return profile ? db.prepare('SELECT body, revision FROM worlds WHERE profile=? ORDER BY rowid').all(profile).map(persistedWorld) : undefined
+  },
+  createWorld: (session,draft) => transaction(() => {
+    const profile = profileFor(session)
+    if (!profile || !validName(draft.name) || Number(db.prepare('SELECT count(*) AS count FROM worlds WHERE profile=?').get(profile)?.count) >= 20) return
+    const world: World = { v:1,id:randomUUID(),name:draft.name.trim(),seed:draft.seed ?? randomBytes(4).readUInt32LE(),
+      options:draft.options,generator:DUNGEON_VERSION,depth:0,wins:0 }
+    db.prepare('INSERT INTO worlds VALUES(?,?,?,?)').run(world.id,profile,0,JSON.stringify(world))
+    return {world,revision:0}
+  }),
+  ownedWorld: (session,id) => {
+    const profile = profileFor(session)
+    if (!profile) return
+    const row = db.prepare('SELECT body, revision FROM worlds WHERE profile=? AND id=?').get(profile,id)
+    return row && persistedWorld(row)
+  },
+  finishWorld: (id,run,depth) => transaction(() => {
+    const row = db.prepare('SELECT body, revision FROM worlds WHERE id=?').get(id)
+    if (!row) throw new Error('Dünya bulunamadı.')
+    const { world, revision } = persistedWorld(row)
+    if (world.depth !== depth || !db.prepare('INSERT INTO cleared_runs VALUES(?,?,?) ON CONFLICT DO NOTHING').run(id,run,depth).changes) return false
+    world.depth++
+    world.wins++
+    if (!db.prepare('UPDATE worlds SET revision=revision+1, body=? WHERE id=? AND revision=?').run(JSON.stringify(world),id,revision).changes)
+      throw new Error('Dünya değişti.')
+    return true
+  }),
   award: (id, event, xp, gold) => transaction(() => {
     if (!Number.isSafeInteger(xp) || !Number.isSafeInteger(gold) || xp < 0 || gold < 0) throw new Error('Geçersiz ödül.')
     const record = db.prepare('SELECT body, revision FROM characters WHERE id=?').get(id)

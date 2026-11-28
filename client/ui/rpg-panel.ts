@@ -78,7 +78,13 @@ export class RpgPanel {
       this.render()
     } finally { this.busy = false }
   }
-  private change(update: (save: Save) => void, notice = '') { return this.perform(() => this.store.change(update), notice) }
+  private change(update: (save: Save) => void, notice = '', lockCharacter = false) {
+    const id = this.selected?.id
+    return this.perform(() => this.store.change(save => {
+      if (lockCharacter && save.runs.some(run => run.character === id)) throw new Error('Önce bu gezginin seferini tamamla.')
+      update(save)
+    }), notice)
+  }
   private render() {
     this.release()
     const title = { slots: 'Gezginler', worlds: 'Kayıtlı Dünyalar', create: 'Yeni Gezgin', gear: 'Ekipman ve Çanta', classes: 'Sınıf Ağacı', stash: 'Ortak Depo', training: 'Eğitim', merchant: 'Tüccar', smith: 'Demirci' }[this.view]
@@ -280,7 +286,7 @@ export class RpgPanel {
     if (action === 'camp' && self) { this.dialog.close(); this.camp(self) }
     if (action === 'deposit' || action === 'withdraw') await this.change(save => {
       if (!self || !id || !transferStash(save,self.id,id,action === 'deposit')) throw new Error('Aktarım tamamlanamadı. Kapasiteyi kontrol et.')
-    })
+    }, '', true)
     if (action === 'class-confirm' && id && self && this.inAbyss()) {
       const node = classNode(id)
       if (node?.parent === self.classId) {
@@ -294,13 +300,13 @@ export class RpgPanel {
       const c = save.slots.find(c => c?.id === self?.id)
       const applied = c && (action === 'advance' ? advanceClass(c,id,this.inAbyss()) : learnSkill(c,id,this.inAbyss()))
       if (!applied) throw new Error('Abyss, sınıf, seviye veya SP koşulu karşılanmadı.')
-    }, action === 'advance' ? 'Sınıf geçişi tamamlandı.' : 'Yetenek öğrenildi.')
+    }, action === 'advance' ? 'Sınıf geçişi tamamlandı.' : 'Yetenek öğrenildi.', true)
     if (action === 'train' && id && STATS.includes(id as keyof Stats)) await this.change(save => {
       const c = save.slots.find(c => c?.id === self?.id)
       const stat = id as keyof Stats
       if (!this.inAbyss() || !c || c.sp < 1 || c.stats[stat] >= 99) throw new Error('Yeterli SP veya istatistik alanı yok.')
       c.stats[stat]++; c.sp--
-    })
+    }, '', true)
     if (id && ['buy','sell','repair','upgrade'].includes(action)) await this.change(save => {
       const c = save.slots.find(c => c?.id === self?.id)
       if (!c || !this.inAbyss()) throw new Error('Bu işlem Abyss’te yapılır.')
@@ -308,7 +314,7 @@ export class RpgPanel {
       const applied = action === 'buy' ? Object.hasOwn(ITEMS,id) && buy(c,id as ItemKey,localId(),depth) :
         action === 'sell' ? sell(c,id) : smith(c,id,action === 'repair' ? 'repair' : 'upgrade')
       if (!applied) throw new Error('Altın, stok, dayanıklılık veya çanta alanı yetersiz.')
-    }, 'İşlem kaydedildi.')
+    }, 'İşlem kaydedildi.', true)
     if (action === 'close') this.dialog.close()
     if (action === 'turn') this.preview?.rotate(Math.PI / 2)
     if (action === 'angle') this.preview?.reset()
@@ -343,7 +349,7 @@ export class RpgPanel {
       if (!c || !id) return
       const changed = action === 'equip' ? equipItem(c.gear,c.bag,id) : unequipItem(c.gear,c.bag,id as Slot)
       if (!changed) throw new Error('Ekipman değiştirilemedi. Çanta kapasitesini kontrol et.')
-    })
+    }, '', true)
     if (action === 'world-save') {
       const data = new FormData(this.dialog.querySelector('form')!)
       const name = data.get('world-name'), raw = data.get('seed'), seed = raw ? Number(raw) : crypto.getRandomValues(new Uint32Array(1))[0]

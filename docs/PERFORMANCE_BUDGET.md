@@ -25,3 +25,9 @@ P11 fiziksel cihaz hedefleri Düşük 50–60, Orta 45–60, Yüksek 35–50 ve 
 Kullanıcının ayrı koşullardaki Android referansları Alpha.1 Ultra yaklaşık 35 FPS ve Alpha.2 Düşük savaş sonrası 29,4–31 FPS, 32,2–34 ms, 74–75 draw call, yaklaşık 120.350 üçgen, 5 ışık, 0,16–0,24 ms simülasyon ve yaklaşık 42,6 MiB heap. Bunlar aynı grafik profili ve konumda alınmadı.
 Uygulandı. Düşük profilde meşale kotası büyütülmeden alevler ve batched zemin lekesi korunur. Ağda V3 delta ve periyodik tam görüntü kullanılır.
 Kısmen uygulandı. Yeni skinning bölgesi üretimde var. Sürekli cihaz heap trendi ve termal test bekliyor. [Alpha.4 performans raporu](../reports/ALPHA4-PERFORMANCE.md)
+
+## Alpha.5 ölçüm güvencesi
+
+**Uygulandı.** Çarpışma slab hesabında eksen başına geçici dizi kaldırıldı. Geçit takibi yalnızca görüşünü kaybetmiş aktif düşmanlarda ve yeniden hesaplama aralığıyla çalışır. Ses için iki sürekli osilatör ve bir paylaşılan gürültü tamponu kullanılır.
+
+**Kısmen uygulandı veya planlandı.** Ölçüm ayrıntıları [Alpha.5 performans raporunda](../reports/ALPHA5-PERFORMANCE.md). Termal, Android GPU ve fiziksel WAN hedefleri saha ölçümü bekler.

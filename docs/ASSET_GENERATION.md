@@ -17,3 +17,9 @@ Ekipman portları baş, gövde, omuzlar, eldivenler, bacaklar, ayakkabılar, pel
 ## Alpha.4
 Uygulandı. `joint-skin.ts` dirsek ve diz geçişlerine iki kemikli, ağırlıklı SkinnedMesh kumaş halkası ekler. Kalkan ve silah socket’i anatomik eksene bağlanır. Irk baş ve vücut şekilleri, mezarlık ve tapınak bezemeleri koddan gelir.
 Kısmen uygulandı. Gövdenin büyük kısmı önceki parçalı rig’i korur. Tam gövde skinning ve ekipmanın bağımsız geometri önbelleği planlandı. Dış varlık bağımlılığı yok.
+
+## Alpha.5 yeni modeller
+
+**Uygulandı.** Taş basamak ve altı kapasiteye ölçeklenen kumaş/deri çanta mevcut prosedürel mesh ve materyal üretimini kullanır. Rün ve kıvılcım efekti mevcut efekt havuzunda. Ambiyans, kodla sentezlenen gürültü ve osilatörler kullanır.
+
+**Kısmen uygulandı veya planlandı.** Yay, arbalet, yeni düşman ve tam rig deformasyonu kapsamı sonraki faza kalır.

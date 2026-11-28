@@ -27,3 +27,9 @@ Uygulandı. Oda ilk bağlantıda, reconnect ve epoch değişiminde tam snapshot 
 Kimlik. `welcome` oyuncu ID, oda kodu, token ve sunucunun UUID olarak ürettiği misafir karakter, oturum ve dünya ID’sini taşır. Sunucu bellek adaptörü tek oturum kilidini sahipliğe göre denetler. Yerel kayıt ve istemci seçtiği karakter ID’si online veri kaynağı olarak kullanılmaz. Kazanılan XP ölüm hedefi başına tek otoriter olaydan gelir. Bütün oyuncular öldüğünde sonuç başarısızdır. Oda çıkışı başarı kaydeder. Ölü oyuncu kamerada yaşayan takım arkadaşlarını izler.
 
 Kısmen uygulandı. `snapshotAck` kabul edilir. Kodlama tabanı WebSocket’te başarıyla sıraya konmuş son snapshot’tır. Yeniden eşitleme eksik taban ve periyodik tam snapshot ile yapılır. Oda bazında hata yakalanır. Uzatılmış RTT matrisi, dört fiziksel istemci, kalıcı hesap depolama, online ekipman, para transferi ve WAN soak bekliyor.
+
+## Protokol 4
+
+**Uygulandı.** Eski sürüm reddedilir. İsteğe bağlı `characterId` ve ev sahibi `worldId` yalnızca doğrulanmış cookie ile yüklenir. `camp` aşaması, `route` önerisi, `camp-return`, mana alanları ve otoriter yetenek niyeti protokol 4’e eklendi. Alpha.4’ten gelen tam snapshot/delta/resync, input ACK ve reconnect korunur.
+
+**Kısmen uygulandı veya planlandı.** Çevrimiçi eşya transferi ve kalıcı aktif sefer protokole bağlı değildir. Sıralı WebSocket ve uygulama düzeyinde delta atlama farklı test koşullarıdır.

@@ -104,7 +104,7 @@ export function decodeSave(value: unknown): Save | undefined {
       const r = record(value)
       const world = worlds.find(candidate => candidate.id === r.world)
       if (!validId(r.id) || !validId(r.owner) || !validId(r.character) ||
-          !seen.has(r.character) || !world || runs.some(run => run.character === r.character || run.id === r.id) ||
+          !seen.has(r.character) || !world || runs.some(run => run.character === r.character || run.id === r.id || run.world === r.world) ||
           r.depth !== world.depth || integer(r.seed, 0xffffffff, -1) < 0 || integer(r.generator, 100, -1) < 0 ||
           typeof r.checksum !== 'string' || !/^[\w-]{1,32}$/.test(r.checksum) || !validCheckpoint(r.state) ||
           !Array.isArray(r.claimed) || r.claimed.length > 100 || !r.claimed.every(validId) ||
@@ -117,6 +117,12 @@ export function decodeSave(value: unknown): Save | undefined {
         if (!item || owned.has(item.id) || unique.has(item.id)) return
         loot.push(item); unique.add(item.id)
       }
+      const slot = slots.find(character => character?.id === r.character)!
+      const spent = new Set(r.spent as string[] | undefined)
+      if ([...spent].some(id => !slot.bag.some(item => item.id === id)) ||
+        slot.bag.length - spent.size + loot.length > bagCapacity(slot.gear)) return
+      for (const drop of r.state.drops) if (drop.instance &&
+        (unique.has(drop.instance.id) || (owned.has(drop.instance.id) && !spent.has(drop.instance.id)))) return
       runs.push({ id: r.id, owner: r.owner, character: r.character, world: world.id, depth: world.depth,
         seed: r.seed as number, generator: r.generator as number, options: dungeonOptions(r.options), checksum: r.checksum,
         state: r.state, xp: integer(r.xp, 100_000_000), claimed: r.claimed, loot,

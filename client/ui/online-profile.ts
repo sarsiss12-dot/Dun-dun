@@ -1,16 +1,16 @@
 import { ROOTS } from '../../shared/rpg/classes.js'
 import { RACES, RACE_IDS } from '../../shared/rpg/races.js'
 import { levelForXp } from '../../shared/rpg/progression.js'
-import type { Character } from '../../shared/rpg/save.js'
+import type { Character, World } from '../../shared/rpg/save.js'
 
-type Profiles = { characters: { character: Character; revision: number }[] }
+type Profiles = { characters: { character: Character; revision: number }[]; worlds: {world:World; revision:number}[] }
 const options = (values: readonly [string, string][]) => values.map(([id,label]) => '<option value="' + id + '">' + label + '</option>').join('')
 
 export async function loadOnlineProfile(panel: HTMLElement) {
   const status = panel.querySelector('output')!
   const setStatus = (message: string) => { status.textContent = message }
   const details = panel.querySelector('details')!
-  let selection = ''
+  let selection = '', worldSelection = ''
   async function request<T>(path: string, method = 'GET', body?: object): Promise<T> {
     const response = await fetch('/api/' + path, { method, headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined })
@@ -36,12 +36,18 @@ export async function loadOnlineProfile(panel: HTMLElement) {
         '<label>Irk <select name="online-race">' + options(RACE_IDS.map(id => [id,RACES[id].name])) + '</select></label>' +
         '<label>Kök meslek <select name="online-root">' + options(Object.entries(ROOTS)) + '</select></label>' +
         '<button type="button" data-profile="character">Çevrimiçi gezgini oluştur</button>' : '') +
+      '<label>Ev sahibi dünyası <select name="online-world"><option value="">Geçici dünya</option></select></label>' +
+      '<label>Yeni dünya adı <input name="online-world-name" maxlength="24" autocomplete="off"></label>' +
+      '<button type="button" data-profile="world">Çevrimiçi dünya oluştur</button>' +
       '<button type="button" data-profile="logout">Oturumu kapat</button>'
     const select = fields.querySelector<HTMLSelectElement>('[name="online-character"]')!
     for (const { character } of records.characters) {
       select.add(new Option(character.name + ' · Sv. ' + levelForXp(character.xp) + ' · ' + character.xp + ' XP', character.id))
     }
     select.value = selection
+    const worldSelect = fields.querySelector<HTMLSelectElement>('[name="online-world"]')!
+    for (const {world} of records.worlds) worldSelect.add(new Option(world.name + ' · Derinlik ' + world.depth,world.id))
+    worldSelect.value = worldSelection
   }
   const health = await fetch('/health').then(response => response.json()).catch(() => undefined)
   if (!panel.isConnected) return
@@ -58,6 +64,8 @@ export async function loadOnlineProfile(panel: HTMLElement) {
     if (!action || busy) return
     const value = (name: string) => details.querySelector<HTMLInputElement | HTMLSelectElement>('[name="' + name + '"]')?.value
     busy = true
+    selection = value('online-character') ?? selection
+    worldSelection = value('online-world') ?? worldSelection
     try {
       if (action === 'signup') {
         const created = await request<{ recovery: string }>('profile', 'POST')
@@ -72,8 +80,12 @@ export async function loadOnlineProfile(panel: HTMLElement) {
         await request('session', 'DELETE')
         panel.querySelector('code')!.hidden = true
         panel.querySelector('code')!.textContent = ''
-        selection = ''
+        selection = worldSelection = ''
         setStatus('Oturum kapatıldı.')
+      } else if (action === 'world') {
+        const created = await request<{world:World}>('worlds','POST',{name:value('online-world-name')})
+        worldSelection = created.world.id
+        setStatus('Dünya oluşturuldu. Oda açarken kendi gezginini seç.')
       } else {
         const created = await request<{ character: Character }>('characters', 'POST',
           { name: value('online-name'), root: value('online-root'), race: value('online-race') })
