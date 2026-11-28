@@ -26,7 +26,7 @@ async function check(page, fn, input) {
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 async function shot(page, name) {
   await paint(page)
-  if (process.env.ABYSS_REUSE_CAPTURES === '1' && name !== '14-android-yatay') {
+  if (process.env.ABYSS_REUSE_CAPTURES === '1' && !['14-android-yatay', '16-performans'].includes(name)) {
     const existing = await access(path(name)).then(() => true, () => false)
     if (existing) return
   }
