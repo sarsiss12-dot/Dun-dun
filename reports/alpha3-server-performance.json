@@ -1,0 +1,302 @@
+{
+  "samples": [
+    {
+      "world": "lab",
+      "players": 1,
+      "enemies": 5,
+      "ticks": 1200,
+      "cpuMs": 102.238,
+      "medianTickMs": 0.021233000000052016,
+      "p95TickMs": 0.14028600000006008,
+      "heapBytes": 48973880,
+      "snapshotBytes": 5200
+    },
+    {
+      "world": "lab",
+      "players": 1,
+      "enemies": 10,
+      "ticks": 1200,
+      "cpuMs": 168.479,
+      "medianTickMs": 0.04966100000001461,
+      "p95TickMs": 0.18533800000000156,
+      "heapBytes": 53160072,
+      "snapshotBytes": 8629
+    },
+    {
+      "world": "lab",
+      "players": 1,
+      "enemies": 20,
+      "ticks": 1200,
+      "cpuMs": 181.587,
+      "medianTickMs": 0.07037100000002283,
+      "p95TickMs": 0.19775800000002164,
+      "heapBytes": 42902896,
+      "snapshotBytes": 12816
+    },
+    {
+      "world": "lab",
+      "players": 1,
+      "enemies": 40,
+      "ticks": 1200,
+      "cpuMs": 328.056,
+      "medianTickMs": 0.18600199999991673,
+      "p95TickMs": 0.5322400000000016,
+      "heapBytes": 56459520,
+      "snapshotBytes": 20411
+    },
+    {
+      "world": "lab",
+      "players": 2,
+      "enemies": 5,
+      "ticks": 1200,
+      "cpuMs": 29.374,
+      "medianTickMs": 0.01608200000009674,
+      "p95TickMs": 0.0343199999999797,
+      "heapBytes": 50845288,
+      "snapshotBytes": 7554
+    },
+    {
+      "world": "lab",
+      "players": 2,
+      "enemies": 10,
+      "ticks": 1200,
+      "cpuMs": 48.32,
+      "medianTickMs": 0.023059999999986758,
+      "p95TickMs": 0.09781299999986004,
+      "heapBytes": 54203512,
+      "snapshotBytes": 9297
+    },
+    {
+      "world": "lab",
+      "players": 2,
+      "enemies": 20,
+      "ticks": 1200,
+      "cpuMs": 98.881,
+      "medianTickMs": 0.051928000000089014,
+      "p95TickMs": 0.18874600000003738,
+      "heapBytes": 53381984,
+      "snapshotBytes": 13125
+    },
+    {
+      "world": "lab",
+      "players": 2,
+      "enemies": 40,
+      "ticks": 1200,
+      "cpuMs": 464.856,
+      "medianTickMs": 0.2797199999999975,
+      "p95TickMs": 1.6627229999999145,
+      "heapBytes": 58217328,
+      "snapshotBytes": 20744
+    },
+    {
+      "world": "lab",
+      "players": 4,
+      "enemies": 5,
+      "ticks": 1200,
+      "cpuMs": 48.88,
+      "medianTickMs": 0.01842099999976199,
+      "p95TickMs": 0.09065999999984342,
+      "heapBytes": 44518624,
+      "snapshotBytes": 8738
+    },
+    {
+      "world": "lab",
+      "players": 4,
+      "enemies": 10,
+      "ticks": 1200,
+      "cpuMs": 94.674,
+      "medianTickMs": 0.041595000000143045,
+      "p95TickMs": 0.2353480000001582,
+      "heapBytes": 49476800,
+      "snapshotBytes": 10434
+    },
+    {
+      "world": "lab",
+      "players": 4,
+      "enemies": 20,
+      "ticks": 1200,
+      "cpuMs": 179.934,
+      "medianTickMs": 0.1060379999998986,
+      "p95TickMs": 0.7476460000002589,
+      "heapBytes": 51321208,
+      "snapshotBytes": 14160
+    },
+    {
+      "world": "lab",
+      "players": 4,
+      "enemies": 40,
+      "ticks": 1200,
+      "cpuMs": 398.516,
+      "medianTickMs": 0.2412880000001678,
+      "p95TickMs": 0.7247190000002774,
+      "heapBytes": 44626848,
+      "snapshotBytes": 21745
+    },
+    {
+      "world": "dungeon",
+      "players": 1,
+      "enemies": 5,
+      "ticks": 1200,
+      "cpuMs": 169.156,
+      "medianTickMs": 0.07192299999996976,
+      "p95TickMs": 0.215563000000202,
+      "heapBytes": 48255360,
+      "snapshotBytes": 4843
+    },
+    {
+      "world": "dungeon",
+      "players": 1,
+      "enemies": 10,
+      "ticks": 1200,
+      "cpuMs": 307.394,
+      "medianTickMs": 0.16434700000036173,
+      "p95TickMs": 0.49695599999995466,
+      "heapBytes": 58691768,
+      "snapshotBytes": 8055
+    },
+    {
+      "world": "dungeon",
+      "players": 1,
+      "enemies": 20,
+      "ticks": 1200,
+      "cpuMs": 650.648,
+      "medianTickMs": 0.4615569999996296,
+      "p95TickMs": 1.1358699999991586,
+      "heapBytes": 55973432,
+      "snapshotBytes": 12827
+    },
+    {
+      "world": "dungeon",
+      "players": 1,
+      "enemies": 40,
+      "ticks": 1200,
+      "cpuMs": 1453.165,
+      "medianTickMs": 1.1013530000000173,
+      "p95TickMs": 2.664552000000185,
+      "heapBytes": 56986512,
+      "snapshotBytes": 20493
+    },
+    {
+      "world": "dungeon",
+      "players": 2,
+      "enemies": 5,
+      "ticks": 1200,
+      "cpuMs": 107.028,
+      "medianTickMs": 0.06346699999994598,
+      "p95TickMs": 0.22210199999972247,
+      "heapBytes": 54929112,
+      "snapshotBytes": 7652
+    },
+    {
+      "world": "dungeon",
+      "players": 2,
+      "enemies": 10,
+      "ticks": 1200,
+      "cpuMs": 304.123,
+      "medianTickMs": 0.18823100000008708,
+      "p95TickMs": 0.48263499999939086,
+      "heapBytes": 54170000,
+      "snapshotBytes": 9327
+    },
+    {
+      "world": "dungeon",
+      "players": 2,
+      "enemies": 20,
+      "ticks": 1200,
+      "cpuMs": 663.036,
+      "medianTickMs": 0.46743700000024546,
+      "p95TickMs": 1.2237889999996696,
+      "heapBytes": 46706712,
+      "snapshotBytes": 13143
+    },
+    {
+      "world": "dungeon",
+      "players": 2,
+      "enemies": 40,
+      "ticks": 1200,
+      "cpuMs": 1267.234,
+      "medianTickMs": 0.916268000000855,
+      "p95TickMs": 2.1626460000006773,
+      "heapBytes": 52064928,
+      "snapshotBytes": 20682
+    },
+    {
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 5,
+      "ticks": 1200,
+      "cpuMs": 176.505,
+      "medianTickMs": 0.1144270000004326,
+      "p95TickMs": 0.48102900000048976,
+      "heapBytes": 49688456,
+      "snapshotBytes": 8690
+    },
+    {
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 10,
+      "ticks": 1200,
+      "cpuMs": 317.018,
+      "medianTickMs": 0.2194049999998242,
+      "p95TickMs": 0.5900730000012118,
+      "heapBytes": 49028400,
+      "snapshotBytes": 10380
+    },
+    {
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 20,
+      "ticks": 1200,
+      "cpuMs": 765.192,
+      "medianTickMs": 0.5460879999991448,
+      "p95TickMs": 1.318898999999874,
+      "heapBytes": 44937000,
+      "snapshotBytes": 14058
+    },
+    {
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 40,
+      "ticks": 1200,
+      "cpuMs": 2030.972,
+      "medianTickMs": 1.4608290000014676,
+      "p95TickMs": 3.6018270000004122,
+      "heapBytes": 50556000,
+      "snapshotBytes": 21784
+    }
+  ],
+  "impairments": [
+    {
+      "targetRttMs": 50,
+      "jitterMs": 8,
+      "pingElapsedMs": 38.8,
+      "dodgeStamina": 74,
+      "snapshotBytesReceived": 14780,
+      "snapshots": 7
+    },
+    {
+      "targetRttMs": 100,
+      "jitterMs": 8,
+      "pingElapsedMs": 85.4,
+      "dodgeStamina": 74,
+      "snapshotBytesReceived": 17546,
+      "snapshots": 9
+    },
+    {
+      "targetRttMs": 200,
+      "jitterMs": 8,
+      "pingElapsedMs": 199.3,
+      "dodgeStamina": 74,
+      "snapshotBytesReceived": 28181,
+      "snapshots": 13
+    },
+    {
+      "targetRttMs": 400,
+      "jitterMs": 8,
+      "pingElapsedMs": 384.6,
+      "dodgeStamina": 74,
+      "snapshotBytesReceived": 52187,
+      "snapshots": 23
+    }
+  ]
+}

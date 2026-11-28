@@ -12,11 +12,16 @@
 - P2 dört sürekli mobil kontrol, bağlamsal etkileşim ve IndexedDB’de taşınabilir HUD düzeni. Android mobil oynanış yatay ekran.
 - P2 Çiftçi, Serseri ve Öğrenci için yoksul başlangıç kıyafeti ve dirgen, hançer, asa görünümleri; laboratuvar seçimi.
 
+- P2.5 oynanabilir çift kamera, geri çevrilebilir geçiş, yakın kırpma hacmi, fullscreen ve PWA kabuğu. Kamera başına kalıcı mobil HUD ve ayarlanabilir deadzone.
+- P2.5 üç kök silah kuralları, segment taraması ve uzak animasyon güncelleme kademesi.
+- P3 1–4 otoriter savaş, hazır lobi, aynı odada hareket/hasar/ganimet, ACK/öngörü ve süreli reconnect.
+- P4 temeli seed, 8 oda, harita, kapı/anahtar, sandık/tuzak/çıkış, istemcide eşzamanlı jeneratör ve görünüm kaynak temizliği.
+
 ## Kısmen uygulanmış
 
-- P0/P1 tek salon topolojisinde seed kontrollü dekor ve kırılabilir yerleşimi. Bazı kapı, sandık ve basamaklar görsel. Daha geniş dungeon üretimi P4.
+- P0/P1 tek salon topolojisinde seed kontrollü dekor ve kırılabilir yerleşimi. Bazı kapı, sandık ve basamaklar görsel. Prosedürel odalar düz zeminde ayrı oynanır. Çok kat ve geniş yerleşim P4 devamında.
 - P0/P1 ayrı görünüm parçalı eklem rig’i, pelerin skinning’i ve poz geçişleri. P2 düz zeminli ayak hedefleri ekler. Tam gövde skinning’i, yüz iyileştirmesi, eğimli yüzey IK’si ve retarget açık.
-- P0/P1 WebSocket hareket otoritesi ve interpolasyon. Savaş protokolü, lobi, prediction ve reconnection P3.
+- P3 tam snapshot ile çalışır. Delta snapshot, kalıcı kimlik, oturum kurtarma ve gerçek ağ gecikme matrisi açık.
 - P0/P1 uzuv durum veri modeli, kollar/gövde temas eşlemesi ve darbe tepkisi. Tam bölgesel kapsama, ayrılma ve alternatif hareket P9.
 
 ## Planlanmış
@@ -27,8 +32,8 @@ Sınıf hattı **3/9/18/36** ilerler. Çiftçi → Savaşçı, Barbar, Dövüş�
 | Faz | Kapsam |
 | --- | --- |
 | P2 ek iyileştirmeler | Tam gövde skinning, eğimli zemine ayak yerleşimi, animasyon LOD’u ve gerçek cihazda görsel ayar kalibrasyonu |
-| P3 | Oda/lobi, dört kişilik otoriter savaş, prediction/reconciliation, delta, reconnect, kimlik, oturum çakışmasını önleme ve replay kontrolleri |
-| P4 | Erişilebilirlik doğrulamalı oda grafiği ve 3D yerleşim, çok kat, tuzaklar, kilitler, kısa yollar, gizli odalar, biyom şablonları ve ilk boss |
+| P3 devam | Delta, kalıcı kimlik, uzun süreli bağlantı ve gerçek gecikme matrisi |
+| P4 devam | Çok kat, alternatif yollar ve gerçek gizli oda mekanizması, biyom şablonları ve ilk boss |
 | P5 | Üç karakter slotu, canlı özelleştirme, bağımsız dünya kayıtları ve migrasyon, uzunluk/zorluk/seed, offline ve online karakter akışı |
 | P6 | Abyss, 100 yuvalı ortak depo altyapısı, tüccar ve demirci, SP, ölüm/dirilme/seyirci ve ödül aktarımı, dallanan zincir |
 | P7 | Sınırlı çanta ve altı ekonomik kademe, sarflar, düşürme ve toplama, nadirlik ve eşya mekanikleri, benzersiz kimlikli atomik takas |
@@ -42,6 +47,6 @@ Ekonomik değerler, XP/SP kuralları, bütün ırk yetenekleri, sınıf ağacı,
 
 ## Bloke veya dış doğrulama bekleyen
 
-- P2’nin Android fiziksel cihaz performansı, ısınma ve uzun süreli davranışı. Kullanıcının P0/P1 Ultra saha referansı yaklaşık 35 FPS. Prototip bu ortamda Chromium yazılım render’ında ölçülür.
-- Gerçek Render HTTPS/WSS deploy’u. Yapılandırma hazır, servis kurulumu kullanıcıya bırakılmıştır.
+- Alpha.2 ve alpha.3 Android fiziksel cihaz performansı, ısınma ve uzun süreli davranışı. Kullanıcının P0/P1 Ultra saha referansı yaklaşık 35 FPS. Prototip bu ortamda Chromium yazılım render’ında ölçülür.
+- Gerçek Render HTTPS/WSS deploy’u. Yapılandırma hazır, mevcut serviste dal değişimi ve canlı doğrulama beklenir.
 - Offline ilerlemenin online ekonomiye güvenli aktarımı. Sunucu otoritesiyle ayrı online başlangıç önerisinin ötesindeki model sonraki tasarım çalışmasına bağlı.

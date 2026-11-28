@@ -121,6 +121,7 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
   border-radius:50%;border:1px solid #d0af7b86;background:#171822bf;color:#efd7a8;font-size:1.2rem;padding:0;
 }
 .hud-preview [data-control]{--preview-size:calc(var(--size) * .63);width:var(--preview-size);height:var(--preview-size);cursor:grab;touch-action:none}
+.hud-preview [data-control][aria-pressed=true]{z-index:2;border-color:#d8b87b}
 .hud-preview [data-control]:active{cursor:grabbing;border-color:#fae2b3}
 .hud-preview [data-control].control-omitted{opacity:.23}
 .hud .control-omitted{display:none!important}
@@ -164,3 +165,27 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
   .hud-editor-dialog{padding:14px}
   .layout-body{grid-template-columns:1fr;gap:8px}
 }
+#app{height:100dvh}
+.menu-platform{display:flex;gap:7px;margin-top:9px}
+.menu-platform button{font-size:.76rem;padding:5px 9px}
+.platform-status{position:absolute;top:max(60px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:8;max-width:min(85vw,460px);padding:9px 14px;color:#f2d5a7;background:#17161d;border:1px solid var(--line)}
+.platform-feedback{display:block;color:#e1bd82;margin-bottom:8px;font-size:.75rem}
+.fps-reticle{display:none;position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #eadfc8aa;border-radius:50%;transform:translate(-50%,-50%)}
+[data-camera=fps] .fps-reticle{display:block}
+.layout-individual{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;border:1px solid var(--line)}
+.layout-individual legend{font-size:.7rem;color:#e6d4b4}
+.layout-individual label{border:0}
+.layout-warning{color:#e8ab7d}
+@media(pointer:fine){.hud .touch-buttons [data-control=camera]{display:none}}
+@media(pointer:coarse){.hud .touch-buttons [data-control=camera]{background:#303141bb;font-size:.85rem}}
+.menu-kit{margin-top:8px;font-size:.72rem;color:#ddc7a7}
+.menu-kit select{margin-left:6px}
+.room-lobby{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(380px,76vw);padding:17px;background:#171923ef;border:1px solid var(--line);pointer-events:auto}
+.room-lobby h2{margin:0;color:#ead1a8}
+.room-code{color:#d6ad72;font-size:.8rem;margin:7px 0}
+.room-members{padding-left:18px;color:#e0d7ca;font-size:.75rem;line-height:1.6}
+.room-lobby button:disabled{opacity:.45}
+[data-mode=lobby] .touch-buttons,[data-mode=lobby] .joystick,[data-mode=lobby] .lab-tools,[data-mode=lobby] .controls-hint,[data-mode=lobby] .fps-reticle{display:none}
+.dungeon-map{position:absolute;top:94px;left:max(17px,env(safe-area-inset-left));width:clamp(86px,16vw,176px);height:auto;background:#0f141dc9;border:1px solid var(--line);pointer-events:none}
+[data-mode=lobby] .dungeon-map{display:none}
+@media(max-height:460px){.dungeon-map{top:88px;left:max(11px,env(safe-area-inset-left))}}

@@ -1,12 +1,13 @@
-import { HUD_ITEMS, normalizeHud, type HudItem, type HudLayout } from './hud-layout.js'
+import { HUD_ITEMS, hudOverlap, hudSize, normalizeHud, type HudItem, type HudLayout } from './hud-layout.js'
 import { tr } from './tr.js'
 
 const sizes = [
   ['stickSize', tr.hud.stickSize, 48, 104, 2], ['stickOpacity', tr.hud.stickOpacity, .25, 1, .05],
   ['buttonSize', tr.hud.buttonSize, 32, 60, 2], ['buttonOpacity', tr.hud.buttonOpacity, .25, 1, .05],
+  ['deadzone', 'Joystick ölü bölgesi', 0, .36, .02],
   ['scale', tr.hud.scale, .75, 1.3, .05]
 ] as const
-const marks = { stick: '◎', attack: '╱', block: '⬘', dodge: '↶', lock: '⌖', interact: '◇' }
+const marks = { stick: '◎', attack: '╱', block: '⬘', dodge: '↶', lock: '⌖', interact: '◇', camera: '◉' }
 export function combatButtons() {
   return HUD_ITEMS.filter(id => id !== 'stick').map(id =>
     '<button data-control="' + id + '" aria-label="' + tr.hud.items[id] + '" title="' + tr.hud.items[id] + '">' + marks[id] + '</button>').join('')
@@ -18,8 +19,8 @@ export function applyHudLayout(container: HTMLElement, layout: HudLayout) {
     const position = layout.positions[id]
     node.style.setProperty('--x', position.x * 100 + '%')
     node.style.setProperty('--y', position.y * 100 + '%')
-    node.style.setProperty('--size', (id === 'stick' ? layout.stickSize : layout.buttonSize * (id === 'attack' ? 1.1 : 1)) * layout.scale + 'px')
-    node.style.setProperty('--opacity', String(id === 'stick' ? layout.stickOpacity : layout.buttonOpacity))
+    node.style.setProperty('--size', hudSize(id, layout) + 'px')
+    node.style.setProperty('--opacity', String((id === 'stick' ? layout.stickOpacity : layout.buttonOpacity) * (layout.individual[id]?.opacity ?? 1)))
     node.classList.toggle('control-omitted', (id === 'lock' || id === 'interact') && layout.hidden[id])
   }
   container.style.setProperty('--hud-scale', String(layout.scale))
@@ -28,6 +29,7 @@ export function applyHudLayout(container: HTMLElement, layout: HudLayout) {
 export class HudEditor {
   private readonly preview: HTMLElement
   private value = normalizeHud()
+  private selected: HudItem = 'attack'
   constructor(readonly dialog: HTMLDialogElement, saved: (layout: HudLayout) => void) {
     dialog.innerHTML = `<div class="dialog-head"><h2>${tr.hud.edit}</h2><button data-layout-save>${tr.hud.done}</button></div>
       <p>${tr.hud.editorHint}</p>
@@ -41,7 +43,17 @@ export class HudEditor {
         <label>${tr.hud.items.lock}<input type="checkbox" data-visibility="lock"></label>
         <label>${tr.hud.items.interact}<input type="checkbox" data-visibility="interact"></label>
       </div></div>
+      <fieldset class="layout-individual"><legend>Seçili kontrol</legend>
+        <select data-individual-item>${HUD_ITEMS.map(id => `<option value="${id}">${tr.hud.items[id]}</option>`).join('')}</select>
+        <label>Boyut <input type="range" min=".72" max="1.35" step=".01" data-individual="size"></label>
+        <label>Opaklık <input type="range" min=".25" max="1" step=".05" data-individual="opacity"></label>
+      </fieldset>
+      <p class="layout-warning" aria-live="polite"></p>
       <footer class="layout-footer"><button data-layout-reset>${tr.hud.reset}</button><button data-layout-cancel>${tr.hud.cancel}</button></footer>`
+    dialog.querySelector<HTMLSelectElement>('[data-individual-item]')!.addEventListener('change', event => {
+      this.selected = (event.target as HTMLSelectElement).value as HudItem
+      this.sync()
+    })
     this.preview = dialog.querySelector('.hud-preview')!
     dialog.querySelector('[data-layout-save]')!.addEventListener('click', () => { saved(this.value); dialog.close() })
     dialog.querySelector('[data-layout-cancel]')!.addEventListener('click', () => dialog.close())
@@ -49,6 +61,10 @@ export class HudEditor {
     dialog.addEventListener('input', event => {
       if (!(event.target instanceof HTMLInputElement)) return
       const field = event.target
+      const individual = field.dataset.individual
+      if (individual === 'size' || individual === 'opacity') {
+        this.value.individual[this.selected] = { size: 1, opacity: 1, ...this.value.individual[this.selected], [individual]: Number(field.value) }
+      }
       const key = sizes.find(([id]) => id === field.dataset.layout)?.[0]
       if (key) this.value[key] = Number(field.value)
       const visibility = field.dataset.visibility
@@ -59,6 +75,8 @@ export class HudEditor {
       const id = handle.dataset.control as HudItem
       let drag: { pointer: number; dx: number; dy: number } | undefined
       handle.addEventListener('pointerdown', event => {
+        this.selected = id
+        this.sync()
         const rect = handle.getBoundingClientRect()
         drag = { pointer: event.pointerId, dx: event.clientX - rect.left - rect.width / 2, dy: event.clientY - rect.top - rect.height / 2 }
         handle.setPointerCapture(event.pointerId)
@@ -88,11 +106,21 @@ export class HudEditor {
   }
   open(layout: HudLayout) {
     this.value = normalizeHud(layout)
-    this.sync()
     this.dialog.showModal()
+    this.sync()
   }
   private sync() {
     applyHudLayout(this.preview, this.value)
+    this.dialog.querySelector<HTMLSelectElement>('[data-individual-item]')!.value = this.selected
+    for (const button of this.preview.querySelectorAll<HTMLButtonElement>('[data-control]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.control === this.selected))
+    }
+    for (const key of ['size', 'opacity'] as const) {
+      this.dialog.querySelector<HTMLInputElement>('[data-individual="' + key + '"]')!.value =
+        String(this.value.individual[this.selected]?.[key] ?? 1)
+    }
+    this.dialog.querySelector('.layout-warning')!.textContent = hudOverlap(this.value, window.innerWidth, window.innerHeight) ?
+      'Bazı kontroller bu ekran oranında üst üste geliyor.' : ''
     for (const [id, , , , step] of sizes) {
       const field = this.dialog.querySelector<HTMLInputElement>('[data-layout="' + id + '"]')!
       field.value = String(this.value[id])

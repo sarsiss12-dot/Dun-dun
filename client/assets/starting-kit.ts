@@ -2,7 +2,8 @@ import * as T from 'three'
 import { lathe, mesh, tube } from './geometry.js'
 import type { EquipmentMaterials } from './equipment.js'
 
-export type Outfit = 'armor' | 'farmer' | 'drifter' | 'student'
+export type { Kit as Outfit } from '../../shared/characters/kit.js'
+import type { Kit as Outfit } from '../../shared/characters/kit.js'
 export const CLOTH = {
   farmer: { top: 0x8e6c4c, base: 0x575249, trim: 0xb29570 },
   drifter: { top: 0x635052, base: 0x484b50, trim: 0x928171 },

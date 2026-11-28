@@ -41,7 +41,7 @@ export const tr = {
     stickSize: 'Joystick boyutu', stickOpacity: 'Joystick opaklığı', buttonSize: 'Tuş boyutu',
     buttonOpacity: 'Tuş opaklığı', scale: 'HUD ölçeği', rotate: 'Oynamak için cihazı yatay çevir.',
     items: { stick: 'Hareket', attack: 'Saldırı · basılı tut ağır', block: 'Savunma · dokun parry', dodge: 'Dodge',
-      lock: 'Hedef kilidi', interact: 'Etkileşim' }
+      lock: 'Hedef kilidi', interact: 'Etkileşim', camera: 'Kamera değiştir' }
   },
   brightness: 'Parlaklık', vibration: 'Titreşim',
   style: { A: 'Stylized Medieval', B: 'Painted Fantasy Grimdark', C: 'Arcane Fantasy' },

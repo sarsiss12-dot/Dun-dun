@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { access, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { devices } from 'playwright-core'
-import { WebSocket } from 'ws'
+import { verifyCoop } from './coop-support.mjs'
 import { browser, production, screenshots } from './browser-support.mjs'
 
 const server = await production()
@@ -37,44 +37,13 @@ async function boot(page, persist = false) {
   await page.goto(server.url + '/?capture' + (persist ? '&persist' : ''), { waitUntil: 'networkidle' })
   await check(page, () => Boolean(window.abyss))
 }
-function next(ws, predicate) {
-  return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => { ws.off('message', receive); reject(new Error('Snapshot timeout')) }, 5000)
-    function receive(raw) {
-      const packet = JSON.parse(String(raw))
-      if (!predicate(packet)) return
-      clearTimeout(timeout); ws.off('message', receive); resolve(packet)
-    }
-    ws.on('message', receive)
-  })
-}
-async function join(room, version = 1) {
-  const ws = new WebSocket(server.url.replace('http:', 'ws:') + '/ws')
-  const reply = next(ws, packet => ['welcome', 'error'].includes(packet.type))
-  ws.once('open', () => ws.send(JSON.stringify({ type: 'join', v: version, room })))
-  return { ws, packet: await reply }
-}
 async function smoke() {
   const response = await fetch(server.url + '/health')
   assert.equal(response.status, 200)
-  assert.equal((await response.json()).version, '0.1.0-alpha.2')
-  const index = await fetch(server.url)
-  assert.match(await index.text(), /Dun &amp; Dun/)
-  const first = await join('QA-42'), second = await join('QA-42')
-  const bad = await join('QA-42', 2)
-  try {
-    assert.equal(bad.packet.code, 'protocol')
-    const snapshot = await next(second.ws, p => p.type === 'snapshot' && p.peers.length === 2)
-    const original = snapshot.peers.find(p => p.id === first.packet.id)
-    const moving = next(second.ws, p => p.type === 'snapshot' && p.peers.some(peer => peer.id === original.id && peer.ack === 2 && peer.z < original.z - .15))
-    first.ws.send(JSON.stringify({ type: 'move', sequence: 2, x: 0, z: -1 }))
-    first.ws.send(JSON.stringify({ type: 'move', sequence: 1, x: 0, z: 1 }))
-    await moving
-    const left = next(second.ws, p => p.type === 'snapshot' && p.peers.length === 1)
-    first.ws.close()
-    await left
-    result.test.push('Node static + health', 'WebSocket same-room motion, ack ordering, peer removal and protocol rejection')
-  } finally { for (const { ws } of [first, second, bad]) ws.close() }
+  assert.equal((await response.json()).version, '0.1.0-alpha.3')
+  const result = await verifyCoop(server.url)
+  result.test = result.checks
+  return result
 }
 async function choose(page, key, value) {
   await page.locator('[data-setting="' + key + '"]').selectOption(value)
@@ -83,7 +52,7 @@ async function desktop() {
   const page = await engine.newPage({ viewport: { width: 1120, height: 630 } })
   const critical = process.env.ABYSS_CRITICAL_ONLY === '1'
   await boot(page)
-  result.renderer = await page.locator('canvas').evaluate(c => {
+  result.renderer = await page.locator('.viewport canvas').evaluate(c => {
     const gl = c.getContext('webgl2')
     const ext = gl.getExtension('WEBGL_debug_renderer_info')
     return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
@@ -266,7 +235,7 @@ async function mobile() {
   await boot(page, true)
   await button(page, 'Grafik Laboratuvarı').click()
   await shot(page, '14-android-yatay')
-  assert.equal(await page.locator('.touch-buttons button:visible').count(), 4)
+  assert.equal(await page.locator('.touch-buttons button:not([data-control=camera]):visible').count(), 4)
   await button(page, 'Ayarlar').click()
   await button(page, 'Mobil HUD düzeni').click()
   await shot(page, '15-hud-duzeni')
@@ -280,9 +249,17 @@ async function mobile() {
   await set('stickOpacity', '.65')
   await set('buttonOpacity', '.8')
   await set('scale', '1.1')
+  await set('deadzone', '.18')
+  for (const [key, value] of [['size', '1.12'], ['opacity', '.65']]) {
+    await editor.locator('[data-individual="' + key + '"]').evaluate((input, next) => {
+      input.value = next
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }, value)
+  }
   const handle = editor.locator('.hud-preview [data-control="attack"]')
   const position = await handle.boundingBox()
   const hX = position.x + position.width / 2, hY = position.y + position.height / 2
+  assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.getAttribute('data-control'), { x: hX, y: hY }), 'attack')
   await page.mouse.move(hX, hY)
   await page.mouse.down()
   const area = await editor.locator('.hud-preview').boundingBox()
@@ -293,6 +270,8 @@ async function mobile() {
   const saved = (await state(page)).prefs.hud
   assert.equal(saved.stickSize, 92)
   assert.equal(saved.buttonSize, 48)
+  assert.equal(saved.deadzone, .18)
+  assert.deepEqual(saved.individual.attack, { size: 1.12, opacity: .65 })
   assert.ok(saved.positions.attack.x < .92 && saved.positions.attack.y < .83, JSON.stringify(saved))
   await page.reload()
   await check(page, () => window.abyss.state().prefs.hud.stickSize === 92)
@@ -305,7 +284,7 @@ async function mobile() {
   assert.ok((await button(page, 'Saldırı · basılı tut ağır').boundingBox()).x < 740)
   await page.setViewportSize({ width: 390, height: 844 })
   assert.ok(await page.locator('.rotate-hint').isVisible())
-  assert.equal(await page.locator('.touch-buttons button:visible').count(), 0)
+  assert.equal(await page.locator('.touch-buttons button:not([data-control=camera]):visible').count(), 0)
   await page.setViewportSize({ width: 844, height: 390 })
   assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, visualViewport.scale]), [844, 390, 1])
   const stick = await page.locator('.joystick').boundingBox()
@@ -341,7 +320,7 @@ async function mobile() {
 }
 
 try {
-  await smoke()
+  result.test.push(...(await smoke()).test)
   engine = await browser()
   result.browser = engine.version()
   if (process.env.ABYSS_BROWSER_PART !== 'mobile') await desktop()
@@ -353,7 +332,7 @@ try {
   const [code, signal] = await server.stop()
   assert.deepEqual([code, signal], [0, null])
   result.test.push('Graceful SIGTERM shutdown')
-  if (!process.env.ABYSS_BROWSER_PART) await writeFile(new URL('../reports/measurements-p2.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  if (!process.env.ABYSS_BROWSER_PART) await writeFile(new URL('../reports/measurements-alpha3.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
   console.log(JSON.stringify(result, null, 2))
 } finally {
   if (engine) await engine.close()

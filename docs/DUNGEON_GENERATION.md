@@ -1,0 +1,9 @@
+# Seed tabanlı mahzen
+
+Kül Mahzeni sabit savaş ve sanat sahnesi olarak korunur. Prosedürel Keşif solo rotayı açar. Co-op odası kurarken Prosedürel oda seçilebilir. Boş seed yerelde kriptografik RNG ile seçilir. Co-op'ta sunucu seed'i belirler veya kurucu istemcinin geçerli seed önerisini kullanır.
+
+`shared/world/dungeon.ts` 32 bit seed ve jeneratör sürümü 1 ile bir ana omurga ve üç yan oda üretir. Başlangıç, savaş, kavşak, elit ve çıkış ana güzergâhtır. Hazine, diken tuzağı ve mini haritada gösterilmeyen yan oda eklenir. Ana yol kilitle kesilmez. Hazine anahtarı başlangıç odasındadır. Yürünebilir koridorlar, kapı konumu, değişken oda çeperleri, iki iskelet ve kırılabilirler aynı tanımdan türetilir. Grafik doğrulayıcı çakışma, bağlantı ve anahtar sırasını denetler. En çok üç yeniden deneme sonrası sabit güvenli graph kullanılır. Checksum sürüm, seed, graph ve oynanış doğuş bilgilerini kapsar.
+
+3D oda ve kısa koridorlar malzemeye göre gruplanmış taş sıraları, döşeme, tavan, kemer, meşale, kapı, kemik, kumaş ve ritüel geometrisiyle inşa edilir. Görünüm yaklaşık 21 m mekânsal bütçe ve en çok dört yerel meşale ışığı kullanır. Grafik culling sunucunun AI ve çarpışmasını etkilemez. Dünya değişiminde geometri, doku ve materyalleri sahne katmanı bırakır.
+
+Anahtar, kapı, sandık, diken nabzı ve çıkış mevcut simülasyonda çalışır. Kapalı kapı hareketi, kamera hacmini ve vuruş görüş hattını keser. Açık kapı geçişe izin verir. Diken önce renk değiştirir ve sunucu tick’inde bir vuruş uygular. İlk formda rota düz zemindedir. Duvardan keşfedilen gerçek gizli kapı, çok katlı yerleşim, biyom mimarileri, koşullu boss odası ve uzun zincir sonraki P4/P6 kapsamıdır.

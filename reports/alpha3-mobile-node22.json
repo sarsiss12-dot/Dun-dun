@@ -1,0 +1,26 @@
+{
+  "node": "22.22.0",
+  "browser": "156.0.8078.79",
+  "renderer": "ANGLE SwiftShader",
+  "test": [
+    "1–4 named members, unknown room, fifth rejected, protocol version rejected",
+    "ready gate, host start, movement ACK and duplicate input",
+    "server break, shared drop, single pickup and ignored client damage",
+    "reconnect identity, single controller, current world, dodge ACK",
+    "departure and shared room reset",
+    "Android landscape CSS viewport and three concurrent touch contacts including clean release, tap versus hold, resize, drag and IndexedDB reload",
+    "No browser errors or external HTTP asset requests",
+    "Graceful SIGTERM shutdown"
+  ],
+  "mobile": {
+    "FPS": "4.9",
+    "Kare süresi": "205.5 ms",
+    "Çizim çağrısı": "165",
+    "Üçgen": "157.406",
+    "Işıklar": "5",
+    "Parçacık": "4",
+    "Fizik nesnesi": "28",
+    "Simülasyon": "0.47 ms",
+    "JS heap": "35.0 MiB"
+  }
+}

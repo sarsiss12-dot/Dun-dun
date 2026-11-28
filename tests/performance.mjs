@@ -5,46 +5,64 @@ import { devices } from 'playwright-core'
 import { browser, production } from './browser-support.mjs'
 
 const baseline = process.env.ABYSS_BASELINE_DIR
-if (!baseline) throw new Error('Set ABYSS_BASELINE_DIR to the built alpha.1 checkout.')
+if (!baseline) throw new Error('Set ABYSS_BASELINE_DIR to the built alpha.2 checkout.')
 const engine = await browser()
-const result = { browser: engine.version(), driver: 'ANGLE SwiftShader', samples: [] }
+const viewport = { width: 844, height: 390 }
+const sampleMs = 3200
+const result = { browser: engine.version(), driver: 'ANGLE SwiftShader', viewport, deviceScaleFactor: 1,
+  sampleMs, scene: 'Kül Mahzeni, frozen field state, same spawn, Painted Fantasy Grimdark B', samples: [] }
+
+async function scenario(server, version, profile, camera) {
+  const page = await engine.newPage({ ...devices['Pixel 7'], viewport, deviceScaleFactor: 1 })
+  try {
+    await page.goto(server.url + '/?capture')
+    await page.waitForFunction(() => Boolean(window.abyss))
+    await page.evaluate(() => {
+      window.abyss.compare(true)
+      document.querySelector('[data-enter=lab]').click()
+      document.querySelector('.hud [data-page=settings]').click()
+    })
+    await page.locator('.settings [data-setting=profile]').selectOption(profile)
+    await page.locator('.settings [data-close]').click()
+    if (camera === 'FPS') {
+      await page.keyboard.press('v')
+      await page.waitForFunction(() => window.abyss.state().cameraBlend >= .99)
+    }
+    await page.waitForTimeout(1000)
+    const values = await page.evaluate(async ms => {
+      const frames = [], data = []
+      let old = performance.now(), previousMetrics
+      const end = old + ms
+      while (old < end) {
+        const at = await new Promise(resolve => requestAnimationFrame(resolve))
+        frames.push(at - old)
+        old = at
+        const values = document.querySelector('#app').dataset.metrics
+        if (values && values !== previousMetrics) { data.push(JSON.parse(values)); previousMetrics = values }
+      }
+      const { memory, tick } = window.abyss.state()
+      return { frames, data, memory, tick }
+    }, sampleMs)
+    const frameMs = values.frames.sort((a, b) => a - b)
+    const median = frameMs[Math.floor(frameMs.length / 2)], p95 = frameMs[Math.ceil(frameMs.length * .95) - 1]
+    const row = { version, profile, camera, medianMs: +median.toFixed(2), p95Ms: +p95.toFixed(2),
+      fpsFromMedian: +(1000 / median).toFixed(2), ...values, frames: frameMs }
+    assert.ok(row.frames.length > 2 && row.data.length > 0)
+    result.samples.push(row)
+    console.log(version, profile, camera, row.fpsFromMedian, row.p95Ms, row.data.at(-1))
+  } finally { await page.close() }
+}
+
 try {
-  for (const [name, directory, version] of [['alpha.1', resolve(baseline), '0.1.0-alpha.1'],
-    ['alpha.2', process.cwd(), '0.1.0-alpha.2']]) {
+  for (const [version, directory] of [['0.1.0-alpha.2', resolve(baseline)], ['0.1.0-alpha.3', process.cwd()]]) {
     const server = await production(directory)
     try {
       assert.equal((await (await fetch(server.url + '/health')).json()).version, version)
-      for (const spec of [
-        { key: 'desktop-medium', viewport: { width: 1120, height: 630 }, mobile: false },
-        { key: 'android-low', viewport: { width: 844, height: 390 }, mobile: true }
-      ]) {
-        const page = await engine.newPage({ ...(spec.mobile ? devices['Pixel 7'] : {}), viewport: spec.viewport, deviceScaleFactor: 1 })
-        try {
-          await page.goto(server.url + '/?capture')
-          await page.waitForFunction(() => Boolean(window.abyss))
-          await page.evaluate(() => {
-            window.abyss.compare(true)
-            document.querySelector('[data-enter="lab"]').click()
-          })
-          const collect = async () => {
-            const values = []
-            for (let i = 0; i < 4; i++) {
-              await page.waitForTimeout(850)
-              const snapshot = await page.locator('#app').getAttribute('data-metrics')
-              if (snapshot) values.push(JSON.parse(snapshot))
-            }
-            return values
-          }
-          await page.waitForTimeout(1800)
-          const steady = await collect()
-          await page.evaluate(() => window.abyss.compare(false))
-          const active = await collect()
-          assert.ok(steady.length >= 3 && active.length >= 3)
-          result.samples.push({ version: name, condition: spec.key, steady, active })
-          console.log(name, spec.key, steady.at(-1), active.at(-1))
-        } finally { await page.close() }
+      for (const profile of ['low', 'medium', 'high', 'ultra']) {
+        await scenario(server, version, profile, 'TPS')
+        if (version.endsWith('.3')) await scenario(server, version, profile, 'FPS')
       }
     } finally { await server.stop() }
   }
-  await writeFile(new URL('../reports/performance-p2.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  await writeFile(new URL('../reports/performance-alpha3.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
 } finally { await engine.close() }

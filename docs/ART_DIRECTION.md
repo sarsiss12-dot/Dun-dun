@@ -9,3 +9,5 @@ Taş dokusuna nem, kararma ve aşınmış derzler eklendi. Yırtık sancaklar, p
 Başlangıç görüntüsü düşük statü hissi taşır. Çiftçi yamalı toprak tonlu gömlek, pantolon, eski bot ve dirgen taşır. Serseri yırtık başlık ve pelerin, ip kemer ve paslı hançer taşır. Öğrenci yamalı mat yeşil cübbe, kumaş ayakkabı ve budaklı ahşap asa taşır. Üçü de Grafik Laboratuvarı’nda aynı insansı rig üzerinde seçilebilir.
 
 P2 kanıtları, üç sınıf ekipmanı ve sıcak/soğuk ışık karşılaştırması [sonuç raporunda](../reports/P2-RESULT.md).
+
+Alpha.3 yeni odaları aynı B taş paleti, tavan, yerel meşale, zincir, yırtık kumaş ve ritüel bezemesiyle kurar. Karakterin FPS görünümünde aynı özgün el, paçavra ve ekipman mesh’leri kullanılır. Tuzak uyarısının görünürlüğü kan, dekor veya ışık profiliyle kaybolmaz.

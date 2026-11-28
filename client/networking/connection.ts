@@ -1,34 +1,107 @@
-import { PROTOCOL, type ServerMessage } from '../../shared/protocol/messages.js'
+import { angleDelta } from '../../shared/combat/rules.js'
 import type { Command } from '../../shared/combat/simulation.js'
+import { PROTOCOL, type ClientMessage, type Join, type ServerMessage } from '../../shared/protocol/messages.js'
 
 export class Connection {
-  private socket: WebSocket
+  private socket?: WebSocket
   private sequence = 0
-  private lastSend = -1
-  private lastTick = -1
-  constructor(room: string, onPacket: (packet: ServerMessage) => void, onClose: () => void) {
+  private lastSnapshot = -1
+  private token?: string
+  private timer?: number
+  private dialNotice?: number
+  private retryAt = 0
+  private retry = 0
+  private disposed = false
+  private pending: { sequence: number; command: Command }[] = []
+  private heartbeat: number
+  private pings = new Map<number, number>()
+  stats = { rtt: 0, jitter: 0, snapshots: 0, inputs: 0, incoming: 0, outgoing: 0, corrections: 0, correction: 0 }
+  constructor(private request: Omit<Join, 'type' | 'v' | 'token'>, private onPacket: (packet: ServerMessage) => void,
+    private state: (status: 'waiting' | 'resuming' | 'closed') => void) {
+    this.heartbeat = window.setInterval(() => {
+      if (this.socket?.readyState !== WebSocket.OPEN || !this.token) return
+      const nonce = Math.floor(performance.now())
+      this.pings.clear()
+      this.pings.set(nonce, performance.now())
+      this.send({ type: 'ping', nonce })
+    }, 1700)
+    this.open()
+  }
+  private open() {
     const url = new URL('/ws', window.location.href)
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
-    this.socket = new WebSocket(url)
-    this.socket.onopen = () => this.socket.send(JSON.stringify({ type: 'join', v: PROTOCOL, room }))
-    this.socket.onclose = onClose
-    this.socket.onmessage = e => {
-      const packet = JSON.parse(e.data) as ServerMessage
-      if (packet.type === 'snapshot') {
-        if (packet.tick <= this.lastTick) return
-        this.lastTick = packet.tick
-      }
-      onPacket(packet)
+    const socket = this.socket = new WebSocket(url)
+    if (!this.token) this.dialNotice = window.setTimeout(() => this.state('waiting'), 5000)
+    socket.onopen = () => this.send({ ...this.request, type: 'join', v: PROTOCOL,
+      mode: this.token ? 'resume' : this.request.mode, token: this.token })
+    socket.onmessage = event => {
+      this.stats.incoming += new TextEncoder().encode(event.data).length
+      const packet = JSON.parse(event.data) as ServerMessage
+      if (packet.type === 'welcome' || packet.type === 'error') window.clearTimeout(this.dialNotice)
+      if (packet.type === 'welcome') {
+        if (packet.v !== PROTOCOL) { this.dispose(); return }
+        this.token = packet.token
+        this.request.room = packet.room
+        this.retry = 0
+        this.retryAt = 0
+        this.pending.length = 0
+      } else if (packet.type === 'snapshot') {
+        if (packet.sequence <= this.lastSnapshot) return
+        this.lastSnapshot = packet.sequence
+        this.stats.snapshots++
+      } else if (packet.type === 'pong') {
+        const sent = this.pings.get(packet.nonce)
+        if (sent !== undefined) {
+          const rtt = performance.now() - sent
+          this.stats.jitter += (Math.abs(this.stats.rtt - rtt) - this.stats.jitter) * .22
+          this.stats.rtt = rtt
+        }
+      } else if (packet.code === 'protocol' || packet.code === 'session') this.token = undefined
+      this.onPacket(packet)
+    }
+    socket.onclose = event => {
+      window.clearTimeout(this.dialNotice)
+      if (this.disposed || socket !== this.socket) return
+      this.pending.length = 0
+      if (event.code === 1008 || !this.token) { this.state('closed'); return }
+      this.retryAt ||= performance.now() + 29_000
+      if (performance.now() >= this.retryAt) { this.state('closed'); return }
+      this.state('resuming')
+      this.timer = window.setTimeout(() => this.open(), Math.min(4500, 450 * 2 ** this.retry++))
     }
   }
-  move(command: Command, now: number) {
-    if (this.socket.readyState !== WebSocket.OPEN || now - this.lastSend < 48 || this.socket.bufferedAmount > 4096) return
-    this.lastSend = now
-    this.socket.send(JSON.stringify({ type: 'move', sequence: ++this.sequence, x: command.x, z: command.z }))
+  send(packet: ClientMessage) {
+    if (this.socket?.readyState !== WebSocket.OPEN || this.socket.bufferedAmount > 16_384) return false
+    const body = JSON.stringify(packet)
+    this.socket.send(body)
+    this.stats.outgoing += new TextEncoder().encode(body).length
+    return true
   }
+  input(command: Command, targetId: string | undefined, epoch: number) {
+    // Camera mode stays local. The server receives bounded horizontal facing intent.
+    const { targetYaw: _localTarget, ...wire } = command
+    if (wire.facingYaw !== undefined) wire.facingYaw = angleDelta(wire.facingYaw, 0)
+    const scale = Math.max(1, Math.hypot(command.x, command.z))
+    wire.x /= scale; wire.z /= scale
+    const sequence = ++this.sequence
+    if (!this.send({ type: 'input', ...wire, sequence, epoch, snapshotAck: Math.max(0, this.lastSnapshot), targetId })) return false
+    this.stats.inputs++
+    this.pending.push({ sequence, command })
+    if (this.pending.length > 32) this.pending.shift()
+    return true
+  }
+  reconcile(ack: number, replay: (command: Command) => void) {
+    this.pending = this.pending.filter(frame => frame.sequence > ack)
+    for (const frame of this.pending) replay(frame.command)
+  }
+  interrupt() { this.socket?.close(4000, 'Connection interrupted') }
+  resetPrediction() { this.pending.length = 0 }
   dispose() {
-    this.socket.onclose = null
-    this.socket.onmessage = null
-    this.socket.close()
+    this.disposed = true
+    this.send({ type: 'leave' })
+    window.clearTimeout(this.timer)
+    window.clearTimeout(this.dialNotice)
+    window.clearInterval(this.heartbeat)
+    if (this.socket?.readyState === WebSocket.OPEN || this.socket?.readyState === WebSocket.CONNECTING) this.socket.close()
   }
 }

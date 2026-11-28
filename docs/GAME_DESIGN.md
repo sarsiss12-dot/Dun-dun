@@ -4,11 +4,13 @@ Bu belge kalıcı tasarım kararlarını ve hedef içerikleri saklar. Üretimdek
 
 ## Vizyon
 
-Birincil platform Android, mobil oynanış yatay ekranda. PC uyumlu, gerçek omuz arkası 3D Soulslike aksiyon RPG. Roguelite dungeon zincirleri kalıcı karakter gelişimi, Abyss, sınıflar, ırklar, co-op, prosedürel ekonomi ve ganimet, sınırlı çanta, bölgesel hasar, dinamik rakipler, tuzaklar ve çevre etkileşimleriyle birleşir.
+Birincil platform Android, mobil oynanış yatay ekranda. PC uyumlu, varsayılan omuz arkası TPS ve oynanabilir FPS sunan 3D Soulslike aksiyon RPG. Roguelite dungeon zincirleri kalıcı karakter gelişimi, Abyss, sınıflar, ırklar, co-op, prosedürel ekonomi ve ganimet, sınırlı çanta, bölgesel hasar, dinamik rakipler, tuzaklar ve çevre etkileşimleriyle birleşir.
 
 Dungeon çekirdeği ileride krallıklar, şehirler, köyler, yollar, kaleler, nehirler, dağlar, biyomlar, NPC’ler, ticaret, siyasi ilişkiler, loncalar ve krallık savaşları olan prosedürel açık dünyaya büyür. Karakter, savaş, envanter, animasyon, dünya kaydı ve multiplayer sözleşmeleri bu geçişte yaşayabilmeli. Açık dünya chunk akışı, çok kat, sahne kimliği ve doğrulanabilir seed bu hedefi destekler.
 
-Özgün prosedürel varlıklar, orta detaylı el boyaması fantastik görünüm, okunabilir insansı anatomi ve düşük profilde bile okunur zemin/düşman/tuzaklar. Resmî sanat yönü B / Painted Fantasy Grimdark. Soğuk mahzen, sıcak meşale, stilize koyu kan ve yıpranmış yüzeyler hedeflenir. Sanat yönü kalite profilinden bağımsız. Android multitouch ve düzenlenebilir HUD, PC klavye/fare, daha sonra gamepad, özelleştirilebilir düğmeler, PWA ve APK.
+Özgün prosedürel varlıklar, orta detaylı el boyaması fantastik görünüm, okunabilir insansı anatomi ve düşük profilde bile okunur zemin/düşman/tuzaklar. Resmî sanat yönü B / Painted Fantasy Grimdark. Soğuk mahzen, sıcak meşale, stilize koyu kan ve yıpranmış yüzeyler hedeflenir. Sanat yönü kalite profilinden bağımsız. Android multitouch ve düzenlenebilir HUD, PC klavye/fare, tam ekran ve PWA kurulum kabuğu, daha sonra gamepad ve APK.
+
+Oyun solo ve 1–4 oyunculu co-op çalışır. FPS yatay bakışı karakter yönü niyeti olarak kullanır; TPS serbest kamera saldırı yönünü belirlemez. İki moda aynı stamina, hasar ve menzil kuralları uygulanır. Kan ve gore yoğunluğu oyuncu tercihidir.
 
 ## Karakter ve dünya
 

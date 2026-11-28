@@ -3,12 +3,13 @@ import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { PROTOCOL } from '../shared/protocol/messages.js'
 import { VERSION } from '../shared/configuration/version.js'
 import { sockets } from './networking/socket.js'
 
 const assets = fileURLToPath(new URL('../../client/', import.meta.url))
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon' }
+  '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json; charset=utf-8' }
 const server = createServer(async (request, response) => {
   response.setHeader('X-Content-Type-Options', 'nosniff')
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -20,7 +21,7 @@ const server = createServer(async (request, response) => {
   catch { response.writeHead(400).end(); return }
   if (pathname === '/health') {
     response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-      .end(request.method === 'HEAD' ? undefined : JSON.stringify({ status: 'ok', version: VERSION }))
+      .end(request.method === 'HEAD' ? undefined : JSON.stringify({ status: 'ok', version: VERSION, protocol: PROTOCOL }))
     return
   }
   const path = resolve(assets, '.' + (pathname === '/' ? '/index.html' : pathname))
