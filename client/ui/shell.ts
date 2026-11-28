@@ -1,3 +1,4 @@
+import { CAMERA_KEYS, type CameraMode } from '../camera/settings.js'
 import { applyHudLayout, combatButtons, HudEditor } from './hud-editor.js'
 import type { Outfit } from '../assets/starting-kit.js'
 import type { Actor } from '../../shared/combat/simulation.js'
@@ -24,6 +25,7 @@ const settingOptions: { key: keyof Quality; label: string; values: [number | boo
 const select = (key: string, label: string, values: [unknown, string][]) => `<label>${label}<select data-setting="${key}" aria-label="${label}">${values.map(([v, name]) => `<option value="${v}">${name}</option>`).join('')}</select></label>`
 
 export interface ShellActions {
+  presentation: (kind: 'camera' | 'fullscreen' | 'install') => void; clearInput: () => void;
   enter: (lab: boolean) => void; menu: () => void; restart: () => void
   settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; connect: (room: string) => void
 }
@@ -44,6 +46,7 @@ export class Shell {
   private readonly gold: HTMLElement
   private readonly prompt: HTMLElement
   private inspecting = false
+  private cameraMode: CameraMode = 'tps'
   private currentHp = -1
   private prevGold = -1
   constructor(private root: HTMLElement, private value: Preferences, private actions: ShellActions) {
@@ -66,6 +69,7 @@ export class Shell {
               <button data-page="notes">${tr.notes}</button>
             </div>
           </nav>
+          <div class="menu-platform"><button data-action="fullscreen">Tam ekran</button><button data-action="install">Uygulamayı yükle</button></div>
           <footer><span>${tr.build}</span><span>v${tr.version}</span></footer>
         </div>
         <div class="scene-caption"><i class="diamond"></i><div><strong>${tr.vault}</strong><small>${tr.seed} ${LAB_SEED}</small></div></div>
@@ -87,7 +91,7 @@ export class Shell {
             <details><summary>${tr.compare}</summary><div>${(['A','B','C'] as const).map(style => `<button data-style="${style}" aria-label="${tr.style[style]}">${style}</button>`).join('')}</div><small class="style-name"></small></details>
           </div>
         </div>
-        <aside class="perf" hidden></aside>
+        <div class="fps-reticle" aria-hidden="true"></div><aside class="perf" hidden></aside>
         <div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div>
         <div class="defeat" hidden><h2>${tr.defeat}</h2><button data-action="restart">${tr.restart}</button></div>
         <div class="controls-hint">${tr.controls}</div>
@@ -101,21 +105,35 @@ export class Shell {
         <div class="setting-list">
           ${select('profile', tr.quality, Object.entries(tr.profile))}
           ${settingOptions.map(({ key, label, values }) => select(key, label, values)).join('')}
+          ${select('cameraMode', 'Varsayılan kamera', [['tps', 'TPS'], ['fps', 'FPS']])}
+          ${select('cameraKey', 'Kamera kısayolu', CAMERA_KEYS.map(key => [key, key.slice(3)]))}
+          ${select('fpsFov', 'FPS görüş açısı', [[60,'60°'],[70,'70°'],[80,'80°'],[90,'90°']])}
+          ${select('tpsFov', 'TPS görüş açısı', [[50,'50°'],[57,'57°'],[65,'65°'],[75,'75°']])}
+          ${select('shoulderOffset', 'Omuz ofseti', [[-.53,'Sol'],[0,'Orta'],[.53,'Sağ']])}
+          ${select('fpsSensitivity', 'FPS hassasiyeti', [[.62,'Yavaş'],[1,'Normal'],[1.45,'Hızlı']])}
+          ${select('invertX', 'X eksenini ters çevir', [[false,'Kapalı'],[true,'Açık']])}
+          ${select('invertY', 'Y eksenini ters çevir', [[false,'Kapalı'],[true,'Açık']])}
+          ${select('shakeIntensity', 'Kamera sarsıntısı yoğunluğu', [[0,'Kapalı'],[.5,'Az'],[1,'Normal']])}
+          ${select('headBob', 'FPS adım salınımı', [[0,'Kapalı'],[.45,'Az'],[1,'Normal']])}
+          ${select('smoothing', 'Kamera yumuşatma', [[.55,'Hızlı'],[1,'Normal'],[1.65,'Yumuşak']])}
+          ${select('separateHud', 'Kamera başına HUD', [[false,'Ortak'],[true,'Ayrı']])}
+          ${select('adaptiveResolution', 'Dinamik çözünürlük', [[false,'Kapalı'],[true,'Açık']])}
           ${select('cameraDistance', tr.options.cameraDistance, [[2.6, tr.values.near], [3.45, tr.values.normal], [4.6, tr.values.far]])}
           ${select('sensitivity', tr.options.sensitivity, [[.62, tr.values.slow], [1, tr.values.normal], [1.45, tr.values.fast]])}
           ${select('brightness', tr.brightness, [[.95, '76%'], [1.1, '88%'], [1.25, '100%'], [1.5, '120%'], [1.75, '140%']])}
           ${select('vibration', tr.vibration, [[false, tr.values.off], [true, tr.values.on]])}
           ${select('sound', tr.options.sound, [[false, tr.values.off], [true, tr.values.on]])}
         </div>
-        <footer class="settings-footer"><button data-action="hud-edit">${tr.hud.edit}</button></footer>
+        <footer class="settings-footer"><button data-action="hud-edit">${tr.hud.edit}</button><button data-action="fullscreen">Tam ekran</button></footer>
       </dialog>
+      <output class="platform-status" aria-live="polite" hidden></output>
       <dialog class="hud-editor-dialog"></dialog>
       <dialog class="information"></dialog>`
     const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!
     this.host = find('.viewport'); this.joystick = find('.joystick'); this.touch = find('.touch-buttons')
     this.settings = find<HTMLDialogElement>('.settings'); this.dialog = find<HTMLDialogElement>('.information')
     this.editor = new HudEditor(find<HTMLDialogElement>('.hud-editor-dialog'), hud => {
-      const next = { ...this.value, hud }
+      const next = this.value.separateHud && this.cameraMode === 'fps' ? { ...this.value, fpsHud: hud } : { ...this.value, hud }
       this.sync(next)
       this.actions.settings(next)
     })
@@ -131,10 +149,12 @@ export class Shell {
       const { enter, page, action, style, close } = button.dataset
       if (enter) this.actions.enter(enter === 'lab')
       if (page === 'settings') {
+        this.actions.clearInput()
         if (document.pointerLockElement) document.exitPointerLock()
         this.settings.showModal()
       }
       else if (page) this.showPage(page)
+      if (action === 'fullscreen' || action === 'install') this.actions.presentation(action)
       if (action === 'menu') this.actions.menu()
       if (action === 'restart') this.actions.restart()
       if (action === 'mouse') {
@@ -144,7 +164,8 @@ export class Shell {
       }
       if (action === 'hud-edit') {
         this.settings.close()
-        this.editor.open(this.value.hud)
+        this.actions.clearInput()
+        this.editor.open(this.currentHud())
       }
       if (action === 'inspect') {
         this.inspect(!this.inspecting)
@@ -192,15 +213,17 @@ export class Shell {
       next.profile = raw as Profile
       next.quality = { ...QUALITY[next.profile] }
     } else if (key === 'style') next.style = raw as Style
-    else if (key === 'sound' || key === 'vibration') next[key] = raw === 'true'
-    else if (key === 'cameraDistance' || key === 'sensitivity' || key === 'brightness') next[key] = Number(raw)
+    else if (key === 'cameraMode') next.cameraMode = raw === 'fps' ? 'fps' : 'tps'
+    else if (key === 'cameraKey') next.cameraKey = raw
+    else if (key === 'sound' || key === 'vibration' || key === 'invertX' || key === 'invertY' || key === 'adaptiveResolution' || key === 'separateHud') next[key] = raw === 'true'
+    else if (key === 'cameraDistance' || key === 'sensitivity' || key === 'brightness' || key === 'fpsFov' || key === 'tpsFov' || key === 'shoulderOffset' || key === 'fpsSensitivity' || key === 'shakeIntensity' || key === 'headBob' || key === 'smoothing') next[key] = Number(raw)
     else Object.assign(next.quality, { [key]: raw === 'true' ? true : raw === 'false' ? false : Number(raw) })
     this.sync(next)
     this.actions.settings(next)
   }
   sync(value: Preferences) {
     this.value = value
-    applyHudLayout(this.hud, value.hud)
+    applyHudLayout(this.hud, this.currentHud())
     this.root.querySelector<HTMLElement>('.style-name')!.textContent = tr.style[value.style]
     for (const element of this.root.querySelectorAll<HTMLButtonElement>('[data-style]')) {
       element.setAttribute('aria-pressed', String(element.dataset.style === value.style))
@@ -209,6 +232,29 @@ export class Shell {
       const key = field.dataset.setting!
       field.value = String(key in value ? value[key as keyof Preferences] : value.quality[key as keyof Quality])
     }
+  }
+  currentHud() { return this.cameraMode === 'fps' && this.value.separateHud ? this.value.fpsHud : this.value.hud }
+  setCamera(mode: CameraMode) {
+    this.cameraMode = mode
+    this.hud.dataset.camera = mode
+    applyHudLayout(this.hud, this.currentHud())
+  }
+  platformStatus(text: string) {
+    const output = this.root.querySelector<HTMLOutputElement>('.platform-status')!
+    output.textContent = text
+    output.hidden = false
+    const dialog = this.root.querySelector<HTMLDialogElement>('dialog[open]')
+    if (dialog) {
+      let feedback = dialog.querySelector('output.platform-feedback')
+      if (!feedback) { feedback = document.createElement('output'); feedback.className = 'platform-feedback'; dialog.prepend(feedback) }
+      feedback.textContent = text
+    }
+    window.clearTimeout(this.platformTimer)
+    this.platformTimer = window.setTimeout(() => { output.hidden = true }, 6500)
+  }
+  private platformTimer?: number
+  fullscreen(active: boolean) {
+    for (const button of this.root.querySelectorAll<HTMLButtonElement>('[data-action=fullscreen]')) button.textContent = active ? 'Tam ekrandan çık' : 'Tam ekran'
   }
   private inspect(active: boolean) {
     this.inspecting = active

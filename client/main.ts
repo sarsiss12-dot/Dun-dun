@@ -2,6 +2,7 @@ import './ui/style.css'
 import { Simulation, type Actor } from '../shared/combat/simulation.js'
 import { GAITS, gaitFor } from '../shared/combat/locomotion.js'
 import { STEP, FixedClock } from '../shared/world/timestep.js'
+import { BrowserPresentation } from './platform/pwa.js'
 import type { Outfit } from './assets/starting-kit.js'
 import { LabAudio } from './audio/lab-audio.js'
 import { Controls } from './input/controls.js'
@@ -29,6 +30,15 @@ async function main() {
   let labOutfit: Outfit = 'armor'
   let inspectOutfit = false
   let controls: Controls
+  let presentation: BrowserPresentation | undefined
+  function present(kind: 'camera' | 'fullscreen' | 'install') {
+    if (kind === 'fullscreen') { void presentation?.fullscreen(); return }
+    if (kind === 'install') { void presentation?.install(); return }
+    if (mode === 'menu' || inspectOutfit) return
+    scene.shoulder.toggle()
+    shell.setCamera(scene.shoulder.mode)
+    if (controls) controls.deadzone = shell.currentHud().deadzone
+  }
   let previous = new Map<string, { x: number; z: number }>()
   let clock = new FixedClock()
   const audio = new LabAudio()
@@ -37,14 +47,19 @@ async function main() {
     const changedStyle = initial || value.style !== prefs.style
     const changedQuality = initial || Object.keys(value.quality).some(key =>
       value.quality[key as keyof Preferences['quality']] !== prefs.quality[key as keyof Preferences['quality']])
+    const changedCamera = initial || value.cameraMode !== prefs.cameraMode
     prefs = value
     if (changedStyle) scene?.setArt(mode === 'lab' ? value.style : 'B')
     if (changedQuality) scene?.setQuality(value.quality)
     if (scene) {
+      scene.adaptiveResolution = value.adaptiveResolution
+      if (changedCamera) { scene.shoulder.mode = value.cameraMode; shell.setCamera(value.cameraMode) }
+      scene.shoulder.settings = value
       scene.setBrightness(value.brightness)
       scene.shoulder.sensitivity = value.sensitivity
       scene.shoulder.distance = value.cameraDistance
     }
+    if (controls) { controls.cameraKey = value.cameraKey; controls.deadzone = shell.currentHud().deadzone }
     audio.toggle(value.sound)
   }
   function reset() {
@@ -72,6 +87,7 @@ async function main() {
   }
 
   const shell = new Shell(root, prefs, {
+    presentation: present, clearInput: () => controls?.clear(),
     enter: lab => enter(lab ? 'lab' : 'game'),
     menu: () => enter('menu'),
     restart: () => { if (mode !== 'online') enter(mode) },
@@ -126,10 +142,14 @@ async function main() {
     console.error(error)
     return
   }
+  presentation = new BrowserPresentation(root, text => shell.platformStatus(text), active => shell.fullscreen(active))
   apply(prefs, true)
   controls = new Controls(scene.renderer.domElement, shell.joystick, shell.touch, (dx, dy) => {
     if (mode !== 'menu' && !shell.modalOpen) scene.shoulder.look(dx, dy)
-  })
+  }, present, () => !shell.modalOpen && !portrait.matches && !inspectOutfit)
+  controls.cameraKey = prefs.cameraKey
+  controls.deadzone = shell.currentHud().deadzone
+  portrait.addEventListener('change', () => controls.clear())
   let raf = 0, last = performance.now(), prevDraw = last, lastMetric = last, measuredFrames = 0, simMs = 0
   let alpha = 0
   type Freeze = 'fight' | 'dodge' | 'break' | 'blood'
@@ -147,6 +167,7 @@ async function main() {
       const targetYaw = scene.shoulder.trackTarget(player, simulation.actors, STEP)
       const command = controls.sample(scene.shoulder.yaw)
       command.targetYaw = targetYaw
+      if (scene.shoulder.mode === 'fps') command.facingYaw = scene.shoulder.yaw
       for (const actor of simulation.actors) {
         const point = previous.get(actor.id)
         if (point) { point.x = actor.x; point.z = actor.z }
@@ -220,6 +241,7 @@ async function main() {
       cancelAnimationFrame(raf)
       connection?.dispose()
       controls.dispose()
+      presentation?.dispose()
       scene.dispose()
       audio.dispose()
     }
@@ -233,7 +255,7 @@ async function main() {
       freeze(value?: Freeze) { freezeOn = value; frozen = false },
       state() {
         const memory = scene.renderer.info.memory
-        return { mode, frozen, outfit: labOutfit, tick: simulation.tick, yaw: scene.shoulder.yaw, lock: scene.shoulder.locked,
+        return { mode, frozen, cameraMode: scene.shoulder.mode, cameraBlend: scene.shoulder.blend, fov: scene.camera.fov, outfit: labOutfit, tick: simulation.tick, yaw: scene.shoulder.yaw, lock: scene.shoulder.locked,
           lighting: scene.lighting(),
           player: { x: player.x, z: player.z, action: player.action, facing: player.yaw, attackYaw: player.attackYaw, gait: player.gait, stride: player.stride, elapsed: player.elapsed, hp: player.hp, stamina: player.stamina, gold: player.gold },
           prefs, camera: scene.camera.position.toArray(), actors: simulation.actors.map((a: Actor) => ({ id: a.id, x: a.x, z: a.z, hp: a.hp, action: a.action, elapsed: a.elapsed })),

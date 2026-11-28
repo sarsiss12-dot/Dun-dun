@@ -14,7 +14,7 @@ export function clipSegment(from: Vec3, to: Vec3, solids: readonly Solid[], padd
     let exit = earliest
     const bounds = [
       [from.x, to.x - from.x, solid.x - solid.width / 2, solid.x + solid.width / 2],
-      [from.y, to.y - from.y, 0, solid.height],
+      [from.y, to.y - from.y, solid.bottom ?? 0, solid.height],
       [from.z, to.z - from.z, solid.z - solid.depth / 2, solid.z + solid.depth / 2]
     ]
     for (const [origin, delta, lower, upper] of bounds) {

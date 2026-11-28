@@ -4,6 +4,8 @@ import { cameraRelative } from './direction.js'
 
 type Pulse = 'light' | 'heavy' | 'dodge' | 'parry' | 'lock' | 'interact'
 export class Controls {
+  cameraKey = 'KeyV'
+  deadzone = .12
   private abort = new AbortController()
   private keys = new Set<string>()
   private pulses = new Set<Pulse>()
@@ -12,27 +14,29 @@ export class Controls {
   private block = new Set<number>()
   private held = new Map<number, { kind: 'attack' | 'block'; since: number; timer?: number; fired: boolean }>()
   private analog = { x: 0, y: 0 }
-  constructor(canvas: HTMLElement, joystick: HTMLElement, buttons: HTMLElement, look: (x: number, y: number) => void) {
+  constructor(canvas: HTMLElement, joystick: HTMLElement, buttons: HTMLElement, look: (x: number, y: number) => void, presentation: (action: 'camera' | 'fullscreen') => void, allowed: () => boolean) {
     const { signal } = this.abort
     const knob = joystick.querySelector<HTMLElement>('span')!
     const map: Record<string, Pulse> = { Space: 'dodge', KeyQ: 'lock', KeyE: 'interact', KeyF: 'heavy', KeyR: 'parry' }
     window.addEventListener('keydown', e => {
       if (e.target instanceof HTMLElement && (e.target.closest('select, input, dialog') || (e.code === 'Space' && e.target.closest('button')))) return
+      if (!allowed()) return
+      if (e.code === this.cameraKey || e.code === 'KeyU') {
+        e.preventDefault()
+        if (!e.repeat) presentation(e.code === 'KeyU' ? 'fullscreen' : 'camera')
+        return
+      }
       if (map[e.code] || ['KeyW','KeyA','KeyS','KeyD','KeyC','ShiftLeft','ShiftRight'].includes(e.code)) e.preventDefault()
       this.keys.add(e.code)
       if (!e.repeat && map[e.code]) this.pulses.add(map[e.code])
     }, { signal })
     window.addEventListener('keyup', e => this.keys.delete(e.code), { signal })
-    window.addEventListener('blur', () => {
-      this.keys.clear(); this.pulses.clear(); this.block.clear()
-      for (const held of this.held.values()) window.clearTimeout(held.timer)
-      this.held.clear()
-      this.move = this.camera = undefined
-      this.analog = { x: 0, y: 0 }
-      knob.style.transform = ''
-    }, { signal })
+    window.addEventListener('blur', () => this.clear(), { signal })
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.clear() }, { signal })
+    this.knob = knob
     canvas.addEventListener('contextmenu', e => e.preventDefault(), { signal })
     canvas.addEventListener('pointerdown', e => {
+      if (!allowed()) return
       if (e.pointerType === 'mouse') {
         if (e.button === 0) this.pulses.add(e.shiftKey ? 'heavy' : 'light')
         if (e.button === 2) this.block.add(e.pointerId)
@@ -57,16 +61,18 @@ export class Controls {
       }
     }, { signal })
     joystick.addEventListener('pointerdown', e => {
-      if (this.move) return
+      if (!allowed() || this.move) return
       e.preventDefault()
       this.move = { id: e.pointerId, x: e.clientX, y: e.clientY, travel: joystick.clientWidth * .45 }
       joystick.setPointerCapture(e.pointerId)
     }, { signal })
     for (const btn of buttons.querySelectorAll<HTMLButtonElement>('button')) {
       btn.addEventListener('pointerdown', e => {
+        if (!allowed()) return
         e.preventDefault()
         btn.setPointerCapture(e.pointerId)
         const action = btn.dataset.control
+        if (action === 'camera') presentation('camera')
         if (action === 'attack') {
           const held = { kind: 'attack' as const, since: performance.now(), fired: false, timer: window.setTimeout(() => {
             held.fired = true
@@ -96,11 +102,24 @@ export class Controls {
       if (e.pointerType !== 'mouse' || e.buttons === 0 || (e.buttons & 2) === 0) this.block.delete(e.pointerId)
     }, { signal, capture: true })
   }
+  private knob?: HTMLElement
+  clear() {
+    this.keys.clear()
+    this.pulses.clear()
+    this.block.clear()
+    this.move = this.camera = undefined
+    this.analog = { x: 0, y: 0 }
+    if (this.knob) this.knob.style.transform = ''
+    for (const held of this.held.values()) window.clearTimeout(held.timer)
+    this.held.clear()
+  }
   takeLock() { return this.pulses.delete('lock') }
   sample(viewYaw: number) {
     const pressed = (key: string) => Number(this.keys.has(key))
-    const x = pressed('KeyD') - pressed('KeyA') + this.analog.x
-    const z = pressed('KeyW') - pressed('KeyS') - this.analog.y
+    const magnitude = Math.hypot(this.analog.x, this.analog.y)
+    const scale = magnitude > this.deadzone ? (magnitude - this.deadzone) / ((1 - this.deadzone) * magnitude) : 0
+    const x = pressed('KeyD') - pressed('KeyA') + this.analog.x * scale
+    const z = pressed('KeyW') - pressed('KeyS') - this.analog.y * scale
     const block = this.block.size > 0
     const command: Command = {
       ...cameraRelative({ x, z }, viewYaw),

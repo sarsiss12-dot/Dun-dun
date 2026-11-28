@@ -7,7 +7,7 @@ import { ATTACKS, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks,
 
 export interface Command {
   x: number; z: number; sprint?: boolean; walk?: boolean; block?: boolean
-  attack?: 'light' | 'heavy'; dodge?: boolean; parry?: boolean; interact?: boolean; targetYaw?: number
+  attack?: 'light' | 'heavy'; dodge?: boolean; parry?: boolean; interact?: boolean; targetYaw?: number; facingYaw?: number
 }
 export type Action = 'idle' | Attack | 'dodge' | 'block' | 'parry' | 'hit' | 'stagger' | 'dead'
 export interface Actor extends Vec2 {
@@ -68,6 +68,9 @@ export class Simulation {
       ...p, width: p.radius * 1.45, depth: p.radius * 1.45
     }))]
   }
+  get cameraSolids() {
+    return [...this.solids, { x: 0, z: -1.5, width: 19, depth: 28, bottom: 6, height: 9 }]
+  }
   step(commands: ReadonlyMap<string, Command>) {
     this.tick++
     this.events.length = 0
@@ -121,6 +124,7 @@ export class Simulation {
     const mx = x / Math.max(1, magnitude), mz = z / Math.max(1, magnitude)
     if (actor.action === 'idle' || actor.action === 'block') {
       if (cmd?.targetYaw !== undefined) actor.yaw = cmd.targetYaw
+      else if (cmd?.facingYaw !== undefined) actor.yaw = cmd.facingYaw
       else if (magnitude > .06) actor.yaw = heading(x, z)
       if (cmd?.dodge && actor.stamina >= DODGE.cost) {
         actor.dodgeX = magnitude > .06 ? x / magnitude : -Math.sin(actor.yaw)

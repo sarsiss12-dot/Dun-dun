@@ -41,7 +41,7 @@ export class Animator {
   private readonly cuttingRotation = new T.Quaternion()
   private readonly bladeAxis = new T.Vector3(0, 1, 0)
   private previousAction = ''
-  constructor(readonly rig: CharacterRig) {}
+  constructor(readonly rig: CharacterRig, private viewmodel = false) {}
   update(actor: Actor, dt: number) {
     const { root, hips, torso, head, arms, legs, cloak, blade } = this.rig
     const smoothing = 1 - Math.exp(-dt * 23)
@@ -133,7 +133,7 @@ export class Animator {
       leg.foot.rotation.x = blend(leg.foot.rotation.x, -(thigh + knee) * .94)
       leg.foot.rotation.z = blend(leg.foot.rotation.z, -(plant?.tilt ?? 0) * .85)
     })
-    if (attack) {
+    if (attack && !this.viewmodel) {
       const rule = ATTACKS[attack]
       const phase = (actor.elapsed - rule.windup + .5) / rule.active
       if (phase > 0 && phase < 1) {
