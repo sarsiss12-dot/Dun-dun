@@ -3,10 +3,10 @@ import { RACES, RACE_IDS } from '../../shared/rpg/races.js'
 import { levelForXp } from '../../shared/rpg/progression.js'
 import type { Character, World } from '../../shared/rpg/save.js'
 
-type Profiles = { characters: { character: Character; revision: number }[]; worlds: {world:World; revision:number}[] }
+type Profiles = { characters: { character: Character; revision: number }[]; worlds: {world:World; revision:number}[]; expeditions:{room:string; character:string}[] }
 const options = (values: readonly [string, string][]) => values.map(([id,label]) => '<option value="' + id + '">' + label + '</option>').join('')
 
-export async function loadOnlineProfile(panel: HTMLElement) {
+export async function loadOnlineProfile(panel: HTMLElement, resume:(room:string,character:string)=>void) {
   const status = panel.querySelector('output')!
   const setStatus = (message: string) => { status.textContent = message }
   const details = panel.querySelector('details')!
@@ -48,6 +48,13 @@ export async function loadOnlineProfile(panel: HTMLElement) {
     const worldSelect = fields.querySelector<HTMLSelectElement>('[name="online-world"]')!
     for (const {world} of records.worlds) worldSelect.add(new Option(world.name + ' · Derinlik ' + world.depth,world.id))
     worldSelect.value = worldSelection
+    for(const expedition of records.expeditions){
+      const button=document.createElement('button')
+      const character=records.characters.find(({character})=>character.id===expedition.character)?.character
+      button.textContent='Aktif sefere dön · '+(character?.name??expedition.room)
+      button.addEventListener('click',()=>resume(expedition.room,expedition.character))
+      fields.prepend(button)
+    }
   }
   const health = await fetch('/health').then(response => response.json()).catch(() => undefined)
   if (!panel.isConnected) return

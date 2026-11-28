@@ -1,6 +1,10 @@
+import { bagCapacity, isConsumable, type Item } from '../../shared/rpg/items.js'
+import { supplyCount, supplyLimit } from '../../shared/rpg/economy.js'
+import type { InventoryView, Operation, Station } from '../../shared/protocol/economy.js'
+import type { ExpeditionState, RecoveredExpedition } from '../persistence/expedition-state.js'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
 import { routesFor, routePreview } from '../../shared/rpg/routes.js'
-import { dungeonLab } from '../../shared/world/dungeon.js'
+import { dungeonLab, roomAt } from '../../shared/world/dungeon.js'
 import { dungeonOptions } from '../../shared/world/dungeon-options.js'
 import { ENEMIES } from '../../shared/combat/enemies.js'
 import type { Character, World } from '../../shared/rpg/save.js'
@@ -35,7 +39,12 @@ export class Room {
   private readonly repository = new MemoryCharacters()
   private readonly worldId: string
   private readonly persistent = new Map<string, Progress>()
-  private runId = randomUUID()
+  private runId:string = randomUUID()
+  private readonly expeditionBags=new Map<string,Item[]>()
+  private readonly gained=new Map<string,number>()
+  private readonly wear=new Map<string,number>()
+  private readonly seenOperations=new Set<string>()
+  private lastConnected=Date.now()
   private readonly scored = new Set<string>()
   private members = new Map<string, Participant>()
   private events: EventEnvelope[] = []
@@ -55,6 +64,110 @@ export class Room {
     this.stage = sharedCamp ? 'camp' : playing ? 'playing' : 'lobby'
     this.simulation = new Simulation(undefined, !sharedCamp && enemies, !sharedCamp && enemies, sharedCamp ? undefined : lab)
   }
+  get run() { return this.runId }
+  get verifiedWorld() { return this.history?.world }
+  get hasVerifiedRoster(){return this.members.size>0 && this.members.size===this.persistent.size}
+  get connected() { return [...this.members.values()].some(member=>member.connected) }
+  get expedition() {return this.expeditionBags.size>0}
+  get outcome(){return this.result}
+  get currentDepth(){return this.depth}
+  get shouldPark(){return this.expedition && !this.connected && Date.now()-this.lastConnected>60_000}
+  character(id:string){return this.persistent.get(id)?.character}
+  position(id:string){return this.simulation.actors.find(actor=>actor.id===id)}
+  station(id:string, station:Station){
+    const actor=this.position(id),point=CAMP_POINTS.find(point=>point.id===station)
+    return Boolean(this.stage==='camp' && this.members.get(id)?.connected && this.character(id) && actor && point &&
+      Math.hypot(actor.x-point.x,actor.z-point.z)<=1.72)
+  }
+  nearbyPair(a:string,b:string){
+    const first=this.position(a),second=this.position(b)
+    return Boolean(this.stage==='camp' && this.members.get(a)?.connected && this.members.get(b)?.connected &&
+      this.character(a) && this.character(b) && first && second && Math.hypot(first.x-second.x,first.z-second.z)<=2.8)
+  }
+  replaceCharacter(id:string,character:Character){
+    const progress=this.persistent.get(id)
+    if(!progress || progress.character.id!==character.id) return
+    progress.character=character
+    this.repository.put({id:character.id,ownerId:id,xp:character.xp})
+    if(this.stage==='camp'){
+      const actor=this.position(id)
+      if(actor){configureCharacter(actor,character);actor.gold=character.gold}
+    }
+  }
+  expeditionView(id:string):InventoryView|undefined {
+    const character=this.character(id),bag=this.expeditionBags.get(id)
+    if(!character||!bag||this.result!=='active') return
+    return {character:{...character,bag:bag.slice(),gold:this.position(id)?.gold??0},revision:0,stash:[],stock:[]}
+  }
+  expeditionOperation(id:string,request:string,operation:Operation){
+    const bag=this.expeditionBags.get(id),actor=this.position(id)
+    if(!actor || actor.hp<=0 || !bag || this.result!=='active' || (operation.kind!=='use' && operation.kind!=='drop')) return false
+    if(this.seenOperations.has(request)) return true
+    if(this.seenOperations.size>=4096) return false
+    const at=bag.findIndex(item=>item.id===operation.item),item=bag[at]
+    if(!item) return false
+    if(operation.kind==='use'){
+      if(!isConsumable(item.template)||!this.simulation.useSupply(actor,item.template)) return false
+    }else{
+      if(this.simulation.drops.length>=250) return false
+      let drop=4000
+      while(this.simulation.drops.some(other=>other.id===drop))drop++
+      this.simulation.drops.push({id:drop,x:actor.x,z:actor.z,y:actor.y,amount:0,item:item.template,instance:item})
+    }
+    bag.splice(at,1)
+    actor.bagSpace=(actor.bagSpace??0)+1
+    this.seenOperations.add(request)
+    this.important=true
+    return true
+  }
+  private savedRooms=new Map<string,number|undefined>()
+  important=false
+  checkpoint(code:string):ExpeditionState {
+    const {seed,dungeon}=this.simulation.lab
+    return {v:1,id:this.runId,room:code,world:this.worldId,depth:this.depth,route:this.choice,host:this.host,result:this.result,
+      seed,generator:dungeon!.version,checksum:dungeon!.checksum,options:dungeon!.options,epoch:this.epoch,
+      members:[...this.members.values()].map(member=>{
+        const character=this.character(member.id)!
+        return {actor:member.id,character:character.id,profile:character.profileId,slot:member.slot,
+          gainedXp:this.gained.get(member.id)??0,bag:this.expeditionBags.get(member.id)!.slice(),wear:this.wear.get(member.id)??0}
+      }),
+      scored:[...this.scored],seen:[...this.seenOperations],state:this.simulation.checkpoint()}
+  }
+  restore(saved:RecoveredExpedition,makeProgress:(character:Character)=>Progress){
+    const state=saved.saved
+    this.runId=state.id
+    this.depth=state.depth
+    this.choice=state.route
+    this.epoch=state.epoch
+    this.stage='playing'
+    const lab=dungeonLab(state.seed,state.options)
+    this.simulation=new Simulation(undefined,true,true,lab,true)
+    for(const [i,member] of state.members.entries()){
+      const character=saved.characters[i].character
+      this.add(member.actor,character.name,character.root,'',makeProgress(character))
+      this.members.get(member.actor)!.slot=member.slot
+      this.disconnect(member.actor,0)
+      this.expeditionBags.set(member.actor,member.bag)
+      this.gained.set(member.actor,member.gainedXp)
+      this.wear.set(member.actor,member.wear)
+      this.repository.put({id:character.id,ownerId:member.actor,xp:character.xp+member.gainedXp})
+    }
+    this.host=state.host
+    for(const key of state.scored)this.scored.add(key)
+    for(const key of state.seen)this.seenOperations.add(key)
+    return lab.dungeon?.checksum===state.checksum && this.simulation.restore(state.state)
+  }
+  returnMember(character:string,token:string){
+    const member=[...this.members.values()].find(member=>member.identity.characterId===character)
+    if(!this.expedition || !member || member.connected)return
+    member.token=token
+    member.connected=true
+    member.expires=0
+    member.ack=member.seen=member.last=0
+    this.lastConnected=Date.now()
+    return member.id
+  }
+  get actorIds(){return [...this.members.keys()]}
   get size() { return this.members.size }
   add(id: string, name = 'Gezgin', kit: Kit = 'armor', token = id, progress?: Progress) {
     let slot = 0
@@ -68,12 +181,16 @@ export class Room {
     if (!this.host) this.host = id
     this.spawn(id, slot, kit)
   }
+  tokenFor(id:string){return this.members.get(id)?.token}
   identity(id: string) { return this.members.get(id)!.identity }
   private spawn(id: string, slot: number, kit: Kit) {
     const spawn = this.simulation.lab.spawn
     const actor = this.simulation.addPlayer(id, { x: spawn.x + (slot % 2) * 2.2, z: spawn.z - Math.floor(slot / 2) * 1.6 }, kit)
     const character = this.persistent.get(id)?.character
-    if (character) configureCharacter(actor,character)
+    if (character) {
+      configureCharacter(actor,character)
+      if(this.stage==='camp') actor.gold=character.gold
+    }
   }
   ready(id: string, ready: boolean) {
     const member = this.members.get(id)
@@ -100,6 +217,11 @@ export class Room {
     if (!this.sharedCamp || this.stage !== 'playing' || this.result === 'active') return 'ready' as const
     if (this.result === 'success') { this.depth++; this.choice = 0 }
     this.stage = 'camp'
+    this.expeditionBags.clear()
+    this.gained.clear()
+    this.wear.clear()
+    this.seenOperations.clear()
+    this.savedRooms.clear()
     this.result = 'active'
     this.epoch++
     this.events = []
@@ -120,6 +242,8 @@ export class Room {
       const portal = CAMP_POINTS[0], host = this.simulation.actors.find(actor => actor.id === id)
       if (!host || Math.hypot(host.x-portal.x,host.z-portal.z) > 1.65) return 'ready' as const
     }
+    if(this.history && (!this.hasVerifiedRoster || [...this.persistent.values()].some(({character})=>supplyCount(character)>supplyLimit(character))))
+      return 'ready' as const
     this.stage = 'playing'
     this.epoch++
     this.runId = randomUUID()
@@ -128,7 +252,15 @@ export class Room {
     this.scored.clear()
     const choice = this.sharedCamp && this.routes()[this.choice]
     const nextLab = choice ? dungeonLab(choice.seed, choice.options) : this.lab
-    this.simulation = new Simulation(undefined, this.enemies, this.enemies, nextLab)
+    this.expeditionBags.clear()
+    this.gained.clear()
+    this.wear.clear()
+    this.seenOperations.clear()
+    this.savedRooms.clear()
+    this.important=true
+    this.lastConnected=Date.now()
+    if(this.history) for(const [id,{character}] of this.persistent) this.expeditionBags.set(id,structuredClone(character.bag))
+    this.simulation = new Simulation(undefined, this.enemies, this.enemies, nextLab, this.expedition)
     for (const boss of this.simulation.actors.filter(actor => actor.role === 'boss')) {
       boss.hp = boss.maxHp = Math.round(boss.maxHp * (1 + Math.max(0,this.members.size-1) * .16))
     }
@@ -154,6 +286,7 @@ export class Room {
     const member = this.members.get(id)
     if (!member) return
     member.connected = false
+    if(!this.connected) this.lastConnected=Date.now()
     member.expires = expires
     member.inputs.length = 0
     member.held = undefined
@@ -162,16 +295,19 @@ export class Room {
     const member = [...this.members.values()].find(value => value.token === token)
     if (!member || member.connected || member.expires <= now) return
     member.connected = true
+    this.lastConnected=Date.now()
     member.expires = 0
     return member.id
   }
   revoke(token: string) {
     const member = [...this.members.values()].find(value => value.token === token)
     if (!member) return false
-    this.remove(member.id)
+    if(this.expedition){ this.disconnect(member.id,0);member.token='' }
+    else this.remove(member.id)
     return true
   }
   prune(now: number) {
+    if(this.expedition)return
     for (const [id, member] of this.members) if (!member.connected && member.expires <= now) this.remove(id)
   }
   dispose() { for (const id of this.members.keys()) this.remove(id); this.history?.release() }
@@ -183,7 +319,7 @@ export class Room {
     member.inputs.push(packet)
   }
   step() {
-    if (this.stage === 'lobby' || this.result !== 'active') return
+    if (this.stage === 'lobby' || this.result !== 'active' || (this.expedition&&!this.connected)) return
     const start = performance.now()
     const commands = new Map<string, Command>()
     for (const [id, member] of this.members) {
@@ -205,20 +341,34 @@ export class Room {
       commands.set(id, this.stage === 'camp' ? held : { ...held, attack: frame.attack, dodge: frame.dodge, parry: frame.parry, technique: frame.technique, interact: frame.interact })
     }
     this.simulation.step(commands)
+    if(this.expedition)for(const id of commands.keys()){
+      const actor=this.position(id)!
+      const cell=roomAt(this.simulation.lab.dungeon,actor)?.id
+      if(this.savedRooms.get(id)!==cell){this.savedRooms.set(id,cell);this.important=true}
+    }
     if (this.stage === 'camp') { this.tickMs = performance.now()-start; return }
     const humans = this.simulation.actors.filter(actor => actor.kind === 'human')
     if (humans.length && humans.every(actor => actor.hp <= 0)) this.result = 'failed'
     else if (this.simulation.escaped.size) {
       this.result = 'success'
-      this.history?.complete(this.runId,this.depth)
+      if(!this.expedition) this.history?.complete(this.runId,this.depth)
       for (const human of humans) this.award(human.id, XP_CLEAR, 'clear')
     }
-    if (this.result !== 'active') for (const human of humans) {
+    if (this.result !== 'active' && !this.expedition) for (const human of humans) {
       this.persistent.get(human.id)?.persist(this.runId + ':gold', 0,
         this.result === 'success' ? human.gold : Math.floor(human.gold / 2))
     }
     for (const e of this.simulation.events) {
       const { type, x, z, source, target, yaw, region, amount } = e
+      if(this.expedition){
+        if(source && type==='item' && e.item && e.lootId!==undefined){
+          const bag=this.expeditionBags.get(source)!
+          bag.push(e.instance??{id:this.runId+':'+e.lootId,template:e.item,durability:100})
+        }
+        if(source && type==='swing' && this.expeditionBags.has(source))
+          this.wear.set(source,Math.min(100,(this.wear.get(source)??0)+1))
+        if(['loot','item','death','door','chest','key','disarm','break','exit'].includes(type)) this.important=true
+      }
       if (type === 'death' && source && target && !this.scored.has(target)) {
         const enemy = this.simulation.actors.find(actor => actor.id === target)
         if (enemy && enemy.kind !== 'human') {
@@ -236,6 +386,7 @@ export class Room {
     if (!member) return
     const character = this.repository.load(member.identity.characterId)
     if (character) this.repository.put({ ...character, xp: character.xp + xp })
+    if(this.expedition){this.gained.set(player,(this.gained.get(player)??0)+xp);return}
     this.persistent.get(player)?.persist(this.runId + ':' + source, xp, 0)
   }
   peers(): Peer[] {
@@ -248,12 +399,12 @@ export class Room {
     const { dungeon, seed } = this.simulation.lab
     const camp = this.stage === 'camp' ? { depth:this.depth,selected:this.choice,
       options:this.routes().map(route => ({title:route.title, preview:routePreview(route)})) } : undefined
-    return { type: 'snapshot', camp, result: this.result, sequence: ++this.sequence, tick: this.simulation.tick, epoch: this.epoch, room,
+    return { type: 'snapshot', camp, durable:this.expedition, runId:this.expedition?this.runId:undefined, result: this.result, sequence: ++this.sequence, tick: this.simulation.tick, epoch: this.epoch, room,
       stage: this.stage, host: this.host, members: [...this.members.values()].map(({ id, name, kit, ready, connected, identity }) => {
         const xp = this.repository.load(identity.characterId)?.xp ?? 0
         const character = this.persistent.get(id)?.character
         const avatar = character && { race: character.race, look: character.look, gear: character.gear, root: character.root }
-        return { id, name, kit: kit === 'armor' ? 'farmer' : kit, ready, connected, xp, level: levelForXp(xp), avatar }
+        return { id, name, kit: kit === 'armor' ? 'farmer' : kit, ready, connected, xp, level: levelForXp(xp), skills:character?.skills, avatar }
       }),
       world: { kind: camp ? 'camp' : dungeon ? 'dungeon' : 'lab', seed, generator: dungeon?.version ?? 0, checksum: dungeon?.checksum, options: dungeon?.options },
       open: [...this.simulation.open], keys: [...this.simulation.keys], escaped: [...this.simulation.escaped],

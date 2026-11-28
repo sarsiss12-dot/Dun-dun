@@ -226,3 +226,9 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .shared-camp .room-controls button{font-size:.72rem;padding:4px 6px}
 .shared-camp .portal-hint{font-size:.73rem;margin:.35rem 0;color:#dbbc88}
 .hud.camp-mode .touch-buttons [data-control]:not([data-control=camera]):not([data-control=interact]){display:none}
+
+.online-economy{max-height:calc(100dvh - 24px);overflow:auto}
+.online-list{display:grid;gap:.3rem}
+.online-economy output{display:block;padding:.25rem;color:#e3ba87}
+.online-list .rpg-slot{flex-wrap:wrap}
+.online-list .rpg-slot span{flex:1 1 180px}

@@ -1,10 +1,11 @@
+import { economyCommand, type EconomyCommand, type EconomyPacket } from './economy.js'
 import type { Character } from '../rpg/save.js'
 import { dungeonOptions, type DungeonOptions } from '../world/dungeon-options.js'
 import type { Delta } from './delta.js'
 import { isRootKit, type RootKit } from '../characters/kit.js'
 import type { Actor, CombatEvent, Command, Simulation } from '../combat/simulation.js'
 
-export const PROTOCOL = 4
+export const PROTOCOL = 5
 export const MAX_PEERS = 4
 export const SNAPSHOT_HZ = 20
 export const ROOM_GRACE_MS = 30_000
@@ -16,11 +17,13 @@ export const ACTOR_FIELDS = ['id', 'kind', 'role', 'pattern', 'kit', 'swingKit',
   'posture', 'action', 'elapsed', 'regen', 'cooldown', 'speed', 'motionX', 'motionZ', 'dodgeX', 'dodgeZ', 'gait', 'stride', 'gold', 'mana', 'maxMana', 'maxStamina'] as const
 export type Peer = Pick<Actor, typeof ACTOR_FIELDS[number]> & { ack: number }
 export type EventEnvelope = { id: number } & CombatEvent
-export interface Member { id: string; name: string; kit: RootKit; ready: boolean; connected: boolean; xp: number; level: number; avatar?: Pick<Character, 'race' | 'look' | 'gear' | 'root'> }
+export interface Member { id: string; name: string; kit: RootKit; ready: boolean; connected: boolean; xp: number; level: number; skills?:string[]; avatar?: Pick<Character, 'race' | 'look' | 'gear' | 'root'> }
 export type WorldKind = 'lab' | 'dungeon' | 'camp'
 export interface WorldDescriptor { kind: WorldKind; seed: number; generator: number; checksum?: string; options?: DungeonOptions }
 export type RunResult = 'active' | 'success' | 'failed'
 export interface Snapshot {
+  durable?:boolean
+  runId?:string
   result: RunResult
   camp?: { depth: number; selected: number; options: { title: string; preview: string }[] }
   type: 'snapshot'; sequence: number; tick: number; epoch: number; room: string
@@ -31,10 +34,10 @@ export type ErrorCode = 'protocol' | 'room' | 'full' | 'capacity' | 'session' | 
 export interface GuestIdentity { sessionId: string; characterId: string; worldId: string }
 export type ServerMessage =
   | { type: 'welcome'; v: number; id: string; room: string; token: string; identity: GuestIdentity }
-  | Snapshot | Delta
+  | Snapshot | Delta | EconomyPacket
   | { type: 'error'; code: ErrorCode }
   | { type: 'pong'; nonce: number; tick: number }
-export type ClientMessage = Join | Move | { type: 'ready'; ready: boolean } | { type: 'start' } | { type: 'reset' } |
+export type ClientMessage = Join | Move | EconomyCommand | { type: 'ready'; ready: boolean } | { type: 'start' } | { type: 'reset' } |
   { type: 'camp-return' } | { type: 'route'; index: number } | { type: 'leave' } | { type: 'ping'; nonce: number } | { type: 'resync' }
 
 const sequence = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
@@ -67,5 +70,6 @@ export function decode(input: string): ClientMessage | undefined {
     if (v?.type === 'ready' && typeof v.ready === 'boolean') return { type: 'ready', ready: v.ready }
     if (v?.type === 'start' || v?.type === 'reset' || v?.type === 'leave' || v?.type === 'camp-return' || v?.type === 'resync') return { type: v.type }
     if (v?.type === 'ping' && sequence(v.nonce)) return { type: 'ping', nonce: v.nonce }
+    return economyCommand(v)
   } catch { /* Ignore malformed JSON. */ }
 }

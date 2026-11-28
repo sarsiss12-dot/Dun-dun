@@ -1,3 +1,4 @@
+import { OnlineEconomy } from './ui/online-economy.js'
 import { supplyCount, supplyLimit } from '../shared/rpg/economy.js'
 import { configureCharacter } from '../shared/combat/character.js'
 import { routesFor, type Route } from '../shared/rpg/routes.js'
@@ -59,6 +60,8 @@ async function main() {
   const timeline = new SnapshotTimeline()
   const offset = { x: 0, z: 0 }
   let onlineId = ''
+  let onlineEconomy:OnlineEconomy
+  const onlineAvatars=new Map<string,Snapshot['members'][number]['avatar']>()
   let labOutfit: Outfit = 'armor'
   let inspectOutfit = false
   let controls: Controls
@@ -118,6 +121,7 @@ async function main() {
   }
   function enter(next: typeof mode) {
     bagDialog.close()
+    onlineEconomy?.close()
     if (next !== 'online' && next !== 'lobby') {
       connection?.dispose(); connection = undefined; roomState = undefined
     }
@@ -155,7 +159,7 @@ async function main() {
     enter('abyss')
   }
   function campNearby() {
-    if (mode !== 'abyss') return
+    if (mode !== 'abyss' && !(mode==='online' && roomState?.stage==='camp')) return
     return CAMP_POINTS.find(point => Math.hypot(point.x-player.x,point.z-player.z) < 1.52)
   }
   function updateSave(next: typeof save) {
@@ -250,6 +254,9 @@ async function main() {
     return run ? [...run.character.bag.filter(item => !run!.spent.has(item.id)),...run.loot] : []
   }
   function inventory() {
+    if(mode==='online'&&roomState?.stage==='playing'&&roomState.members.find(member=>member.id===onlineId)?.avatar){
+      onlineEconomy.open('expedition');return
+    }
     if (!run || run.finished || mode !== 'dungeon') return
     releaseInput()
     bagDialog.innerHTML = '<header class="dialog-head"><h2>Sefer çantası</h2><button data-bag="close">Kapat</button></header>'
@@ -300,10 +307,14 @@ async function main() {
     shell.message(template(item).name + (type === 'use' ? ' · Kullanılıyor' : ' · Yere bırakıldı'),true)
   }, { signal:appEvents.signal })
   window.addEventListener('keydown', event => {
-    if (event.code === 'KeyH' && !event.repeat && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open) inventory()
+    if (event.code === 'KeyH' && !event.repeat && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open) inventory()
   }, { signal:appEvents.signal })
   const shell = new Shell(root, prefs, {
-    presentation: present, clearInput: releaseInput, inventory, technique: kind => controls?.queueTechnique(kind),
+    presentation: present, clearInput: releaseInput, inventory,
+    trade:()=>onlineEconomy.showPeers((roomState?.members??[]).filter(member=>{
+      const peer=simulation.actors.find(actor=>actor.id===member.id)
+      return member.id!==onlineId && member.avatar && peer && Math.hypot(peer.x-player.x,peer.z-player.z)<=2.8
+    })), technique: kind => controls?.queueTechnique(kind),
     spectate: () => { spectatorIndex++ },
     rpg: view => panel?.open(view),
     enter: lab => {
@@ -357,6 +368,7 @@ async function main() {
           if (resumed) { offset.x = offset.z = 0; timeline.clear(); previous.clear() }
           shell.message(resumed ? 'Yeniden bağlandı' : 'Oda ' + packet.room, true)
         } else if (packet.type === 'snapshot' && onlineId) applySnapshot(packet)
+        else if(packet.type==='inventory'||packet.type==='trade'||packet.type==='economy-result')onlineEconomy.receive(packet)
       }, status => {
         if (status === 'waiting') shell.message('Sunucu yanıtı bekleniyor · İlk bağlantıda sunucu uykudan uyanıyor olabilir.')
         if (status === 'resuming') shell.message('Bağlantı koptu · Yeniden bağlanılıyor…', true)
@@ -411,6 +423,8 @@ async function main() {
     const priorResult = roomState?.result
     roomState = packet
     if (changed) {
+      onlineEconomy.close()
+      onlineAvatars.clear()
       mode = next
       reset()
       connection?.resetPrediction()
@@ -422,7 +436,7 @@ async function main() {
     shell.updateLobby(packet, onlineId)
     const member = packet.members.find(m => m.id === onlineId)
     if (changed) {
-      shell.techniques(packet.stage === 'playing' && Boolean(member?.avatar), false)
+      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.skills?.length),Boolean(member?.avatar&&packet.durable))
       if (packet.stage === 'camp') shell.campTitle()
     }
     if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP')
@@ -444,9 +458,12 @@ async function main() {
       const x = actor.x, z = actor.z, y = actor.y
       Object.assign(actor, data)
       simulation.actors.push(actor)
-      if (changed || !known.has(data.id)) {
-        const avatar = packet.members.find(member => member.id === data.id)?.avatar
-        if (data.kind === 'human') scene.setOutfit(data.id, data.kit, avatar)
+      if(data.kind==='human'){
+        const avatar=packet.members.find(member=>member.id===data.id)?.avatar
+        const priorAvatar=onlineAvatars.get(data.id)
+        if(changed||!known.has(data.id)||(avatar!==priorAvatar&&JSON.stringify(avatar)!==JSON.stringify(priorAvatar)))
+          scene.setOutfit(data.id,data.kit,avatar)
+        onlineAvatars.set(data.id,avatar)
       }
       if (data.id === onlineId) {
         player = actor
@@ -467,6 +484,7 @@ async function main() {
     }
   }
   root.append(bagDialog)
+  onlineEconomy=new OnlineEconomy(root,packet=>connection?.send(packet)??false,releaseInput,text=>shell.message(text,true))
   shell.scene('menu')
   try { scene = new LabScene(shell.host, simulation, prefs.quality) }
   catch (error) {
@@ -490,8 +508,8 @@ async function main() {
   presentation = new BrowserPresentation(root, text => shell.platformStatus(text), active => shell.fullscreen(active))
   apply(prefs, true)
   controls = new Controls(scene.renderer.domElement, shell.joystick, shell.touch, (dx, dy) => {
-    if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open) scene.shoulder.look(dx, dy)
-  }, present, () => !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !portrait.matches && !inspectOutfit)
+    if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open) scene.shoulder.look(dx, dy)
+  }, present, () => !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open && !portrait.matches && !inspectOutfit)
   controls.cameraKey = prefs.cameraKey
   controls.deadzone = shell.currentHud().deadzone
   portrait.addEventListener('change', releaseInput, { signal: appEvents.signal })
@@ -508,7 +526,7 @@ async function main() {
     const dt = (now - last) / 1000
     last = now
     if (frozen) { raf = requestAnimationFrame(frame); return }
-    if (mode !== 'menu' && mode !== 'lobby' && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !portrait.matches && !compareFrame && !inspectOutfit && !run?.finished && !loadingRun) alpha = clock.advance(dt, () => {
+    if (mode !== 'menu' && mode !== 'lobby' && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open && !portrait.matches && !compareFrame && !inspectOutfit && !run?.finished && !loadingRun) alpha = clock.advance(dt, () => {
       const began = performance.now()
       if (controls.takeLock()) scene.shoulder.cycle(player, simulation.actors)
       const targetYaw = scene.shoulder.trackTarget(player, simulation.actors, STEP)
@@ -521,6 +539,10 @@ async function main() {
         else previous.set(actor.id, { x: actor.x, z: actor.z })
       }
       if (mode === 'online') {
+        if(roomState?.stage==='camp' && command.interact){
+          const station=campNearby()
+          if(station && station.id!=='portal')onlineEconomy.open(station.id)
+        }
         const intent = roomState?.stage === 'camp' ? { x:command.x,z:command.z,walk:command.walk,sprint:command.sprint,facingYaw:command.facingYaw } : command
         if (player.hp > 0 && connection?.input(intent, scene.shoulder.locked, roomState?.epoch ?? 0)) simulation.predict(player, intent)
         for (const actor of simulation.actors) {
@@ -569,7 +591,7 @@ async function main() {
         { x: visual.x - player.x, z: visual.z - player.z }, spectator)
       const station = campNearby()
       if (mode !== 'menu') shell.hudFrame(player,
-        mode === 'abyss' ? Boolean(station) : simulation.nearbyInteraction(player),
+        mode === 'abyss' || roomState?.stage==='camp' ? Boolean(station) : simulation.nearbyInteraction(player),
         mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => a.kind !== 'human') && simulation.actors.filter(a => a.kind !== 'human').every(a => a.hp <= 0), station?.label)
       if (simulation.lab.dungeon) shell.map.reveal(simulation.open)
       shell.map.move(spectator ?? player)
@@ -658,7 +680,7 @@ async function main() {
         scene.shoulder.reset()
       },
       campLocation(id: string) {
-        if (mode !== 'abyss') return
+        if (mode !== 'abyss' && !(mode==='online' && roomState?.stage==='camp')) return
         const point = CAMP_POINTS.find(point => point.id === id)
         if (point) { player.x=point.x; player.z=point.z+.6; previous.clear(); scene.shoulder.reset() }
       },

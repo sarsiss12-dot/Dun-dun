@@ -64,7 +64,7 @@ export class Simulation {
   readonly lab: Lab
   readonly actors: Actor[] = []
   readonly broken = new Set<number>()
-  readonly drops: (Vec2 & { id: number; amount: number; item?: ItemKey; instance?: Item })[] = []
+  readonly drops: (Vec2 & { id: number; amount: number; item?: ItemKey; instance?: Item; y?:number })[] = []
   readonly events: CombatEvent[] = []
   readonly open = new Set<number>()
   readonly keys = new Set<number>()
@@ -152,7 +152,7 @@ export class Simulation {
   }
   invalidateWalls() { this.obstacleTick = -1; this.gateRevision++ }
   nearbyInteraction(actor: Actor) {
-    return this.drops.some(drop => Math.hypot(drop.x - actor.x, drop.z - actor.z) < 1.45) ||
+    return this.drops.some(drop => Math.abs(actor.y-(drop.y ?? support(this.lab.dungeon?.ground,drop.x,drop.z) ?? 0))<.8 && Math.hypot(drop.x - actor.x, drop.z - actor.z) < 1.45) ||
       Boolean(this.lab.dungeon?.entities.some(entity => entity.kind !== 'secretWall' && Math.abs(actor.y-(entity.y ?? 0)) < .72 &&
         (entity.kind === 'door' || (entity.kind === 'exit' ? !this.escaped.has(actor.id) : !this.open.has(entity.id))) && Math.hypot(entity.x - actor.x, entity.z - actor.z) < 1.46))
   }
@@ -384,7 +384,7 @@ export class Simulation {
       }
     }
     if (emit && cmd?.interact && actor.hp > 0) {
-      const index = this.drops.findIndex(drop => Math.hypot(drop.x - actor.x, drop.z - actor.z) < 1.45)
+      const index = this.drops.findIndex(drop => Math.abs(actor.y-(drop.y ?? support(this.lab.dungeon?.ground,drop.x,drop.z) ?? 0))<.8 && Math.hypot(drop.x - actor.x, drop.z - actor.z) < 1.45)
       if (index >= 0) {
         const drop = this.drops[index]
         if (drop.item && (actor.bagSpace ?? 0) <= 0) {

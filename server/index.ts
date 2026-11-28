@@ -49,8 +49,8 @@ server.listen(Number(process.env.PORT ?? 3000), '0.0.0.0', () => {
   console.log('Dun & Dun: Abyss listening on 0.0.0.0:' + (typeof address === 'object' ? address?.port : address))
 })
 function shutdown() {
-  stop()
-  server.close(error => { if (error) process.exitCode = 1; void database?.close() })
+  const parked=stop()
+  server.close(error => { if (error) process.exitCode = 1; void parked.finally(()=>database?.close()) })
 }
 process.once('SIGTERM', shutdown)
 process.once('SIGINT', shutdown)

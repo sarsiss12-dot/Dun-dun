@@ -60,5 +60,5 @@ try {
     } finally { feed.socket.terminate() }
   }
 } finally { await app.stop() }
-await writeFile(new URL('../reports/alpha5-server-performance.json', import.meta.url), JSON.stringify({ samples, impairments }, null, 2) + '\n')
+await writeFile(new URL('../reports/alpha6-server-performance.json', import.meta.url), JSON.stringify({ samples, impairments }, null, 2) + '\n')
 console.log(samples.length + ' room scenarios and ' + impairments.length + ' application lag scenarios passed')

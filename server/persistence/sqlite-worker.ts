@@ -1,3 +1,5 @@
+import { migrateExpeditions } from './schema6.js'
+import { durableOperations } from './durable-operations.js'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { parentPort, workerData } from 'node:worker_threads'
@@ -26,7 +28,7 @@ function transaction<T>(run: () => T): T {
 db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=3000;')
 transaction(() => {
   const version = db.prepare('PRAGMA user_version').get()?.user_version
-  if (version !== 0 && version !== 1 && version !== 2) throw new Error('Veritabanı şeması desteklenmiyor.')
+  if (version !== 0 && version !== 1 && version !== 2 && version !== 3) throw new Error('Veritabanı şeması desteklenmiyor.')
   if (version === 0) db.exec(`
     CREATE TABLE profiles (
       id TEXT PRIMARY KEY, account TEXT NOT NULL UNIQUE, recovery TEXT NOT NULL UNIQUE
@@ -44,7 +46,7 @@ transaction(() => {
     ) STRICT;
     PRAGMA user_version=1;
   `)
-  if (version !== 2) db.exec(`
+  if (version === 0 || version === 1) db.exec(`
     CREATE TABLE worlds (
       id TEXT PRIMARY KEY, profile TEXT NOT NULL REFERENCES profiles(id), revision INTEGER NOT NULL,
       body TEXT NOT NULL CHECK(json_valid(body))
@@ -55,6 +57,7 @@ transaction(() => {
     ) STRICT;
     PRAGMA user_version=2;
   `)
+  if (version !== 3) migrateExpeditions(db)
 })
 const profileFor = (session: string) => db.prepare('SELECT profile FROM sessions WHERE token=? AND expires>?')
   .get(digest(session), Date.now())?.profile as string | undefined
@@ -70,7 +73,9 @@ const stored = (row: Record<string, unknown>): StoredCharacter =>
 const persistedWorld = (row: Record<string, unknown>): StoredWorld =>
   ({ world:JSON.parse(row.body as string) as World, revision:row.revision as number })
 
+const durable = durableOperations(db,transaction,profileFor)
 const operations: DatabaseOperations = {
+  ...durable,
   signup: () => transaction(() => {
     const profile = randomUUID(), recovery = key()
     db.prepare('INSERT INTO profiles VALUES(?,?,?)').run(profile, randomUUID(), digest(recovery))
@@ -95,6 +100,7 @@ const operations: DatabaseOperations = {
     if (slot === undefined) return
     const character = newCharacter(randomUUID(), profile, draft.name, draft.race, draft.root, draft.look)
     db.prepare('INSERT INTO characters VALUES(?,?,?,?,?)').run(character.id, profile, slot, 0, JSON.stringify(character))
+    for (const item of Object.values(character.gear)) db.prepare('INSERT INTO item_locations VALUES(?,?,NULL)').run(item.id,character.id)
     return { character, revision: 0 }
   }),
   owned: (session, id) => {

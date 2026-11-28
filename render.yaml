@@ -3,7 +3,7 @@ services:
     name: dun-and-dun-abyss
     runtime: node
     repo: https://github.com/sarsiss12-dot/Dun-dun
-    branch: codex/abyss-persistent-rpg0
+    branch: codex/abyss-combat-economy0
     region: frankfurt
     plan: free
     buildCommand: npm ci && npm run build

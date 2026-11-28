@@ -1,3 +1,5 @@
+import type { InventoryView, Offer, Operation } from '../../shared/protocol/economy.js'
+import type { ExpeditionRef, ExpeditionState, RecoveredExpedition } from './expedition-state.js'
 import { Worker } from 'node:worker_threads'
 import type { DungeonOptions } from '../../shared/world/dungeon-options.js'
 import type { Character, World } from '../../shared/rpg/save.js'
@@ -17,6 +19,13 @@ type Operations = {
   createWorld: { args: [session: string, draft: WorldDraft]; result: StoredWorld | undefined }
   ownedWorld: { args: [session: string, id: string]; result: StoredWorld | undefined }
   finishWorld: { args: [id: string, run: string, depth: number]; result: boolean }
+  activeExpeditions: { args:[session:string]; result:ExpeditionRef[] }
+  checkpoint: { args:[owner:string, revision:number, saved:ExpeditionState]; result:number }
+  releaseExpedition: { args:[owner:string, id:string]; result:void }
+  recover: { args:[owner:string, room:string, character:string]; result:RecoveredExpedition | undefined }
+  inventory: { args:[character:string, depth:number]; result:InventoryView }
+  economy: { args:[character:string, depth:number, request:string, operation:Operation]; result:InventoryView | undefined }
+  exchange: { args:[id:string, a:string, b:string, one:Offer, two:Offer]; result:boolean }
   award: { args: [character: string, event: string, xp: number, gold: number]; result: boolean }
 }
 export type DatabaseOperations = { [K in keyof Operations]: (...args: Operations[K]['args']) => Operations[K]['result'] }

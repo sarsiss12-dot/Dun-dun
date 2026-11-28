@@ -35,7 +35,7 @@ export interface ShellActions {
   presentation: (kind: 'camera' | 'fullscreen' | 'install') => void; clearInput: () => void;
   enter: (lab: boolean) => void; explore: (seed: number, options?: DungeonOptions) => void; menu: () => void; restart: () => void
   settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; connect: (request: Omit<Join, 'type' | 'v' | 'token'>) => void
-  inventory: () => void; technique: (kind: 'class' | 'race') => void; spectate: () => void; rpg: (mode: 'slots' | 'worlds') => void; roomAction: (action: 'ready' | 'start' | 'reset' | 'camp-return' | 'route', index?: number) => void
+  trade:()=>void; inventory: () => void; technique: (kind: 'class' | 'race') => void; spectate: () => void; rpg: (mode: 'slots' | 'worlds') => void; roomAction: (action: 'ready' | 'start' | 'reset' | 'camp-return' | 'route', index?: number) => void
 }
 export class Shell {
   readonly host: HTMLElement
@@ -111,7 +111,7 @@ export class Shell {
         </div>
         <section class="room-lobby" hidden>
           <h2>Co-op hazırlığı</h2><p class="room-code"></p>
-          <div class="room-controls"><button data-action="ready">Hazırım</button><button data-action="start">Başlat</button><button data-action="copy-room">Kodu kopyala</button></div>
+          <div class="room-controls"><button data-action="ready">Hazırım</button><button data-action="start">Başlat</button><button data-action="copy-room">Kodu kopyala</button><button data-action="trade-nearby" hidden>Takas</button></div>
           <p class="portal-hint" hidden></p><ul class="room-members"></ul><div class="room-routes" hidden></div>
         </section>
         <div class="fps-reticle"  aria-hidden="true"></div><aside class="perf" hidden></aside>
@@ -183,6 +183,7 @@ export class Shell {
       if (action === 'fullscreen' || action === 'install') this.actions.presentation(action)
       if (action === 'menu') this.actions.menu()
       if (action === 'restart') this.actions.restart()
+      if(action==='trade-nearby')this.actions.trade()
       if (action === 'combat-bag') this.actions.inventory()
       if (action === 'skill-race' || action === 'skill-class') this.actions.technique(action === 'skill-class' ? 'class' : 'race')
       if (action === 'spectate') this.actions.spectate()
@@ -275,7 +276,10 @@ export class Shell {
           : `<p>${page === 'notes' ? tr.notesText : tr.stage}</p>`)
     this.dialog.showModal()
     const online = this.dialog.querySelector<HTMLElement>('.online-profile')
-    if (online) void loadOnlineProfile(online)
+    if (online) void loadOnlineProfile(online,(room,characterId)=>{
+      this.dialog.close()
+      this.actions.connect({mode:'join',room,characterId,kit:this.value.rootKit,name:'Gezgin'})
+    })
   }
   private change(key: string, raw: string) {
     const next = { ...this.value, quality: { ...this.value.quality } }
@@ -367,6 +371,7 @@ export class Shell {
     reset.hidden ||= section.dataset.campRoom === packet.room
     const ready = section.querySelector<HTMLButtonElement>('[data-action=ready]')!
     const mine = packet.members.find(member => member.id === self)
+    section.querySelector<HTMLButtonElement>('[data-action=trade-nearby]')!.hidden=packet.stage!=='camp'||!mine?.avatar
     ready.textContent = mine?.ready ? 'Hazır değilim' : 'Hazırım'
     const start = section.querySelector<HTMLButtonElement>('[data-action=start]')!
     const peer = packet.peers.find(actor => actor.id === self), portal = CAMP_POINTS[0]

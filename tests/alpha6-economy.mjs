@@ -1,0 +1,183 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { setTimeout as delay } from 'node:timers/promises'
+import { DatabaseSync } from 'node:sqlite'
+import { Database } from '../dist/server/server/persistence/database.js'
+import { production } from './browser-support.mjs'
+import { wire, until } from './coop-support.mjs'
+
+const dir=await mkdtemp(join(tmpdir(),'abyss-alpha6-')),path=join(dir,'journal.db')
+const peers=[],checks=[]
+let app,worker
+async function start(){
+  app=await production(process.cwd(),{ABYSS_DB_PATH:path})
+  for(let attempt=0;attempt<100;attempt++){
+    if((await (await fetch(app.url+'/health')).json()).persistence==='ready')return
+    await delay(20)
+  }
+  throw Error('SQLite unavailable')
+}
+async function api(endpoint,method='GET',cookie,data){
+  const response=await fetch(app.url+'/api/'+endpoint,{method,
+    headers:{...(cookie?{Cookie:cookie}:{}),...(data?{'Content-Type':'application/json'}:{})},
+    body:data&&JSON.stringify(data)})
+  return {status:response.status,cookie:response.headers.get('set-cookie')?.split(';')[0],body:await response.json()}
+}
+async function profile(name,root='farmer'){
+  const {cookie}=await api('profile','POST')
+  const {body}=await api('characters','POST',cookie,{name,race:'human',root})
+  return {cookie,id:body.character.id}
+}
+async function open(account,packet){
+  const feed=await wire(app.url,{characterId:account?.id,...packet},undefined,account&&{Cookie:account.cookie})
+  peers.push(feed)
+  return feed
+}
+const self=feed=>feed.latest?.peers.find(actor=>actor.id===feed.welcome.id)
+async function go(feed,x,z){
+  for(let i=0;i<240;i++){
+    const actor=await until(()=>self(feed),'authoritative self')
+    const dx=x-actor.x,dz=z-actor.z,gap=Math.hypot(dx,dz)
+    if(gap<.69){feed.command();return}
+    feed.command({x:dx/gap,z:dz/gap,sprint:true})
+    await delay(36)
+  }
+  assert.fail('Could not reach '+x+','+z+' from '+JSON.stringify(self(feed)))
+}
+async function inspect(feed,service){
+  feed.inventory=undefined;feed.transaction=undefined
+  feed.send({type:'inventory',service})
+  await until(()=>feed.inventory||feed.transaction,'inventory or rejection')
+  return feed.inventory?.view
+}
+async function operation(feed,operation,request=randomUUID()){
+  feed.transaction=undefined
+  feed.send({type:'economy',request,operation})
+  return until(()=>feed.transaction?.request===request&&feed.transaction,'economy result')
+}
+async function offer(feed,items,gold){
+  const previous=feed.trade.view.revision
+  feed.send({type:'trade',action:{kind:'offer',id:feed.trade.view.id,offer:{items,gold}}})
+  await until(()=>feed.trade?.view?.revision>previous,'updated bilateral offer')
+}
+async function confirm(feed){
+  feed.send({type:'trade',action:{kind:'confirm',id:feed.trade.view.id,revision:feed.trade.view.revision}})
+  await until(()=>feed.trade?.view?.ready||feed.trade?.message,'trade confirmation')
+}
+try{
+  await start()
+  const owner=await profile('Ayla'), companion=await profile('Bora'), outsider=await profile('Cem')
+  const sibling=(await api('characters','POST',owner.cookie,{name:'Ada',race:'human',root:'student'})).body.character
+  const world=(await api('worlds','POST',owner.cookie,{name:'Abyss Journal',seed:31})).body.world
+  worker=new Database(path)
+  await worker.ready
+  // The suite uses known starting XP and gold, credited through the actual internal repository.
+  await worker.call('award',owner.id,'fixture:ready',1200,1200)
+  await worker.call('award',companion.id,'fixture:ready',0,100)
+  const a=await open(owner,{mode:'create',world:'camp',worldId:world.id}), code=a.welcome.room
+  const b=await open(companion,{room:code})
+  assert.equal((await open(undefined,{room:code})).error,'room')
+  assert.equal(await inspect(a,'merchant'),undefined)
+  await go(a,2.65,4.2)
+  assert.ok(await inspect(a,'training'))
+  assert.equal((await operation(a,{kind:'advance',key:'student-1'})).ok,false)
+  assert.equal((await operation(a,{kind:'advance',key:'farmer-1'})).ok,true)
+  assert.equal((await operation(a,{kind:'learn',key:'farm-labor'})).ok,true)
+  assert.equal((await operation(a,{kind:'learn',key:'farm-labor'})).ok,false)
+  checks.push('server confirms distance, path, level, SP and no duplicate training')
+  await go(a,-5.1,-.7)
+  assert.ok(await inspect(a,'merchant'))
+  const purchase=randomUUID()
+  assert.equal((await operation(a,{kind:'buy',item:'buckler'},purchase)).ok,true)
+  assert.equal((await operation(a,{kind:'buy',item:'buckler'},purchase)).ok,true)
+  assert.equal((await operation(a,{kind:'buy',item:'plate'},purchase)).ok,false)
+  assert.equal(a.inventory.view.character.bag.filter(item=>item.template==='buckler').length,1)
+  assert.equal((await operation(a,{kind:'buy',item:'bandage'})).ok,true)
+  assert.equal((await operation(a,{kind:'buy',item:'pack10'})).ok,true)
+  const ids=Object.fromEntries(a.inventory.view.character.bag.map(item=>[item.template,item.id]))
+  await go(a,5.1,-.7)
+  await inspect(a,'smith')
+  assert.equal((await operation(a,{kind:'equip',item:ids.pack10})).ok,true)
+  assert.equal((await operation(a,{kind:'upgrade',item:a.inventory.view.character.gear.right.id})).ok,true)
+  await go(a,-2.65,4.2)
+  await inspect(a,'stash')
+  assert.equal((await operation(a,{kind:'deposit',item:ids.buckler})).ok,true)
+  assert.ok((await worker.call('inventory',sibling.id,0)).stash.some(item=>item.id===ids.buckler))
+  assert.equal((await operation(a,{kind:'withdraw',item:ids.buckler})).ok,true)
+  checks.push('idempotent merchant purchase, bag capacity, smith upgrade, cross-character same-profile stash')
+
+  await go(a,-5.1,-.7)
+  await go(b,-4,-.7)
+  await inspect(a,'merchant')
+  a.send({type:'trade',action:{kind:'invite',peer:b.welcome.id}})
+  await until(()=>b.trade?.view?.phase==='invite','invite')
+  b.send({type:'trade',action:{kind:'accept',id:b.trade.view.id}})
+  await until(()=>a.trade?.view?.phase==='open','accept')
+  await offer(a,[ids.buckler],20)
+  assert.equal((await operation(a,{kind:'sell',item:ids.buckler})).ok,false)
+  await confirm(a)
+  await offer(b,[],5)
+  await until(()=>!a.trade.view.ready&&!b.trade.view.ready,'confirmation reset')
+  b.send({type:'trade',action:{kind:'confirm',id:b.trade.view.id,revision:0}})
+  await delay(100)
+  assert.equal(b.trade.view.ready,false)
+  const tradeId=a.trade.view.id
+  await confirm(a);await confirm(b)
+  await until(()=>a.trade?.message?.includes('tamamlandı') && b.trade?.message?.includes('tamamlandı'),'atomic trade')
+  const borrowed=(await worker.call('inventory',companion.id,0)).character
+  assert.ok(borrowed.bag.some(item=>item.id===ids.buckler))
+  assert.equal(borrowed.gold,115)
+  assert.ok(await worker.call('exchange',tradeId,owner.id,companion.id,{gold:20,items:[ids.buckler]},{gold:5,items:[]}))
+  assert.equal((await worker.call('inventory',companion.id,0)).character.gold,115)
+  const control=new DatabaseSync(path)
+  try{
+    control.exec(`CREATE TRIGGER trade_fixture BEFORE UPDATE ON characters WHEN OLD.id='${companion.id}'
+      BEGIN SELECT RAISE(ABORT, 'test rollback'); END;`)
+    await assert.rejects(worker.call('exchange',randomUUID(),owner.id,companion.id,{gold:1,items:[]},{gold:2,items:[]}))
+    assert.equal((await worker.call('inventory',companion.id,0)).character.gold,115)
+    control.exec('DROP TRIGGER trade_fixture')
+  }finally{control.close()}
+  checks.push('two-sided trade, offer revision, reservation, idempotent replay and injected SQL rollback')
+
+  await go(a,0,-9.9)
+  a.send({type:'ready',ready:true});b.send({type:'ready',ready:true})
+  await until(()=>a.latest.members.every(member=>member.ready),'ready')
+  a.send({type:'start'})
+  await until(()=>a.latest?.stage==='playing'&&a.latest.durable,'durable start')
+  const run=a.latest.runId
+  assert.equal((await api('profile','GET',owner.cookie)).body.expeditions[0].id,run)
+  await inspect(a,'expedition')
+  assert.equal((await operation(a,{kind:'use',item:ids.bandage})).ok,true)
+  await inspect(b,'expedition')
+  assert.equal((await operation(b,{kind:'drop',item:ids.buckler})).ok,true)
+  await until(()=>a.latest.drops.some(drop=>drop.instance?.id===ids.buckler),'world ground item')
+  const oldA=a.welcome,oldB=b.welcome, checksum=a.latest.world.checksum
+  await delay(2400)
+  assert.deepEqual(await app.stop(),[0,null])
+  const disk=new DatabaseSync(path)
+  try{disk.prepare('UPDATE expeditions SET current=? WHERE id=?').run('{}',run)}
+  finally{disk.close()}
+  await start()
+  assert.equal((await open(outsider,{room:code})).error,'room')
+  const restored=await open(owner,{room:code})
+  const friend=await open(companion,{room:code})
+  assert.equal(restored.welcome.id,oldA.id);assert.equal(friend.welcome.id,oldB.id)
+  assert.equal(restored.latest.runId,run)
+  assert.equal(restored.latest.world.checksum,checksum)
+  assert.equal(restored.latest.members.length,2)
+  assert.ok(restored.latest.drops.some(drop=>drop.instance?.id===ids.buckler))
+  assert.ok(!(await inspect(restored,'expedition')).character.bag.some(item=>item.id===ids.bandage))
+  assert.ok(!(await inspect(friend,'expedition')).character.bag.some(item=>item.id===ids.buckler))
+  assert.equal((await open(owner,{room:code})).error,'session')
+  checks.push('real SIGTERM/restart, previous checkpoint fallback, same run and roster, no duplicate dropped item or spent supply')
+  await writeFile(new URL('../reports/alpha6-online-economy.json',import.meta.url),JSON.stringify({checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
+  console.log(checks)
+}finally{
+  for(const peer of peers)peer.socket.terminate()
+  await worker?.close()
+  await app?.stop()
+  await rm(dir,{recursive:true,force:true})
+}
