@@ -8,6 +8,7 @@ export class Connection {
   private lastSnapshot = -1
   private token?: string
   private timer?: number
+  private dialNotice?: number
   private retryAt = 0
   private retry = 0
   private disposed = false
@@ -16,7 +17,7 @@ export class Connection {
   private pings = new Map<number, number>()
   stats = { rtt: 0, jitter: 0, snapshots: 0, inputs: 0, incoming: 0, outgoing: 0, corrections: 0, correction: 0 }
   constructor(private request: Omit<Join, 'type' | 'v' | 'token'>, private onPacket: (packet: ServerMessage) => void,
-    private state: (status: 'connecting' | 'resuming' | 'closed') => void) {
+    private state: (status: 'waiting' | 'resuming' | 'closed') => void) {
     this.heartbeat = window.setInterval(() => {
       if (this.socket?.readyState !== WebSocket.OPEN || !this.token) return
       const nonce = Math.floor(performance.now())
@@ -30,11 +31,13 @@ export class Connection {
     const url = new URL('/ws', window.location.href)
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
     const socket = this.socket = new WebSocket(url)
+    if (!this.token) this.dialNotice = window.setTimeout(() => this.state('waiting'), 5000)
     socket.onopen = () => this.send({ ...this.request, type: 'join', v: PROTOCOL,
       mode: this.token ? 'resume' : this.request.mode, token: this.token })
     socket.onmessage = event => {
       this.stats.incoming += new TextEncoder().encode(event.data).length
       const packet = JSON.parse(event.data) as ServerMessage
+      if (packet.type === 'welcome' || packet.type === 'error') window.clearTimeout(this.dialNotice)
       if (packet.type === 'welcome') {
         if (packet.v !== PROTOCOL) { this.dispose(); return }
         this.token = packet.token
@@ -57,6 +60,7 @@ export class Connection {
       this.onPacket(packet)
     }
     socket.onclose = event => {
+      window.clearTimeout(this.dialNotice)
       if (this.disposed || socket !== this.socket) return
       this.pending.length = 0
       if (event.code === 1008 || !this.token) { this.state('closed'); return }
@@ -96,6 +100,7 @@ export class Connection {
     this.disposed = true
     this.send({ type: 'leave' })
     window.clearTimeout(this.timer)
+    window.clearTimeout(this.dialNotice)
     window.clearInterval(this.heartbeat)
     if (this.socket?.readyState === WebSocket.OPEN || this.socket?.readyState === WebSocket.CONNECTING) this.socket.close()
   }

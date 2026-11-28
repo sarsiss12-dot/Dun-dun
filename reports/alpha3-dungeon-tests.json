@@ -4,110 +4,110 @@
     {
       "seed": 31,
       "active": {
-        "geometries": 191,
+        "geometries": 184,
         "textures": 21
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     },
     {
       "seed": 1985,
       "active": {
-        "geometries": 199,
+        "geometries": 190,
         "textures": 23
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     },
     {
       "seed": 0,
       "active": {
-        "geometries": 181,
+        "geometries": 172,
         "textures": 22
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     },
     {
       "seed": 1,
       "active": {
-        "geometries": 207,
+        "geometries": 198,
         "textures": 23
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     },
     {
       "seed": 17,
       "active": {
-        "geometries": 205,
+        "geometries": 196,
         "textures": 23
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     },
     {
       "seed": 44,
       "active": {
-        "geometries": 216,
+        "geometries": 207,
         "textures": 23
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     },
     {
       "seed": 83,
       "active": {
-        "geometries": 205,
+        "geometries": 196,
         "textures": 23
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     },
     {
       "seed": 341,
       "active": {
-        "geometries": 211,
+        "geometries": 202,
         "textures": 23
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     },
     {
       "seed": 1731,
       "active": {
-        "geometries": 194,
+        "geometries": 185,
         "textures": 23
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     },
     {
       "seed": 4294967295,
       "active": {
-        "geometries": 217,
+        "geometries": 208,
         "textures": 23
       },
       "after": {
-        "geometries": 165,
+        "geometries": 156,
         "textures": 18
       }
     }
@@ -118,7 +118,7 @@
         "kind": "dungeon",
         "seed": 514,
         "generator": 1,
-        "checksum": "b6dc97c5"
+        "checksum": "f44eea8a"
       },
       "peers": 4
     },
@@ -127,7 +127,7 @@
         "kind": "dungeon",
         "seed": 514,
         "generator": 1,
-        "checksum": "b6dc97c5"
+        "checksum": "f44eea8a"
       },
       "peers": 4
     }

@@ -232,7 +232,7 @@ export class Shell {
   }
 
   private showPage(page: string) {
-    const name = tr[page as 'characters' | 'worlds' | 'multiplayer' | 'notes']
+    const name = page === 'worlds' ? 'Prosedürel Keşif' : tr[page as 'characters' | 'worlds' | 'multiplayer' | 'notes']
     this.dialog.innerHTML = `<div class="dialog-head"><h2>${name}</h2><button data-close>${tr.close}</button></div>` +
       (page === 'multiplayer'
         ? '<p>1–4 gezgin birlikte savaşabilir. Başlangıç kökünü ana menüden seç.</p>' +

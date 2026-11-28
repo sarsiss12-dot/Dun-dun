@@ -10,3 +10,5 @@
 - `lab-audio.ts` filtrelenmiş gürültü ve osilatör zarflarıyla kılıç, darbe, blok/parry, düşüş, ayak sesi, kırılma ve meşale ambiyansı üretir.
 
 Alpha.3 oda yüzeyleri malzeme başına birleştirilir. Oda görünümü kendi texture/mesh kaynaklarına sahiptir ve seed değişiminde bırakılır. Kamera altındaki FPS rig yalnız kollara ve kuşanılmış parçalarına mesh görünürlüğü verir. PWA PNG’leri `tools/pwa-icon.py` tarafından özgün olarak üretilir.
+
+Ekipman portları baş, gövde, omuzlar, eldivenler, bacaklar, ayakkabılar, pelerin, ana/yan el ve çanta için rig içinde adlandırılır. Silah, kalkan, kapüşon ve pelerin ilgili portu kullanır. Başlangıç kökü seçimi bütün kıyafeti değiştirdiğinden mevcut görünümü yeniden kurar. Envanter ve port bazlı canlı kıyafet değişimi açık.

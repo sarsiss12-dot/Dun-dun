@@ -8,6 +8,7 @@
 | `npm run test:browser` | Yerel savaş ve sanat regresyonları, mobil pointer akışı, ayarlar, lifecycle, HTTP ve dört WS istemcisi |
 | `npm run test:coop` | Oda limitleri, protokol, input ACK, otorite, kırılma, ganimet, reset ve reconnect |
 | `npm run test:lobby` | İki gerçek tarayıcı ve iki WS eşiyle lobi, ağ paneli ve Chromium reconnect |
+| `npm run test:server-performance` | 5–40 aktörlü düşman baskısı ve dört uygulama gecikme senaryosu |
 | `npm run test:dungeon` | 10 render/lifecycle, seed ve iki WS istemcisinin eşit dünya tanımı |
 | `ABYSS_BASELINE_DIR=/path/to/alpha2 npm run test:performance` | Karşılaştırılabilir production build’lerde yazılım render ölçümü |
 | `npm run record:gameplay` | İki tarayıcı ve gerçek canvas üzerinden kısa WebM |

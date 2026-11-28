@@ -11,18 +11,32 @@ export async function until(read, label, ms = 6500) {
   }
   throw new Error('Timed out: ' + label)
 }
-export async function wire(url, request) {
+export async function wire(url, request, impairment) {
   const socket = new WebSocket(url.replace(/^http/, 'ws') + '/ws')
   const feed = { socket, seq: 0, latest: undefined, welcome: undefined, error: undefined, received: 0, bytes: 0 }
   socket.on('error', () => {})
+  let arrival = 0, sent = 0
+  const accept = packet => {
+    if (packet.type === 'welcome') feed.welcome = packet
+    if (packet.type === 'snapshot' && (!feed.latest || packet.sequence > feed.latest.sequence)) { feed.latest = packet; feed.received++ }
+    if (packet.type === 'error') feed.error = packet.code
+    if (packet.type === 'pong') { feed.pong = packet.nonce; feed.pongAt = performance.now() }
+  }
+  const schedule = (index, action) => {
+    if (!impairment) { action(); return }
+    const wait = impairment.rtt / 2 + (index % 2 ? impairment.jitter : -impairment.jitter)
+    setTimeout(action, wait).unref()
+  }
   socket.on('message', raw => {
     feed.bytes += raw.length
     const packet = JSON.parse(String(raw))
-    if (packet.type === 'welcome') feed.welcome = packet
-    if (packet.type === 'snapshot') { feed.latest = packet; feed.received++ }
-    if (packet.type === 'error') feed.error = packet.code
+    const index = ++arrival
+    if (impairment && packet.type === 'snapshot' && index % 4 === 0) return
+    schedule(index, () => accept(packet))
   })
-  feed.send = value => { if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(value)) }
+  feed.send = value => schedule(++sent, () => {
+    if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(value))
+  })
   feed.command = (values = {}) => feed.send({ type: 'input', sequence: ++feed.seq, epoch: feed.latest?.epoch ?? 0, x: 0, z: 0, ...values })
   feed.sendJoin = () => feed.send({ type: 'join', v: 2, mode: 'join', kit: 'farmer', name: 'Gezgin', room: '', ...request })
   socket.on('open', feed.sendJoin)
@@ -75,6 +89,7 @@ export async function verifyCoop(url) {
     assert.equal(self(third).gold, earned)
     await until(() => host.latest?.broken.includes(0) && !host.latest.drops.some(drop => drop.id === 0), 'shared break/loot')
     host.send({ type: 'damage', amount: 10000, targetId: 'bone-0' })
+    await delay(100)
     assert.equal(host.latest?.peers.find(p => p.id === 'bone-0').hp, 85)
     checks.push('server break, shared drop, single pickup and ignored client damage')
 

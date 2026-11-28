@@ -73,7 +73,7 @@ async function main() {
   }
   function reset() {
     const dungeon = mode === 'dungeon' ? dungeonLab(soloSeed) :
-      roomState?.world.kind === 'dungeon' ? dungeonLab(roomState.world.seed) : undefined
+      mode === 'online' && roomState?.world.kind === 'dungeon' ? dungeonLab(roomState.world.seed) : undefined
     simulation = new Simulation(undefined, mode !== 'online' && mode !== 'lobby', Boolean(dungeon), dungeon)
     player = simulation.addPlayer(mode === 'online' || mode === 'lobby' ? onlineId : 'local', undefined, mode === 'lab' ? labOutfit : prefs.rootKit)
     previous = new Map()
@@ -146,6 +146,7 @@ async function main() {
           shell.message(resumed ? 'Yeniden bağlandı' : 'Oda ' + packet.room)
         } else if (packet.type === 'snapshot' && onlineId) applySnapshot(packet)
       }, status => {
+        if (status === 'waiting') shell.message('Sunucu yanıtı bekleniyor · İlk bağlantıda sunucu uykudan uyanıyor olabilir.')
         if (status === 'resuming') shell.message('Bağlantı koptu · Yeniden bağlanılıyor…')
         if (status === 'closed' && !rejected) shell.message('Bağlantı kapalı · Ana menüden tekrar deneyebilirsin.')
         controls?.clear()

@@ -249,6 +249,13 @@ async function mobile() {
   await set('stickOpacity', '.65')
   await set('buttonOpacity', '.8')
   await set('scale', '1.1')
+  await set('deadzone', '.18')
+  for (const [key, value] of [['size', '1.12'], ['opacity', '.65']]) {
+    await editor.locator('[data-individual="' + key + '"]').evaluate((input, next) => {
+      input.value = next
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }, value)
+  }
   const handle = editor.locator('.hud-preview [data-control="attack"]')
   const position = await handle.boundingBox()
   const hX = position.x + position.width / 2, hY = position.y + position.height / 2
@@ -262,6 +269,8 @@ async function mobile() {
   const saved = (await state(page)).prefs.hud
   assert.equal(saved.stickSize, 92)
   assert.equal(saved.buttonSize, 48)
+  assert.equal(saved.deadzone, .18)
+  assert.deepEqual(saved.individual.attack, { size: 1.12, opacity: .65 })
   assert.ok(saved.positions.attack.x < .92 && saved.positions.attack.y < .83, JSON.stringify(saved))
   await page.reload()
   await check(page, () => window.abyss.state().prefs.hud.stickSize === 92)

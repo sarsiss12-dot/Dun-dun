@@ -1,7 +1,8 @@
 {
   "tests": [
     "Manifest, worker response, fullscreen enter/exit and install fallback",
-    "TPS/FPS FOV, eyes, movement, rapid reversal and committed attack"
+    "TPS/FPS FOV, eyes, movement, rapid reversal and committed attack",
+    "Dodge and lock-on remain available while the camera transitions"
   ],
   "chromium": "156.0.8078.79"
 }

@@ -156,6 +156,10 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   const torso = joint(hips, 'spine', 0, .045, 0)
   const head = joint(torso, 'head', 0, .592, .018)
   const detail = joint(head, 'faceDetails', 0, 0, 0)
+  const slots = {
+    head: joint(head, 'gearHead', 0, 0, 0), torso: joint(torso, 'gearTorso', 0, 0, 0),
+    cape: joint(torso, 'gearCape', 0, 0, 0), bag: joint(torso, 'gearBag', 0, .26, -.13)
+  }
   const steelTexture = paintedTexture('metal', 540)
   const clothTexture = paintedTexture('cloth', 412)
   const bone = surface(0xcec0a0)
@@ -168,7 +172,7 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   const under = surface(cloth?.base ?? 0x303d4a, .98, 0, clothTexture)
   const cloakMat = new T.MeshStandardMaterial({ color: 0x305d75, roughness: .96, map: clothTexture, side: T.DoubleSide })
   face(head, undead, detail)
-  if (starter === 'drifter') hood(head, m.fabric, m.gold)
+  if (starter === 'drifter') hood(slots.head, m.fabric, m.gold)
   let cloak: T.Bone[] = []
   if (undead) {
     mesh(torso, tube([[0, .02, -.035], [0, .24, -.043], [0, .44, -.027], [0, .61, .015]], .042), bone)
@@ -202,7 +206,7 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
       patch(hips, m.gold, .083, -.344, .132, .079, .126, .18)
       patch(hips, m.leather, -.098, -.455, .132, .098, .111, -.08)
     } else if (starter === 'drifter') {
-      cloak = makeCloak(torso, new T.MeshStandardMaterial({ color: 0x514144, roughness: .98, map: clothTexture, side: T.DoubleSide }), m.gold, true)
+      cloak = makeCloak(slots.cape, new T.MeshStandardMaterial({ color: 0x514144, roughness: .98, map: clothTexture, side: T.DoubleSide }), m.gold, true)
       mesh(hips, tube([[.07, -.017, .137], [.119, -.078, .144], [.117, -.168, .147]], .01, 6), m.gold)
     } else {
       mesh(torso, tube([[.16, .439, .095], [.147, .301, .122], [.123, .052, .117]], .009, 5), m.leather)
@@ -228,7 +232,7 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     mesh(hips, new T.BoxGeometry(.084, .072, .028), m.gold, 0, .054, .128)
     mesh(hips, new T.BoxGeometry(.046, .038, .03), m.leather, 0, .054, .142)
     for (const x of [-.164, .164]) mesh(hips, lathe([[.034, -.104], [.058, -.071], [.057, .019], [.034, .038]], 10), m.leather, x, 0, .095)
-    cloak = makeCloak(torso, cloakMat, m.gold)
+    cloak = makeCloak(slots.cape, cloakMat, m.gold)
   }
   const arms = [-1, 1].map(side => {
     const label = side < 0 ? 'left' : 'right'
@@ -291,8 +295,17 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     }
     return { upper, lower, foot }
   })
-  const blade = starter ? simpleWeapon(arms[1].hand, starter, m) : sword(arms[1].hand, m)
-  if (kind !== 'skeleton' && !starter) shield(arms[0].hand, m, kind === 'guard')
+  const gear = {
+    ...slots,
+    shoulders: arms.map(({ upper }) => joint(upper, 'gearShoulder', 0, 0, 0)),
+    gloves: arms.map(({ hand }) => joint(hand, 'gearGlove', 0, 0, 0)),
+    legs: legs.map(({ upper }) => joint(upper, 'gearLeg', 0, 0, 0)),
+    footwear: legs.map(({ foot }) => joint(foot, 'gearFootwear', 0, 0, 0)),
+    mainHand: joint(arms[1].hand, 'gearMainHand', 0, 0, 0),
+    offHand: joint(arms[0].hand, 'gearOffHand', 0, 0, 0)
+  }
+  const blade = starter ? simpleWeapon(gear.mainHand, starter, m) : sword(gear.mainHand, m)
+  if (kind !== 'skeleton' && !starter) shield(gear.offHand, m, kind === 'guard')
   // Merge geometries that live on the same rigid joint and use the same material.
   // The joints remain independent for gear swapping, blending and future regional damage.
   const joints: T.Group[] = []
@@ -308,6 +321,6 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     batch.build(node)
   }
   root.traverse(node => { if (node instanceof T.Mesh) { node.castShadow = true; node.receiveShadow = true } })
-  return { root, hips, torso, head, detail, arms, legs, blade, cloak }
+  return { root, hips, torso, head, detail, arms, legs, blade, cloak, gear }
 }
 export type CharacterRig = ReturnType<typeof makeCharacter>

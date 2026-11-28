@@ -18,7 +18,8 @@
     "test:camera": "node tests/alpha3-camera.mjs",
     "test:coop": "node tests/coop.mjs",
     "test:dungeon": "node tests/alpha3-dungeon.mjs",
-    "test:lobby": "node tests/alpha3-lobby.mjs"
+    "test:lobby": "node tests/alpha3-lobby.mjs",
+    "test:server-performance": "node tests/server-performance.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",

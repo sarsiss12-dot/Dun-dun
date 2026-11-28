@@ -13,7 +13,7 @@ export const HUD_DEFAULT: HudLayout = {
   deadzone: .12, individual: {},
   positions: {
     stick: { x: .093, y: .798 }, attack: { x: .94, y: .84 }, block: { x: .865, y: .771 },
-    dodge: { x: .861, y: .917 }, lock: { x: .934, y: .674 }, interact: { x: .791, y: .843 }, camera: { x: .68, y: .12 }
+    dodge: { x: .861, y: .917 }, lock: { x: .934, y: .674 }, interact: { x: .791, y: .843 }, camera: { x: .33, y: .12 }
   },
   hidden: { lock: false, interact: false }
 }
