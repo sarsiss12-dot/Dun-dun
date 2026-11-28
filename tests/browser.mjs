@@ -259,6 +259,7 @@ async function mobile() {
   const handle = editor.locator('.hud-preview [data-control="attack"]')
   const position = await handle.boundingBox()
   const hX = position.x + position.width / 2, hY = position.y + position.height / 2
+  assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.getAttribute('data-control'), { x: hX, y: hY }), 'attack')
   await page.mouse.move(hX, hY)
   await page.mouse.down()
   const area = await editor.locator('.hud-preview').boundingBox()

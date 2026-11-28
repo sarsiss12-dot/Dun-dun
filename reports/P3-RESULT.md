@@ -9,3 +9,5 @@ Dört gerçek WebSocket bağlantısı ve beşincinin reddi, hatalı oda/protokol
 Test paketi 50/100/200/400 ms hedef gecikme, ±8 ms jitter ve örnek snapshot atlamasını uygulama seviyesinde enjekte eder. Bu koşulda dodge ACK ve stamina dört senaryoda da geçti. Ham 24 simülasyon yük senaryosu 1/2/4 oyuncu, 5/10/20/40 düşman ve iki dünya türünü içerir. Gerçek WAN, mobil şebeke ve TCP paket testi açıktır. [WebSocket testi](alpha3-coop-tests.json) · [Yük verileri](alpha3-server-performance.json)
 
 Delta, karakter hesabı, kalıcı dünya, asıl Abyss ölüm/ödül sistemi, seyirci ve diriltme sonraki fazlarda. [Mimari](../docs/MULTIPLAYER_ARCHITECTURE.md)
+
+Düşük grafik profiliyle iki Chromium sayfası ve iki doğrudan WebSocket istemcisi aynı odayı başlattı. Tarayıcı otomatik olarak yeniden bağlandı ve oda dört bağlı üye gösterdi. [Lobi testi](alpha3-lobby-tests.json) · [Dört kişi sahnesi](screenshots-alpha3/07-coop-savunma.png) · [Dönüş](screenshots-alpha3/09-yeniden-baglandi.png)

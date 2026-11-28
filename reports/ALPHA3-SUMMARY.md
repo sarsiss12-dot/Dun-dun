@@ -13,7 +13,9 @@
 
 ## Test ve kanıt
 
-- Alpha.2 production build, 17 tarihsel birim testi ve tarayıcı regresyonu çalıştırıldı. Alpha.3 birim paketi **27 başarılı, 0 başarısız**. Production HTTP `/health`, WS ve SIGTERM doğrulandı. Ana tarayıcı paketi Chromium 156/SwiftShader ile 12 kontrolü tamamladı. Altı sahne reseti yaklaşık 71 sn sürdü; renderer kaynakları 207 geometri/18 doku seviyesine döndü, teardown sonrasında 0/0 oldu. [Bütün çıktı](measurements-alpha3.json)
+Son mobil kontrolde büyütülmüş ve örtüşen düğmelerden seçilenin ön plana alınması doğrulandı. Ayrı boyut ve opaklık, deadzone, sürükleme ve IndexedDB yeniden yüklemesi geçti. [Node 22.22.0 mobil sonucu](alpha3-mobile-node22.json)
+
+- Alpha.2 production build, 17 tarihsel birim testi ve tarayıcı regresyonu çalıştırıldı. Alpha.3 birim paketi **27 başarılı, 0 başarısız**. Node 22.22.0 ortamında `npm ci`, production build, 27 birim testi, HTTP `/health`, PWA önbellek başlıkları, WS ve SIGTERM doğrulandı. Ana tarayıcı paketi Chromium 156/SwiftShader ile 12 kontrolü tamamladı. Altı sahne reseti yaklaşık 71 sn sürdü; renderer kaynakları 207 geometri/18 doku seviyesine döndü, teardown sonrasında 0/0 oldu. [Bütün çıktı](measurements-alpha3.json)
 - Dört WS istemcisi, beşinci reddi, aynı kimlik ve güncel ganimetle reconnect; ayrıca iki Chromium ve iki WS eşi ile dört üyeli lobi. Erken Chromium turlarında ağır eşzamanlı SwiftShader yükünde lobi zaman aşımı görüldü. Düşük yükteki son lobi turu geçti. [WS](alpha3-coop-tests.json) · [Tarayıcı lobisi](alpha3-lobby-tests.json)
 - 1.000 seed birim doğrulaması ve 10 gerçek 3D kurulum/çıkarma döngüsü. Dört uygulama gecikmesiyle giriş ACK ve 24 sunucu senaryosu. Gecikme ve snapshot atlaması test istemcisinde enjekte edildi. [Dungeon](alpha3-dungeon-tests.json) · [Sunucu ölçümü](alpha3-server-performance.json)
 
@@ -27,6 +29,21 @@
 | Prosedürel rota | [Seed 31](screenshots-alpha3/seed-31-harita.png), [Seed 1985](screenshots-alpha3/seed-1985-harita.png), [dar koridor](screenshots-alpha3/10-fps-dar-koridor.png), [hazine](screenshots-alpha3/11-hazine-odasi.png), [diken](screenshots-alpha3/12-diken-uyarisi.png) |
 | Kısa oynanış | [Production WebM](gameplay-alpha3.webm) yaklaşık 6,8 sn. Kamera geçişi, FPS savaş ve dodge |
 | Metrikler | [Panel](screenshots-alpha3/regression/16-performans.png), [grafik ayarları](screenshots-alpha3/regression/17-grafik-ayarlari.png) |
+
+## Performans
+
+Karşılaştırma Chromium 156 / ANGLE SwiftShader ile aynı Kül Mahzeni doğuşunda, B sanat yönünde, 844×390 CSS piksel ve DPR 1 ile yapıldı. Rapor 3,2 saniyelik hedef örneklemede yazılım kare aralığı medyanını, p95’i, draw call, üçgen, ışık, parçacık ve JS heap’i içerir. Özellikle Ultra örnekleri az kare içerir. Bu kısa koşuda Düşük TPS geriledi, Orta ve Ultra TPS yükseldi. Eşzamanlı CPU yükü örneklerde dalgalanma oluşturdu. Android GPU hızı ve uzun süreli performans ölçümü bekliyor.
+
+| Profil | Alpha.2 TPS · FPS medyanı | Alpha.3 TPS · FPS medyanı | Alpha.3 FPS modu · FPS medyanı | Alpha.3 TPS/FPS · p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Düşük | 3,75 | 2,22 | 2,00 | 1333,20 / 583,20 |
+| Orta | 1,43 | 1,94 | 2,00 | 566,70 / 1050,00 |
+| Yüksek | 1,30 | 1,30 | 1,30 | 783,30 / 1083,30 |
+| Ultra | 0,65 | 0,78 | 0,77 | 1300,00 / 1366,70 |
+
+Düşük profil Alpha.3 TPS/FPS çizim çağrıları 167/133, üçgen 157.776/147.666 ve ışık 5/5. Sabit sahne parçacığı 0. FPS ışık bütçesi aynı kalarak TPS’den daha az geometri çizdi. Düşük TPS’de Alpha.2 üçgen sayısı eşitti ve 166 draw call ölçüldü.
+
+1.200 tick’lik sunucu karşılaştırmasında başlangıç yükü dört oyuncu ve 40 düşmanken p95, Kül Mahzeni’nde 0,72 ms ve prosedürel mahzende 3,60 ms. Tek karelik tam snapshot yaklaşık 21,3 KiB’ye ulaştı. Bu örnek yerel tezgâh yüküdür. Dört aktif gerçek mobil istemci ve Render Free CPU bütçesi ayrı doğrulanmalıdır. [Render ham verisi](performance-alpha3.json) · [Sunucu ham verisi](alpha3-server-performance.json)
 
 ## Sınırlar ve sonraki adımlar
 

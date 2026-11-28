@@ -112,6 +112,9 @@ export class HudEditor {
   private sync() {
     applyHudLayout(this.preview, this.value)
     this.dialog.querySelector<HTMLSelectElement>('[data-individual-item]')!.value = this.selected
+    for (const button of this.preview.querySelectorAll<HTMLButtonElement>('[data-control]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.control === this.selected))
+    }
     for (const key of ['size', 'opacity'] as const) {
       this.dialog.querySelector<HTMLInputElement>('[data-individual="' + key + '"]')!.value =
         String(this.value.individual[this.selected]?.[key] ?? 1)
