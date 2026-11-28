@@ -3,9 +3,9 @@ import { once } from 'node:events'
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 
-export const screenshots = new URL('../reports/screenshots/', import.meta.url)
-export async function production() {
-  const child = spawn(process.execPath, ['dist/server/server/index.js'], { env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'] })
+export const screenshots = new URL('../reports/screenshots-p2/', import.meta.url)
+export async function production(cwd = process.cwd()) {
+  const child = spawn(process.execPath, ['dist/server/server/index.js'], { cwd, env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'] })
   let buffer = ''
   const port = await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => { child.kill(); reject(new Error('Production server startup timeout')) }, 10_000)

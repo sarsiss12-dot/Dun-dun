@@ -2,9 +2,10 @@ import * as T from 'three'
 import type { CombatEvent } from '../../shared/combat/simulation.js'
 import { FLOOR } from '../../shared/world/lab.js'
 import { seededRandom } from '../../shared/world/random.js'
+import { bloodTexture } from '../assets/grime.js'
 import type { Quality } from './quality.js'
 
-const palette = { swing: 0xf9d48f, blood: 0x942538, bone: 0xe9ce9e, block: 0xfec47e, parry: 0xacddff, break: 0xc48564, loot: 0xffd378, step: 0x7e756c, death: 0xc2a79a }
+const palette = { swing: 0xf9d48f, blood: 0x711a2a, bone: 0xe9ce9e, block: 0xfec47e, parry: 0xacddff, break: 0xc48564, loot: 0xffd378, step: 0x7e756c, death: 0xc2a79a }
 const MAX_PARTICLES = 128
 const MAX_DECALS = 36
 interface Particle {
@@ -32,25 +33,7 @@ export class Effects {
   shake = 0
   hitStop = 0
   constructor() {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 96
-    const ctx = canvas.getContext('2d')!
-    const radial = ctx.createRadialGradient(48, 48, 4, 48, 48, 43)
-    radial.addColorStop(0, 'rgba(91,12,28,.85)')
-    radial.addColorStop(.45, 'rgba(106,15,31,.61)')
-    radial.addColorStop(.87, 'rgba(84,8,28,.12)')
-    radial.addColorStop(1, 'transparent')
-    ctx.fillStyle = radial
-    ctx.fillRect(0, 0, 96, 96)
-    for (let i = 0; i < 38; i++) {
-      const a = this.random() * Math.PI * 2, radius = 10 + this.random() * 36
-      ctx.fillStyle = 'rgba(101,17,37,.56)'
-      ctx.beginPath()
-      ctx.ellipse(48 + Math.cos(a) * radius, 48 + Math.sin(a) * radius, 1 + this.random() * 3, 1.1, a, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    const map = new T.CanvasTexture(canvas)
-    map.colorSpace = T.SRGBColorSpace
+    const map = bloodTexture(false)
     this.decals = new T.InstancedMesh(new T.PlaneGeometry(1, 1),
       new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), MAX_DECALS)
     for (const object of [this.points, this.shards, this.decals]) { object.count = 0; object.frustumCulled = false }
@@ -79,10 +62,10 @@ export class Effects {
     for (let i = 0; i < count; i++) {
       const particle = this.pool.find(p => p.life <= 0)
       if (!particle) break
-      const angle = event.yaw + (this.random() - .5) * (type === 'blood' ? 1.4 : Math.PI * 2)
+      const angle = event.yaw + (this.random() - .5) * (type === 'blood' ? .9 : Math.PI * 2)
       const speed = 1.1 + this.random() * 5
       particle.p.set(event.x, type === 'break' ? .47 : type === 'loot' ? .25 : 1.12, event.z)
-      particle.v.set(Math.sin(angle) * speed, .75 + this.random() * 3.8, Math.cos(angle) * speed)
+      particle.v.set(Math.sin(angle) * speed, .45 + this.random() * (type === 'blood' ? 2.65 : 3.8), Math.cos(angle) * speed)
       particle.r.set(this.random() * 3, this.random() * 3, this.random() * 3)
       particle.duration = particle.life = type === 'break' ? .63 + this.random() * 1.17 : .26 + this.random() * .45
       particle.color = palette[type]
@@ -91,7 +74,7 @@ export class Effects {
     }
     if (type === 'blood') {
       const x = event.x + Math.sin(event.yaw) * .38, z = event.z + Math.cos(event.yaw) * .38
-      this.marks.push({ x, z, y: .025, scale: .67 + quality.blood * .65, wall: 0, spin: this.random() * 7 })
+      this.marks.push({ x, z, y: .025, scale: .67 + quality.blood * .65, wall: 0, spin: event.yaw + Math.PI / 2 + (this.random() - .5) * .45 })
       if (Math.abs(x) > 8.15) {
         this.marks.push({ x: Math.sign(x) * 8.76, y: .69, z, scale: .84, wall: x > 0 ? -1 : 1, spin: 0 })
       } else if (z < FLOOR.far + .8 || z > FLOOR.near - .8) {
@@ -164,7 +147,8 @@ export class Effects {
       const p = marks[i]
       this.dummy.position.set(p.x, p.y, p.z)
       this.dummy.rotation.set(p.wall ? 0 : -Math.PI / 2, p.wall === 2 ? 0 : p.wall === 3 ? Math.PI : p.wall * Math.PI / 2, p.spin)
-      this.dummy.scale.setScalar(p.scale * (.65 + quality.blood * .35))
+      const size = p.scale * (.65 + quality.blood * .35)
+      this.dummy.scale.set(size * (p.wall ? 1 : 1.53), size, size)
       this.dummy.updateMatrix()
       this.decals.setMatrixAt(i, this.dummy.matrix)
     }

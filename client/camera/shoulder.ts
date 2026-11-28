@@ -25,7 +25,7 @@ export class ShoulderCamera {
     if (!this.locked) this.locked = targets[0]?.id
     else this.locked = targets[targets.findIndex(t => t.id === this.locked) + 1]?.id
   }
-  aim(player: Actor, actors: Actor[], dt: number) {
+  trackTarget(player: Actor, actors: Actor[], dt: number) {
     const locked = actors.find(a => a.id === this.locked && a.hp > 0 && Math.hypot(a.x - player.x, a.z - player.z) < 21)
     if (locked) {
       const yaw = Math.atan2(locked.x - player.x, locked.z - player.z)

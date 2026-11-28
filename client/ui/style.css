@@ -72,18 +72,7 @@ dialog p{color:#bcb2a7;font-size:.88rem;margin:9px 0 16px}
 dialog label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.75rem;padding:5px 0;border-bottom:1px solid #a88b602c}
 select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color:#eadac4;padding:4px 6px}
 .information button[data-action]{margin-top:12px}
-@media (pointer:coarse){
-  .controls-hint,.hud .mouse-lock{display:none}
-  .joystick{display:grid;place-items:center;position:absolute;bottom:max(17px,env(safe-area-inset-bottom));left:max(25px,env(safe-area-inset-left));width:84px;height:84px;border-radius:50%;border:1px solid #dac69491;background:#1518208a}
-  .joystick span{display:block;width:37px;height:37px;border-radius:50%;border:1px solid #ddc5988a;background:#5b4d3aac;pointer-events:none}
-  .touch-buttons{display:grid;grid-template-columns:repeat(4,34px);grid-template-rows:34px 43px;gap:5px;align-items:end;position:absolute;bottom:max(13px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right))}
-  .touch-buttons button{font-size:1.2rem;justify-self:center;padding:0;border-radius:50%;width:34px;height:34px;background:#1a1826b5}
-  .touch-buttons button[data-action=light]{grid-area:2/4;width:44px;height:44px;background:#523c31d9;font-size:1.55rem}
-  .touch-buttons button[data-action=dodge]{grid-area:2/2}
-  .touch-buttons button[data-action=heavy]{grid-area:2/3}
-  .touch-buttons button:active{background:#71583f}
-  .loot-prompt{bottom:12px}
-}
+.joystick span{display:block;border-radius:50%;border:1px solid #ddc5988a;background:#5b4d3aac;pointer-events:none}
 @media (max-height:560px){
   .menu{padding:17px 5.5vw}
   .menu::before{inset:8px}
@@ -110,4 +99,68 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
   .scene-caption{display:none}
   .setting-list{grid-template-columns:1fr}
   .screen-status{top:120px;white-space:normal}
+}
+.lab-tools .lab-options{display:block}
+.lab-options select{display:block;max-width:100%;width:100%;margin:3px 0 6px;font-size:.68rem}
+.lab-options label,.lab-options summary{font-size:.67rem;color:#e4d2bc}
+.lab-options details>div{margin-top:4px}
+.lab-options details small{display:block;margin-top:5px}
+#app:not([data-mode=lab]) .lab-options{display:none}
+#app[data-mode=online] .lab-tools{display:none}
+.vitals{width:clamp(135px,calc(179px * var(--hud-scale,1)),250px);font-size:calc(.9rem * var(--hud-scale,1))}
+.settings-footer,.layout-footer{justify-content:flex-end}
+.settings-footer button,.layout-footer button{padding:7px 12px;font-size:.76rem}
+.hud-preview{position:relative;aspect-ratio:2.2;border:1px solid #987c596c;overflow:hidden;touch-action:none;
+  background:linear-gradient(100deg,#5c402b38,transparent 40%,#222d4148),repeating-linear-gradient(90deg,#191919 0 1px,transparent 1px 24px),
+    repeating-linear-gradient(0deg,#17191d 0 1px,#242631 1px 24px)}
+.hud-preview [data-control],.hud .joystick,.hud .touch-buttons [data-control]{
+  position:absolute;
+  left:clamp(calc(var(--size) / 2 + max(5px,env(safe-area-inset-left))),var(--x),calc(100% - var(--size) / 2 - max(5px,env(safe-area-inset-right))));
+  top:clamp(calc(var(--size) / 2 + 4px),var(--y),calc(100% - var(--size) / 2 - max(5px,env(safe-area-inset-bottom))));
+  width:var(--size);height:var(--size);transform:translate(-50%,-50%);opacity:var(--opacity);
+  border-radius:50%;border:1px solid #d0af7b86;background:#171822bf;color:#efd7a8;font-size:1.2rem;padding:0;
+}
+.hud-preview [data-control]{--preview-size:calc(var(--size) * .63);width:var(--preview-size);height:var(--preview-size);cursor:grab;touch-action:none}
+.hud-preview [data-control]:active{cursor:grabbing;border-color:#fae2b3}
+.hud-preview [data-control].control-omitted{opacity:.23}
+.hud .control-omitted{display:none!important}
+.preview-avatar{position:absolute;width:21px;height:42px;left:48%;top:52%;border:1px solid #b28f67;border-radius:50% 50% 18% 18%;background:#3b302a;box-shadow:0 0 46px #d996533b;pointer-events:none}
+.preview-vitals{position:absolute;left:11px;top:12px;width:calc(78px * var(--hud-scale,1));background:#14151c;padding:4px}
+.preview-vitals i{display:block;height:3px;background:#994754;margin:2px 0}.preview-vitals i+i{background:#758957}
+.layout-settings{margin-top:8px}
+.layout-settings label{display:grid;grid-template-columns:minmax(86px,1fr) minmax(50px,.8fr) auto;gap:4px}
+.layout-settings label:has(input[type=checkbox]){grid-template-columns:1fr auto}
+.layout-settings input{max-width:none;min-width:0;accent-color:#bc9a62}
+.layout-settings output{min-width:34px;text-align:right;font-size:.67rem;color:#d0ad78}
+.rotate-hint{display:none}
+@media (pointer:coarse){
+  .controls-hint,.hud .mouse-lock{display:none}
+  .hud .vitals{width:clamp(114px,calc(144px * var(--hud-scale,1)),202px)}
+  .hud .touch-buttons{display:block;position:absolute;inset:0;pointer-events:none}
+  .hud .touch-buttons [data-control]{pointer-events:auto}
+  .hud .touch-buttons [data-control=attack]{background:#654736d6;font-size:1.5rem}
+  .hud .touch-buttons [data-control=interact]{display:none}
+  .hud.has-interaction .touch-buttons [data-control=interact]:not(.control-omitted){display:block}
+  .hud .touch-buttons [data-control]:active{background:#795a3a}
+  .hud .joystick{display:grid;place-items:center}
+  .hud .joystick span{width:46%;height:46%}
+  .loot-prompt{display:none}
+  .lab-tools{width:min(141px,31vw)}
+}
+@media (pointer:coarse) and (orientation:portrait){
+  .rotate-hint{display:block;position:absolute;inset:35% 12% auto;text-align:center;padding:15px;background:#11151cef;border:1px solid var(--line);font-size:.86rem}
+  .hud .joystick,.hud .touch-buttons{display:none}
+}
+.lab-options select,.lab-options summary{pointer-events:auto}
+
+.lab-options [data-action=inspect]{width:100%;margin-bottom:6px;font-size:.65rem}
+.hud-editor-dialog{width:min(762px,calc(100vw - 24px))}
+.hud-editor-dialog p{margin:6px 0 11px}
+.layout-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(215px,1fr);gap:14px;align-items:center}
+.layout-body .layout-settings{grid-template-columns:1fr;gap:1px;margin-top:0}
+.layout-body .layout-settings label{padding:4px 0}
+.layout-footer{margin-top:9px}
+@media(max-width:590px){
+  .hud-editor-dialog{padding:14px}
+  .layout-body{grid-template-columns:1fr;gap:8px}
 }

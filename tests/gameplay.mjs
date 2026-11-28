@@ -41,7 +41,6 @@ try {
 
   const page = await open(720, 405)
   await click(page, 'Grafik Laboratuvarı')
-  await click(page, 'Arcane Fantasy')
   await page.evaluate(() => {
     const canvas = document.querySelector('canvas')
     const stream = canvas.captureStream(15)
@@ -74,7 +73,7 @@ try {
   await page.waitForTimeout(2200)
   const video = await page.evaluate(() => window.stopRecording())
   assert.equal(video.slice(0, 15), 'data:video/webm')
-  await writeFile(new URL('../reports/gameplay.webm', import.meta.url), Buffer.from(video.split(',')[1], 'base64'))
+  await writeFile(new URL('../reports/gameplay-p2.webm', import.meta.url), Buffer.from(video.split(',')[1], 'base64'))
   assert.deepEqual(fail, [])
   console.log('Gameplay WebM recorded from the production WebGL canvas.')
 } finally {
