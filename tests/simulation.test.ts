@@ -113,8 +113,8 @@ test('camera segment hits a wall but ignores objects below its ray', () => {
 test('room discards duplicate commands and times out stale movement', () => {
   const room = new Room()
   room.add('first'); room.add('second')
-  room.input('first', { type: 'move', sequence: 2, x: 0, z: -1 })
-  room.input('first', { type: 'move', sequence: 1, x: 0, z: 1 })
+  room.input('first', { type: 'input', sequence: 2, x: 0, z: -1 })
+  room.input('first', { type: 'input', sequence: 1, x: 0, z: 1 })
   Array.from({ length: 23 }, () => room.step())
   const [first, second] = room.peers()
   assert.ok(first.z < second.z)

@@ -1,3 +1,4 @@
+import type { Dungeon } from './dungeon.js'
 import { seededRandom } from './random.js'
 
 export interface Vec2 { x: number; z: number }
@@ -25,6 +26,9 @@ export function generateLab(seed = LAB_SEED) {
     id, x: x + random() * .32 - .16, z: z + random() * .32 - .16,
     kind: id % 2 ? 'barrel' : 'urn', radius: id % 2 ? .42 : .32, height: id % 2 ? .95 : .8
   }))
-  return { id: 'abyss.lab', seed, solids: SOLIDS, props }
+  return { id: 'abyss.lab', seed, solids: SOLIDS, props, spawn: SPAWN, enemySpawns: ENEMY_SPAWNS }
 }
-export type Lab = ReturnType<typeof generateLab>
+export interface Lab {
+  id: string; seed: number; solids: Solid[]; props: Prop[]; spawn: Vec2; enemySpawns: Vec2[]
+  dungeon?: Dungeon
+}

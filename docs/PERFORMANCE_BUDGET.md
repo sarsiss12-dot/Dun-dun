@@ -14,3 +14,8 @@ Zemin instancing, statik mesh batching, dinamik ışık kotası, uzak yüz detay
 Kullanıcının alpha.1 Android saha referansı Ultra’da yaklaşık 35 FPS. Model, çözünürlük, termal durum ve cihaz süresi ayrıntıları paylaşılmadı. Alpha.2 için fiziksel Android doğrulaması açık. SwiftShader, yazılım kare maliyeti ve iş yükü karşılaştırması sağlar. [P2 ölçümleri](../reports/P2-RESULT.md).
 
 P2 sabit ışık sayısını ve aynı mobil profil çözünürlüğünü korur. Meşale farkı yoğunluk ve renk üzerinden sağlanır. Grimdark çevre işaretleri malzemeye göre birleştirilir, dövüş parçaları havuzdan ve dekoratif toz profil bütçesinden beslenir. Yerel kıyaslamada iki production derleme aynı Chromium, çözünürlük ve grafik profiliyle çalışır.
+
+
+Alpha.3 yakın düzlemli kamera için fizik katıları paylaşılır; segment sorguları XZ geniş fazıyla ilgisiz katıları eler. 10 m’den uzaktaki aktörlerde görsel poz üç karede bir güncellenir. Prosedürel odalar yaklaşık 21 m dışında gizlenir, koridor/oda geometrisi malzemeye göre gruplanır ve dört havuz ışığı en yakın meşalelere atanır. Düşük profilde dinamik meşaleler iki adettir. HUD stamina değeri değiştikçe yazılır. İsteğe bağlı dinamik çözünürlük 80 karelik pencere kullanır ve DOM boyutlarını etkilemez.
+
+P11 fiziksel cihaz hedefleri Düşük 50–60, Orta 45–60, Yüksek 35–50 ve Ultra 30–45 FPS. Mevcut Düşük varsayılan 30 FPS tavanını korur; Ayarlar’dan 60 seçilebilir. Alpha.3 karşılaştırması 844×390, DPR 1, aynı Kül Mahzeni doğuşu ve B stiliyle yapılır. Sabit sahne ölçümü CPU/GPU karışık yazılım kare süresidir. [Alpha.3 sonuçları](../reports/ALPHA3-SUMMARY.md)

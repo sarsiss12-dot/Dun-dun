@@ -28,6 +28,7 @@ export class Effects {
   private history: T.Vector3[] = []
   private oldTip = new T.Vector3()
   private tipActive = false
+  dungeon = false
   active = 0
   physical = 0
   shake = 0
@@ -56,7 +57,7 @@ export class Effects {
   }
   onEvent(event: CombatEvent, quality: Quality, localId: string) {
     const { type } = event
-    if (type === 'step' || type === 'swing' || type === 'death') return
+    if (type === 'step' || type === 'swing' || type === 'death' || type === 'door' || type === 'key' || type === 'chest' || type === 'exit') return
     if (type === 'blood' && quality.blood === 0) return
     const count = Math.round((type === 'break' ? 29 : type === 'bone' ? 17 : type === 'blood' ? 21 * quality.blood : 13) * quality.particles / 88)
     for (let i = 0; i < count; i++) {
@@ -75,9 +76,9 @@ export class Effects {
     if (type === 'blood') {
       const x = event.x + Math.sin(event.yaw) * .38, z = event.z + Math.cos(event.yaw) * .38
       this.marks.push({ x, z, y: .025, scale: .67 + quality.blood * .65, wall: 0, spin: event.yaw + Math.PI / 2 + (this.random() - .5) * .45 })
-      if (Math.abs(x) > 8.15) {
+      if (!this.dungeon && Math.abs(x) > 8.15) {
         this.marks.push({ x: Math.sign(x) * 8.76, y: .69, z, scale: .84, wall: x > 0 ? -1 : 1, spin: 0 })
-      } else if (z < FLOOR.far + .8 || z > FLOOR.near - .8) {
+      } else if (!this.dungeon && (z < FLOOR.far + .8 || z > FLOOR.near - .8)) {
         this.marks.push({ x, y: .69, z: z < 0 ? -14.86 : 11.86, scale: .84, wall: z < 0 ? 2 : 3, spin: 0 })
       }
     }
@@ -118,8 +119,10 @@ export class Effects {
       p.life -= dt
       if (p.life <= 0 || points + shards >= quality.particles) continue
       p.p.addScaledVector(p.v, dt)
-      p.p.x = T.MathUtils.clamp(p.p.x, -8.83, 8.83)
-      p.p.z = T.MathUtils.clamp(p.p.z, -14.85, 11.85)
+      if (!this.dungeon) {
+        p.p.x = T.MathUtils.clamp(p.p.x, -8.83, 8.83)
+        p.p.z = T.MathUtils.clamp(p.p.z, -14.85, 11.85)
+      }
       p.v.y -= dt * 9.8
       if (p.p.y < p.size) {
         p.p.y = p.size

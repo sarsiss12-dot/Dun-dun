@@ -2,7 +2,7 @@ import type { Kit } from '../characters/kit.js'
 import { sweptBlade } from './sweep.js'
 import { createBody, type Region } from '../characters/body.js'
 import { clipSegment, moveBody } from '../world/collision.js'
-import { ENEMY_SPAWNS, SPAWN, generateLab, type Lab, type Vec2 } from '../world/lab.js'
+import { generateLab, type Lab, type Solid, type Vec2 } from '../world/lab.js'
 import { seededRandom } from '../world/random.js'
 import { GAITS, gaitFor, type Gait } from './locomotion.js'
 import { weaponRule, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack } from './rules.js'
@@ -20,7 +20,7 @@ export interface Actor extends Vec2 {
   body: ReturnType<typeof createBody>; alert: boolean; cooldown: number; gold: number
 }
 export interface CombatEvent extends Vec2 {
-  type: 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death'
+  type: 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit'
   target?: string; source?: string; yaw: number; region?: Region; amount?: number
 }
 const attackAction = (action: Action): action is Attack => action === 'light' || action === 'heavy' || action === 'enemy'
@@ -48,30 +48,89 @@ export class Simulation {
   readonly broken = new Set<number>()
   readonly drops: (Vec2 & { id: number; amount: number })[] = []
   readonly events: CombatEvent[] = []
+  readonly open = new Set<number>()
+  readonly keys = new Set<number>()
+  readonly escaped = new Set<string>()
+  private obstacleTick = -1
+  private immutableObstacles: Solid[] = []
+  private readonly threatened = new Map<string, { id: string; until: number }>()
+  private readonly focuses = new Map<string, { id: string; until: number }>()
   private readonly random: () => number
   tick = 0
 
-  constructor(seed?: number, enemies = true) {
-    this.lab = generateLab(seed)
+  constructor(seed?: number, enemies = true, private combatLoot = false, lab = generateLab(seed) as Lab) {
+    this.lab = lab
     this.random = seededRandom(this.lab.seed ^ 12345)
-    if (enemies) ENEMY_SPAWNS.forEach((point, i) => {
+    if (enemies) this.lab.enemySpawns.forEach((point, i) => {
       const enemy = createActor('bone-' + i, i === 0 ? 'skeleton' : 'guard', point)
       enemy.yaw = 0
       this.actors.push(enemy)
     })
   }
-  addPlayer(id: string, point = SPAWN, kit: Kit = 'armor') {
+  addPlayer(id: string, point = this.lab.spawn, kit: Kit = 'armor') {
     const actor = createActor(id, 'human', point, kit)
     this.actors.push(actor)
     return actor
   }
+  get walls() {
+    if (!this.lab.dungeon) return this.lab.solids
+    if (this.obstacleTick !== this.tick) {
+      this.immutableObstacles = [...this.lab.solids]
+      for (const entity of this.lab.dungeon.entities) {
+        if (entity.solid && !this.open.has(entity.id)) this.immutableObstacles.push(entity.solid)
+      }
+      this.obstacleTick = this.tick
+    }
+    return this.immutableObstacles
+  }
   get solids() {
-    return [...this.lab.solids, ...this.lab.props.filter(p => !this.broken.has(p.id)).map(p => ({
+    return [...this.walls, ...this.lab.props.filter(p => !this.broken.has(p.id)).map(p => ({
       ...p, width: p.radius * 1.45, depth: p.radius * 1.45
     }))]
   }
   get cameraSolids() {
-    return [...this.solids, { x: 0, z: -1.5, width: 19, depth: 28, bottom: 6, height: 9 }]
+    return [...this.solids, ...(this.lab.dungeon?.ceilings ??
+      [{ x: 0, z: -1.5, width: 19, depth: 28, bottom: 6, height: 9 }])]
+  }
+  invalidateWalls() { this.obstacleTick = -1 }
+  nearbyInteraction(actor: Actor) {
+    return this.drops.some(drop => Math.hypot(drop.x - actor.x, drop.z - actor.z) < 1.45) ||
+      Boolean(this.lab.dungeon?.entities.some(entity => entity.kind !== 'trap' &&
+        (entity.kind === 'door' || (entity.kind === 'exit' ? !this.escaped.has(actor.id) : !this.open.has(entity.id))) && Math.hypot(entity.x - actor.x, entity.z - actor.z) < 1.46))
+  }
+  private interact(actor: Actor) {
+    const entity = this.lab.dungeon?.entities.find(item => item.kind !== 'trap' &&
+      (item.kind === 'door' || (item.kind === 'exit' ? !this.escaped.has(actor.id) : !this.open.has(item.id))) && Math.hypot(item.x - actor.x, item.z - actor.z) < 1.46)
+    if (!entity || entity.kind === 'trap') return
+    if (entity.kind === 'door') {
+      if (entity.lock !== undefined && !this.keys.has(entity.lock)) return
+      if (this.open.has(entity.id)) {
+        if (this.actors.some(item => item.hp > 0 && entity.solid && Math.abs(item.x - entity.x) < entity.solid.width / 2 + .34 &&
+          Math.abs(item.z - entity.z) < entity.solid.depth / 2 + .34)) return
+        this.open.delete(entity.id)
+      } else this.open.add(entity.id)
+      this.invalidateWalls()
+    } else if (entity.kind === 'key' && entity.lock !== undefined) {
+      this.keys.add(entity.lock)
+      this.open.add(entity.id)
+    } else if (entity.kind === 'chest') {
+      this.open.add(entity.id)
+      this.drops.push({ id: 1000 + entity.id, x: entity.x, z: entity.z, amount: 21 })
+    } else if (entity.kind === 'exit') this.escaped.add(actor.id)
+    this.events.push({ x: entity.x, z: entity.z, type: entity.kind, source: actor.id, yaw: actor.yaw })
+  }
+  private triggerTraps() {
+    if (this.tick % 150 !== 108) return
+    for (const trap of this.lab.dungeon?.entities ?? []) {
+      if (trap.kind !== 'trap') continue
+      for (const actor of this.actors) {
+        if (actor.hp <= 0 || Math.hypot(actor.x - trap.x, actor.z - trap.z) > 1.05 ||
+            (actor.action === 'dodge' && withinTicks(actor.elapsed, DODGE.safeStart, DODGE.safeEnd))) continue
+        actor.hp = Math.max(0, actor.hp - 23)
+        begin(actor, actor.hp > 0 ? 'hit' : 'dead')
+        this.events.push({ x: actor.x, z: actor.z, type: actor.kind === 'human' ? 'blood' : 'bone', target: actor.id, yaw: 0 })
+      }
+    }
   }
   step(commands: ReadonlyMap<string, Command>) {
     this.tick++
@@ -94,22 +153,38 @@ export class Simulation {
       moveBody(b, x * amount, z * amount, .31, solids)
     }
     for (const actor of this.actors) this.resolveSwing(actor)
+    this.triggerTraps()
   }
   private enemyCommand(actor: Actor): Command | undefined {
-    const targets = this.actors.filter(a => a.kind === 'human' && a.hp > 0)
-    const target = targets.sort((a, b) => Math.hypot(a.x - actor.x, a.z - actor.z) - Math.hypot(b.x - actor.x, b.z - actor.z))[0]
-    if (!target) return
+    const threat = this.threatened.get(actor.id)
+    const focus = this.focuses.get(actor.id)
+    let target: Actor | undefined
+    let best = Infinity
+    for (const other of this.actors) {
+      if (other.kind !== 'human' || other.hp <= 0) continue
+      const gap = Math.hypot(actor.x - other.x, actor.z - other.z)
+      if (gap > 13) continue
+      const score = gap - (focus && focus.id === other.id && this.tick < focus.until ? 1.7 : 0) -
+        (threat && threat.id === other.id && this.tick < threat.until ? 3.4 : 0)
+      if (score >= best || clipSegment({ x: actor.x, z: actor.z, y: 1.45 },
+        { x: other.x, z: other.z, y: 1.45 }, this.walls, 0) < 1) continue
+      target = other
+      best = score
+    }
+    if (!target) { actor.alert = false; return }
+    if (focus?.id !== target.id || focus.until <= this.tick) this.focuses.set(actor.id, { id: target.id, until: this.tick + 60 })
     const dx = target.x - actor.x, dz = target.z - actor.z, distance = Math.hypot(dx, dz)
-    if (distance > 13) actor.alert = false
-    if (distance < (actor.kind === 'guard' ? 5.1 : 8.3) &&
-      clipSegment({ ...actor, y: 1.45 }, { ...target, y: 1.45 }, this.lab.solids, 0) === 1) actor.alert = true
+    if (distance < (actor.kind === 'guard' ? 5.1 : 8.3)) actor.alert = true
     if (!actor.alert) return
     const targetYaw = heading(dx, dz)
     if (distance > 1.46) return { x: dx / distance, z: dz / distance, targetYaw }
     const guard = actor.kind === 'guard' && actor.cooldown > 8
     return { x: 0, z: 0, block: guard, targetYaw, attack: actor.cooldown === 0 ? 'light' : undefined }
   }
-  private advanceActor(actor: Actor, cmd: Command | undefined, solids: Lab['solids']) {
+  predict(actor: Actor, command: Command) {
+    if (actor.hp > 0) this.advanceActor(actor, command, this.solids, false)
+  }
+  private advanceActor(actor: Actor, cmd: Command | undefined, solids: Lab['solids'], emit = true) {
     actor.elapsed++
     if (actor.regen > 0) actor.regen--
     if (--actor.cooldown < 0) actor.cooldown = 0
@@ -170,17 +245,17 @@ export class Simulation {
     if (actor.gait !== 'idle') {
       const previousStride = actor.stride
       actor.stride = (actor.stride + actor.speed / (60 * GAITS[actor.gait].stride)) % 1
-      if (actor.speed > .4 && (actor.stride < previousStride || (previousStride < .5 && actor.stride >= .5))) {
+      if (emit && actor.speed > .4 && (actor.stride < previousStride || (previousStride < .5 && actor.stride >= .5))) {
         this.events.push({ ...actor, type: 'step', source: actor.id })
       }
     }
-    if (cmd?.interact && actor.hp > 0) {
+    if (emit && cmd?.interact && actor.hp > 0) {
       const index = this.drops.findIndex(drop => Math.hypot(drop.x - actor.x, drop.z - actor.z) < 1.45)
       if (index >= 0) {
         const [drop] = this.drops.splice(index, 1)
         actor.gold += drop.amount
         this.events.push({ ...drop, type: 'loot', source: actor.id, yaw: actor.yaw })
-      }
+      } else this.interact(actor)
     }
   }
 
@@ -194,7 +269,7 @@ export class Simulation {
     const toAngle = -rule.arc + (progress + .5 / rule.active) * rule.arc * 2
     const intersects = (point: Vec2, radius: number) =>
       sweptBlade(actor, point, actor.attackYaw, fromAngle, toAngle, rule.reach, radius) &&
-      clipSegment({ x: actor.x, y: .96, z: actor.z }, { x: point.x, y: .96, z: point.z }, this.lab.solids, 0) === 1
+      clipSegment({ x: actor.x, y: .96, z: actor.z }, { x: point.x, y: .96, z: point.z }, this.walls, 0) === 1
     for (const target of this.actors) {
       if (actor.targets.size >= rule.targets) break
       if ((actor.kind === 'human') === (target.kind === 'human') || target.hp <= 0 ||
@@ -217,12 +292,18 @@ export class Simulation {
       target.body[region].damage += rule.damage
       if (target.body[region].damage >= 45) target.body[region].state = 'wounded'
       target.hp = Math.max(0, target.hp - rule.damage)
+      if (target.kind !== 'human') this.threatened.set(target.id, { id: actor.id, until: this.tick + 150 })
       target.posture += rule.posture
       const stagger = target.posture >= 55 || target.stamina === 0
       if (stagger) target.posture = 0
       begin(target, target.hp <= 0 ? 'dead' : stagger ? 'stagger' : 'hit')
       this.events.push({ ...target, type: target.kind === 'human' ? 'blood' : 'bone', source: actor.id, target: target.id, region, yaw: actor.attackYaw })
-      if (target.hp <= 0) this.events.push({ ...target, type: 'death', source: actor.id, target: target.id })
+      if (target.hp <= 0) {
+        this.events.push({ ...target, type: 'death', source: actor.id, target: target.id })
+        if (this.combatLoot && target.kind !== 'human') this.drops.push({
+          id: -(this.actors.indexOf(target) + 1), x: target.x, z: target.z, amount: 7
+        })
+      }
     }
     if (actor.kind !== 'human') return
     for (const prop of this.lab.props) {

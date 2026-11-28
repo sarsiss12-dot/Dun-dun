@@ -14,7 +14,11 @@
     "test": "node --import tsx --test --experimental-test-isolation=none tests/*.test.ts",
     "test:browser": "node tests/browser.mjs",
     "record:gameplay": "node tests/gameplay.mjs",
-    "test:performance": "node tests/performance.mjs"
+    "test:performance": "node tests/performance.mjs",
+    "test:camera": "node tests/alpha3-camera.mjs",
+    "test:coop": "node tests/coop.mjs",
+    "test:dungeon": "node tests/alpha3-dungeon.mjs",
+    "test:lobby": "node tests/alpha3-lobby.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",

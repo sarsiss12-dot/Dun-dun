@@ -179,3 +179,12 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 @media(pointer:coarse){.hud .touch-buttons [data-control=camera]{background:#303141bb;font-size:.85rem}}
 .menu-kit{margin-top:8px;font-size:.72rem;color:#ddc7a7}
 .menu-kit select{margin-left:6px}
+.room-lobby{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(380px,76vw);padding:17px;background:#171923ef;border:1px solid var(--line);pointer-events:auto}
+.room-lobby h2{margin:0;color:#ead1a8}
+.room-code{color:#d6ad72;font-size:.8rem;margin:7px 0}
+.room-members{padding-left:18px;color:#e0d7ca;font-size:.75rem;line-height:1.6}
+.room-lobby button:disabled{opacity:.45}
+[data-mode=lobby] .touch-buttons,[data-mode=lobby] .joystick,[data-mode=lobby] .lab-tools,[data-mode=lobby] .controls-hint,[data-mode=lobby] .fps-reticle{display:none}
+.dungeon-map{position:absolute;top:94px;left:max(17px,env(safe-area-inset-left));width:clamp(86px,16vw,176px);height:auto;background:#0f141dc9;border:1px solid var(--line);pointer-events:none}
+[data-mode=lobby] .dungeon-map{display:none}
+@media(max-height:460px){.dungeon-map{top:88px;left:max(11px,env(safe-area-inset-left))}}

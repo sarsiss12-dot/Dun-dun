@@ -8,7 +8,7 @@ Simülasyon zamanı 60 Hz’dir. Tablodaki vuruş aralıkları, tetikleme anınd
 | Ağır | 25 / 12 / 26 | 33 | 47 / 57 |
 | İskelet | 33 / 10 / 34 | AI | 23 / 28 |
 
-Her aktif tick ileri açının bir dilimini tarar. Menzil, hedef yarıçapı, açısal örtüşme ve katı geometri kontrol edilir. Her saldırı hedefi bir kez işler. Müşterek simülasyon gerçek görsel kılıç ucundan bağımsızdır. Animasyon hazırlık ve aktif pozlarını aynı tick pencerelerinden alır.
+Tablo laboratuvarın zırhlı avatarı ve iskelet profilidir. Her aktif tick önceki ve güncel kılıç çizgileri arasındaki bölgeyi tarar. Hedef yarıçapı ve dünya geometrisi isabeti sınırlar. Her saldırı hedefi bir kez işler. Müşterek simülasyon gerçek görsel kılıç ucundan bağımsızdır. Animasyon hazırlık ve aktif pozlarını aynı tick pencerelerinden alır.
 
 Dodge 26 stamina ve 33 tick, dokunulmazlık `[4,20)`. R ile parry 11 stamina ve 31 tick, pencere `[3,13)`. Blok gelen yönü ve stamina’yı kontrol eder. Başarılı parry saldıranı stagger eder. Stamina yenilenmesi son harcamadan sonra 52 tick bekler. Duruş yavaşça düşer ve eşikte stagger başlar. İsabet durumu gövde ve kollarla sınırlı bir bölge eşlemesi kullanır. Baş ve bacakların veri yuvaları hazırdır.
 
@@ -22,4 +22,13 @@ PC hareket tuşları ve mobil joystick kamera yönündeki hareketi dünya eksenl
 
 Adım evresi gerçek yer değiştirme ile ilerler. PC’de C yürüyüş, Shift sprint. Analog girdi yürüyüşten koşuya geçer. Kilitte strafe, blokta savunma yürüyüşü. Düz zemin hedefiyle iki parçalı bacak çözümü ve ayak bileği telafisi kullanılır. Görsel silah yönü aktif aşamada simülasyonun açısal taramasına yaklaşır.
 
-Mobil saldırıya kısa dokunuş hafif, 320 ms tutuş ağır saldırıdır. Savunmada tutuş blok, 190 ms altında bırakma parry verir. Kök sınıf dirgen, paslı hançer ve asası bu fazda görünüm prototipleridir. İleride silah menzili ve hareket setleri sınıf rolüyle beraber tasarlanacak.
+Mobil saldırıya kısa dokunuş hafif, 320 ms tutuş ağır saldırıdır. Savunmada tutuş blok, 190 ms altında bırakma parry verir. Kök silahları aktif oyun profillerine sahiptir. Aşağıdaki değerler hafif/ağır olarak verilir.
+
+
+| Kök ve silah | Hazırlık (tick) | Menzil (m) | Hasar | Savuruşta hedef üst sınırı |
+| --- | --- | --- | --- | --- |
+| Çiftçi · Dirgen | 17 / 29 | 1.74 / 1.94 | 19 / 32 | 2 |
+| Serseri · Hançer | 10 / 18 | .99 / 1.14 | 15 / 24 | 1 |
+| Öğrenci · Asa | 16 / 26 | 1.54 / 1.68 | 13 / 23 | 2 |
+
+FPS yatay yön niyetini komuta ekler. TPS kamera serbest bakışı komuttan ayrı kalır. Hedef kilidi iki modda da yüzü geçerli hedefe dönük tutar. Kamera pitch’i, viewmodel ve FOV menzili değiştirmez. Kapılar kapalıyken sweep görüş hattını engeller. Otoriter co-op simülasyonu can, düşman, duruş, kırılma, ganimet ve bölgesel hasarı tutar. Oyuncu öngörüsünde animasyon ve hareket erken başlayabilir; can ve ödül sunucu snapshot’ında kesinleşir.

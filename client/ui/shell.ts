@@ -1,3 +1,6 @@
+import { DungeonMap } from './dungeon-map.js'
+import type { Dungeon } from '../../shared/world/dungeon.js'
+import type { Join, Snapshot } from '../../shared/protocol/messages.js'
 import { ROOT_KITS, isRootKit } from '../../shared/characters/kit.js'
 import { CAMERA_KEYS, type CameraMode } from '../camera/settings.js'
 import { applyHudLayout, combatButtons, HudEditor } from './hud-editor.js'
@@ -27,14 +30,16 @@ const select = (key: string, label: string, values: [unknown, string][]) => `<la
 
 export interface ShellActions {
   presentation: (kind: 'camera' | 'fullscreen' | 'install') => void; clearInput: () => void;
-  enter: (lab: boolean) => void; menu: () => void; restart: () => void
-  settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; connect: (room: string) => void
+  enter: (lab: boolean) => void; explore: (seed: number) => void; menu: () => void; restart: () => void
+  settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; connect: (request: Omit<Join, 'type' | 'v' | 'token'>) => void
+  roomAction: (action: 'ready' | 'start' | 'reset') => void
 }
 export class Shell {
   readonly host: HTMLElement
   readonly joystick: HTMLElement
   readonly touch: HTMLElement
   readonly settings: HTMLDialogElement
+  readonly map: DungeonMap
   private readonly editor: HudEditor
   private readonly menu: HTMLElement
   private readonly hud: HTMLElement
@@ -49,6 +54,7 @@ export class Shell {
   private inspecting = false
   private cameraMode: CameraMode = 'tps'
   private currentHp = -1
+  private currentStamina = -1
   private prevGold = -1
   constructor(private root: HTMLElement, private value: Preferences, private actions: ShellActions) {
     root.innerHTML = `
@@ -64,7 +70,7 @@ export class Shell {
             <button class="labor" data-enter="lab"><i class="diamond"></i>${tr.labor}</button>
             <div class="menu-grid">
               <button data-page="characters">${tr.characters}<small>${tr.stage}</small></button>
-              <button data-page="worlds">${tr.worlds}<small>${tr.stage}</small></button>
+              <button data-page="worlds">Prosedürel keşif</button>
               <button data-page="multiplayer">${tr.multiplayer}</button>
               <button data-page="settings">${tr.settings}</button>
               <button data-page="notes">${tr.notes}</button>
@@ -83,7 +89,7 @@ export class Shell {
             <div class="meter stamina" title="${tr.stamina}"><i></i></div>
             <div class="gold"><i class="diamond"></i><span>0</span> ${tr.gold}</div>
           </div>
-          <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="perf">${tr.perf}</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
+          <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="perf">${tr.perf}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
         </div>
         <div class="lab-tools">
           <button data-action="restart">${tr.restart}</button>
@@ -93,7 +99,12 @@ export class Shell {
             <details><summary>${tr.compare}</summary><div>${(['A','B','C'] as const).map(style => `<button data-style="${style}" aria-label="${tr.style[style]}">${style}</button>`).join('')}</div><small class="style-name"></small></details>
           </div>
         </div>
-        <div class="fps-reticle" aria-hidden="true"></div><aside class="perf" hidden></aside>
+        <section class="room-lobby" hidden>
+          <h2>Co-op hazırlığı</h2><p class="room-code"></p><button data-action="copy-room">Kodu kopyala</button><ul class="room-members"></ul>
+          <div><button data-action="ready">Hazırım</button><button data-action="start">Başlat</button></div>
+        </section>
+        <canvas class="dungeon-map" hidden width="176" height="126" aria-label="Dungeon rota haritası"></canvas>
+        <div class="fps-reticle"  aria-hidden="true"></div><aside class="perf" hidden></aside>
         <div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div>
         <div class="defeat" hidden><h2>${tr.defeat}</h2><button data-action="restart">${tr.restart}</button></div>
         <div class="controls-hint">${tr.controls}</div>
@@ -140,6 +151,7 @@ export class Shell {
       this.actions.settings(next)
     })
     this.editor.dialog.addEventListener('close', () => this.settings.showModal())
+    this.map = new DungeonMap(find<HTMLCanvasElement>('.dungeon-map'))
     this.menu = find('.menu'); this.hud = find('.hud'); this.perf = find('.perf')
     this.dead = find('.defeat'); this.status = find('.screen-status')
     this.barHp = find('.hp i'); this.barSp = find('.stamina i'); this.gold = find('.gold span'); this.prompt = find('.loot-prompt')
@@ -176,9 +188,26 @@ export class Shell {
       if (action === 'perf') this.perf.hidden = !this.perf.hidden
       if (style) this.change('style', style)
       if (close !== undefined) button.closest('dialog')?.close()
-      if (action === 'connect') {
-        const field = this.dialog.querySelector('input')!
-        if (field.reportValidity()) { this.dialog.close(); this.actions.connect(field.value) }
+      if (action === 'connect' || action === 'create-room') {
+        const code = this.dialog.querySelector<HTMLInputElement>('[name=room]')!
+        const name = this.dialog.querySelector<HTMLInputElement>('[name=traveller]')!
+        if (name.reportValidity() && (action === 'create-room' || code.reportValidity())) {
+          this.dialog.close()
+          this.actions.connect({ mode: action === 'create-room' ? 'create' : 'join', room: code.value, name: name.value, kit: this.value.rootKit,
+            world: this.dialog.querySelector<HTMLInputElement>('[name=procedural]')?.checked ? 'dungeon' : 'lab' })
+        }
+      }
+      if (action === 'explore') {
+        const seed = this.dialog.querySelector<HTMLInputElement>('[name=seed]')!
+        if (seed.reportValidity()) {
+          this.dialog.close()
+          this.actions.explore(seed.value ? Number(seed.value) : crypto.getRandomValues(new Uint32Array(1))[0])
+        }
+      }
+      if (action === 'ready' || action === 'start' || action === 'reset-room') this.actions.roomAction(action === 'reset-room' ? 'reset' : action)
+      if (action === 'copy-room') {
+        void navigator.clipboard?.writeText(this.roomCode).then(() => this.message('Oda kodu kopyalandı.'),
+          () => this.message('Oda kodu · ' + this.roomCode))
       }
       if (!this.hud.hidden && !this.settings.open && !this.dialog.open) button.blur()
     })
@@ -206,8 +235,15 @@ export class Shell {
     const name = tr[page as 'characters' | 'worlds' | 'multiplayer' | 'notes']
     this.dialog.innerHTML = `<div class="dialog-head"><h2>${name}</h2><button data-close>${tr.close}</button></div>` +
       (page === 'multiplayer'
-        ? `<p>${tr.onlineText}</p><label>${tr.roomCode} <input value="${tr.defaultRoom}" maxlength="16" pattern="[a-zA-Z0-9\\-]{1,16}" required></label><button data-action="connect">${tr.joinRoom}</button>`
-        : `<p>${page === 'notes' ? tr.notesText : tr.stage}</p>`)
+        ? '<p>1–4 gezgin birlikte savaşabilir. Başlangıç kökünü ana menüden seç.</p>' +
+          '<label>Gezgin adı <input name="traveller" value="Gezgin" maxlength="24" required></label>' +
+          '<label>Oda kodu <input name="room" maxlength="16" autocomplete="off" required></label>' +
+          '<label><input type="checkbox" name="procedural"> Prosedürel oda</label><button data-action="create-room">Oda oluştur</button> <button data-action="connect">Odaya katıl</button>'
+        : page === 'worlds'
+          ? '<p>Her seed aynı mahzeni üretir. Boş bırakırsan yeni bir seed seçilir.</p>' +
+            '<label>Seed <input type="number" name="seed" min="0" max="4294967295" step="1" inputmode="numeric"></label>' +
+            '<button data-action="explore">Mahzene in</button>'
+          : `<p>${page === 'notes' ? tr.notesText : tr.stage}</p>`)
     this.dialog.showModal()
   }
   private change(key: string, raw: string) {
@@ -267,9 +303,41 @@ export class Shell {
     button.hidden = this.hud.querySelector<HTMLSelectElement>('[data-setting="outfit"]')!.value === 'armor'
     button.textContent = active ? tr.inspectBack : tr.inspect
   }
-  scene(mode: 'menu' | 'lab' | 'game' | 'online') {
+  private roomCode = ''
+  updateLobby(packet: Snapshot, self: string) {
+    this.roomCode = packet.room
+    const section = this.hud.querySelector<HTMLElement>('.room-lobby')!
+    section.hidden = packet.stage !== 'lobby'
+    const reset = this.hud.querySelector<HTMLButtonElement>('.room-reset')!
+    reset.hidden = packet.stage !== 'playing' || packet.host !== self
+    const ready = section.querySelector<HTMLButtonElement>('[data-action=ready]')!
+    const mine = packet.members.find(member => member.id === self)
+    ready.textContent = mine?.ready ? 'Hazır değilim' : 'Hazırım'
+    section.querySelector<HTMLButtonElement>('[data-action=start]')!.disabled =
+      packet.host !== self || packet.members.some(member => !member.ready || !member.connected)
+    const description = 'Oda ' + packet.room + ' · ' + packet.members.length + '/4'
+    section.querySelector('.room-code')!.textContent = description
+    const members = section.querySelector<HTMLUListElement>('.room-members')!
+    const signature = JSON.stringify(packet.members)
+    if (members.dataset.signature === signature) return
+    members.dataset.signature = signature
+    members.replaceChildren(...packet.members.map(member => {
+      const line = document.createElement('li')
+      line.textContent = member.name + ' · ' + tr.outfit[member.kit] + ' · ' +
+        (!member.connected ? 'Bağlantısı kesildi' : member.ready ? 'Hazır' : 'Bekliyor') +
+        (member.id === packet.host ? ' · Oda sahibi' : '')
+      return line
+    }))
+  }
+  setDungeon(dungeon?: Dungeon) {
+    this.map.set(dungeon)
+    this.hud.querySelector('.hud-place')!.lastChild!.textContent = dungeon ? 'Mahzen Zinciri' : tr.vault
+  }
+  scene(mode: 'menu' | 'lab' | 'game' | 'dungeon' | 'online' | 'lobby') {
     this.menu.hidden = mode !== 'menu'
     this.hud.hidden = mode === 'menu'
+    this.hud.querySelector<HTMLElement>('.room-lobby')!.hidden = true
+    this.hud.querySelector<HTMLButtonElement>('.room-reset')!.hidden = true
     this.root.dataset.mode = mode
     this.dead.hidden = true
     this.inspect(false)
@@ -282,10 +350,14 @@ export class Shell {
       this.barHp.parentElement!.setAttribute('aria-label', tr.health + ' ' + player.hp)
       this.currentHp = player.hp
     }
-    this.barSp.style.transform = 'scaleX(' + player.stamina / 100 + ')'
+    const stamina = Math.round(player.stamina)
+    if (stamina !== this.currentStamina) {
+      this.barSp.style.transform = 'scaleX(' + stamina / 100 + ')'
+      this.currentStamina = stamina
+    }
     this.dead.hidden = player.hp > 0
     this.hud.classList.toggle('has-interaction', nearDrop && player.hp > 0)
-    const loot = nearDrop ? tr.interact : ''
+    const loot = nearDrop ? 'E · Etkileşim' : ''
     if (this.prompt.textContent !== loot) this.prompt.textContent = loot
     if (this.prevGold !== player.gold) { this.gold.textContent = String(player.gold); this.prevGold = player.gold }
     if (victory && !this.status.textContent) this.message(tr.victory + ' · ' + tr.victoryText)
