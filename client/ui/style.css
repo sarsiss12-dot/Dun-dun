@@ -177,3 +177,5 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .layout-warning{color:#e8ab7d}
 @media(pointer:fine){.hud .touch-buttons [data-control=camera]{display:none}}
 @media(pointer:coarse){.hud .touch-buttons [data-control=camera]{background:#303141bb;font-size:.85rem}}
+.menu-kit{margin-top:8px;font-size:.72rem;color:#ddc7a7}
+.menu-kit select{margin-left:6px}

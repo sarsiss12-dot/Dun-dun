@@ -1,3 +1,4 @@
+import { ROOT_KITS, isRootKit } from '../../shared/characters/kit.js'
 import { CAMERA_KEYS, type CameraMode } from '../camera/settings.js'
 import { applyHudLayout, combatButtons, HudEditor } from './hud-editor.js'
 import type { Outfit } from '../assets/starting-kit.js'
@@ -69,6 +70,7 @@ export class Shell {
               <button data-page="notes">${tr.notes}</button>
             </div>
           </nav>
+          <div class="menu-kit">${select('rootKit', 'Başlangıç kökü', ROOT_KITS.map(kit => [kit, tr.outfit[kit]]))}</div>
           <div class="menu-platform"><button data-action="fullscreen">Tam ekran</button><button data-action="install">Uygulamayı yükle</button></div>
           <footer><span>${tr.build}</span><span>v${tr.version}</span></footer>
         </div>
@@ -193,6 +195,7 @@ export class Shell {
       this.inspect(outfit !== 'armor' && this.inspecting)
       ;(e.target as HTMLSelectElement).blur()
     })
+    root.querySelector<HTMLSelectElement>('[data-setting=rootKit]')!.addEventListener('change', e => this.change('rootKit', (e.target as HTMLSelectElement).value))
     this.settings.addEventListener('change', e => {
       const field = e.target as HTMLSelectElement
       if (field.dataset.setting) this.change(field.dataset.setting, field.value)
@@ -213,6 +216,7 @@ export class Shell {
       next.profile = raw as Profile
       next.quality = { ...QUALITY[next.profile] }
     } else if (key === 'style') next.style = raw as Style
+    else if (key === 'rootKit' && isRootKit(raw)) next.rootKit = raw
     else if (key === 'cameraMode') next.cameraMode = raw === 'fps' ? 'fps' : 'tps'
     else if (key === 'cameraKey') next.cameraKey = raw
     else if (key === 'sound' || key === 'vibration' || key === 'invertX' || key === 'invertY' || key === 'adaptiveResolution' || key === 'separateHud') next[key] = raw === 'true'
@@ -223,6 +227,7 @@ export class Shell {
   }
   sync(value: Preferences) {
     this.value = value
+    this.root.querySelector<HTMLSelectElement>('[data-setting=rootKit]')!.value = value.rootKit
     applyHudLayout(this.hud, this.currentHud())
     this.root.querySelector<HTMLElement>('.style-name')!.textContent = tr.style[value.style]
     for (const element of this.root.querySelectorAll<HTMLButtonElement>('[data-style]')) {

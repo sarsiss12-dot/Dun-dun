@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Actor } from '../../shared/combat/simulation.js'
-import { ATTACKS, angleDelta } from '../../shared/combat/rules.js'
+import { weaponRule, angleDelta } from '../../shared/combat/rules.js'
 import { plantedAngles } from './feet.js'
 import type { CharacterRig } from '../assets/character.js'
 
@@ -70,7 +70,7 @@ export class Animator {
     let thighL = -.14, thighR = -.14
     let kneeL = .22, kneeR = .22, bladeX = Math.PI / 2, headX = -.01
     if (attack) {
-      const rule = ATTACKS[attack]
+      const rule = weaponRule(attack, actor.swingKit)
       const t = actor.elapsed
       const p = t < rule.windup ? t / rule.windup * .32 :
         t < rule.windup + rule.active ? .32 + (t - rule.windup) / rule.active * .23 :
@@ -79,6 +79,8 @@ export class Animator {
       const [twist, lean, dip, armX, armZ, wrist, bend, def, left, right] = pose
       spineY = twist; spineX = lean; hipY += dip; hipX = lean * .31
       swordX = armX; swordZ = armZ; bladeX += wrist
+      if (actor.swingKit === 'drifter') { swordZ *= .58; hipY += .045 }
+      if (actor.swingKit === 'farmer') { spineY *= .68; swordX -= .19 }
       elbow = bend; shieldX = def; thighL = left; thighR = right
       kneeL = .29 + -left * .48; kneeR = .19 + -right * .38
     } else if (actor.action === 'dodge') {
@@ -134,7 +136,7 @@ export class Animator {
       leg.foot.rotation.z = blend(leg.foot.rotation.z, -(plant?.tilt ?? 0) * .85)
     })
     if (attack && !this.viewmodel) {
-      const rule = ATTACKS[attack]
+      const rule = weaponRule(attack, actor.swingKit)
       const phase = (actor.elapsed - rule.windup + .5) / rule.active
       if (phase > 0 && phase < 1) {
         const sweep = actor.attackYaw + (phase * 2 - 1) * rule.arc

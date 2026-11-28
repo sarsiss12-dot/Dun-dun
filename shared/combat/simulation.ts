@@ -1,9 +1,11 @@
+import type { Kit } from '../characters/kit.js'
+import { sweptBlade } from './sweep.js'
 import { createBody, type Region } from '../characters/body.js'
 import { clipSegment, moveBody } from '../world/collision.js'
 import { ENEMY_SPAWNS, SPAWN, generateLab, type Lab, type Vec2 } from '../world/lab.js'
 import { seededRandom } from '../world/random.js'
 import { GAITS, gaitFor, type Gait } from './locomotion.js'
-import { ATTACKS, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack } from './rules.js'
+import { weaponRule, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack } from './rules.js'
 
 export interface Command {
   x: number; z: number; sprint?: boolean; walk?: boolean; block?: boolean
@@ -11,7 +13,7 @@ export interface Command {
 }
 export type Action = 'idle' | Attack | 'dodge' | 'block' | 'parry' | 'hit' | 'stagger' | 'dead'
 export interface Actor extends Vec2 {
-  id: string; kind: 'human' | 'skeleton' | 'guard'; yaw: number; hp: number; maxHp: number
+  id: string; kit: Kit; swingKit: Kit; kind: 'human' | 'skeleton' | 'guard'; yaw: number; hp: number; maxHp: number
   stamina: number; posture: number; action: Action; elapsed: number; regen: number
   speed: number; motionX: number; motionZ: number; dodgeX: number; dodgeZ: number;
   attackYaw: number; gait: Gait; stride: number; targets: Set<string>
@@ -22,15 +24,15 @@ export interface CombatEvent extends Vec2 {
   target?: string; source?: string; yaw: number; region?: Region; amount?: number
 }
 const attackAction = (action: Action): action is Attack => action === 'light' || action === 'heavy' || action === 'enemy'
-export function createActor(id: string, kind: Actor['kind'], point: Vec2): Actor {
+export function createActor(id: string, kind: Actor['kind'], point: Vec2, kit: Kit = 'armor'): Actor {
   const maxHp = kind === 'human' ? 116 : kind === 'guard' ? 111 : 85
-  return { ...point, id, kind, maxHp, hp: maxHp, yaw: Math.PI, stamina: 100, posture: 0,
+  return { ...point, id, kind, kit, swingKit: kit, maxHp, hp: maxHp, yaw: Math.PI, stamina: 100, posture: 0,
     action: 'idle', elapsed: 0, regen: 0, speed: 0, motionX: 0, motionZ: 0, dodgeX: 0, dodgeZ: 0, attackYaw: Math.PI, gait: 'idle', stride: 0,
     targets: new Set(), body: createBody(), alert: false, cooldown: 0, gold: 0 }
 }
 function begin(actor: Actor, action: Action, cost = 0) {
   actor.action = action
-  if (attackAction(action)) actor.attackYaw = actor.yaw
+  if (attackAction(action)) { actor.attackYaw = actor.yaw; actor.swingKit = actor.kit }
   if (action === 'dead') {
     actor.gait = 'idle'
     actor.speed = actor.motionX = actor.motionZ = 0
@@ -58,8 +60,8 @@ export class Simulation {
       this.actors.push(enemy)
     })
   }
-  addPlayer(id: string, point = SPAWN) {
-    const actor = createActor(id, 'human', point)
+  addPlayer(id: string, point = SPAWN, kit: Kit = 'armor') {
+    const actor = createActor(id, 'human', point, kit)
     this.actors.push(actor)
     return actor
   }
@@ -114,7 +116,7 @@ export class Simulation {
     if (actor.regen === 0 && actor.action !== 'block') actor.stamina = Math.min(100, actor.stamina + .49)
     actor.posture = Math.max(0, actor.posture - .3)
 
-    const rule = attackAction(actor.action) ? ATTACKS[actor.action] : undefined
+    const rule = attackAction(actor.action) ? weaponRule(actor.action, actor.swingKit) : undefined
     const duration = rule ? rule.windup + rule.active + rule.recovery :
       ({ dodge: DODGE.duration, parry: PARRY.duration, hit: 16, stagger: 48 } as Partial<Record<Action, number>>)[actor.action]
     if (duration !== undefined && actor.elapsed >= duration) begin(actor, 'idle')
@@ -133,8 +135,8 @@ export class Simulation {
       } else if (cmd?.parry && actor.stamina >= PARRY.cost) begin(actor, 'parry', PARRY.cost)
       else if (cmd?.attack) {
         const attack = actor.kind === 'human' ? cmd.attack : 'enemy'
-        if (actor.stamina >= ATTACKS[attack].cost) {
-          begin(actor, attack, ATTACKS[attack].cost)
+        if (actor.stamina >= weaponRule(attack, actor.kit).cost) {
+          begin(actor, attack, weaponRule(attack, actor.kit).cost)
           if (attack === 'enemy') actor.cooldown = 82 + Math.floor(this.random() * 32)
         }
       } else if (cmd?.block && actor.stamina > 1) {
@@ -184,20 +186,17 @@ export class Simulation {
 
   private resolveSwing(actor: Actor) {
     if (!attackAction(actor.action)) return
-    const rule = ATTACKS[actor.action]
+    const rule = weaponRule(actor.action, actor.swingKit)
     if (!withinTicks(actor.elapsed, rule.windup, rule.windup + rule.active)) return
     if (actor.elapsed === rule.windup) this.events.push({ ...actor, type: 'swing', source: actor.id })
     const progress = (actor.elapsed - rule.windup + .5) / rule.active
     const fromAngle = -rule.arc + (progress - .5 / rule.active) * rule.arc * 2
     const toAngle = -rule.arc + (progress + .5 / rule.active) * rule.arc * 2
-    const intersects = (point: Vec2, radius: number) => {
-      const distance = Math.hypot(point.x - actor.x, point.z - actor.z)
-      const angle = angleDelta(heading(point.x - actor.x, point.z - actor.z), actor.attackYaw)
-      const margin = Math.asin(Math.min(1, radius / Math.max(.01, distance)))
-      return distance <= rule.reach + radius && angle >= fromAngle - margin && angle <= toAngle + margin &&
-        clipSegment({ ...actor, y: .96 }, { ...point, y: .96 }, this.lab.solids, 0) === 1
-    }
+    const intersects = (point: Vec2, radius: number) =>
+      sweptBlade(actor, point, actor.attackYaw, fromAngle, toAngle, rule.reach, radius) &&
+      clipSegment({ x: actor.x, y: .96, z: actor.z }, { x: point.x, y: .96, z: point.z }, this.lab.solids, 0) === 1
     for (const target of this.actors) {
+      if (actor.targets.size >= rule.targets) break
       if ((actor.kind === 'human') === (target.kind === 'human') || target.hp <= 0 ||
         actor.targets.has(target.id) || !intersects(target, .31)) continue
       actor.targets.add(target.id)
@@ -222,7 +221,7 @@ export class Simulation {
       const stagger = target.posture >= 55 || target.stamina === 0
       if (stagger) target.posture = 0
       begin(target, target.hp <= 0 ? 'dead' : stagger ? 'stagger' : 'hit')
-      this.events.push({ ...target, type: target.kind === 'human' ? 'blood' : 'bone', source: actor.id, target: target.id, region, yaw: actor.yaw })
+      this.events.push({ ...target, type: target.kind === 'human' ? 'blood' : 'bone', source: actor.id, target: target.id, region, yaw: actor.attackYaw })
       if (target.hp <= 0) this.events.push({ ...target, type: 'death', source: actor.id, target: target.id })
     }
     if (actor.kind !== 'human') return

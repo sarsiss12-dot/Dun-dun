@@ -4,7 +4,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import type { Actor, Simulation } from '../../shared/combat/simulation.js'
-import { ATTACKS } from '../../shared/combat/rules.js'
+import { ATTACKS, weaponRule } from '../../shared/combat/rules.js'
 import { Animator } from '../animation/pose.js'
 import { altar, buildHall } from '../assets/architecture.js'
 import type { Outfit } from '../assets/starting-kit.js'
@@ -31,6 +31,7 @@ export class LabScene {
   private readonly dressing: ReturnType<typeof dressHall>
   adaptiveResolution = true
   private hands?: Animator
+  private poseFrame = 0
   private readonly models = new Map<string, Animator>()
   private readonly props = new Map<number, T.Object3D>()
   private readonly coins: T.InstancedMesh
@@ -178,13 +179,13 @@ export class LabScene {
           node.castShadow = node.receiveShadow = false
         }
       })
-      rig.root.scale.setScalar(.86)
+      rig.root.scale.setScalar(.78)
       this.camera.add(rig.root)
       this.hands = new Animator(rig, true)
     }
     this.hands.rig.root.visible = true
     this.hands.update(player, dt)
-    this.hands.rig.root.position.set(0, -1.20, -.15)
+    this.hands.rig.root.position.set(0, -1.10, -.38)
     this.hands.rig.root.rotation.set(.09, Math.PI, 0)
   }
   setOutfit(playerId: string, outfit: Outfit) {
@@ -218,6 +219,8 @@ export class LabScene {
     const time = performance.now() / 1000
     this.rim.intensity = this.view === 'outfit' ? 1.58 : this.style === 'B' ? .64 : 1.22
     const visualDt = this.effects.hitStop > 0 ? dt * .11 : dt
+    this.poseFrame++
+    let ordinal = 0
     let shadowCount = 0, telegraphCount = 0
     for (const actor of sim.actors) {
       const animator = this.ensureModel(actor)
@@ -225,7 +228,9 @@ export class LabScene {
       animator.rig.root.visible = true
       animator.rig.root.position.set(T.MathUtils.lerp(before.x, actor.x, alpha), 0, T.MathUtils.lerp(before.z, actor.z, alpha))
       animator.rig.detail.visible = this.quality.detail > 0 && animator.rig.root.position.distanceToSquared(this.camera.position) < 70
-      animator.update(actor, visualDt)
+      const far = actor !== player && animator.rig.root.position.distanceToSquared(this.camera.position) > 105
+      if (!far || (this.poseFrame + ordinal) % 3 === 0) animator.update(actor, far ? visualDt * 3 : visualDt)
+      ordinal++
       if (shadowCount < 4) {
         this.dummy.position.copy(animator.rig.root.position)
         this.dummy.position.y = .021
@@ -270,7 +275,7 @@ export class LabScene {
     root.visible = !firstPerson
     this.drawHands(player, visualDt, firstPerson && player.hp > 0)
     const blade = this.models.get(player.id)!.rig.blade
-    const attack = player.action === 'light' || player.action === 'heavy' ? ATTACKS[player.action] : undefined
+    const attack = player.action === 'light' || player.action === 'heavy' ? weaponRule(player.action, player.swingKit) : undefined
     this.effects.blade(blade.tip.getWorldPosition(this.tip), blade.root.getWorldPosition(this.pos),
       Boolean(!firstPerson && attack && player.elapsed >= attack.windup && player.elapsed < attack.windup + attack.active))
     this.effects.update(dt, this.quality)

@@ -64,7 +64,7 @@ async function main() {
   }
   function reset() {
     simulation = new Simulation(undefined, mode !== 'online')
-    player = simulation.addPlayer(mode === 'online' ? onlineId : 'local')
+    player = simulation.addPlayer(mode === 'online' ? onlineId : 'local', undefined, mode === 'lab' ? labOutfit : prefs.rootKit)
     previous = new Map()
     peers.clear()
     clock = new FixedClock()
@@ -79,7 +79,7 @@ async function main() {
     reset()
     shell.scene(mode)
     scene.setArt(mode === 'lab' ? prefs.style : 'B')
-    scene.setOutfit(player.id, mode === 'lab' ? labOutfit : 'armor')
+    scene.setOutfit(player.id, mode === 'lab' ? labOutfit : prefs.rootKit)
     if (mode !== 'menu') {
       scene?.renderer.domElement.focus()
       void audio.start().catch(() => undefined)
@@ -94,7 +94,7 @@ async function main() {
     settings: value => { apply(value); if (persist) void savePreferences(value) },
     outfit: outfit => {
       labOutfit = outfit
-      if (mode === 'lab') scene.setOutfit(player.id, outfit)
+      if (mode === 'lab') { player.kit = outfit; scene.setOutfit(player.id, outfit) }
     },
     inspect: active => {
       inspectOutfit = active
