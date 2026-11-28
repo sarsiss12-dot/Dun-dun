@@ -27,8 +27,8 @@ export function sword(parent: T.Object3D, m: EquipmentMaterials) {
 
 export function shield(parent: T.Object3D, m: EquipmentMaterials, guard: boolean) {
   const root = new T.Group()
-  root.position.set(-.02, -.05, .135)
-  root.rotation.set(.12, -.18, -.18)
+  root.position.set(.02, -.05, .135)
+  root.rotation.set(.12, .18, .18)
   parent.add(root)
   const outline: [number, number][] = [[-.245, .235], [-.23, -.014], [-.157, -.21], [0, -.33], [.157, -.21], [.23, -.014], [.245, .235],
     [.13, .276], [0, .269], [-.13, .276]]

@@ -6,7 +6,7 @@ import { generateDungeon } from '../dist/server/shared/world/dungeon.js'
 
 const app = await production()
 const engine = await browser()
-const evidence = new URL('../reports/screenshots-alpha3/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha4/', import.meta.url)
 const page = await engine.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 })
 const errors = [], geometry = [], network = []
 const state = () => page.evaluate(() => window.abyss.state())
@@ -66,12 +66,12 @@ try {
     for (const feed of [one, two]) {
       await until(() => feed.latest?.stage === 'playing', 'dungeon start')
       const descriptor = feed.latest.world
-      assert.deepEqual(descriptor, { kind: 'dungeon', seed: 514, generator: 1, checksum: generateDungeon(514).checksum })
+      assert.deepEqual(descriptor, { kind: 'dungeon', seed: 514, generator: generateDungeon(514).version, checksum: generateDungeon(514).checksum, options: generateDungeon(514).options })
       network.push({ world: descriptor, peers: feed.latest.peers.length })
     }
   } finally { one.socket.terminate(); two.socket.terminate() }
   assert.deepEqual(errors, [])
   const result = { renderer: 'ANGLE SwiftShader', geometry, network, checks: ['10 production scenes', 'player walking', 'FPS corridor', 'map', 'resources after menu', '2 clients share generator version and checksum'] }
-  await writeFile(new URL('../reports/alpha3-dungeon-tests.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  await writeFile(new URL('../reports/alpha4-dungeon-tests.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
   console.log(result.checks.join(', '))
 } finally { await engine.close(); await app.stop() }

@@ -3,6 +3,7 @@ import type { Vec2 } from '../../shared/world/lab.js'
 
 export class DungeonMap {
   private dungeon?: Dungeon
+  private discovered = new Set<number>()
   private ctx: CanvasRenderingContext2D | null
   private lastX = Infinity
   private lastZ = Infinity
@@ -20,6 +21,21 @@ export class DungeonMap {
   set(dungeon?: Dungeon) {
     if (dungeon === this.dungeon) return
     this.dungeon = dungeon
+    this.discovered.clear()
+    this.draw(dungeon)
+  }
+  reveal(open: ReadonlySet<number>) {
+    const dungeon = this.dungeon
+    if (!dungeon) return
+    const discovered = new Set(dungeon.entities.filter(entity => entity.kind === 'secretWall' && open.has(entity.id)).map(entity => {
+      const link = dungeon.links[entity.id - 100]
+      return link.to
+    }))
+    if ([...discovered].every(id => this.discovered.has(id)) && this.discovered.size === discovered.size) return
+    this.discovered = discovered
+    this.draw(dungeon)
+  }
+  private draw(dungeon?: Dungeon) {
     this.canvas.hidden = !dungeon
     if (!dungeon) return
     const ctx = this.blueprint.getContext('2d')
@@ -33,19 +49,20 @@ export class DungeonMap {
     ctx.lineWidth = 3
     for (const link of links) {
       const a = cells[link.from], b = cells[link.to]
-      if (a.kind === 'secret' || b.kind === 'secret') continue
+      if ((a.kind === 'secret' && !this.discovered.has(a.id)) || (b.kind === 'secret' && !this.discovered.has(b.id))) continue
       ctx.strokeStyle = link.lock ? '#a88247' : '#555967'
       ctx.beginPath()
       ctx.moveTo(this.x(a.x), this.z(a.z)); ctx.lineTo(this.x(b.x), this.z(b.z)); ctx.stroke()
     }
     for (const cell of cells) {
-      if (cell.kind === 'secret') continue
+      if (cell.kind === 'secret' && !this.discovered.has(cell.id)) continue
       ctx.fillStyle = cell.kind === 'exit' ? '#9c79b9' : cell.kind === 'trap' ? '#a05340' : cell.kind === 'treasure' ? '#8b7145' : '#4a525d'
+      if (cell.floor) ctx.strokeRect(this.x(cell.x) - 4.5 * this.scale, this.z(cell.z) - 4.5 * this.scale, 9 * this.scale, 9 * this.scale)
       ctx.fillRect(this.x(cell.x) - 4.5 * this.scale, this.z(cell.z) - 4.5 * this.scale, 9 * this.scale, 9 * this.scale)
     }
     ctx.fillStyle = '#d8c6aa'
     ctx.font = '11px sans-serif'
-    ctx.fillText('Seed ' + seed, 8, 119)
+    ctx.fillText('Seed ' + seed + (dungeon.options.floors > 1 ? ' · Eğimli üst kat' : ''), 8, 119)
     this.lastX = this.lastZ = Infinity
   }
   move(point: Vec2) {

@@ -1,3 +1,4 @@
+import { encodeDelta } from '../dist/server/shared/protocol/delta.js'
 import { writeFile } from 'node:fs/promises'
 import { cpuUsage, memoryUsage } from 'node:process'
 import { createActor } from '../dist/server/shared/combat/simulation.js'
@@ -16,7 +17,8 @@ for (const world of ['lab', 'dungeon']) for (const playerCount of [1, 2, 4]) for
     x: lab.spawn.x - 2.8 + .75 * (i % 8), z: lab.spawn.z - (Math.floor(i / 8) + 1) * .78
   }))
   for (let p = 0; p < playerCount; p++) room.add('player-' + p, 'Gezgin ' + p, 'farmer')
-  const measure = [], start = cpuUsage()
+  const measure = [], deltas = [], start = cpuUsage()
+  let previous
   for (let tick = 0; tick < ticks; tick++) {
     if (tick % 75 === 1) for (let p = 0; p < playerCount; p++) {
       room.input('player-' + p, { type: 'input', sequence: tick, epoch: 0, x: .3, z: -.45, attack: 'light' })
@@ -24,11 +26,17 @@ for (const world of ['lab', 'dungeon']) for (const playerCount of [1, 2, 4]) for
     const time = performance.now()
     room.step()
     measure.push(performance.now() - time)
+    if (tick % 3 === 0) {
+      const current = room.snapshot('BENCH')
+      if (previous) deltas.push(Buffer.byteLength(JSON.stringify(tick % 60 === 0 ? current : encodeDelta(previous,current))))
+      previous = current
+    }
   }
   measure.sort((a, b) => a - b)
   const cpu = cpuUsage(start)
   samples.push({ world, players: playerCount, enemies: enemyCount, ticks, cpuMs: (cpu.user + cpu.system) / 1000,
     medianTickMs: measure[ticks / 2], p95TickMs: measure[Math.ceil(ticks * .95) - 1], heapBytes: memoryUsage().heapUsed,
+    averageWireBytes: deltas.reduce((a,b)=>a+b,0)/deltas.length, p95WireBytes: deltas.sort((a,b)=>a-b)[Math.ceil(deltas.length*.95)-1],
     snapshotBytes: Buffer.byteLength(JSON.stringify(room.snapshot('BENCH'))) })
 }
 const app = await production()
@@ -52,5 +60,5 @@ try {
     } finally { feed.socket.terminate() }
   }
 } finally { await app.stop() }
-await writeFile(new URL('../reports/alpha3-server-performance.json', import.meta.url), JSON.stringify({ samples, impairments }, null, 2) + '\n')
+await writeFile(new URL('../reports/alpha4-server-performance.json', import.meta.url), JSON.stringify({ samples, impairments }, null, 2) + '\n')
 console.log(samples.length + ' room scenarios and ' + impairments.length + ' application lag scenarios passed')

@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { production, browser } from './browser-support.mjs'
 const app = await production(), chrome = await browser()
-const evidence = new URL('../reports/screenshots-alpha3/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha4/', import.meta.url)
 await mkdir(evidence, { recursive: true })
 const tests = []
 try {
@@ -65,5 +65,5 @@ try {
   assert.equal(await page.evaluate(() => window.abyss.state().lock), locked)
   tests.push('Dodge and lock-on remain available while the camera transitions')
   assert.deepEqual(errors, [])
-  await writeFile(new URL('../reports/alpha3-camera-tests.json', import.meta.url), JSON.stringify({tests, chromium: chrome.version()}, null, 2) + '\n')
+  await writeFile(new URL('../reports/alpha4-camera-tests.json', import.meta.url), JSON.stringify({tests, chromium: chrome.version()}, null, 2) + '\n')
 } finally { await chrome.close(); await app.stop() }

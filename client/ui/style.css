@@ -59,7 +59,7 @@ footer span:first-child{color:#bd9b68}
 .perf strong{color:#e0bc85;font-weight:500}
 .controls-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.66rem;background:#14151bd8;padding:6px 10px;border:1px solid var(--line)}
 .screen-status,.loot-prompt{position:absolute;left:50%;transform:translateX(-50%);color:#ead3ac;background:#14151ce2;border:1px solid var(--line);padding:6px 12px;font-size:.75rem;white-space:nowrap}
-.screen-status{top:15px}.loot-prompt{bottom:53px}.screen-status:empty,.loot-prompt:empty{display:none}
+.screen-status{top:max(54px,calc(env(safe-area-inset-top) + 42px));max-width:clamp(168px,42vw,420px);white-space:normal;text-align:center;text-wrap:balance;pointer-events:none;overflow-wrap:anywhere}.loot-prompt{bottom:53px}.screen-status:empty,.loot-prompt:empty{display:none}
 .defeat{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);text-align:center;padding:19px 28px;background:#18151dec;border:1px solid var(--line)}
 .defeat h2{margin:0 0 12px;color:#ecc6bb}
 .joystick,.touch-buttons{display:none}
@@ -189,3 +189,22 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .dungeon-map{position:absolute;top:94px;left:max(17px,env(safe-area-inset-left));width:clamp(86px,16vw,176px);height:auto;background:#0f141dc9;border:1px solid var(--line);pointer-events:none}
 [data-mode=lobby] .dungeon-map{display:none}
 @media(max-height:460px){.dungeon-map{top:88px;left:max(11px,env(safe-area-inset-left))}}
+
+[data-mode=online] .perf{left:auto;right:max(16px,env(safe-area-inset-right));top:max(98px,calc(env(safe-area-inset-top) + 68px));max-height:43dvh;overflow:auto;pointer-events:auto}
+.rpg-dialog{width:min(790px,calc(100vw - 26px));padding:clamp(10px,2.2vw,22px)}
+.rpg-layout{display:grid;grid-template-columns:1.12fr 1fr;gap:14px}
+.rpg-fields{max-height:calc(100dvh - 118px);overflow:auto;padding-right:7px;overscroll-behavior:contain}
+.rpg-fields input,.rpg-fields select{width:min(55%,190px)}
+.rpg-fields .race-notes,.rpg-fields details p{margin:5px 0;font-size:.72rem}
+.rpg-slot,.rpg-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}
+.rpg-slot{justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.78rem}
+.rpg-fields button,.rpg-orbit button{padding:5px 8px;font-size:.76rem}
+.rpg-preview{min-height:min(54dvh,360px);position:relative;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 63%,#554240 0,#252a36 42%,#12171f 76%)}
+.rpg-preview canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.rpg-orbit{position:absolute;bottom:6px;left:5px;right:5px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.rpg-note{display:block;min-height:18px;color:#dba978;font-size:.74rem}
+.boss-meter{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);width:clamp(160px,36vw,390px);color:#ead1a8;font-size:.75rem;text-align:center;pointer-events:none}
+.boss-meter>div{height:7px;margin:4px 0;background:#321c25;border:1px solid #86624d}
+.boss-meter i{height:100%;display:block;background:#a6475a;transform-origin:left}
+.rpg-progress{font-size:.69rem;color:#ded3c0}
+#app[data-mode=dungeon] .dungeon-map{top:max(110px,calc(env(safe-area-inset-top) + 103px))}

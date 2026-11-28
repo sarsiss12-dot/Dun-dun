@@ -1,10 +1,11 @@
+import type { EnemyRole } from '../combat/enemies.js'
 import type { Dungeon } from './dungeon.js'
 import { seededRandom } from './random.js'
 
 export interface Vec2 { x: number; z: number }
 export interface Vec3 extends Vec2 { y: number }
 export interface Solid extends Vec2 { bottom?: number; width: number; depth: number; height: number }
-export interface Prop extends Vec2 { id: number; kind: 'urn' | 'barrel'; radius: number; height: number }
+export interface Prop extends Vec2 { y?: number; id: number; kind: 'urn' | 'barrel'; radius: number; height: number }
 export const LAB_SEED = 42817
 export const SPAWN = { x: 0, z: 7.4 }
 export const ENEMY_SPAWNS = [{ x: 0.8, z: 0.3 }, { x: -4.9, z: -7.9 }]
@@ -29,6 +30,6 @@ export function generateLab(seed = LAB_SEED) {
   return { id: 'abyss.lab', seed, solids: SOLIDS, props, spawn: SPAWN, enemySpawns: ENEMY_SPAWNS }
 }
 export interface Lab {
-  id: string; seed: number; solids: Solid[]; props: Prop[]; spawn: Vec2; enemySpawns: Vec2[]
+  id: string; seed: number; solids: Solid[]; props: Prop[]; spawn: Vec2; enemySpawns: (Vec2 & { y?: number; role?: EnemyRole })[]
   dungeon?: Dungeon
 }

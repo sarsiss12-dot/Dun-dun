@@ -5,7 +5,7 @@ import { devices } from 'playwright-core'
 import { browser, production } from './browser-support.mjs'
 
 const baseline = process.env.ABYSS_BASELINE_DIR
-if (!baseline) throw new Error('Set ABYSS_BASELINE_DIR to the built alpha.2 checkout.')
+if (!baseline) throw new Error('Set ABYSS_BASELINE_DIR to the built alpha.3 checkout.')
 const engine = await browser()
 const viewport = { width: 844, height: 390 }
 const sampleMs = 3200
@@ -54,15 +54,15 @@ async function scenario(server, version, profile, camera) {
 }
 
 try {
-  for (const [version, directory] of [['0.1.0-alpha.2', resolve(baseline)], ['0.1.0-alpha.3', process.cwd()]]) {
+  for (const [version, directory] of [['0.1.0-alpha.3', resolve(baseline)], ['0.1.0-alpha.4', process.cwd()]]) {
     const server = await production(directory)
     try {
       assert.equal((await (await fetch(server.url + '/health')).json()).version, version)
       for (const profile of ['low', 'medium', 'high', 'ultra']) {
         await scenario(server, version, profile, 'TPS')
-        if (version.endsWith('.3')) await scenario(server, version, profile, 'FPS')
+        if (version.endsWith('.4')) await scenario(server, version, profile, 'FPS')
       }
     } finally { await server.stop() }
   }
-  await writeFile(new URL('../reports/performance-alpha3.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  await writeFile(new URL('../reports/performance-alpha4.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
 } finally { await engine.close() }

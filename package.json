@@ -1,6 +1,6 @@
 {
   "name": "dun-and-dun-abyss",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,6 +15,8 @@
     "test:browser": "node tests/browser.mjs",
     "record:gameplay": "node tests/gameplay.mjs",
     "test:performance": "node tests/performance.mjs",
+    "test:soak": "node tests/alpha4-soak.mjs",
+    "test:rpg": "node tests/alpha4-rpg.mjs",
     "test:camera": "node tests/alpha3-camera.mjs",
     "test:coop": "node tests/coop.mjs",
     "test:dungeon": "node tests/alpha3-dungeon.mjs",

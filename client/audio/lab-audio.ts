@@ -31,12 +31,13 @@ export class LabAudio {
     await this.ctx.resume()
   }
   play(event: CombatEvent, distance: number) {
-    if (!this.ctx || !this.master || !this.noise || !this.enabled || distance > 17) return
+    if (event.type === 'bossAlive' || !this.ctx || !this.master || !this.noise || !this.enabled || distance > 17) return
     const c = this.ctx, now = c.currentTime
     const sound = {
       swing: [910, 252, .19, .20], blood: [190, 65, .15, .43], bone: [1160, 345, .18, .39],
       block: [2370, 680, .31, .26], parry: [3280, 1470, .42, .39], break: [770, 147, .38, .49],
       door: [420, 115, .24, .18], key: [2450, 1430, .24, .17], chest: [550, 160, .31, .21], exit: [710, 390, .6, .15],
+      item: [1910, 1005, .29, .19], bagfull: [410, 120, .16, .08],
       loot: [2210, 1105, .3, .18], step: [192, 80, .095, .13], death: [295, 62, .31, .19]
     }[event.type]
     const [pitch, end, time, volume] = sound

@@ -1,0 +1,57 @@
+import { blankSave, decodeSave, readArchive, MAX_SAVE_BYTES, type Save } from '../../shared/rpg/save.js'
+
+export class RpgStore {
+  private db?: IDBDatabase
+  private state: Save = blankSave(crypto.randomUUID())
+
+  async open(persist: boolean) {
+    if (!persist || !globalThis.indexedDB) return this.state
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const r = indexedDB.open('abyss-rpg', 1)
+      r.onupgradeneeded = () => r.result.createObjectStore('archives')
+      r.onsuccess = () => resolve(r.result)
+      r.onerror = () => reject(r.error)
+      r.onblocked = () => reject(new Error('Açık bir sekme kayıt sürümünü tutuyor.'))
+    })
+    this.db = db
+    return this.change(() => undefined)
+  }
+
+  async change(update: (draft: Save) => void): Promise<Save> {
+    if (!this.db) {
+      const draft = structuredClone(this.state)
+      update(draft)
+      return this.state = draft
+    }
+    return new Promise((resolve, reject) => {
+      const tx = this.db!.transaction('archives', 'readwrite')
+      const store = tx.objectStore('archives')
+      const current = store.get('current'), previous = store.get('previous')
+      let written: Save
+      let error: unknown
+      previous.onsuccess = () => {
+        try {
+          const valid = decodeSave(current.result) ?? decodeSave(previous.result) ?? this.state
+          written = structuredClone(valid)
+          update(written)
+          if (new TextEncoder().encode(JSON.stringify(written)).length > MAX_SAVE_BYTES) throw new Error('Kayıt boyutu aşıldı.')
+          store.put(valid, 'previous')
+          store.put(written, 'current')
+        } catch (cause) { error = cause; tx.abort() }
+      }
+      tx.oncomplete = () => { this.state = written; resolve(written) }
+      tx.onabort = tx.onerror = () => reject(error ?? tx.error ?? new Error('Kayıt tamamlanamadı.'))
+    })
+  }
+
+  async import(text: string) {
+    const save = readArchive(text)
+    if (!save) throw new Error('Bu kayıt dosyası geçersiz.')
+    return this.change(draft => {
+      for (const key of Object.keys(draft)) delete draft[key as keyof Save]
+      Object.assign(draft, save)
+    })
+  }
+
+  close() { this.db?.close() }
+}

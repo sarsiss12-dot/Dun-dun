@@ -44,13 +44,13 @@ export class ShoulderCamera {
     this.locked = undefined
     return undefined
   }
-  update(x: number, z: number, dt: number, solids: readonly Solid[], shake: number, stride = 0, speed = 0) {
+  update(x: number, z: number, dt: number, solids: readonly Solid[], shake: number, stride = 0, speed = 0, height = 0) {
     this.blend = cameraBlend(this.blend, this.mode, dt)
     const lens = this.blend * this.blend * (3 - 2 * this.blend)
     const fov = T.MathUtils.lerp(this.settings.tpsFov, this.settings.fpsFov, lens)
     if (this.camera.fov !== fov) { this.camera.fov = fov; this.camera.updateProjectionMatrix() }
     const bob = Math.sin(stride * Math.PI * 4) * Math.min(speed / 3.25, 1) * .046 * this.settings.headBob
-    this.eye.set(x, 1.66 + bob * lens, z)
+    this.eye.set(x, height + 1.66 + bob * lens, z)
     if (!this.ready) { this.target.copy(this.eye); this.ready = true }
     this.target.lerp(this.eye, 1 - Math.exp(-dt * 19 / this.settings.smoothing))
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw)

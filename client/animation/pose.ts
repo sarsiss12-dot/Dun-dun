@@ -1,6 +1,9 @@
+import { support, type Ground } from '../../shared/world/ground.js'
+import { footPlant } from '../../shared/combat/locomotion.js'
+import { GRIP, SHIELD_GRIP } from './grip.js'
 import * as T from 'three'
-import type { Actor } from '../../shared/combat/simulation.js'
-import { weaponRule, angleDelta } from '../../shared/combat/rules.js'
+import { combatRule, type Actor } from '../../shared/combat/simulation.js'
+import { angleDelta } from '../../shared/combat/rules.js'
 import { plantedAngles } from './feet.js'
 import type { CharacterRig } from '../assets/character.js'
 
@@ -37,12 +40,13 @@ function sample(keys: [number, Pose][], phase: number): Pose {
 export class Animator {
   private stride = 0
   private readonly direction = new T.Vector3()
+  private readonly rootRotation = new T.Quaternion()
   private readonly worldRotation = new T.Quaternion()
   private readonly cuttingRotation = new T.Quaternion()
   private readonly bladeAxis = new T.Vector3(0, 1, 0)
   private previousAction = ''
   constructor(readonly rig: CharacterRig, private viewmodel = false) {}
-  update(actor: Actor, dt: number) {
+  update(actor: Actor, dt: number, ground?: readonly Ground[]) {
     const { root, hips, torso, head, arms, legs, cloak, blade } = this.rig
     const smoothing = 1 - Math.exp(-dt * 23)
     hips.rotation.order = 'YXZ'
@@ -63,14 +67,15 @@ export class Animator {
     let hipX = 0, hipZ = T.MathUtils.clamp(-strafe * .018, -.12, .12)
     let spineX = athletic ? .07 + speed * .019 : .033 + (guarded ? .055 : 0)
     let spineY = moving ? wave * (athletic ? .11 : .054) : 0
-    let swordX = guarded ? -.43 : -.19 + (moving ? wave * (athletic ? .31 : .16) : 0)
-    let swordZ = .18, swordY = 0, elbow = guarded ? -.91 : -.68
-    let shieldX = guarded ? -.57 : -.24 - (moving ? wave * (athletic ? .29 : .14) : 0)
-    let shieldY = -.07, shieldElbow = guarded ? -.68 : -.46
+    const grip = GRIP[actor.kit]
+    let swordX = guarded ? -.46 : grip.shoulder + (moving ? wave * (athletic ? .20 : .09) : 0)
+    let swordZ = .18, swordY = 0, elbow = guarded ? -1.02 : grip.elbow
+    let shieldX = guarded ? -.57 : SHIELD_GRIP.idleShoulder - (moving ? wave * (athletic ? .25 : .13) : 0)
+    let shieldY = -.07, shieldElbow = guarded ? -.68 : SHIELD_GRIP.idleElbow
     let thighL = -.14, thighR = -.14
     let kneeL = .22, kneeR = .22, bladeX = Math.PI / 2, headX = -.01
     if (attack) {
-      const rule = weaponRule(attack, actor.swingKit)
+      const rule = combatRule(actor,attack)
       const t = actor.elapsed
       const p = t < rule.windup ? t / rule.windup * .32 :
         t < rule.windup + rule.active ? .32 + (t - rule.windup) / rule.active * .23 :
@@ -92,7 +97,7 @@ export class Animator {
       swordX = -.76; shieldX = -.71
     } else if (actor.action === 'block' || actor.action === 'parry') {
       const pulse = actor.action === 'parry' ? Math.sin(Math.PI * Math.min(1, actor.elapsed / 30)) : 0
-      shieldX = -1.14 - pulse * .6; shieldElbow = -.98 + pulse * .69
+      shieldX = SHIELD_GRIP.guardShoulder - pulse * .6; shieldElbow = SHIELD_GRIP.guardElbow + pulse * .69
       shieldY = -.59 + pulse * .88; swordX = -.3; hipY -= .089
       if (!moving || actor.action === 'parry') { thighL = -.29; thighR = -.07; kneeL = .24; kneeR = .25 }
     } else if (actor.action === 'hit' || actor.action === 'stagger' || actor.action === 'dead') {
@@ -115,28 +120,50 @@ export class Animator {
     torso.rotation.y = blend(torso.rotation.y, spineY)
     head.rotation.x = blend(head.rotation.x, headX - spineX * .29)
     head.rotation.y = blend(head.rotation.y, -spineY * .48)
-    arms[1].upper.rotation.x = blend(arms[1].upper.rotation.x, swordX)
-    arms[1].upper.rotation.z = blend(arms[1].upper.rotation.z, swordZ)
-    arms[1].upper.rotation.y = blend(arms[1].upper.rotation.y, swordY)
-    arms[1].lower.rotation.x = blend(arms[1].lower.rotation.x, elbow)
-    arms[0].upper.rotation.x = blend(arms[0].upper.rotation.x, shieldX)
-    arms[0].upper.rotation.y = blend(arms[0].upper.rotation.y, shieldY)
-    arms[0].upper.rotation.z = -.14
-    arms[0].lower.rotation.x = blend(arms[0].lower.rotation.x, shieldElbow)
-    blade.root.rotation.x = blend(blade.root.rotation.x, bladeX)
+    const [main, off] = arms
+    main.upper.rotation.x = blend(main.upper.rotation.x, swordX)
+    main.upper.rotation.z = blend(main.upper.rotation.z, -swordZ)
+    main.upper.rotation.y = blend(main.upper.rotation.y, -swordY)
+    main.lower.rotation.x = blend(main.lower.rotation.x, elbow)
+    off.upper.rotation.x = blend(off.upper.rotation.x, shieldX)
+    off.upper.rotation.y = blend(off.upper.rotation.y, -shieldY)
+    off.upper.rotation.z = .14
+    off.lower.rotation.x = blend(off.lower.rotation.x, shieldElbow)
+    if (attack || actor.action === 'dodge' || actor.action === 'dead') {
+      blade.root.rotation.x = blend(blade.root.rotation.x, bladeX)
+      blade.root.rotation.y *= 1 - smoothing
+      blade.root.rotation.z *= 1 - smoothing
+    } else {
+      this.direction.set(-grip.outward, grip.rise + (guarded ? .17 : 0), grip.forward).normalize()
+      root.getWorldQuaternion(this.rootRotation)
+      blade.root.parent!.getWorldQuaternion(this.worldRotation).invert()
+      this.direction.applyQuaternion(this.rootRotation).applyQuaternion(this.worldRotation)
+      this.cuttingRotation.setFromUnitVectors(this.bladeAxis, this.direction)
+      blade.root.quaternion.slerp(this.cuttingRotation, smoothing)
+    }
     const angles = [[thighL, kneeL], [thighR, kneeR]]
     legs.forEach((leg, i) => {
+      const phase = actor.stride + i * .5
+      const foot = moving ? footPlant(phase,gait).travel : 0
+      const lateral = i === 0 ? -.116 : .116
+      const sin = Math.sin(actor.yaw), cos = Math.cos(actor.yaw)
+      const px = actor.x + lateral * cos + foot * sin, pz = actor.z - lateral * sin + foot * cos
+      const y = ground ? support(ground,px,pz,actor.y + .36) : undefined
+      const delta = T.MathUtils.clamp((y ?? actor.y) - actor.y, -.16, .19)
+      const front = ground ? support(ground,px + sin * .14,pz + cos * .14,actor.y + .36) : undefined
+      const slope = front === undefined || y === undefined ? 0 : Math.atan2(front-y,.14)
+
       const plant = moving ? plantedAngles(actor.stride + i * .5, gait, hips.position.y,
-        advance / speed, strafe / speed, actor.kind !== 'human') : undefined
+        advance / speed, strafe / speed, actor.kind !== 'human', delta) : undefined
       const thigh = plant?.thigh ?? angles[i][0], knee = plant?.knee ?? angles[i][1]
       leg.upper.rotation.x = blend(leg.upper.rotation.x, thigh)
       leg.upper.rotation.z = blend(leg.upper.rotation.z, (i === 0 ? -.035 : .035) + (plant?.tilt ?? hipZ * .72))
       leg.lower.rotation.x = blend(leg.lower.rotation.x, knee)
-      leg.foot.rotation.x = blend(leg.foot.rotation.x, -(thigh + knee) * .94)
+      leg.foot.rotation.x = blend(leg.foot.rotation.x, -(thigh + knee) * .94 - slope)
       leg.foot.rotation.z = blend(leg.foot.rotation.z, -(plant?.tilt ?? 0) * .85)
     })
     if (attack && !this.viewmodel) {
-      const rule = weaponRule(attack, actor.swingKit)
+      const rule = combatRule(actor,attack)
       const phase = (actor.elapsed - rule.windup + .5) / rule.active
       if (phase > 0 && phase < 1) {
         const sweep = actor.attackYaw + (phase * 2 - 1) * rule.arc

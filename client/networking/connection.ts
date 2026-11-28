@@ -1,3 +1,5 @@
+import { applyDelta } from '../../shared/protocol/delta.js'
+import type { Snapshot } from '../../shared/protocol/messages.js'
 import { angleDelta } from '../../shared/combat/rules.js'
 import type { Command } from '../../shared/combat/simulation.js'
 import { PROTOCOL, type ClientMessage, type Join, type ServerMessage } from '../../shared/protocol/messages.js'
@@ -6,6 +8,8 @@ export class Connection {
   private socket?: WebSocket
   private sequence = 0
   private lastSnapshot = -1
+  private baseline?: Snapshot
+  private awaitingBaseline = false
   private token?: string
   private timer?: number
   private dialNotice?: number
@@ -36,7 +40,14 @@ export class Connection {
       mode: this.token ? 'resume' : this.request.mode, token: this.token })
     socket.onmessage = event => {
       this.stats.incoming += new TextEncoder().encode(event.data).length
-      const packet = JSON.parse(event.data) as ServerMessage
+      if (socket !== this.socket || this.disposed) return
+      let packet = JSON.parse(event.data) as ServerMessage
+      if (packet.type === 'delta') {
+        if (packet.sequence <= this.lastSnapshot || this.awaitingBaseline) return
+        const snapshot = applyDelta(this.baseline, packet)
+        if (!snapshot) { this.awaitingBaseline = this.send({ type: 'resync' }); return }
+        packet = snapshot
+      }
       if (packet.type === 'welcome' || packet.type === 'error') window.clearTimeout(this.dialNotice)
       if (packet.type === 'welcome') {
         if (packet.v !== PROTOCOL) { this.dispose(); return }
@@ -45,9 +56,13 @@ export class Connection {
         this.retry = 0
         this.retryAt = 0
         this.pending.length = 0
+        this.baseline = undefined
+        this.awaitingBaseline = false
       } else if (packet.type === 'snapshot') {
         if (packet.sequence <= this.lastSnapshot) return
         this.lastSnapshot = packet.sequence
+        this.baseline = packet
+        this.awaitingBaseline = false
         this.stats.snapshots++
       } else if (packet.type === 'pong') {
         const sent = this.pings.get(packet.nonce)

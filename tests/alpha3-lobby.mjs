@@ -5,7 +5,7 @@ import { production, browser } from './browser-support.mjs'
 import { wire, until } from './coop-support.mjs'
 const app = await production(), chrome = await browser()
 const pages = [], wires = [], errors = []
-const evidence = new URL('../reports/screenshots-alpha3/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha4/', import.meta.url)
 const state = page => page.evaluate(() => window.abyss.state())
 const wait = (page, fn, input) => page.waitForFunction(fn, input, { timeout: 35_000, polling: 100 })
 async function open() {
@@ -61,7 +61,7 @@ try {
   await shot(p2,'09-yeniden-baglandi')
   assert.equal((await state(p1)).members.length,4)
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha3-lobby-tests.json', import.meta.url), JSON.stringify({
+  await writeFile(new URL('../reports/alpha4-lobby-tests.json', import.meta.url), JSON.stringify({
     chromium: chrome.version(), participants: 4, browserClients: 2, connectedAfterResume: (await state(p1)).members.filter(m => m.connected).length
   }, null, 2) + '\n')
   console.log('Two Chromium clients plus two wire peers, lobby, start and automatic reconnect passed')
