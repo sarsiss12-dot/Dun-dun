@@ -7,3 +7,7 @@
 Her odada oyuncular aynı dünya tanımını görür. Prosedürel kayıt seed ve jeneratör sürümüyle tanımlanır, istemci checksum doğrular. Sandık ve kırılabilir ödüller tek simülasyon adımında üretilir, ilk geçerli etkileşim ganimeti atomik olarak kaldırır. Yeniden bağlanan oyuncu kalan ganimeti alır.
 
 Render Free RAM odaları süreç yeniden başladığında kapanır. Kalıcı karakter ve oda kurtarma, bölünmüş sunucu, delta snapshot, gelişmiş tehdit tablosu, seyirci, dirilme ve Abyss ödül aktarımı sonraki fazlardadır. Protokol ve hata modeli ayrı belgelenir. [Ağ protokolü](NETWORK_PROTOCOL.md)
+
+
+## Alpha.4
+V3 periyodik full snapshot ve alan bazlı delta kullanır. Sunucu misafir kimliğini ve XP’yi yönetir. Yeniden bağlanma token’ı aynı oyuncu, misafir karakter ve dünya kimliğini tekrar yükler. Oda düzeyinde hata yalıtımı var. Ölen gezgin yaşayan takımı sabit üçüncü şahıs takip kamerasıyla izleyebilir. Bütün oyuncular ölürse koşu başarısız, yaşayan oyuncu çıkışı etkinleştirirse başarı olur. Depo yalnızca RAM’dedir. Ayrıntılar [ağ protokolünde](NETWORK_PROTOCOL.md).

@@ -1,4 +1,4 @@
-# Ağ protokolü 2
+# Ağ protokolü · V2 geçmişi ve V3
 
 Aynı origin üzerindeki `/ws` yolu kullanılır. HTTPS sayfası WSS seçer. Taşıma UTF-8 JSON, 60 Hz simülasyon ve 20 Hz tam snapshot kullanır. Oda başına dört oyuncu, süreç başına 32 oda ve 128 bağlantı sınırı vardır.
 
@@ -19,3 +19,11 @@ Kopan oyuncu 30 saniye içinde aynı dönüş token’ıyla bağlanabilir. Aynı
 FPS/TPS ve grafik tercihi yereldir. Yatay facing niyeti sunucuda atanır, hedef kilidi menzil ve görüş hattıyla doğrulanır. Saldırı başlayınca açı sabitlenir. Yerel pose/hareket öngörüsü ACK alana kadar tutulur, sunucu ganimet ve HP’yi belirler. Tam snapshot ve kısıtlı olay geçmişi P3 temelidir. Delta, ayrı kalıcı hesap kimliği ve imzalı ekonomiye geçiş açık.
 
 Oda kodu bir buluşma kodudur. Online karakterler gelecekte sunucuda oluşturulacak. Çevrimdışı altın ve eşya ID’leri doğrulanabilir bir aktarım modeli gerektirir. İlk güvenli tasarım görünümü aktarırken online ilerlemeyi ayrı başlatır. P7 takası atomik işlem ve idempotency anahtarları gerektirir.
+
+## Protokol 3
+
+Uygulandı. Oda ilk bağlantıda, reconnect ve epoch değişiminde tam snapshot gönderir. Yaklaşık saniyede bir tam görüntü güvenli taban sağlar. Ara paketler baseline ve sequence, değişen bileşenler, aktör alan maskesi, spawn/despawn ve olay ID’lerini taşır. Baseline eksilirse istemci `resync` istemi gönderir. HTTP sağlık yanıtı sürüm 3 bildirir. V1/V2 oyun bağlantısı mevcut hata ve güncelleme akışıyla ayrılır.
+
+Kimlik. `welcome` oyuncu ID, oda kodu, token ve sunucunun UUID olarak ürettiği misafir karakter, oturum ve dünya ID’sini taşır. Sunucu bellek adaptörü tek oturum kilidini sahipliğe göre denetler. Yerel kayıt ve istemci seçtiği karakter ID’si online veri kaynağı olarak kullanılmaz. Kazanılan XP ölüm hedefi başına tek otoriter olaydan gelir. Bütün oyuncular öldüğünde sonuç başarısızdır. Oda çıkışı başarı kaydeder. Ölü oyuncu kamerada yaşayan takım arkadaşlarını izler.
+
+Kısmen uygulandı. `snapshotAck` kabul edilir. Kodlama tabanı WebSocket’te başarıyla sıraya konmuş son snapshot’tır. Yeniden eşitleme eksik taban ve periyodik tam snapshot ile yapılır. Oda bazında hata yakalanır. Uzatılmış RTT matrisi, dört fiziksel istemci, kalıcı hesap depolama, online ekipman, para transferi ve WAN soak bekliyor.

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { CLASSES, canAdvance } from '../shared/rpg/classes.js'
 import { RACE_IDS, DEFAULT_LOOK } from '../shared/rpg/races.js'
-import { blankSave, newCharacter, decodeSave, readArchive, settle, validName } from '../shared/rpg/save.js'
+import { blankSave, newCharacter, decodeSave, readArchive, settle, transferStash, validName } from '../shared/rpg/save.js'
 import { dungeonOptions } from '../shared/world/dungeon-options.js'
 import { BAG_CAPACITY, equipItem, unequipItem, type Item } from '../shared/rpg/items.js'
 import { statsFor, levelForXp, xpForLevel } from '../shared/rpg/progression.js'
@@ -70,6 +70,28 @@ test('equipment swaps preserve instance IDs, carry slots and racial derived stat
   assert.equal(c.bag.length,BAG_CAPACITY)
   assert.ok(c.bag.some(item => item.id === c.id+':weapon'))
   assert.ok(statsFor(c.stats,'elf',c.gear).hp < statsFor(c.stats,'human',c.gear).hp)
+})
+test('a shared stash preserves IDs and refuses duplicate or over-capacity transfers', () => {
+  const save = blankSave('profile-a')
+  const first = make()
+  const second = newCharacter('character-b','profile-a','Oya','dwarf','student',DEFAULT_LOOK)
+  save.slots[0] = first; save.slots[1] = second
+  const item = { id:'loot-1', template:'buckler',durability:72 } as const
+  first.bag.push(item)
+  assert.equal(transferStash(save,first.id,item.id,true),true)
+  assert.equal(transferStash(save,first.id,item.id,true),false)
+  for (let n=0;n<BAG_CAPACITY;n++) second.bag.push({id:'filler-'+n,template:'bandage',durability:100})
+  assert.equal(transferStash(save,second.id,item.id,false),false)
+  assert.deepEqual(save.stash,[item])
+  second.bag.pop()
+  assert.equal(transferStash(save,second.id,item.id,false),true)
+  assert.equal(transferStash(save,first.id,item.id,false),false)
+  assert.deepEqual(second.bag.at(-1),item)
+})
+test('default options and explicitly serialized defaults produce the same checksum', () => {
+  const implicit = generateDungeon(31)
+  const explicit = generateDungeon(31, JSON.parse(JSON.stringify(implicit.options)))
+  assert.equal(explicit.checksum, implicit.checksum)
 })
 test('1000 configurable V2 graphs are valid across biomes, lengths and branch settings', () => {
   for (let seed = 0; seed < 1000; seed++) {

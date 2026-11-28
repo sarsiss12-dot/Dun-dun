@@ -9,8 +9,7 @@ export const DEFAULT_DUNGEON: DungeonOptions = { length: 'short', biome: 'ash', 
   traps: 1, encounters: 1, treasure: 1, secrets: true }
 
 export function dungeonOptions(value: unknown): DungeonOptions {
-  if (!value || typeof value !== 'object') return { ...DEFAULT_DUNGEON }
-  const o = value as Partial<DungeonOptions>
+  const o = value && typeof value === 'object' ? value as Partial<DungeonOptions> : {}
   return {
     length: LENGTHS.includes(o.length!) ? o.length! : DEFAULT_DUNGEON.length,
     biome: BIOMES.includes(o.biome!) ? o.biome! : DEFAULT_DUNGEON.biome,

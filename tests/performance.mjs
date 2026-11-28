@@ -9,6 +9,7 @@ if (!baseline) throw new Error('Set ABYSS_BASELINE_DIR to the built alpha.3 chec
 const engine = await browser()
 const viewport = { width: 844, height: 390 }
 const sampleMs = 3200
+const evidence = new URL('../reports/performance-alpha4.json', import.meta.url)
 const result = { browser: engine.version(), driver: 'ANGLE SwiftShader', viewport, deviceScaleFactor: 1,
   sampleMs, scene: 'Kül Mahzeni, frozen field state, same spawn, Painted Fantasy Grimdark B', samples: [] }
 
@@ -33,7 +34,7 @@ async function scenario(server, version, profile, camera) {
       const frames = [], data = []
       let old = performance.now(), previousMetrics
       const end = old + ms
-      while (old < end) {
+      while (old < end || frames.length < 4) {
         const at = await new Promise(resolve => requestAnimationFrame(resolve))
         frames.push(at - old)
         old = at
@@ -46,9 +47,10 @@ async function scenario(server, version, profile, camera) {
     const frameMs = values.frames.sort((a, b) => a - b)
     const median = frameMs[Math.floor(frameMs.length / 2)], p95 = frameMs[Math.ceil(frameMs.length * .95) - 1]
     const row = { version, profile, camera, medianMs: +median.toFixed(2), p95Ms: +p95.toFixed(2),
-      fpsFromMedian: +(1000 / median).toFixed(2), ...values, frames: frameMs }
+      fpsFromMedian: +(1000 / median).toFixed(2), durationMs: +frameMs.reduce((a,b)=>a+b,0).toFixed(2), ...values, frames: frameMs }
     assert.ok(row.frames.length > 2 && row.data.length > 0)
     result.samples.push(row)
+    await writeFile(evidence, JSON.stringify(result,null,2)+'\n')
     console.log(version, profile, camera, row.fpsFromMedian, row.p95Ms, row.data.at(-1))
   } finally { await page.close() }
 }
@@ -64,5 +66,5 @@ try {
       }
     } finally { await server.stop() }
   }
-  await writeFile(new URL('../reports/performance-alpha4.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  await writeFile(evidence, JSON.stringify(result, null, 2) + '\n')
 } finally { await engine.close() }

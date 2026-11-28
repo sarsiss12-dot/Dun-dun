@@ -1,0 +1,24 @@
+{
+  "seconds": 33.34402728800001,
+  "ticks": 2004,
+  "reconnectMs": 75.47714599999927,
+  "world": "84d95370",
+  "clients": [
+    {
+      "snapshots": 671,
+      "bytes": 846812
+    },
+    {
+      "snapshots": 671,
+      "bytes": 846677
+    },
+    {
+      "snapshots": 438,
+      "bytes": 586769
+    },
+    {
+      "snapshots": 670,
+      "bytes": 846784
+    }
+  ]
+}

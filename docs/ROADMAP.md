@@ -17,6 +17,11 @@
 - P3 1–4 otoriter savaş, hazır lobi, aynı odada hareket/hasar/ganimet, ACK/öngörü ve süreli reconnect.
 - P4 temeli seed, 8 oda, harita, kapı/anahtar, sandık/tuzak/çıkış, istemcide eşzamanlı jeneratör ve görünüm kaynak temizliği.
 
+- Alpha.4 anatomik el eşlemesi, veri temelli dinlenme grip’i, meşale ışık kotası içinde geçiş, bildirim kuyruğu.
+- Alpha.4 V3 delta, resync, geçici misafir kimliği/XP, takım sonucu ve seyirci prototipi.
+- Alpha.4 V2 uzunluk ve biyom seçenekleri, gizli duvar, üç tuzak, iki fiziksel yükseklik ve Mezar Muhafızı.
+- Alpha.4 altı ırk, üç kayıtlı gezgin, ayrı kayıtlı dünyalar, 66 sınıf ağacı, XP/SP ve altın, ekipman, Abyss ve ortak depo.
+
 ## Kısmen uygulanmış
 
 - P0/P1 tek salon topolojisinde seed kontrollü dekor ve kırılabilir yerleşimi. Bazı kapı, sandık ve basamaklar görsel. Prosedürel odalar düz zeminde ayrı oynanır. Çok kat ve geniş yerleşim P4 devamında.

@@ -32,3 +32,8 @@ Mobil saldırıya kısa dokunuş hafif, 320 ms tutuş ağır saldırıdır. Savu
 | Öğrenci · Asa | 16 / 26 | 1.54 / 1.68 | 13 / 23 | 2 |
 
 FPS yatay yön niyetini komuta ekler. TPS kamera serbest bakışı komuttan ayrı kalır. Hedef kilidi iki modda da yüzü geçerli hedefe dönük tutar. Kamera pitch’i, viewmodel ve FOV menzili değiştirmez. Kapılar kapalıyken sweep görüş hattını engeller. Otoriter co-op simülasyonu can, düşman, duruş, kırılma, ganimet ve bölgesel hasarı tutar. Oyuncu öngörüsünde animasyon ve hareket erken başlayabilir; can ve ödül sunucu snapshot’ında kesinleşir.
+
+
+## Alpha.4
+Uygulandı. Ana silah anatomik sağ, kalkan sol. Grip profilleri ileri yönelim, bilek yükselişi ve dirsek açısı sağlar. Hasar sweep’i hâlâ sunucu tick’iyle sınırlı. Okçu mesafe korur, ağır iskelet yavaş saldırır, lanetçi menzilli çizgi kullanır. Mezar Muhafızı savuruş, alan darbesi ve ileri hamle döngüsüne sahip. İkinci faz saldırı zamanlamasını değiştirir.
+Kısmen uygulandı. Boss grupta %16/ek oyuncu can alır. Gelişmiş çok oyunculu davranış ölçekleme, fiziksel ok mermisi, zombiler, oda yol bulma ve ırksal aktiflerin etkileri planlandı.
