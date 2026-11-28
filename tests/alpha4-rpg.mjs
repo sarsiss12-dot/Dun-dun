@@ -4,7 +4,7 @@ import { devices } from 'playwright-core'
 import { browser, production } from './browser-support.mjs'
 
 const app = await production(), chrome = await browser()
-const base = new URL('../reports/screenshots-alpha4/rpg/', import.meta.url)
+const base = new URL('../reports/screenshots-alpha5/rpg/', import.meta.url)
 await mkdir(base, { recursive:true })
 const notes = [], errors = []
 const page = await chrome.newPage({ ...devices['Pixel 7'], viewport: { width:844,height:390 }, deviceScaleFactor:1 })
@@ -67,7 +67,7 @@ try {
   await wait(() => window.abyss.state().mode === 'dungeon')
   assert.equal((await state()).player.hp,104)
   await page.evaluate(() => window.abyss.dungeonLocation('ramp'))
-  await shot('07-ramp')
+  await shot('07-stairs')
   await page.keyboard.down('w')
   await wait(() => window.abyss.state().player.y > .90)
   await page.keyboard.up('w')
@@ -124,7 +124,7 @@ try {
   await click(rpg('[data-rpg=select]'))
   await click(rpg('[data-rpg=worlds]'))
   assert.match(await page.locator(rpg('.rpg-fields')).textContent(),/Akşam Mahzeni.*Derinlik 1/)
-  notes.push('six production preview rigs, name constraints, three slots, 66 class nodes, saved world, physical ramp, FPS hand, loot, XP, durable gear, confirmed deletion independent world, Abyss return and shared stash')
+  notes.push('six production preview rigs, name constraints, three slots, 66 class nodes, saved world, physical stairs, FPS hand, loot, XP, durable gear, confirmed deletion independent world, Abyss return and shared stash')
   await click(rpg('[data-rpg=close]'))
   for (const biome of ['ash','rot','ritual']) {
     await click('[data-page=worlds]')
@@ -155,6 +155,6 @@ try {
   await page.evaluate(() => window.abyss.view())
   await shot('14-low-torch-hall')
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha4-rpg-browser.json',import.meta.url),JSON.stringify({ chromium:chrome.version(), notes },null,2)+'\n')
+  await writeFile(new URL('../reports/alpha5-rpg-browser.json',import.meta.url),JSON.stringify({ chromium:chrome.version(), notes },null,2)+'\n')
   console.log(notes.join('\n'))
 } finally { await chrome.close(); await app.stop() }

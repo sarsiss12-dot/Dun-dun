@@ -33,7 +33,7 @@ test('save migration validates names, slots, scope, duplicate instances and worl
   save.slots[0] = c
   save.worlds.push({ v:1, id:'world-a', name:'Kül Kapısı', seed:12, generator:2, options:dungeonOptions({}), depth:0, wins:0 })
   const decoded = decodeSave({ ...save, v:0 })!
-  assert.equal(decoded.v,1)
+  assert.equal(decoded.v,2)
   assert.deepEqual(decoded.slots[0]?.bag,[])
   assert.equal(decoded.worlds[0].id,'world-a')
   assert.equal(decodeSave({ ...save, slots: [...save.slots,make()] }),undefined)
@@ -93,8 +93,8 @@ test('default options and explicitly serialized defaults produce the same checks
   const explicit = generateDungeon(31, JSON.parse(JSON.stringify(implicit.options)))
   assert.equal(explicit.checksum, implicit.checksum)
 })
-test('1000 configurable V2 graphs are valid across biomes, lengths and branch settings', () => {
-  for (let seed = 0; seed < 1000; seed++) {
+test('1000 configurable V3 graphs are valid across biomes, lengths and branch settings', () => {
+  for (let seed = 1000; seed < 2000; seed++) {
     const biome = (['ash','rot','ritual'] as const)[seed % 3]
     const length = (['short','normal','long'] as const)[Math.floor(seed / 3) % 3]
     const options = { biome, length, traps:2 as const, treasure: 2 as const, secrets: seed % 2 === 0 }

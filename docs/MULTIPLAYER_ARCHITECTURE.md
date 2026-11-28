@@ -11,3 +11,9 @@ Render Free RAM odaları süreç yeniden başladığında kapanır. Kalıcı kar
 
 ## Alpha.4
 V3 periyodik full snapshot ve alan bazlı delta kullanır. Sunucu misafir kimliğini ve XP’yi yönetir. Yeniden bağlanma token’ı aynı oyuncu, misafir karakter ve dünya kimliğini tekrar yükler. Oda düzeyinde hata yalıtımı var. Ölen gezgin yaşayan takımı sabit üçüncü şahıs takip kamerasıyla izleyebilir. Bütün oyuncular ölürse koşu başarısız, yaşayan oyuncu çıkışı etkinleştirirse başarı olur. Depo yalnızca RAM’dedir. Ayrıntılar [ağ protokolünde](NETWORK_PROTOCOL.md).
+
+## Alpha.5 çevrimiçi kapsam
+
+**Uygulandı.** Oda aşamaları misafir lobisi, ortak Abyss ve dungeon. Sunucu rota ve hazır kontrolü, görüş hattı, yetenek, ödül ve sahipliğe otoriter. Profil/depo yoksa geçici mod açıkça görünür.
+
+**Kısmen uygulandı veya planlandı.** Aktif sefer aynı süreçte reconnect üzerinden sürer. Süreç yeniden başlamasında oda ve sefer journal çalışması açık.

@@ -83,7 +83,7 @@ try {
   await page.waitForTimeout(2200)
   const video = await page.evaluate(() => window.stopRecording())
   assert.equal(video.slice(0, 15), 'data:video/webm')
-  await writeFile(new URL('../reports/gameplay-alpha4.webm', import.meta.url), Buffer.from(video.split(',')[1], 'base64'))
+  await writeFile(new URL('../reports/gameplay-alpha5.webm', import.meta.url), Buffer.from(video.split(',')[1], 'base64'))
   assert.deepEqual(fail, [])
   console.log('Gameplay WebM recorded from the production WebGL canvas.')
 } finally {

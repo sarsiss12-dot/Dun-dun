@@ -1,0 +1,83 @@
+{
+  "requestedSeconds": 900,
+  "completedResets": 12,
+  "snapshotImpairment": "application-level delta skips",
+  "seconds": 928.162101322,
+  "ticksInLastEpoch": 2152,
+  "reconnects": [
+    {
+      "ms": 49.12035399999877,
+      "rtt": 0,
+      "jitter": 0
+    },
+    {
+      "ms": 143.30928899999708,
+      "rtt": 50,
+      "jitter": 12
+    },
+    {
+      "ms": 169.85483599998406,
+      "rtt": 100,
+      "jitter": 25
+    },
+    {
+      "ms": 362.5183989999932,
+      "rtt": 200,
+      "jitter": 55
+    },
+    {
+      "ms": 621.7706810000236,
+      "rtt": 400,
+      "jitter": 80
+    },
+    {
+      "ms": 25.9497599999886,
+      "rtt": 0,
+      "jitter": 0
+    },
+    {
+      "ms": 110.31007399997907,
+      "rtt": 50,
+      "jitter": 12
+    },
+    {
+      "ms": 215.45512300007977,
+      "rtt": 100,
+      "jitter": 25
+    },
+    {
+      "ms": 356.92412599991076,
+      "rtt": 200,
+      "jitter": 55
+    },
+    {
+      "ms": 589.9338880000869,
+      "rtt": 400,
+      "jitter": 80
+    },
+    {
+      "ms": 38.77252299990505,
+      "rtt": 0,
+      "jitter": 0
+    }
+  ],
+  "world": "23a3bcda",
+  "clients": [
+    {
+      "snapshots": 18566,
+      "bytes": 24374923
+    },
+    {
+      "snapshots": 729,
+      "bytes": 8137117
+    },
+    {
+      "snapshots": 1657,
+      "bytes": 2196555
+    },
+    {
+      "snapshots": 1028,
+      "bytes": 12166317
+    }
+  ]
+}

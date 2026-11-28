@@ -12,3 +12,9 @@ Anahtar, kapı, sandık, diken nabzı ve çıkış mevcut simülasyonda çalış
 ## Jeneratör V2
 Uygulandı. Biyom, zorluk, yoğunluk ve 5–25 hedefli oda boyutu ayarları, yeniden birleşebilen yan rotalar, ağır saldırıyla kırılabilen gizli duvar ve üç telegraph türü. Normal/Uzun rotanın son kısımlarında Mezar Muhafızı çıkışı mühürler.
 Kısmen uygulandı. İki düzlem arasında 1,10 m fiziksel fark ve ortak rampalar, kamera tavan testi ve ayrı ayak örneklemesi. Aynı XZ üzerinde birbiri üstüne oturan odalar, ayrı kat haritası filtreleri, gerçek merdiven basamakları, biyoma özgü ambiyans, kapı/rampa yol bulma ve uyuyan AI planlandı. Fiziksel Android ve geniş oda soak bekliyor.
+
+## Jeneratör 3
+
+**Uygulandı.** İki yükseklik arasındaki koridorlarda sekiz fiziksel taş basamak var. Render ve destek zemini aynı basamak fonksiyonunu kullanır. Kamera katı, merdiven tavanı ve basamakları hesaba katar. Açık rotalar ve son bilinen hedef için sınırlı kapı duyarlı graph araması var.
+
+**Kısmen uygulandı veya planlandı.** Aynı XZ’de katlar, kat filtreli harita, oda içi kapsamlı pathfinding ve birden çok yeni boss açık.

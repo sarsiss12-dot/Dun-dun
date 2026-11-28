@@ -16,3 +16,9 @@ Alpha.3 yeni odaları aynı B taş paleti, tavan, yerel meşale, zincir, yırtı
 ## Alpha.4
 Uygulandı. Anatomik sağ silah, sol kalkan. B stilindeki sekiz alev aynı sahnede görünür. Sabit sıcak taban lekeleri ve kademeli dinamik ışık seçimi var. Mezarlıkta nemli taş, mezar işaretleri ve kökler. Ritüel tapınağında mor kristaller ve soluk ritüel işaretleri.
 Kısmen uygulandı. Altı yüz ve gövde profili, özgün deri, sivri kulak, diş, kül izi ve sürüngen başı geometrileri var. Sahneler aynı mimari kiti paylaşır. Biyoma özgü ses, tam anatomi ve fiziksel Android renk kalibrasyonu bekliyor.
+
+## Alpha.5 görsel devam
+
+**Uygulandı.** B/Grimdark varsayılanı, sıcak meşale ve soğuk ortam, düşük grafik eşiği ve özgün asset yaklaşımı korundu. Merdivenler kit taş geometrisi, çanta kapasitesi procedural çanta silüetiyle gösterilir.
+
+**Kısmen uygulandı veya planlandı.** Tam skinning, yeni rig profilleri, kat bazlı ışık ve stil çeşitleri sonraki fazdadır.

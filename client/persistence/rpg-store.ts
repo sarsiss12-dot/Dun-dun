@@ -1,3 +1,4 @@
+import { generateDungeon } from '../../shared/world/dungeon.js'
 import { localId } from './local-id.js'
 import { blankSave, decodeSave, readArchive, MAX_SAVE_BYTES, type Save } from '../../shared/rpg/save.js'
 
@@ -15,10 +16,12 @@ export class RpgStore {
       r.onblocked = () => reject(new Error('Açık bir sekme kayıt sürümünü tutuyor.'))
     })
     this.db = db
-    return this.change(() => undefined)
+    return this.transact(() => undefined, true)
   }
 
-  async change(update: (draft: Save) => void): Promise<Save> {
+  change(update: (draft: Save) => void) { return this.transact(update) }
+
+  private async transact(update: (draft: Save) => void, verify = false): Promise<Save> {
     if (!this.db) {
       const draft = structuredClone(this.state)
       update(draft)
@@ -32,7 +35,15 @@ export class RpgStore {
       let error: unknown
       previous.onsuccess = () => {
         try {
-          const valid = decodeSave(current.result) ?? decodeSave(previous.result) ?? this.state
+          const read = (value: unknown) => {
+            const save = decodeSave(value)
+            if (verify && save?.runs.some(run => {
+              const layout = generateDungeon(run.seed,run.options)
+              return layout.version !== run.generator || layout.checksum !== run.checksum
+            })) return
+            return save
+          }
+          const valid = read(current.result) ?? read(previous.result) ?? this.state
           written = structuredClone(valid)
           update(written)
           if (new TextEncoder().encode(JSON.stringify(written)).length > MAX_SAVE_BYTES) throw new Error('Kayıt boyutu aşıldı.')

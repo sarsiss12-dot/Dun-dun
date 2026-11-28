@@ -2,7 +2,7 @@ import type { Kit } from '../characters/kit.js'
 
 export const GEAR_SLOTS = ['head','torso','shoulders','gloves','legs','feet','cape','right','left','bag'] as const
 export type Slot = typeof GEAR_SLOTS[number]
-type Template = { name: string; slot?: Slot; weight: number; rarity: 'ordinary' | 'uncommon' | 'rare'; weapon?: Kit; stack: number }
+type Template = { name: string; slot?: Slot; weight: number; rarity: 'ordinary' | 'uncommon' | 'rare'; weapon?: Kit; stack: number; price?: number; capacity?: number }
 export const ITEMS = {
   rags: { name: 'Yamalı paçavra', slot: 'torso', weight: 1.1, rarity: 'ordinary', stack: 1 },
   leather: { name: 'Yıpranmış deri', slot: 'torso', weight: 2.5, rarity: 'ordinary', stack: 1 },
@@ -12,20 +12,34 @@ export const ITEMS = {
   dagger: { name: 'Paslı hançer', slot: 'right', weight: .5, rarity: 'ordinary', weapon: 'drifter', stack: 1 },
   staff: { name: 'Budaklı ahşap asa', slot: 'right', weight: 1.3, rarity: 'ordinary', weapon: 'student', stack: 1 },
   buckler: { name: 'Ahşap kalkan', slot: 'left', weight: 2, rarity: 'ordinary', stack: 1 },
-  bandage: { name: 'Soluk keten sargı', weight: .18, rarity: 'ordinary', stack: 1 }
+  bandage: { name: 'Soluk keten sargı', weight: .18, rarity: 'ordinary', stack: 1, price: 12 },
+  health: { name: 'Küçük can iksiri', weight: .25, rarity: 'ordinary', stack: 1, price: 30 },
+  mana: { name: 'Küçük mana iksiri', weight: .25, rarity: 'ordinary', stack: 1, price: 28 },
+  vigor: { name: 'Stamina iksiri', weight: .25, rarity: 'ordinary', stack: 1, price: 24 },
+  antidote: { name: 'Panzehir', weight: .18, rarity: 'uncommon', stack: 1, price: 36 },
+  cleanse: { name: 'Lanet giderme parşömeni', weight: .18, rarity: 'uncommon', stack: 1, price: 44 },
+  pack6: { name: 'Yıpranmış çanta', slot:'bag', weight:.4, rarity:'ordinary', stack:1, price:0, capacity:6 },
+  pack10: { name: 'Gezgin çantası', slot:'bag', weight:.6, rarity:'ordinary', stack:1, price:400, capacity:10 },
+  pack14: { name: 'Maceracı çantası', slot:'bag', weight:.8, rarity:'uncommon', stack:1, price:1200, capacity:14 },
+  pack18: { name: 'Sefer çantası', slot:'bag', weight:1.0, rarity:'uncommon', stack:1, price:3000, capacity:18 },
+  pack24: { name: 'Uçurum çantası', slot:'bag', weight:1.3, rarity:'rare', stack:1, price:7500, capacity:24 },
+  pack30: { name: 'Boyutsal çanta', slot:'bag', weight:1.5, rarity:'rare', stack:1, price:15000, capacity:30 }
 } as const satisfies Record<string, Template>
 export type ItemKey = keyof typeof ITEMS
-export interface Item { id: string; template: ItemKey; durability: number }
+export interface Item { id: string; template: ItemKey; durability: number; rank?: number }
 export type Gear = Partial<Record<Slot, Item>>
 export const BAG_CAPACITY = 6
+export const bagCapacity = (gear: Gear) => gear.bag ? template(gear.bag).capacity ?? BAG_CAPACITY : BAG_CAPACITY
 export const STARTER_WEAPON = { farmer: 'pitchfork', drifter: 'dagger', student: 'staff' } as const
-export const template = (item: Item): Template => ITEMS[item.template]
+export const itemTemplate = (id: ItemKey): Template => ITEMS[id]
+export const template = (item: Item) => itemTemplate(item.template)
 export function equipItem(gear: Gear, bag: Item[], id: string) {
   const index = bag.findIndex(item => item.id === id)
   if (index < 0) return false
   const item = bag[index], slot = template(item).slot
   if (!slot) return false
   const previous = gear[slot]
+  if (slot === 'bag' && bag.length - 1 + Number(Boolean(previous)) > (template(item).capacity ?? BAG_CAPACITY)) return false
   bag.splice(index, 1)
   gear[slot] = item
   if (previous) bag.push(previous)
@@ -33,8 +47,15 @@ export function equipItem(gear: Gear, bag: Item[], id: string) {
 }
 export function unequipItem(gear: Gear, bag: Item[], slot: Slot) {
   const item = gear[slot]
-  if (!item || bag.length >= BAG_CAPACITY) return false
+  if (!item || bag.length >= (slot === 'bag' ? BAG_CAPACITY : bagCapacity(gear))) return false
   bag.push(item)
   delete gear[slot]
   return true
 }
+
+export const CONSUMABLES = {
+  bandage: { ticks:75, effect:18 }, health: { ticks:49, effect:34 }, mana: { ticks:49, effect:25 },
+  vigor: { ticks:41, effect:38 }, antidote: { ticks:56, effect:0 }, cleanse: { ticks:66, effect:0 }
+} as const
+export type Consumable = keyof typeof CONSUMABLES
+export const isConsumable = (id: unknown): id is Consumable => typeof id === 'string' && Object.hasOwn(CONSUMABLES,id)

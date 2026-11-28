@@ -1,9 +1,9 @@
-import { support, type Ground } from './ground.js'
+import { stairTreads, support, type Ground } from './ground.js'
 import { dungeonOptions, type DungeonOptions } from './dungeon-options.js'
 import { seededRandom } from './random.js'
 import type { Lab, Prop, Solid, Vec2 } from './lab.js'
 
-export const DUNGEON_VERSION = 2
+export const DUNGEON_VERSION = 3
 const SPACING = 12
 const HALF = 4.8
 const PASSAGE = 2.8
@@ -15,8 +15,10 @@ export type Hazard = 'spikes' | 'darts' | 'curse'
 export interface Dungeon {
   options: DungeonOptions
   seed: number; version: number; checksum: string; cells: Cell[]; links: Link[]; entities: DungeonEntity[]
-  walls: Solid[]; ceilings: Solid[]; corridors: Solid[]; props: Prop[]; enemies: Lab['enemySpawns']; ground: Ground[]
+  stairs: Solid[]; walls: Solid[]; ceilings: Solid[]; corridors: Solid[]; props: Prop[]; enemies: Lab['enemySpawns']; ground: Ground[]
 }
+export const roomAt = (dungeon: Dungeon | undefined, point: Vec2) => dungeon?.cells.find(cell =>
+  Math.abs(point.x - cell.x) < HALF && Math.abs(point.z - cell.z) < HALF)
 type Graph = Pick<Dungeon, 'cells' | 'links' | 'entities'>
 const DIRECTIONS = [[1, 0], [0, -1], [-1, 0], [0, 1]] as const
 const overlaps = (a: Vec2, b: Vec2) => Math.abs(a.x - b.x) < HALF * 2 && Math.abs(a.z - b.z) < HALF * 2
@@ -145,7 +147,7 @@ export function generateDungeon(seed: number, settings?: Partial<DungeonOptions>
     const sign = byX ? Math.sign(b.x - a.x) : Math.sign(b.z - a.z)
     const slope = (yb - ya) * sign / (SPACING - HALF * 2)
     const hall = { ...center, width: byX ? length : PASSAGE, depth: byX ? PASSAGE : length, height: mid + 3.08 }
-    ground.push({ ...hall, y: mid, sx: byX ? slope : 0, sz: byX ? 0 : slope })
+    ground.push({ ...hall, y: mid, sx: byX ? slope : 0, sz: byX ? 0 : slope, ...(slope ? {steps:8} : {}) })
     corridors.push(hall)
     ceilings.push({ ...hall, bottom: Math.max(ya,yb) + 3.05, height: Math.max(ya,yb) + 3.55 })
     for (const side of [-1, 1]) walls.push({ ...center,
@@ -158,7 +160,8 @@ export function generateDungeon(seed: number, settings?: Partial<DungeonOptions>
   const serialized = JSON.stringify([DUNGEON_VERSION, number, options, cells, links, entities, props, enemies, walls, ceilings, corridors, ground])
   let hash = 2166136261
   for (let i = 0; i < serialized.length; i++) hash = Math.imul(hash ^ serialized.charCodeAt(i), 16777619)
-  return { options, version: DUNGEON_VERSION, seed: number, checksum: (hash >>> 0).toString(16).padStart(8,'0'),
+  const stairs = ground.flatMap(stairTreads)
+  return { stairs, options, version: DUNGEON_VERSION, seed: number, checksum: (hash >>> 0).toString(16).padStart(8,'0'),
     cells, links, entities, walls, ceilings, props, corridors, enemies, ground }
 }
 export function dungeonLab(seed: number, options?: Partial<DungeonOptions>): Lab {

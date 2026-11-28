@@ -37,3 +37,9 @@ FPS yatay yön niyetini komuta ekler. TPS kamera serbest bakışı komuttan ayr�
 ## Alpha.4
 Uygulandı. Ana silah anatomik sağ, kalkan sol. Grip profilleri ileri yönelim, bilek yükselişi ve dirsek açısı sağlar. Hasar sweep’i hâlâ sunucu tick’iyle sınırlı. Okçu mesafe korur, ağır iskelet yavaş saldırır, lanetçi menzilli çizgi kullanır. Mezar Muhafızı savuruş, alan darbesi ve ileri hamle döngüsüne sahip. İkinci faz saldırı zamanlamasını değiştirir.
 Kısmen uygulandı. Boss grupta %16/ek oyuncu can alır. Gelişmiş çok oyunculu davranış ölçekleme, fiziksel ok mermisi, zombiler, oda yol bulma ve ırksal aktiflerin etkileri planlandı.
+
+## Alpha.5 yetenek ve savunma
+
+**Uygulandı.** Üç kök aktifi, altı ırkın prototip aktifleri, mana, cast interruption ve sarf süresi ortak kuralda. Kıvılcım görüş hattı ister. Sarf kesilirse harcanmış kalır. Ağırlık hareket ve dodge’a yansır.
+
+**Kısmen uygulandı veya planlandı.** Yay/arbalet, tam fiziğe sahip mermiler, sınıfa özel büyü aileleri, kombo ve silah ustalığı sonraki aşamadır. Düşman bölgesel tepkisi ve gore ayarları korunur.

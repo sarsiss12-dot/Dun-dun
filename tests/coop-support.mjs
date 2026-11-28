@@ -13,8 +13,8 @@ export async function until(read, label, ms = 6500) {
   }
   throw new Error('Timed out: ' + label)
 }
-export async function wire(url, request, impairment) {
-  const socket = new WebSocket(url.replace(/^http/, 'ws') + '/ws')
+export async function wire(url, request, impairment, headers) {
+  const socket = new WebSocket(url.replace(/^http/, 'ws') + '/ws', { headers })
   const feed = { socket, seq: 0, latest: undefined, welcome: undefined, error: undefined, received: 0, bytes: 0 }
   socket.on('error', () => {})
   let arrival = 0, sent = 0

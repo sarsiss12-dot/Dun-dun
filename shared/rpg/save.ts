@@ -1,13 +1,14 @@
+import { validCheckpoint, type SimCheckpoint } from '../combat/checkpoint.js'
 import { isRootKit, type RootKit } from '../characters/kit.js'
 import { dungeonOptions, type DungeonOptions } from '../world/dungeon-options.js'
 import { classNode } from './classes.js'
-import { BAG_CAPACITY, GEAR_SLOTS, ITEMS, STARTER_WEAPON, template, type Gear, type Item } from './items.js'
+import { bagCapacity, GEAR_SLOTS, ITEMS, STARTER_WEAPON, template, type Gear, type Item } from './items.js'
 import { BASE_STATS, levelForXp, STATS, type Stats } from './progression.js'
 import { appearance, RACES, type Appearance, type Race } from './races.js'
 
-export const SAVE_VERSION = 1
+export const SAVE_VERSION = 2
 export const CHARACTER_SLOTS = 3
-export const MAX_SAVE_BYTES = 192_000
+export const MAX_SAVE_BYTES = 512_000
 export interface Character {
   v: 1; id: string; profileId: string; name: string; race: Race; root: RootKit; classId: string
   look: Appearance; xp: number; sp: number; gold: number; stats: Stats; gear: Gear; bag: Item[]; skills: string[]
@@ -18,10 +19,15 @@ export interface World {
   depth: number; wins: number
 }
 export interface Save {
-  v: 1; profileId: string; active?: string; slots: (Character | null)[]; worlds: World[]
-  outcomes: string[]; stash: Item[]
+  v: 2; profileId: string; active?: string; slots: (Character | null)[]; worlds: World[]
+  outcomes: string[]; stash: Item[]; runs: ActiveRun[]
 }
-export interface Outcome { id: string; character: string; world: string; won: boolean; xp: number; gold: number; seconds: number; loot: Item[] }
+export interface ActiveRun {
+  id: string; owner: string; character: string; world: string; depth: number; seed: number
+  options: DungeonOptions; generator: number; checksum: string; state: SimCheckpoint
+  xp: number; claimed: string[]; loot: Item[]; spent?: string[]; wear?: number
+}
+export interface Outcome { id: string; character: string; world: string; won: boolean; xp: number; gold: number; seconds: number; loot: Item[]; spent?: string[]; wear?: number }
 export const validName = (name: unknown): name is string =>
   typeof name === 'string' && /^[\p{L}\p{M}][\p{L}\p{M}\p{N} '\-]{1,23}$/u.test(name.trim())
 const validId = (id: unknown): id is string => typeof id === 'string' && /^[\w:-]{1,96}$/.test(id)
@@ -31,17 +37,18 @@ const integer = (value: unknown, max: number, fallback = 0) =>
 const itemFrom = (value: unknown): Item | undefined => {
   const { id, template, durability } = record(value)
   if (!validId(id) || typeof template !== 'string' || !Object.hasOwn(ITEMS, template)) return
-  return { id, template: template as Item['template'], durability: integer(durability, 100, 100) }
+  return { id, template: template as Item['template'], durability: integer(durability, 100, 100), ...(record(value).rank ? {rank:integer(record(value).rank,3)} : {}) }
 }
 export function blankSave(profileId: string): Save {
-  return { v: SAVE_VERSION, profileId, slots: [null,null,null], worlds: [], outcomes: [], stash: [] }
+  return { v: SAVE_VERSION, profileId, slots: [null,null,null], worlds: [], outcomes: [], stash: [], runs: [] }
 }
 export function newCharacter(id: string, profileId: string, name: string, race: Race, root: RootKit, look: Appearance, now = Date.now()): Character {
   if (!validName(name) || !Object.hasOwn(RACES, race) || !isRootKit(root)) throw new Error('Geçersiz karakter bilgisi.')
   return { v: 1, id, profileId, name: name.trim(), race, root, classId: root, look: appearance(look), xp: 0, sp: 0, gold: 0,
     stats: { ...BASE_STATS }, bag: [], skills: [], playSeconds: 0, updated: now, gear: {
       torso: { id: id + ':rags', template: 'rags', durability: 100 },
-      right: { id: id + ':weapon', template: STARTER_WEAPON[root], durability: 100 }
+      right: { id: id + ':weapon', template: STARTER_WEAPON[root], durability: 100 },
+      bag: { id: id + ':pack', template:'pack6', durability:100 }
     } }
 }
 function decodeCharacter(value: unknown, profileId: string): Character | null {
@@ -54,7 +61,7 @@ function decodeCharacter(value: unknown, profileId: string): Character | null {
     if (!item || seen.has(item.id) || template(item).slot !== slot) continue
     gear[slot] = item; seen.add(item.id)
   }
-  if (Array.isArray(c.bag)) for (const raw of c.bag.slice(0, BAG_CAPACITY)) {
+  if (Array.isArray(c.bag)) for (const raw of c.bag.slice(0, bagCapacity(gear))) {
     const item = itemFrom(raw)
     if (!item || seen.has(item.id)) continue
     bag.push(item); seen.add(item.id)
@@ -69,7 +76,7 @@ function decodeCharacter(value: unknown, profileId: string): Character | null {
 }
 export function decodeSave(value: unknown): Save | undefined {
   const s = record(value)
-  if ((s.v !== 1 && s.v !== 0) || !validId(s.profileId) || !Array.isArray(s.slots) || s.slots.length > CHARACTER_SLOTS || !Array.isArray(s.worlds)) return
+  if ((s.v !== 2 && s.v !== 1 && s.v !== 0) || !validId(s.profileId) || !Array.isArray(s.slots) || s.slots.length > CHARACTER_SLOTS || !Array.isArray(s.worlds)) return
   const slots = [0,1,2].map(i => decodeCharacter((s.slots as unknown[])[i], s.profileId as string))
   const seen = new Set<string>()
   for (const [i,c] of slots.entries()) {
@@ -90,7 +97,39 @@ export function decodeSave(value: unknown): Save | undefined {
     const item = itemFrom(raw)
     if (item && !owned.has(item.id)) { stash.push(item); owned.add(item.id) }
   }
-  return { v: 1, stash, profileId: s.profileId, active: validId(s.active) && seen.has(s.active) ? s.active : undefined,
+  const runs: ActiveRun[] = []
+  if (s.v === 2) {
+    if (!Array.isArray(s.runs) || s.runs.length > CHARACTER_SLOTS) return
+    for (const value of s.runs) {
+      const r = record(value)
+      const world = worlds.find(candidate => candidate.id === r.world)
+      if (!validId(r.id) || !validId(r.owner) || !validId(r.character) ||
+          !seen.has(r.character) || !world || runs.some(run => run.character === r.character || run.id === r.id || run.world === r.world) ||
+          r.depth !== world.depth || integer(r.seed, 0xffffffff, -1) < 0 || integer(r.generator, 100, -1) < 0 ||
+          typeof r.checksum !== 'string' || !/^[\w-]{1,32}$/.test(r.checksum) || !validCheckpoint(r.state) ||
+          !Array.isArray(r.claimed) || r.claimed.length > 100 || !r.claimed.every(validId) ||
+          !Array.isArray(r.loot) || r.loot.length > 30 ||
+          (r.spent !== undefined && (!Array.isArray(r.spent) || r.spent.length > 30 || !r.spent.every(validId)))) return
+      const loot: Item[] = []
+      const unique = new Set<string>()
+      for (const raw of r.loot) {
+        const item = itemFrom(raw)
+        if (!item || owned.has(item.id) || unique.has(item.id)) return
+        loot.push(item); unique.add(item.id)
+      }
+      const slot = slots.find(character => character?.id === r.character)!
+      const spent = new Set(r.spent as string[] | undefined)
+      if ([...spent].some(id => !slot.bag.some(item => item.id === id)) ||
+        slot.bag.length - spent.size + loot.length > bagCapacity(slot.gear)) return
+      for (const drop of r.state.drops) if (drop.instance &&
+        (unique.has(drop.instance.id) || (owned.has(drop.instance.id) && !spent.has(drop.instance.id)))) return
+      runs.push({ id: r.id, owner: r.owner, character: r.character, world: world.id, depth: world.depth,
+        seed: r.seed as number, generator: r.generator as number, options: dungeonOptions(r.options), checksum: r.checksum,
+        state: r.state, xp: integer(r.xp, 100_000_000), claimed: r.claimed, loot,
+        ...(Array.isArray(r.spent) ? {spent:r.spent as string[]} : {}), ...(r.wear ? {wear:integer(r.wear,100)} : {}) })
+    }
+  }
+  return { v: SAVE_VERSION, stash, runs, profileId: s.profileId, active: validId(s.active) && seen.has(s.active) ? s.active : undefined,
     slots, worlds, outcomes: Array.isArray(s.outcomes) ? s.outcomes.filter(validId).slice(-1024) : [] }
 }
 export function readArchive(text: string) {
@@ -109,12 +148,35 @@ export function settle(save: Save, result: Outcome) {
   character.gold += result.won ? result.gold : Math.floor(result.gold / 2)
   character.playSeconds += result.seconds
   character.updated = Date.now()
+  if (result.spent?.length) character.bag = character.bag.filter(item => !result.spent?.includes(item.id))
+  if (result.wear && character.gear.right) character.gear.right.durability = Math.max(0,character.gear.right.durability-result.wear)
   const owned = new Set([...character.bag, ...Object.values(character.gear)].map(item => item.id))
-  for (const item of result.loot) if (character.bag.length < BAG_CAPACITY && !owned.has(item.id)) {
+  for (const item of result.loot) if (character.bag.length < bagCapacity(character.gear) && !owned.has(item.id)) {
     character.bag.push(item)
     owned.add(item.id)
   }
   if (result.won) { world.depth++; world.wins++ }
+  return true
+}
+
+export function writeRun(save: Save, run: ActiveRun, start = false) {
+  const index = save.runs.findIndex(saved => saved.character === run.character)
+  if (start) {
+    if (index !== -1 || save.runs.some(saved => saved.world === run.world) ||
+        save.outcomes.includes(run.id) || !save.slots.some(character => character?.id === run.character) ||
+        !save.worlds.some(world => world.id === run.world && world.depth === run.depth)) return false
+    save.runs.push(run)
+    return true
+  }
+  const saved = save.runs[index]
+  if (!saved || saved.id !== run.id || saved.owner !== run.owner || saved.state.tick > run.state.tick) return false
+  save.runs[index] = run
+  return true
+}
+export function finishSavedRun(save: Save, run: ActiveRun, outcome: Outcome) {
+  if (outcome.id !== run.id || outcome.character !== run.character || outcome.world !== run.world ||
+      !writeRun(save, run) || !settle(save, outcome)) return false
+  save.runs = save.runs.filter(active => active.id !== run.id)
   return true
 }
 
@@ -123,7 +185,7 @@ export function transferStash(save: Save, characterId: string, id: string, depos
   if (!character) return false
   const from = deposit ? character.bag : save.stash
   const to = deposit ? save.stash : character.bag
-  if (to.length >= (deposit ? 100 : BAG_CAPACITY) || to.some(item => item.id === id)) return false
+  if (to.length >= (deposit ? 100 : bagCapacity(character.gear)) || to.some(item => item.id === id)) return false
   const index = from.findIndex(item => item.id === id)
   if (index < 0) return false
   to.push(from.splice(index,1)[0])

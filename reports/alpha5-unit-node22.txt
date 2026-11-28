@@ -1,0 +1,343 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.5 test
+> node --import tsx --test --experimental-test-isolation=none tests/*.test.ts
+
+TAP version 13
+# Subtest: interior floor stone keeps visible face normals and reduces triangle count
+ok 1 - interior floor stone keeps visible face normals and reduces triangle count
+  ---
+  duration_ms: 44.981895
+  type: 'test'
+  ...
+# Subtest: local prediction cannot spend a drop or change the authoritative gold balance
+ok 2 - local prediction cannot spend a drop or change the authoritative gold balance
+  ---
+  duration_ms: 9.914864
+  type: 'test'
+  ...
+# Subtest: room controls attack, confirmed health, death, one drop, and dead command rejection
+ok 3 - room controls attack, confirmed health, death, one drop, and dead command rejection
+  ---
+  duration_ms: 49.339839
+  type: 'test'
+  ...
+# Subtest: late snapshot interpolation holds its last accepted position without extrapolating
+ok 4 - late snapshot interpolation holds its last accepted position without extrapolating
+  ---
+  duration_ms: 2.320023
+  type: 'test'
+  ...
+# Subtest: 100 reversible camera transitions keep the near plane outside inflated barriers
+ok 5 - 100 reversible camera transitions keep the near plane outside inflated barriers
+  ---
+  duration_ms: 170.795531
+  type: 'test'
+  ...
+# Subtest: FPS intent rotates movement-facing without changing a committed sweep
+ok 6 - FPS intent rotates movement-facing without changing a committed sweep
+  ---
+  duration_ms: 0.731064
+  type: 'test'
+  ...
+# Subtest: simulation checkpoint roundtrips actor actions, drops, RNG and AI across fresh simulation
+ok 7 - simulation checkpoint roundtrips actor actions, drops, RNG and AI across fresh simulation
+  ---
+  duration_ms: 46.194925
+  type: 'test'
+  ...
+# Subtest: checkpoint rolls forward once, rejects a stale tab and invalid nested data, and settles rewards once
+ok 8 - checkpoint rolls forward once, rejects a stale tab and invalid nested data, and settles rewards once
+  ---
+  duration_ms: 7.476307
+  type: 'test'
+  ...
+# Subtest: unlocked branch choices are deterministic, distinct, and depend on world depth rather than character
+ok 9 - unlocked branch choices are deterministic, distinct, and depend on world depth rather than character
+  ---
+  duration_ms: 26.884356
+  type: 'test'
+  ...
+# Subtest: delta is equivalent after a wire round trip and refuses an absent, stale or foreign epoch baseline
+ok 10 - delta is equivalent after a wire round trip and refuses an absent, stale or foreign epoch baseline
+  ---
+  duration_ms: 3.830493
+  type: 'test'
+  ...
+# Subtest: delta keeps the sliding authoritative event suffix
+ok 11 - delta keeps the sliding authoritative event suffix
+  ---
+  duration_ms: 0.425432
+  type: 'test'
+  ...
+# Subtest: 1000 seeds have stable topology, reachable exit, and spawn points outside walls
+ok 12 - 1000 seeds have stable topology, reachable exit, and spawn points outside walls
+  ---
+  duration_ms: 1244.538117
+  type: 'test'
+  ...
+# Subtest: locked door blocks camera, key unlocks, shared chest emits a single drop
+ok 13 - locked door blocks camera, key unlocks, shared chest emits a single drop
+  ---
+  duration_ms: 8.494066
+  type: 'test'
+  ...
+# Subtest: an active spike pulse is authoritative and changes player health once
+ok 14 - an active spike pulse is authoritative and changes player health once
+  ---
+  duration_ms: 4.770029
+  type: 'test'
+  ...
+# Subtest: camera influences movement axes with no facing or aim field
+ok 15 - camera influences movement axes with no facing or aim field
+  ---
+  duration_ms: 0.167842
+  type: 'test'
+  ...
+# Subtest: walk, run and sprint progress the stride by actual distance; the grounded foot cancels body travel
+ok 16 - walk, run and sprint progress the stride by actual distance; the grounded foot cancels body travel
+  ---
+  duration_ms: 1.574387
+  type: 'test'
+  ...
+# Subtest: intentional walk, run and sprint cycles are distinct and slower than alpha.1 run and sprint
+ok 17 - intentional walk, run and sprint cycles are distinct and slower than alpha.1 run and sprint
+  ---
+  duration_ms: 0.236476
+  type: 'test'
+  ...
+# Subtest: class change respects Abyss, parent, level and retains learned skills
+ok 18 - class change respects Abyss, parent, level and retains learned skills
+  ---
+  duration_ms: 0.770328
+  type: 'test'
+  ...
+# Subtest: Spark costs mana at windup, hits once with line of sight, and preserves cooldown on restore
+ok 19 - Spark costs mana at windup, hits once with line of sight, and preserves cooldown on restore
+  ---
+  duration_ms: 9.005317
+  type: 'test'
+  ...
+# Subtest: pack tiers, downsizing, sales and repair enforce gold and capacity in one mutation
+ok 20 - pack tiers, downsizing, sales and repair enforce gold and capacity in one mutation
+  ---
+  duration_ms: 0.681746
+  type: 'test'
+  ...
+# Subtest: all six race techniques have a gated effect and consumables resolve on their tick
+ok 21 - all six race techniques have a gated effect and consumables resolve on their tick
+  ---
+  duration_ms: 28.469013
+  type: 'test'
+  ...
+# Subtest: Farmer strong sweep spends stamina, boosts an actual hit and keeps its cooldown
+ok 22 - Farmer strong sweep spends stamina, boosts an actual hit and keeps its cooldown
+  ---
+  duration_ms: 1.803999
+  type: 'test'
+  ...
+# Subtest: Drifter dirty trick respects frontal range, spends stamina and breaks existing posture
+ok 23 - Drifter dirty trick respects frontal range, spends stamina and breaks existing posture
+  ---
+  duration_ms: 0.7252
+  type: 'test'
+  ...
+# Subtest: all six races can enter all roots and the 66 class nodes enforce parent and tier
+ok 24 - all six races can enter all roots and the 66 class nodes enforce parent and tier
+  ---
+  duration_ms: 1.143217
+  type: 'test'
+  ...
+# Subtest: save migration validates names, slots, scope, duplicate instances and world separation
+ok 25 - save migration validates names, slots, scope, duplicate instances and world separation
+  ---
+  duration_ms: 3.977083
+  type: 'test'
+  ...
+# Subtest: earned gold settlement is idempotent, dimensions of character and world are separate
+ok 26 - earned gold settlement is idempotent, dimensions of character and world are separate
+  ---
+  duration_ms: 0.763903
+  type: 'test'
+  ...
+# Subtest: equipment swaps preserve instance IDs, carry slots and racial derived stats
+ok 27 - equipment swaps preserve instance IDs, carry slots and racial derived stats
+  ---
+  duration_ms: 0.278036
+  type: 'test'
+  ...
+# Subtest: a shared stash preserves IDs and refuses duplicate or over-capacity transfers
+ok 28 - a shared stash preserves IDs and refuses duplicate or over-capacity transfers
+  ---
+  duration_ms: 0.261598
+  type: 'test'
+  ...
+# Subtest: default options and explicitly serialized defaults produce the same checksum
+ok 29 - default options and explicitly serialized defaults produce the same checksum
+  ---
+  duration_ms: 8.493674
+  type: 'test'
+  ...
+# Subtest: 1000 configurable V3 graphs are valid across biomes, lengths and branch settings
+ok 30 - 1000 configurable V3 graphs are valid across biomes, lengths and branch settings
+  ---
+  duration_ms: 1492.38567
+  type: 'test'
+  ...
+# Subtest: lab seed determinism
+ok 31 - lab seed determinism
+  ---
+  duration_ms: 0.336819
+  type: 'test'
+  ...
+# Subtest: stamina spend and delayed recovery
+ok 32 - stamina spend and delayed recovery
+  ---
+  duration_ms: 1.255999
+  type: 'test'
+  ...
+# Subtest: windup, active sweep, one hit per target and recovery
+ok 33 - windup, active sweep, one hit per target and recovery
+  ---
+  duration_ms: 2.338302
+  type: 'test'
+  ...
+# Subtest: rapid inputs cannot restart a swing or spend unavailable stamina
+ok 34 - rapid inputs cannot restart a swing or spend unavailable stamina
+  ---
+  duration_ms: 7.131675
+  type: 'test'
+  ...
+# Subtest: dodge iframe lower and exclusive upper boundary
+ok 35 - dodge iframe lower and exclusive upper boundary
+  ---
+  duration_ms: 0.446859
+  type: 'test'
+  ...
+# Subtest: frontal parry staggers attacker
+ok 36 - frontal parry staggers attacker
+  ---
+  duration_ms: 0.340849
+  type: 'test'
+  ...
+# Subtest: render pacing produces the same six seconds of simulation
+ok 37 - render pacing produces the same six seconds of simulation
+  ---
+  duration_ms: 84.797613
+  type: 'test'
+  ...
+# Subtest: breakable reward is spawned and collected once
+ok 38 - breakable reward is spawned and collected once
+  ---
+  duration_ms: 0.931704
+  type: 'test'
+  ...
+# Subtest: camera segment hits a wall but ignores objects below its ray
+ok 39 - camera segment hits a wall but ignores objects below its ray
+  ---
+  duration_ms: 0.18624
+  type: 'test'
+  ...
+# Subtest: room discards duplicate commands and times out stale movement
+ok 40 - room discards duplicate commands and times out stale movement
+  ---
+  duration_ms: 0.902181
+  type: 'test'
+  ...
+# Subtest: free look cannot supply combat facing and a swing keeps its initial heading
+ok 41 - free look cannot supply combat facing and a swing keeps its initial heading
+  ---
+  duration_ms: 6.206088
+  type: 'test'
+  ...
+# Subtest: lock facing overrides strafe heading, dodge follows movement or retreats from facing
+ok 42 - lock facing overrides strafe heading, dodge follows movement or retreats from facing
+  ---
+  duration_ms: 0.524288
+  type: 'test'
+  ...
+# Subtest: lock sends a sweep toward its target while sideways movement keeps travel independent
+ok 43 - lock sends a sweep toward its target while sideways movement keeps travel independent
+  ---
+  duration_ms: 0.548047
+  type: 'test'
+  ...
+# Subtest: the anatomical right is on negative local X and the resting weapon profiles point forwards
+ok 44 - the anatomical right is on negative local X and the resting weapon profiles point forwards
+  ---
+  duration_ms: 0.131283
+  type: 'test'
+  ...
+# Subtest: torch selection keeps its budget, with hysteresis and a dark handoff
+ok 45 - torch selection keeps its budget, with hysteresis and a dark handoff
+  ---
+  duration_ms: 1.529119
+  type: 'test'
+  ...
+# Subtest: swept blade hits the traversed arc and near endpoints, not through the rear or beyond reach
+ok 46 - swept blade hits the traversed arc and near endpoints, not through the rear or beyond reach
+  ---
+  duration_ms: 0.158863
+  type: 'test'
+  ...
+# Subtest: root weapons trade reach, tempo and damage
+ok 47 - root weapons trade reach, tempo and damage
+  ---
+  duration_ms: 0.091345
+  type: 'test'
+  ...
+# Subtest: raised route traverses physical stairs and returns at the lower height
+ok 48 - raised route traverses physical stairs and returns at the lower height
+  ---
+  duration_ms: 13.053513
+  type: 'test'
+  ...
+# Subtest: weak wall has collision, ignores interaction and opens from a heavy sweep
+ok 49 - weak wall has collision, ignores interaction and opens from a heavy sweep
+  ---
+  duration_ms: 7.815272
+  type: 'test'
+  ...
+# Subtest: boss has three patterns, gates exit, and the authoritative party result is applied once
+ok 50 - boss has three patterns, gates exit, and the authoritative party result is applied once
+  ---
+  duration_ms: 7.310839
+  type: 'test'
+  ...
+# Subtest: online character repository enforces ownership and one session lock
+ok 51 - online character repository enforces ownership and one session lock
+  ---
+  duration_ms: 0.164855
+  type: 'test'
+  ...
+# Subtest: safe disarm is shared by all actors and prevents the next trap strike
+ok 52 - safe disarm is shared by all actors and prevents the next trap strike
+  ---
+  duration_ms: 50.8537
+  type: 'test'
+  ...
+# Subtest: shared Abyss disables combat, gates portal by distance, and resets ready when a new route is proposed
+ok 53 - shared Abyss disables combat, gates portal by distance, and resets ready when a new route is proposed
+  ---
+  duration_ms: 8.454728
+  type: 'test'
+  ...
+# Subtest: room waypoint is absent behind a closed gate and points at the same passage when opened
+ok 54 - room waypoint is absent behind a closed gate and points at the same passage when opened
+  ---
+  duration_ms: 5.281346
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5166.182652
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

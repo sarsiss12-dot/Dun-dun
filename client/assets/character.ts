@@ -344,6 +344,15 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     const knees = legs.map(({upper, lower}) => jointSkin(upper, lower, .06, under))
     for (const bind of [...sleeves, ...knees]) bind()
   }
+  const pack = avatar?.gear.bag
+  if (pack && !undead) {
+    const width = .106 + (template(pack).capacity ?? 6) * .0035
+    ellipsoid(gear.bag,m.leather,[0,-.02,-.094],[width,.121+width*.36,.091],10)
+    mesh(gear.bag,loft([[.024,width*.87,.058,-.105],[.079,width,.065,-.10],[.115,width*.69,.04,-.088]],10),m.fabric)
+    for (const x of [-width*.51,width*.51]) {
+      mesh(gear.bag,tube([[x,.09,-.132],[x,.032,-.171],[x,-.107,-.156]],.008,5),m.gold)
+    }
+  }
   const handKit = avatar?.gear.right ? template(avatar.gear.right).weapon ?? starter : starter
   const blade = handKit && handKit !== 'armor' ? simpleWeapon(gear.mainHand, handKit, m) : sword(gear.mainHand, m)
   if (role === 'boss' || role === 'brute') {

@@ -1,3 +1,4 @@
+import { DungeonNavigation } from '../shared/world/navigation.js'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Simulation } from '../shared/combat/simulation.js'
@@ -8,12 +9,14 @@ import { clipSegment } from '../shared/world/collision.js'
 import { Room } from '../server/sessions/room.js'
 import { MemoryCharacters } from '../server/persistence/characters.js'
 
-test('raised route traverses a physical ramp and returns at the lower height', () => {
+test('raised route traverses physical stairs and returns at the lower height', () => {
   const lab = dungeonLab(31,{floors:2})
   const sim = new Simulation(undefined,false,false,lab)
   const dungeon = lab.dungeon!
   const ramp = dungeon.ground.find(floor => floor.sx || floor.sz)!
   assert.ok(ramp)
+  assert.equal(ramp.steps,8)
+  assert.ok(dungeon.stairs.length >= 8)
   for (const e of dungeon.entities) sim.open.add(e.id)
   const x = Math.sign(ramp.sx ?? 0), z = Math.sign(ramp.sz ?? 0)
   const distance = 1.43
@@ -68,4 +71,62 @@ test('online character repository enforces ownership and one session lock', () =
   assert.equal(r.acquire('character','player','second'),false)
   r.release('character','first')
   assert.equal(r.acquire('character','player','second'),true)
+})
+
+test('safe disarm is shared by all actors and prevents the next trap strike', () => {
+  const lab = dungeonLab(31,{ traps:2 })
+  const sim = new Simulation(undefined,false,false,lab)
+  const trap = lab.dungeon!.entities.find(entity => entity.kind === 'trap')!
+  const player = sim.addPlayer('disarmer',{x:trap.x,z:trap.z+1.0})
+  const witness = sim.addPlayer('witness',{x:trap.x,z:trap.z})
+  const initial = witness.hp
+  sim.step(new Map([[player.id,{x:0,z:0,interact:true}]]))
+  assert.ok(sim.open.has(trap.id))
+  assert.ok(sim.events.some(event=>event.type === 'disarm'))
+  for(let i=0;i<400;i++) sim.step(new Map())
+  assert.equal(witness.hp,initial)
+})
+
+test('shared Abyss disables combat, gates portal by distance, and resets ready when a new route is proposed', () => {
+  const room = new Room(false,true,dungeonLab(31),true)
+  room.add('host')
+  room.add('friend')
+  const spawn = room.simulation.actors[0]
+  assert.equal(room.stage,'camp')
+  room.input('host',{type:'input', sequence:1,epoch:0,x:0,z:.3,attack:'heavy',interact:true})
+  room.step()
+  assert.equal(spawn.action,'idle')
+  room.ready('host',true)
+  room.ready('friend',true)
+  assert.equal(room.start('host'),'ready')
+  spawn.x = 0
+  spawn.z = -9.9
+  assert.equal(room.start('friend'),'host')
+  assert.equal(room.start('host'),undefined)
+  assert.equal(room.start('host',true),'ready')
+  room.simulation.escaped.add('host')
+  room.step()
+  assert.equal(room.returnCamp('friend'),'host')
+  assert.equal(room.returnCamp('host'),undefined)
+  const after = room.snapshot('TEST')
+  assert.equal(after.stage,'camp')
+  assert.equal(after.camp?.depth,1)
+  assert.equal(after.camp?.options.length,3)
+  room.ready('host',true)
+  room.ready('friend',true)
+  assert.equal(room.chooseRoute('host',2),undefined)
+  assert.ok(room.snapshot('TEST').members.every(member=>!member.ready))
+})
+
+test('room waypoint is absent behind a closed gate and points at the same passage when opened', () => {
+  const dungeon = dungeonLab(31).dungeon!
+  const gate = dungeon.entities.find(entity => entity.kind === 'door')!
+  const index = gate.id - 100
+  const link = dungeon.links[index]
+  const { from, to } = link
+  const passage = dungeon.corridors[index]
+  const path = new DungeonNavigation({ ...dungeon,
+    links:[link], corridors:[passage], entities:[{...gate,id:100}] })
+  assert.equal(path.waypoint(dungeon.cells[from],dungeon.cells[to],new Set()),undefined)
+  assert.equal(path.waypoint(dungeon.cells[from],dungeon.cells[to],new Set([100])),passage)
 })

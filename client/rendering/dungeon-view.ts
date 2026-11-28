@@ -1,4 +1,4 @@
-import { heightOn, type Ground } from '../../shared/world/ground.js'
+import { heightOn, stairTreads, type Ground } from '../../shared/world/ground.js'
 import { HAZARDS } from '../../shared/world/hazards.js'
 import { TorchPool, torchSpill } from './torch-light.js'
 import * as T from 'three'
@@ -87,6 +87,15 @@ export class DungeonView {
   }
   private floor(chunk: Chunk, floor: Ground, ceiling: number, n: number) {
     const { width, depth, y, sx = 0, sz = 0 } = floor
+    if (floor.steps) {
+      chunk.batch.solid(paint(new T.BoxGeometry(width,.18,depth),.55),this.surface.stone,chunk.x,ceiling+.042,chunk.z)
+      for (const tread of stairTreads(floor)) {
+        const stone = slab(tread.width-.009,tread.depth-.009,.24,.013,this.random,{axis:2,direction:1})
+        stone.rotateX(-Math.PI/2)
+        chunk.batch.solid(stone,this.surface.floor,tread.x,tread.height-.12,tread.z)
+      }
+      return
+    }
     const w = width / n, d = depth / n
     const pitch = -Math.atan(sz), roll = Math.atan(sx)
     const wr = Math.hypot(1, sx), dr = Math.hypot(1, sz)
@@ -229,8 +238,8 @@ export class DungeonView {
       if (lamp && spikes) {
         const hazard = HAZARDS[entity.hazard ?? 'spikes']
         const phase = sim.tick % hazard.period
-        lamp.color.setHex(phase >= hazard.warn ? hazard.color : 0x69413b)
-        spikes.visible = phase >= hazard.strike && phase < hazard.strike + hazard.duration
+        lamp.color.setHex(open ? 0x3e5748 : phase >= hazard.warn ? hazard.color : 0x69413b)
+        spikes.visible = !open && phase >= hazard.strike && phase < hazard.strike + hazard.duration
       }
     }
     return this.lights.update(this.sources, camera, quality.lights, time, dt, 91)

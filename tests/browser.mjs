@@ -40,7 +40,7 @@ async function boot(page, persist = false) {
 async function smoke() {
   const response = await fetch(server.url + '/health')
   assert.equal(response.status, 200)
-  assert.equal((await response.json()).version, '0.1.0-alpha.4')
+  assert.equal((await response.json()).version, '0.1.0-alpha.5')
   const result = await verifyCoop(server.url)
   result.test = result.checks
   return result
@@ -332,7 +332,7 @@ try {
   const [code, signal] = await server.stop()
   assert.deepEqual([code, signal], [0, null])
   result.test.push('Graceful SIGTERM shutdown')
-  if (!process.env.ABYSS_BROWSER_PART) await writeFile(new URL('../reports/measurements-alpha4.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  if (!process.env.ABYSS_BROWSER_PART) await writeFile(new URL('../reports/measurements-alpha5.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
   console.log(JSON.stringify(result, null, 2))
 } finally {
   if (engine) await engine.close()

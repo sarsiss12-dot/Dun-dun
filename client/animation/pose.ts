@@ -88,6 +88,11 @@ export class Animator {
       if (actor.swingKit === 'farmer') { spineY *= .68; swordX -= .19 }
       elbow = bend; shieldX = def; thighL = left; thighR = right
       kneeL = .29 + -left * .48; kneeR = .19 + -right * .38
+    } else if (actor.action === 'cast' || actor.action === 'consume') {
+      const wave = actor.action === 'consume' ? Math.min(1, actor.elapsed / 14) : Math.sin(Math.PI * Math.min(1, actor.elapsed / 34))
+      swordX = -.85 * wave
+      elbow = -.72 * wave
+      shieldX = -.26 * wave
     } else if (actor.action === 'dodge') {
       const t = Math.min(1, actor.elapsed / 32)
       const arc = Math.sin(Math.PI * t)
