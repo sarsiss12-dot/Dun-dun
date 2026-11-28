@@ -1,0 +1,44 @@
+import type { Style } from '../assets/materials.js'
+import { QUALITY, type Profile, type Quality } from '../rendering/quality.js'
+
+export interface Preferences {
+  version: 2; style: Style; profile: Profile; quality: Quality; cameraDistance: number; sensitivity: number; sound: boolean
+}
+export function defaults(mobile: boolean): Preferences {
+  const profile = mobile ? 'low' : 'medium'
+  return { version: 2, style: 'B', profile, quality: { ...QUALITY[profile] }, cameraDistance: 3.45, sensitivity: 1, sound: true }
+}
+function open() {
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open('dun-abyss', 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('preferences')
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+}
+export async function loadPreferences(fallback: Preferences): Promise<Preferences> {
+  try {
+    const db = await open()
+    try {
+      return await new Promise<Preferences>((resolve, reject) => {
+        const request = db.transaction('preferences').objectStore('preferences').get('current')
+        request.onerror = () => reject(request.error)
+        request.onsuccess = () => {
+          const data = request.result
+          if (!data || ![1, 2].includes(data.version) || !Object.hasOwn(QUALITY, data.profile) || !['A', 'B', 'C'].includes(data.style)) {
+            resolve(fallback); return
+          }
+          resolve({ ...fallback, ...data, version: 2, quality: { ...QUALITY[data.profile as Profile], ...data.quality } })
+        }
+      })
+    } finally { db.close() }
+  } catch { return fallback }
+}
+export async function savePreferences(value: Preferences) {
+  try {
+    const db = await open()
+    const tx = db.transaction('preferences', 'readwrite')
+    tx.oncomplete = tx.onabort = () => db.close()
+    tx.objectStore('preferences').put(value, 'current')
+  } catch { /* Browser storage can be disabled. Settings still work in memory. */ }
+}

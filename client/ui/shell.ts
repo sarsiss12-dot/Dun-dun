@@ -1,0 +1,208 @@
+import type { Actor } from '../../shared/combat/simulation.js'
+import { LAB_SEED } from '../../shared/world/lab.js'
+import type { Style } from '../assets/materials.js'
+import type { Preferences } from '../persistence/preferences.js'
+import { QUALITY, type Profile, type Quality } from '../rendering/quality.js'
+import { tr } from './tr.js'
+
+const settingOptions: { key: keyof Quality; label: string; values: [number | boolean, string][] }[] = [
+  { key: 'resolution', label: tr.options.resolution, values: [[.64, '%64'], [.86, '%86'], [1, '%100'], [1.25, '%125']] },
+  { key: 'fps', label: tr.options.fps, values: [[30, '30 FPS'], [60, '60 FPS'], [120, '120 FPS']] },
+  { key: 'shadow', label: tr.options.shadow, values: [[0, tr.values.off], [512, '512 px'], [1024, '1024 px'], [2048, '2048 px']] },
+  { key: 'lights', label: tr.options.lights, values: [[0, '0'], [2, '2'], [4, '4'], [6, '6'], [9, '9']] },
+  { key: 'detail', label: tr.options.detail, values: [[0, tr.values.base], [1, tr.values.detailed]] },
+  { key: 'decor', label: tr.options.decor, values: [[false, tr.values.little], [true, tr.values.dense]] },
+  { key: 'particles', label: tr.options.particles, values: [[28, '28'], [56, '56'], [88, '88'], [128, '128']] },
+  { key: 'blood', label: tr.options.blood, values: [[0, tr.values.off], [.3, tr.values.little], [.7, tr.values.moderate], [1, tr.values.full]] },
+  { key: 'decals', label: tr.options.decals, values: [[0, '0'], [8, '8'], [16, '16'], [24, '24'], [36, '36']] },
+  { key: 'bloom', label: tr.options.bloom, values: [[false, tr.values.off], [true, tr.values.on]] },
+  { key: 'fog', label: tr.options.fog, values: [[false, tr.values.off], [true, tr.values.on]] },
+  { key: 'shake', label: tr.options.shake, values: [[false, tr.values.off], [true, tr.values.on]] }
+]
+const select = (key: string, label: string, values: [unknown, string][]) => `<label>${label}<select data-setting="${key}" aria-label="${label}">${values.map(([v, name]) => `<option value="${v}">${name}</option>`).join('')}</select></label>`
+
+export interface ShellActions {
+  enter: (lab: boolean) => void; menu: () => void; restart: () => void
+  settings: (preferences: Preferences) => void; connect: (room: string) => void
+}
+export class Shell {
+  readonly host: HTMLElement
+  readonly joystick: HTMLElement
+  readonly touch: HTMLElement
+  readonly settings: HTMLDialogElement
+  private readonly menu: HTMLElement
+  private readonly hud: HTMLElement
+  private readonly perf: HTMLElement
+  private readonly dead: HTMLElement
+  private readonly status: HTMLElement
+  private readonly dialog: HTMLDialogElement
+  private readonly barHp: HTMLElement
+  private readonly barSp: HTMLElement
+  private readonly gold: HTMLElement
+  private readonly prompt: HTMLElement
+  private currentHp = -1
+  private prevGold = -1
+  constructor(private root: HTMLElement, private value: Preferences, private actions: ShellActions) {
+    root.innerHTML = `
+      <div class="viewport"></div>
+      <section class="menu">
+        <div class="menu-content">
+          <div class="eyebrow"><i class="diamond"></i>${tr.realm}</div>
+          <h1><small>${tr.title}</small>${tr.subtitle}</h1>
+          <div class="engraving" aria-hidden="true"><i></i></div>
+          <p>${tr.menuDesc}</p>
+          <nav aria-label="${tr.back}">
+            <button class="primary" data-enter="game"><i class="diamond"></i>${tr.play}</button>
+            <button class="labor" data-enter="lab"><i class="diamond"></i>${tr.labor}</button>
+            <div class="menu-grid">
+              <button data-page="characters">${tr.characters}<small>${tr.stage}</small></button>
+              <button data-page="worlds">${tr.worlds}<small>${tr.stage}</small></button>
+              <button data-page="multiplayer">${tr.multiplayer}</button>
+              <button data-page="settings">${tr.settings}</button>
+              <button data-page="notes">${tr.notes}</button>
+            </div>
+          </nav>
+          <footer><span>${tr.build}</span><span>v${tr.version}</span></footer>
+        </div>
+        <div class="scene-caption"><i class="diamond"></i><div><strong>${tr.vault}</strong><small>${tr.seed} ${LAB_SEED}</small></div></div>
+      </section>
+      <section class="hud" hidden>
+        <div class="hud-top">
+          <div class="vitals"><div class="hud-place"><i class="diamond"></i>${tr.vault}</div>
+            <div class="meter hp" title="${tr.health}"><i></i></div>
+            <div class="meter stamina" title="${tr.stamina}"><i></i></div>
+            <div class="gold"><i class="diamond"></i><span>0</span> ${tr.gold}</div>
+          </div>
+          <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="perf">${tr.perf}</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
+        </div>
+        <div class="lab-tools"><span>${tr.styleLabel}</span><div>${(['A','B','C'] as const).map(style => `<button data-style="${style}" aria-label="${tr.style[style]}">${style}</button>`).join('')}</div>
+          <small class="style-name"></small><button data-action="restart">${tr.restart}</button>
+        </div>
+        <aside class="perf" hidden></aside>
+        <div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div>
+        <div class="defeat" hidden><h2>${tr.defeat}</h2><button data-action="restart">${tr.restart}</button></div>
+        <div class="controls-hint">${tr.controls}</div>
+        <div class="joystick" aria-label="${tr.movement}"><span></span></div>
+        <div class="touch-buttons">
+          ${([['lock','◎',tr.lock], ['interact','◇',tr.interaction], ['parry','↶',tr.parry], ['block','⬘',tr.block], ['dodge','➲',tr.dodge], ['heavy','✧',tr.heavy], ['light','╱',tr.light]]).map(([action, icon, label]) =>
+            `<button data-action="${action}" aria-label="${label}">${icon}</button>`).join('')}
+        </div>
+      </section>
+      <dialog class="settings">
+        <div class="dialog-head"><div><div class="eyebrow">${tr.realm}</div><h2>${tr.settings}</h2></div><button data-close>${tr.close}</button></div>
+        <p>${tr.settingsDesc}</p>
+        <div class="setting-list">
+          ${select('style', tr.styleLabel, Object.entries(tr.style))}
+          ${select('profile', tr.quality, Object.entries(tr.profile))}
+          ${settingOptions.map(({ key, label, values }) => select(key, label, values)).join('')}
+          ${select('cameraDistance', tr.options.cameraDistance, [[2.6, tr.values.near], [3.45, tr.values.normal], [4.6, tr.values.far]])}
+          ${select('sensitivity', tr.options.sensitivity, [[.62, tr.values.slow], [1, tr.values.normal], [1.45, tr.values.fast]])}
+          ${select('sound', tr.options.sound, [[false, tr.values.off], [true, tr.values.on]])}
+        </div>
+      </dialog>
+      <dialog class="information"></dialog>`
+    const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!
+    this.host = find('.viewport'); this.joystick = find('.joystick'); this.touch = find('.touch-buttons')
+    this.settings = find<HTMLDialogElement>('.settings'); this.dialog = find<HTMLDialogElement>('.information')
+    this.menu = find('.menu'); this.hud = find('.hud'); this.perf = find('.perf')
+    this.dead = find('.defeat'); this.status = find('.screen-status')
+    this.barHp = find('.hp i'); this.barSp = find('.stamina i'); this.gold = find('.gold span'); this.prompt = find('.loot-prompt')
+    this.sync(value)
+    root.addEventListener('click', e => {
+      if (!(e.target instanceof HTMLElement)) return
+      const button = e.target.closest<HTMLButtonElement>('button')
+      if (!button) return
+      const { enter, page, action, style, close } = button.dataset
+      if (enter) this.actions.enter(enter === 'lab')
+      if (page === 'settings') {
+        if (document.pointerLockElement) document.exitPointerLock()
+        this.settings.showModal()
+      }
+      else if (page) this.showPage(page)
+      if (action === 'menu') this.actions.menu()
+      if (action === 'restart') this.actions.restart()
+      if (action === 'mouse') {
+        const canvas = this.host.querySelector('canvas')
+        if (document.pointerLockElement) document.exitPointerLock()
+        else void Promise.resolve(canvas?.requestPointerLock()).catch(() => undefined)
+      }
+      if (action === 'perf') this.perf.hidden = !this.perf.hidden
+      if (style) this.change('style', style)
+      if (close !== undefined) button.closest('dialog')?.close()
+      if (action === 'connect') {
+        const field = this.dialog.querySelector('input')!
+        if (field.reportValidity()) { this.dialog.close(); this.actions.connect(field.value) }
+      }
+      if (!this.hud.hidden && !this.settings.open && !this.dialog.open) button.blur()
+    })
+    document.addEventListener('pointerlockchange', () => {
+      root.querySelector<HTMLButtonElement>('.mouse-lock')!.textContent = document.pointerLockElement ? tr.mouseRelease : tr.mouseCapture
+    })
+    this.settings.addEventListener('close', () => {
+      if (!this.hud.hidden) this.host.querySelector('canvas')?.focus()
+    })
+    this.settings.addEventListener('change', e => {
+      const field = e.target as HTMLSelectElement
+      if (field.dataset.setting) this.change(field.dataset.setting, field.value)
+    })
+  }
+
+  private showPage(page: string) {
+    const name = tr[page as 'characters' | 'worlds' | 'multiplayer' | 'notes']
+    this.dialog.innerHTML = `<div class="dialog-head"><h2>${name}</h2><button data-close>${tr.close}</button></div>` +
+      (page === 'multiplayer'
+        ? `<p>${tr.onlineText}</p><label>${tr.roomCode} <input value="${tr.defaultRoom}" maxlength="16" pattern="[a-zA-Z0-9\\-]{1,16}" required></label><button data-action="connect">${tr.joinRoom}</button>`
+        : `<p>${page === 'notes' ? tr.notesText : tr.stage}</p>`)
+    this.dialog.showModal()
+  }
+  private change(key: string, raw: string) {
+    const next = { ...this.value, quality: { ...this.value.quality } }
+    if (key === 'profile') {
+      next.profile = raw as Profile
+      next.quality = { ...QUALITY[next.profile] }
+    } else if (key === 'style') next.style = raw as Style
+    else if (key === 'sound') next.sound = raw === 'true'
+    else if (key === 'cameraDistance' || key === 'sensitivity') next[key] = Number(raw)
+    else Object.assign(next.quality, { [key]: raw === 'true' ? true : raw === 'false' ? false : Number(raw) })
+    this.sync(next)
+    this.actions.settings(next)
+  }
+  sync(value: Preferences) {
+    this.value = value
+    this.root.querySelector<HTMLElement>('.style-name')!.textContent = tr.style[value.style]
+    for (const element of this.root.querySelectorAll<HTMLButtonElement>('[data-style]')) {
+      element.setAttribute('aria-pressed', String(element.dataset.style === value.style))
+    }
+    for (const field of this.settings.querySelectorAll<HTMLSelectElement>('[data-setting]')) {
+      const key = field.dataset.setting!
+      field.value = String(key in value ? value[key as keyof Preferences] : value.quality[key as keyof Quality])
+    }
+  }
+  scene(mode: 'menu' | 'lab' | 'game' | 'online') {
+    this.menu.hidden = mode !== 'menu'
+    this.hud.hidden = mode === 'menu'
+    this.root.dataset.mode = mode
+    this.dead.hidden = true
+    this.status.textContent = ''
+    this.prompt.textContent = ''
+  }
+  hudFrame(player: Actor, nearDrop: boolean, victory: boolean) {
+    if (player.hp !== this.currentHp) {
+      this.barHp.style.transform = 'scaleX(' + player.hp / player.maxHp + ')'
+      this.barHp.parentElement!.setAttribute('aria-label', tr.health + ' ' + player.hp)
+      this.currentHp = player.hp
+    }
+    this.barSp.style.transform = 'scaleX(' + player.stamina / 100 + ')'
+    this.dead.hidden = player.hp > 0
+    const loot = nearDrop ? tr.interact : ''
+    if (this.prompt.textContent !== loot) this.prompt.textContent = loot
+    if (this.prevGold !== player.gold) { this.gold.textContent = String(player.gold); this.prevGold = player.gold }
+    if (victory && !this.status.textContent) this.message(tr.victory + ' · ' + tr.victoryText)
+  }
+  message(message: string) { this.status.textContent = message }
+  metrics(numbers: Record<string, string>) {
+    if (this.perf.hidden) return
+    this.perf.innerHTML = Object.entries(numbers).map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')
+  }
+  get metricsVisible() { return !this.perf.hidden }
+}

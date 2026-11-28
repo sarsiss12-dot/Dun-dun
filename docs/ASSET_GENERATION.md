@@ -1,0 +1,10 @@
+# Özgün asset üretimi
+
+- `materials.ts` seed ile CanvasTexture üretir. Yüzey gradyanı, tabaka, çizik, çatlak ve damarlar taş, metal, ahşap ve kumaş için farklılaşır. Dışarıdan texture, font, ses, model veya ikon dosyası çekilmez.
+- `geometry.ts` yontulmuş taş extrüzyonu, lathe profili, tüp eğrisi ve vertex rengi sunar. Döşeme çeşitleri instanced edilir. Yapısal parçalar ortak malzemeye göre tek mesh’te toplanır. Kumaşlar eğrili yüzey ve altın çizgiler kullanır.
+- `architecture.ts` yığma taş zemin, duvar, kemer, sütun, tonoz, kaide, basamak, kapı ve parmaklık üretir. Yan kemerler kör revak olarak çizilir. Merdiven ve bazı dekoratif unsurların collider’ı görsel biçimi takip etmez.
+- `decor.ts` fıçı gövde tahtaları, lathe vazo, sandık, meşale, kemik dekoru, kristal, yosun, zincir, ağ ve moloz üretir. Bazı çevre kemikleri basit dekoratif geometridir. Sandık ve kapılar prototipte dekor amaçlıdır.
+- `character.ts` baş ve zırhı kesit loft’larıyla, burun, kulak, çene, kaş, göz, saç ve sakalı ek geometrilerle inşa eder. Gövde, omuzluk, eldiven, kemer, bot, silah ve kalkan ayrı üretilir. İskeletin göğüs kafesi, kemik şaftları ve arketip kalkanı parametrelenir. Aynı rijit eklemdeki geometri malzemeye göre birleştirilir.
+- Pelerin üç kemik ve verteks ağırlıklarıyla skin edilir. Geri kalan gövde hiyerarşik eklem rig’idir. Yürüyüş hızı ve yönü bacak pozunu değiştirir. Saldırılar, dodge, blok/parry, darbe, stagger ve ölüm poz interpolasyonu kullanır. Ayak dikme IK’si, humanoid retarget ve tam ağırlıklı gövde skinning’i sonraki fazdadır.
+- Atlas tüm yüzeyler için yeni bir performans alternatifi. Şu an desenler küçük CanvasTexture’larda paylaşılır. Dekor dağıtımı sabit salon şablonunda seçili seed ile değişir.
+- `lab-audio.ts` filtrelenmiş gürültü ve osilatör zarflarıyla kılıç, darbe, blok/parry, düşüş, ayak sesi, kırılma ve meşale ambiyansı üretir.
