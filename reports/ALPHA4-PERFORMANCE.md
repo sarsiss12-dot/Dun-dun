@@ -26,3 +26,18 @@ Node 22.22.0, dört oyuncu, 10/20/40 yapay iskelet, 1.200 tick ve seed 31. Her i
 40 düşmanlı eş koşulda ağ yükü yaklaşık %78–79 azaldı. Aynı koşulda p95 simülasyon maliyeti arttı. V3 tam snapshot’ta yükseklik, düşman rolü ve oda sonucu taşındığından tek tam paket yaklaşık 23,4 KiB. Önceki 0,72/3,60 ms tarihsel ölçümleri farklı sonlanma ve örneklem koşullarına ait. [Eş koşullu ham veri](alpha4-matched-server.json)
 
 Yeniden üretim için iki sürümde production build alıp `ABYSS_BASELINE_DIR=/workspace/abyss-alpha3 node tests/compare-server.mjs` çalıştır.
+
+## SwiftShader görsel karşılaştırma
+
+Chromium 156, 844×390, DPR 1, aynı Kül Mahzeni doğuşu, Grimdark B ve sabit kamera. Satır başına yaklaşık 3,2 saniye ve en az dört animation frame. Ölçüm rAF kare aralığıdır. UI FPS paneli kendi render pacing’ini geçtiği zaman ayrı örnekler üretir. Alpha.3 ve Alpha.4 TPS satırları eş koşullu. Alpha.4 FPS modu ayrıca ölçüldü.
+
+| Profil | Alpha.3 TPS medyan FPS | Alpha.4 TPS medyan FPS | Alpha.4 FPS modu medyan FPS | Alpha.4 TPS/FPS p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Düşük | 3,53 | 4,28 | 4,29 | 450,00 / 366,60 |
+| Orta | 2,07 | 2,07 | 2,00 | 516,70 / 983,30 |
+| Yüksek | 1,36 | 1,40 | 1,43 | 799,90 / 766,60 |
+| Ultra | 0,91 | 0,83 | 0,94 | 1499,90 / 1100,00 |
+
+Düşük TPS son sayaçta 167 → 174 draw call ve 157.776 → 158.498 üçgen. Beş ışık ve sıfır aktif parçacık. Alpha.4 Düşük FPS kamerası 136 draw call, 147.908 üçgen ve beş ışık. Kısa Düşük TPS örneği daha hızlıydı, Ultra TPS medyanı geriledi. Bu değerler mobil GPU veya yüzde performans garantisi vermez.
+
+Ana Chromium regresyonu altı resetin olduğu 34,25 saniyelik döngüde 212 geometri ve 23 doku sayacını korudu. Tam dispose sonrası sayaçlar 0/0. On prosedürel sahneden dönüşte tümü 168 geometri, 23 doku değerine geri döndü. Bu veriler saatler süren heap trendi için yeterli değil. [Yazılım render verisi](performance-alpha4.json) · [Ana regresyon](measurements-alpha4.json) · [Dungeon kaynak sayacı](alpha4-dungeon-tests.json)

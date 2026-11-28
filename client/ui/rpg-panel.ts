@@ -1,3 +1,4 @@
+import { localId } from '../persistence/local-id.js'
 import { CLASSES, ROOTS, classNode } from '../../shared/rpg/classes.js'
 import { equipItem, template, unequipItem, type Slot } from '../../shared/rpg/items.js'
 import { DEFAULT_LOOK, RACES, RACE_IDS, type Appearance, type Race } from '../../shared/rpg/races.js'
@@ -244,7 +245,7 @@ export class RpgPanel {
     if (action === 'buy' && id === 'bandage') await this.change(save => {
       const c = save.slots.find(c => c?.id === self?.id)
       if (!c || c.gold < 12 || c.bag.length >= 6) throw new Error('Altın veya çanta alanı yetersiz.')
-      c.gold -= 12; c.bag.push({id:crypto.randomUUID(),template:'bandage',durability:100})
+      c.gold -= 12; c.bag.push({id:localId(),template:'bandage',durability:100})
     })
     if (action === 'close') this.dialog.close()
     if (action === 'turn') this.preview?.rotate(Math.PI / 2)
@@ -259,7 +260,7 @@ export class RpgPanel {
       const draft = this.draft()
       await this.change(save => {
         if (save.slots[this.slot]) throw new Error('Bu yuva dolu.')
-        const character = newCharacter(crypto.randomUUID(), save.profileId, name, draft.race, draft.root,draft.look)
+        const character = newCharacter(localId(), save.profileId, name, draft.race, draft.root,draft.look)
         save.slots[this.slot] = character; save.active = character.id
         this.view = 'slots'
       }, 'Karakter kaydedildi.')
@@ -286,7 +287,7 @@ export class RpgPanel {
       if (!validName(name) || !Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) { this.message('Geçerli bir dünya adı ve seed gir.'); return }
       await this.change(save => {
         if (save.worlds.length >= 80) throw new Error('Dünya kayıt sınırı dolu.')
-        save.worlds.push({ v: 1, id: crypto.randomUUID(), name: name.trim(), seed, generator: DUNGEON_VERSION, depth: 0, wins: 0,
+        save.worlds.push({ v: 1, id: localId(), name: name.trim(), seed, generator: DUNGEON_VERSION, depth: 0, wins: 0,
           options: dungeonOptions({ length: data.get('length'), biome: data.get('biome'), difficulty: Number(data.get('difficulty')), floors: Number(data.get('floors')) }) })
       }, 'Dünya bağımsız kayıt olarak oluşturuldu.')
     }

@@ -1,0 +1,913 @@
+{
+  "browser": "156.0.8078.79",
+  "driver": "ANGLE SwiftShader",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "deviceScaleFactor": 1,
+  "sampleMs": 3200,
+  "scene": "Kül Mahzeni, frozen field state, same spawn, Painted Fantasy Grimdark B",
+  "samples": [
+    {
+      "version": "0.1.0-alpha.3",
+      "profile": "low",
+      "camera": "TPS",
+      "medianMs": 283.3,
+      "p95Ms": 633.3,
+      "fpsFromMedian": 3.53,
+      "durationMs": 3279.8,
+      "frames": [
+        33.29999999999927,
+        96.60000000000036,
+        150,
+        200,
+        250,
+        266.59999999999945,
+        283.3000000000002,
+        283.3000000000002,
+        283.3000000000002,
+        333.39999999999964,
+        466.7000000000007,
+        633.2999999999993
+      ],
+      "data": [
+        {
+          "FPS": "6.7",
+          "Kare süresi": "150.0 ms",
+          "Çizim çağrısı": "167",
+          "Üçgen": "157.776",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "45.6 MiB"
+        },
+        {
+          "FPS": "3.5",
+          "Kare süresi": "283.3 ms",
+          "Çizim çağrısı": "167",
+          "Üçgen": "157.776",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "46.0 MiB"
+        },
+        {
+          "FPS": "3.2",
+          "Kare süresi": "308.3 ms",
+          "Çizim çağrısı": "167",
+          "Üçgen": "157.776",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "46.2 MiB"
+        },
+        {
+          "FPS": "4.2",
+          "Kare süresi": "238.9 ms",
+          "Çizim çağrısı": "167",
+          "Üçgen": "157.776",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "46.6 MiB"
+        },
+        {
+          "FPS": "3.0",
+          "Kare süresi": "333.4 ms",
+          "Çizim çağrısı": "167",
+          "Üçgen": "157.776",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "46.8 MiB"
+        },
+        {
+          "FPS": "3.3",
+          "Kare süresi": "305.5 ms",
+          "Çizim çağrısı": "167",
+          "Üçgen": "157.776",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.1 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 164,
+        "textures": 17
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.3",
+      "profile": "medium",
+      "camera": "TPS",
+      "medianMs": 483.4,
+      "p95Ms": 516.6,
+      "fpsFromMedian": 2.07,
+      "durationMs": 3365.3,
+      "frames": [
+        398.8000000000002,
+        483.1999999999998,
+        483.39999999999964,
+        483.39999999999964,
+        499.89999999999964,
+        500,
+        516.6000000000004
+      ],
+      "data": [
+        {
+          "FPS": "2.0",
+          "Kare süresi": "491.7 ms",
+          "Çizim çağrısı": "288",
+          "Üçgen": "210.752",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "43.1 MiB"
+        },
+        {
+          "FPS": "2.1",
+          "Kare süresi": "483.3 ms",
+          "Çizim çağrısı": "288",
+          "Üçgen": "210.752",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "43.5 MiB"
+        },
+        {
+          "FPS": "2.0",
+          "Kare süresi": "508.3 ms",
+          "Çizim çağrısı": "288",
+          "Üçgen": "210.752",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "43.8 MiB"
+        },
+        {
+          "FPS": "2.0",
+          "Kare süresi": "491.6 ms",
+          "Çizim çağrısı": "288",
+          "Üçgen": "210.752",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "44.2 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 176,
+        "textures": 18
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.3",
+      "profile": "high",
+      "camera": "TPS",
+      "medianMs": 733.3,
+      "p95Ms": 816.6,
+      "fpsFromMedian": 1.36,
+      "durationMs": 3561.3,
+      "frames": [
+        561.3999999999996,
+        700,
+        733.3000000000011,
+        750,
+        816.5999999999985
+      ],
+      "data": [
+        {
+          "FPS": "1.3",
+          "Kare süresi": "766.6 ms",
+          "Çizim çağrısı": "302",
+          "Üçgen": "210.766",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.6 MiB"
+        },
+        {
+          "FPS": "1.4",
+          "Kare süresi": "733.3 ms",
+          "Çizim çağrısı": "302",
+          "Üçgen": "210.766",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "48.9 MiB"
+        },
+        {
+          "FPS": "1.4",
+          "Kare süresi": "700.0 ms",
+          "Çizim çağrısı": "302",
+          "Üçgen": "210.766",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "48.2 MiB"
+        },
+        {
+          "FPS": "1.2",
+          "Kare süresi": "816.6 ms",
+          "Çizim çağrısı": "302",
+          "Üçgen": "210.766",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "48.4 MiB"
+        },
+        {
+          "FPS": "1.3",
+          "Kare süresi": "750.0 ms",
+          "Çizim çağrısı": "302",
+          "Üçgen": "210.766",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "48.7 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 174,
+        "textures": 31
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.3",
+      "profile": "ultra",
+      "camera": "TPS",
+      "medianMs": 1100,
+      "p95Ms": 2183.2,
+      "fpsFromMedian": 0.91,
+      "durationMs": 3572.5,
+      "frames": [
+        22.599999997764826,
+        266.7000000000007,
+        1100,
+        2183.2000000000007
+      ],
+      "data": [
+        {
+          "FPS": "1.8",
+          "Kare süresi": "566.6 ms",
+          "Çizim çağrısı": "302",
+          "Üçgen": "210.766",
+          "Işıklar": "11",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "39.7 MiB"
+        },
+        {
+          "FPS": "0.5",
+          "Kare süresi": "2183.2 ms",
+          "Çizim çağrısı": "302",
+          "Üçgen": "210.766",
+          "Işıklar": "11",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "40.0 MiB"
+        },
+        {
+          "FPS": "1.5",
+          "Kare süresi": "683.4 ms",
+          "Çizim çağrısı": "302",
+          "Üçgen": "210.766",
+          "Işıklar": "11",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "26.7 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 174,
+        "textures": 31
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "profile": "low",
+      "camera": "TPS",
+      "medianMs": 233.4,
+      "p95Ms": 450,
+      "fpsFromMedian": 4.28,
+      "durationMs": 3245.2,
+      "frames": [
+        45.39999999776501,
+        66.69999999999982,
+        200.10000000000036,
+        216.60000000000036,
+        233.30000000000018,
+        233.30000000000018,
+        233.39999999999964,
+        233.39999999999964,
+        250,
+        266.5,
+        266.60000000000036,
+        266.60000000000036,
+        283.2999999999993,
+        450
+      ],
+      "data": [
+        {
+          "FPS": "3.6",
+          "Kare süresi": "275.0 ms",
+          "Çizim çağrısı": "174",
+          "Üçgen": "158.498",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "46.5 MiB"
+        },
+        {
+          "FPS": "5.0",
+          "Kare süresi": "200.0 ms",
+          "Çizim çağrısı": "174",
+          "Üçgen": "158.498",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.2 MiB"
+        },
+        {
+          "FPS": "4.3",
+          "Kare süresi": "233.3 ms",
+          "Çizim çağrısı": "174",
+          "Üçgen": "158.498",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.7 MiB"
+        },
+        {
+          "FPS": "3.9",
+          "Kare süresi": "255.5 ms",
+          "Çizim çağrısı": "174",
+          "Üçgen": "158.498",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "48.2 MiB"
+        },
+        {
+          "FPS": "3.2",
+          "Kare süresi": "311.1 ms",
+          "Çizim çağrısı": "174",
+          "Üçgen": "158.498",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "48.6 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 169,
+        "textures": 22
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "profile": "low",
+      "camera": "FPS",
+      "medianMs": 233.3,
+      "p95Ms": 366.6,
+      "fpsFromMedian": 4.29,
+      "durationMs": 3248.7,
+      "frames": [
+        116.60000000000036,
+        116.79999999999927,
+        132.20000000149048,
+        216.59999999999945,
+        216.60000000000036,
+        216.69999999999982,
+        233.29999999999927,
+        233.30000000000018,
+        233.39999999999964,
+        250,
+        266.6999999999998,
+        283.3000000000011,
+        366.60000000000036,
+        366.60000000000036
+      ],
+      "data": [
+        {
+          "FPS": "3.3",
+          "Kare süresi": "300.0 ms",
+          "Çizim çağrısı": "136",
+          "Üçgen": "147.908",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "51.0 MiB"
+        },
+        {
+          "FPS": "4.2",
+          "Kare süresi": "238.9 ms",
+          "Çizim çağrısı": "136",
+          "Üçgen": "147.908",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "51.5 MiB"
+        },
+        {
+          "FPS": "4.2",
+          "Kare süresi": "238.9 ms",
+          "Çizim çağrısı": "136",
+          "Üçgen": "147.908",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "51.9 MiB"
+        },
+        {
+          "FPS": "3.9",
+          "Kare süresi": "255.6 ms",
+          "Çizim çağrısı": "136",
+          "Üçgen": "147.908",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "52.4 MiB"
+        },
+        {
+          "FPS": "4.2",
+          "Kare süresi": "238.8 ms",
+          "Çizim çağrısı": "136",
+          "Üçgen": "147.908",
+          "Işıklar": "5",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "52.8 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 184,
+        "textures": 24
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "profile": "medium",
+      "camera": "TPS",
+      "medianMs": 483.3,
+      "p95Ms": 516.7,
+      "fpsFromMedian": 2.07,
+      "durationMs": 3453.6,
+      "frames": [
+        20.400000002235174,
+        466.60000000000036,
+        483.2999999999993,
+        483.3000000000011,
+        483.3000000000011,
+        500,
+        500,
+        516.6999999999989
+      ],
+      "data": [
+        {
+          "FPS": "1.8",
+          "Kare süresi": "549.9 ms",
+          "Çizim çağrısı": "299",
+          "Üçgen": "211.954",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "49.5 MiB"
+        },
+        {
+          "FPS": "2.0",
+          "Kare süresi": "491.6 ms",
+          "Çizim çağrısı": "299",
+          "Üçgen": "211.954",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "50.1 MiB"
+        },
+        {
+          "FPS": "2.0",
+          "Kare süresi": "491.7 ms",
+          "Çizim çağrısı": "299",
+          "Üçgen": "211.954",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "50.6 MiB"
+        },
+        {
+          "FPS": "2.0",
+          "Kare süresi": "491.6 ms",
+          "Çizim çağrısı": "299",
+          "Üçgen": "211.954",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "45.1 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 178,
+        "textures": 23
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "profile": "medium",
+      "camera": "FPS",
+      "medianMs": 500.1,
+      "p95Ms": 983.3,
+      "fpsFromMedian": 2,
+      "durationMs": 3597.7,
+      "frames": [
+        97.79999999776555,
+        116.70000000000073,
+        399.89999999999964,
+        466.6999999999989,
+        500.10000000000036,
+        516.5999999999985,
+        516.6000000000004,
+        983.3000000000011
+      ],
+      "data": [
+        {
+          "FPS": "1.8",
+          "Kare süresi": "558.3 ms",
+          "Çizim çağrısı": "204",
+          "Üçgen": "185.552",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "44.4 MiB"
+        },
+        {
+          "FPS": "1.3",
+          "Kare süresi": "749.9 ms",
+          "Çizim çağrısı": "204",
+          "Üçgen": "185.552",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "44.7 MiB"
+        },
+        {
+          "FPS": "3.1",
+          "Kare süresi": "327.8 ms",
+          "Çizim çağrısı": "204",
+          "Üçgen": "185.552",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "45.3 MiB"
+        },
+        {
+          "FPS": "2.0",
+          "Kare süresi": "508.4 ms",
+          "Çizim çağrısı": "204",
+          "Üçgen": "185.552",
+          "Işıklar": "7",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "45.7 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 196,
+        "textures": 25
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "profile": "high",
+      "camera": "TPS",
+      "medianMs": 716.6,
+      "p95Ms": 799.9,
+      "fpsFromMedian": 1.4,
+      "durationMs": 3342.4,
+      "frames": [
+        375.7999999992553,
+        700,
+        716.6000000000004,
+        750.1000000000004,
+        799.8999999999996
+      ],
+      "data": [
+        {
+          "FPS": "1.4",
+          "Kare süresi": "716.6 ms",
+          "Çizim çağrısı": "313",
+          "Üçgen": "211.968",
+          "Işıklar": "8",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.1 MiB"
+        },
+        {
+          "FPS": "1.4",
+          "Kare süresi": "700.0 ms",
+          "Çizim çağrısı": "313",
+          "Üçgen": "211.968",
+          "Işıklar": "8",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.7 MiB"
+        },
+        {
+          "FPS": "1.4",
+          "Kare süresi": "716.6 ms",
+          "Çizim çağrısı": "313",
+          "Üçgen": "211.968",
+          "Işıklar": "8",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.8 MiB"
+        },
+        {
+          "FPS": "1.3",
+          "Kare süresi": "799.9 ms",
+          "Çizim çağrısı": "313",
+          "Üçgen": "211.968",
+          "Işıklar": "8",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "48.1 MiB"
+        },
+        {
+          "FPS": "1.3",
+          "Kare süresi": "750.1 ms",
+          "Çizim çağrısı": "313",
+          "Üçgen": "211.968",
+          "Işıklar": "8",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "48.4 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 179,
+        "textures": 36
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "profile": "high",
+      "camera": "FPS",
+      "medianMs": 700,
+      "p95Ms": 766.6,
+      "fpsFromMedian": 1.43,
+      "durationMs": 3478.5,
+      "frames": [
+        595.2999999992553,
+        699.9000000000015,
+        699.9999999999982,
+        716.7000000000007,
+        766.5999999999985
+      ],
+      "data": [
+        {
+          "FPS": "1.3",
+          "Kare süresi": "766.7 ms",
+          "Çizim çağrısı": "218",
+          "Üçgen": "185.566",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "45.0 MiB"
+        },
+        {
+          "FPS": "1.4",
+          "Kare süresi": "700.0 ms",
+          "Çizim çağrısı": "218",
+          "Üçgen": "185.566",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "45.2 MiB"
+        },
+        {
+          "FPS": "1.4",
+          "Kare süresi": "699.9 ms",
+          "Çizim çağrısı": "218",
+          "Üçgen": "185.566",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "45.4 MiB"
+        },
+        {
+          "FPS": "1.4",
+          "Kare süresi": "716.7 ms",
+          "Çizim çağrısı": "218",
+          "Üçgen": "185.566",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "45.6 MiB"
+        },
+        {
+          "FPS": "1.3",
+          "Kare süresi": "766.6 ms",
+          "Çizim çağrısı": "218",
+          "Üçgen": "185.566",
+          "Işıklar": "9",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "45.7 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 197,
+        "textures": 38
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "profile": "ultra",
+      "camera": "TPS",
+      "medianMs": 1199.9,
+      "p95Ms": 1499.9,
+      "fpsFromMedian": 0.83,
+      "durationMs": 4752,
+      "frames": [
+        968.8999999999996,
+        1083.2999999999993,
+        1199.9000000000015,
+        1499.8999999999996
+      ],
+      "data": [
+        {
+          "FPS": "1.0",
+          "Kare süresi": "1000.0 ms",
+          "Çizim çağrısı": "313",
+          "Üçgen": "211.968",
+          "Işıklar": "8",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "46.6 MiB"
+        },
+        {
+          "FPS": "0.7",
+          "Kare süresi": "1499.9 ms",
+          "Çizim çağrısı": "313",
+          "Üçgen": "211.968",
+          "Işıklar": "8",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.1 MiB"
+        },
+        {
+          "FPS": "0.8",
+          "Kare süresi": "1199.9 ms",
+          "Çizim çağrısı": "313",
+          "Üçgen": "211.968",
+          "Işıklar": "8",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.3 MiB"
+        },
+        {
+          "FPS": "0.9",
+          "Kare süresi": "1083.3 ms",
+          "Çizim çağrısı": "313",
+          "Üçgen": "211.968",
+          "Işıklar": "8",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "47.6 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 179,
+        "textures": 36
+      },
+      "tick": 0
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "profile": "ultra",
+      "camera": "FPS",
+      "medianMs": 1066.6,
+      "p95Ms": 1100,
+      "fpsFromMedian": 0.94,
+      "durationMs": 3497.1,
+      "frames": [
+        280.5999999977648,
+        1049.9000000000015,
+        1066.5999999999985,
+        1100
+      ],
+      "data": [
+        {
+          "FPS": "1.5",
+          "Kare süresi": "650.0 ms",
+          "Çizim çağrısı": "218",
+          "Üçgen": "185.566",
+          "Işıklar": "10",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "32.1 MiB"
+        },
+        {
+          "FPS": "1.0",
+          "Kare süresi": "1049.9 ms",
+          "Çizim çağrısı": "218",
+          "Üçgen": "185.566",
+          "Işıklar": "10",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "32.4 MiB"
+        },
+        {
+          "FPS": "0.9",
+          "Kare süresi": "1100.0 ms",
+          "Çizim çağrısı": "218",
+          "Üçgen": "185.566",
+          "Işıklar": "10",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "32.6 MiB"
+        },
+        {
+          "FPS": "0.9",
+          "Kare süresi": "1066.6 ms",
+          "Çizim çağrısı": "218",
+          "Üçgen": "185.566",
+          "Işıklar": "10",
+          "Parçacık": "0",
+          "Fizik nesnesi": "24",
+          "Simülasyon": "0.00 ms",
+          "JS heap": "32.9 MiB"
+        }
+      ],
+      "memory": {
+        "geometries": 197,
+        "textures": 38
+      },
+      "tick": 0
+    }
+  ]
+}

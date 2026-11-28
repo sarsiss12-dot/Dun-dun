@@ -1,8 +1,9 @@
+import { localId } from './local-id.js'
 import { blankSave, decodeSave, readArchive, MAX_SAVE_BYTES, type Save } from '../../shared/rpg/save.js'
 
 export class RpgStore {
   private db?: IDBDatabase
-  private state: Save = blankSave(crypto.randomUUID())
+  private state: Save = blankSave(localId())
 
   async open(persist: boolean) {
     if (!persist || !globalThis.indexedDB) return this.state

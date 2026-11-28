@@ -1,3 +1,4 @@
+import { localId } from './persistence/local-id.js'
 import { CAMP_POINTS } from '../shared/rpg/camp.js'
 import { ENEMIES, enemyAttackName } from '../shared/combat/enemies.js'
 import { support } from '../shared/world/ground.js'
@@ -34,7 +35,7 @@ async function main() {
   let prefs = !persist ? defaults(matchMedia('(pointer:coarse)').matches) :
     await loadPreferences(defaults(matchMedia('(pointer:coarse)').matches))
   const store = new RpgStore()
-  let save = blankSave(crypto.randomUUID()), storageError = false
+  let save = blankSave(localId()), storageError = false
   try { save = await store.open(persist) } catch { storageError = true }
   let panel: RpgPanel | undefined
   let run: { id: string; character: Character; world: World; xp: number; claimed: Set<string>; loot: Item[]; finished: boolean } | undefined
@@ -105,6 +106,7 @@ async function main() {
       player.dodgeScale = stats.dodge
       player.bagSpace = BAG_CAPACITY - c.bag.length
     }
+    if (mode === 'abyss' && campCharacter) updateCampAvatar(campCharacter)
     previous = new Map()
     timeline.clear()
     offset.x = offset.z = 0
@@ -126,8 +128,8 @@ async function main() {
     shell.scene(mode)
     scene.setArt(mode === 'lab' ? prefs.style : 'B')
     scene.setOutfit(player.id, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit, run?.character ?? campCharacter)
-    if (mode === 'abyss') shell.campTitle()
-    shell.progress(run ? 'Sv. ' + levelForXp(run.character.xp) + ' · 0 XP' : '')
+    if (mode === 'abyss' && campCharacter) { shell.campTitle(); campProgress(campCharacter) }
+    else shell.progress(run ? 'Sv. ' + levelForXp(run.character.xp) + ' · 0 XP' : '')
     if (mode !== 'menu') {
       scene?.renderer.domElement.focus()
       void audio.start().catch(() => undefined)
@@ -137,6 +139,16 @@ async function main() {
   function releaseInput() {
     controls?.clear()
     if (mode === 'online' && roomState) connection?.input({ x: 0, z: 0 }, undefined, roomState.epoch)
+  }
+  function updateCampAvatar(character: Character) {
+    const stats = statsFor(character.stats,character.race,character.gear)
+    player.gold = character.gold
+    player.hp = player.maxHp = stats.hp
+    player.stamina = player.maxStamina = stats.stamina
+    player.staminaRate = stats.staminaRegen
+  }
+  function campProgress(character: Character) {
+    shell.progress('Sv. ' + levelForXp(character.xp) + ' · ' + character.xp + ' XP · ' + character.sp + ' SP')
   }
   function enterCamp(character: Character) {
     run = undefined
@@ -151,7 +163,7 @@ async function main() {
     campCharacter = undefined
     soloSeed = world.depth === 0 ? world.seed : (world.seed ^ Math.imul(world.depth, 0x9e3779b1)) >>> 0
     soloOptions = world.options
-    run = { id: crypto.randomUUID(), character, world, xp: 0, claimed: new Set(), loot: [], finished: false }
+    run = { id: localId(), character, world, xp: 0, claimed: new Set(), loot: [], finished: false }
     enter('dungeon')
   }
   function finishRun(won: boolean) {
@@ -330,8 +342,12 @@ async function main() {
   panel = new RpgPanel(root, save, store, next => {
     save = next
     if (mode === 'abyss') {
-      campCharacter = next.slots.find(c => c?.id === campCharacter?.id) ?? undefined
-      if (campCharacter) scene.setOutfit(player.id,campCharacter.root,campCharacter)
+      const prior = campCharacter
+      campCharacter = next.slots.find(c => c?.id === prior?.id) ?? undefined
+      if (!campCharacter) return
+      if (JSON.stringify(prior?.gear) !== JSON.stringify(campCharacter.gear)) scene.setOutfit(player.id,campCharacter.root,campCharacter)
+      updateCampAvatar(campCharacter)
+      campProgress(campCharacter)
     }
   }, beginRun, enterCamp)
   if (storageError) shell.platformStatus('Kayıt alanı açılamadı. Bu sekme geçici çalışıyor.')
@@ -408,9 +424,10 @@ async function main() {
       shell.boss(boss?.hp,boss?.maxHp,boss?.action === 'enemy' ? enemyAttackName('boss',boss.pattern) : '')
       scene.draw(simulation, player, Math.min(.08, renderElapsed / 1000), mode !== 'menu' && mode !== 'lobby', previous, alpha,
         { x: visual.x - player.x, z: visual.z - player.z }, spectator)
+      const station = campNearby()
       if (mode !== 'menu') shell.hudFrame(player,
-        mode === 'abyss' ? Boolean(campNearby()) : simulation.nearbyInteraction(player),
-        mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => a.kind !== 'human') && simulation.actors.filter(a => a.kind !== 'human').every(a => a.hp <= 0))
+        mode === 'abyss' ? Boolean(station) : simulation.nearbyInteraction(player),
+        mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => a.kind !== 'human') && simulation.actors.filter(a => a.kind !== 'human').every(a => a.hp <= 0), station?.label)
       if (simulation.lab.dungeon) shell.map.reveal(simulation.open)
       shell.map.move(spectator ?? player)
       if (capture && freezeOn) {

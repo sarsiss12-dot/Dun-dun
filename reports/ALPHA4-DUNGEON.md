@@ -2,7 +2,7 @@
 
 ## Uygulandı
 
-Kısa, Normal, Uzun; seed, zorluk, biyom, tuzak, yoğunluk, hazine ve gizli oda ayarları modellenir. Üç oyun biyomu Kül Mahzeni, Çürümüş Yeraltı Mezarlığı ve Lanetli Ritüel Tapınağı. Mezar taşı ve kökler ile kristal ve ritüel bezemeleri ayrı geometridir. Diken, ok çizgisi ve lanet alanı sunucuda veri temelli süre/hasar kullanır. Zayıf taş duvar ağır saldırıyla fiziksel olarak açılır, mini haritada o zaman görünür.
+Kısa, Normal, Uzun; seed, zorluk, biyom, tuzak, yoğunluk, hazine ve gizli oda ayarları modellenir. Oda yoğunluğuna göre kısa 6–10, normal 12–16 ve uzun 19–23 oda üretir. Üç oyun biyomu Kül Mahzeni, Çürümüş Yeraltı Mezarlığı ve Lanetli Ritüel Tapınağı. Mezar taşı ve kökler ile kristal ve ritüel bezemeleri ayrı geometridir. Diken, ok çizgisi ve lanet alanı sunucuda veri temelli süre/hasar kullanır. Zayıf taş duvar ağır saldırıyla fiziksel olarak açılır, mini haritada o zaman görünür.
 
 İki seviye seçildiğinde rampa üst odaları 1,10 m yükseltir. Yerçekimi, düşme ve güvenli doğuş, yükselme sınırı, tavan, kamera ve bağımsız ayak sorgusu çalışır. Chromium’da klavye ile rampa çıkışı ve üst seviyede FPS sınandı. 1.000 standart ve 1.000 ayarlı seed testinde erişim, çakışma, doğuş ve checksum kontrol edildi. Rampaya çıkış ve geri iniş simülasyon birim testinde çalıştı.
 

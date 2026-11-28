@@ -6,7 +6,7 @@ Abyss güvenli yürünebilir bir salondur. Kayıtlı karakterle girilebilir. Ba�
 
 Portal dünyaları açar. Demirci ekipman ekranını, tüccar sargı satışını, eğitim noktası SP ile temel istatistik artışını açar. Ortak 100 yuvaya üç karakter erişebilir. Depozit ve çekim bir yerel transaction’da uygulanır. Saldırı komutları güvenli salon simülasyonunda işlenmez.
 
-Production tarayıcıda başarılı dönüş, tüccardan 12 altına satın alma ve depoya koyup çekme sınandı.
+Production tarayıcıda başarılı dönüş, 21 altının Abyss HUD’ına yansıması, tüccardan 12 altına satın alma sonrası 9 altın ve depoya koyup çekme sınandı.
 
 ## Kısmen uygulandı
 

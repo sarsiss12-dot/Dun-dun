@@ -385,7 +385,7 @@ export class Shell {
     el.hidden = !text
     if (el.textContent !== text) el.textContent = text
   }
-  hudFrame(player: Actor, nearDrop: boolean, victory: boolean) {
+  hudFrame(player: Actor, nearDrop: boolean, victory: boolean, interaction?: string) {
     if (player.hp !== this.currentHp) {
       this.barHp.style.transform = 'scaleX(' + player.hp / player.maxHp + ')'
       this.barHp.parentElement!.setAttribute('aria-label', tr.health + ' ' + player.hp)
@@ -398,7 +398,7 @@ export class Shell {
     }
     this.dead.hidden = player.hp > 0
     this.hud.classList.toggle('has-interaction', nearDrop && player.hp > 0)
-    const loot = nearDrop ? 'E · Etkileşim' : ''
+    const loot = nearDrop ? 'E · ' + (interaction ?? 'Etkileşim') : ''
     if (this.prompt.textContent !== loot) this.prompt.textContent = loot
     if (this.prevGold !== player.gold) { this.gold.textContent = String(player.gold); this.prevGold = player.gold }
     if (victory && !this.victoryShown) { this.victoryShown = true; this.message(tr.victory + ' · ' + tr.victoryText) }
