@@ -1,3 +1,6 @@
+import { heightOn, type Ground } from '../../shared/world/ground.js'
+import { HAZARDS } from '../../shared/world/hazards.js'
+import { TorchPool, torchSpill } from './torch-light.js'
 import * as T from 'three'
 import { seededRandom } from '../../shared/world/random.js'
 import type { Dungeon, DungeonEntity } from '../../shared/world/dungeon.js'
@@ -17,42 +20,60 @@ export class DungeonView {
   private readonly chunks: Chunk[] = []
   private readonly props = new Map<number, T.Object3D>()
   private readonly mechanisms: Mechanism[] = []
-  private readonly sources: T.Mesh[] = []
-  private readonly lights = Array.from({ length: 4 }, () => new T.PointLight(0xff9a51, 0, 12, 2))
+  private readonly sources: T.Vector3[] = []
+  private readonly lights = new TorchPool(this.group, 4)
   private readonly stain = new T.MeshStandardMaterial({ color: 0x391d1c, roughness: .95 })
   private readonly ember = new T.MeshBasicMaterial({ color: 0xffa34d })
   private readonly random: () => number
 
   constructor(readonly dungeon: Dungeon) {
+    const biome = dungeon.options.biome
+    if (biome === 'rot') {
+      this.surface.stone.color.setHex(0x71795e)
+      this.surface.floor.color.setHex(0x576049)
+      this.surface.moss.color.setHex(0x657346)
+    } else if (biome === 'ritual') {
+      this.surface.stone.color.setHex(0x5b4b64)
+      this.surface.floor.color.setHex(0x494751)
+      this.surface.magic.emissive.setHex(0x9e54bc)
+    }
     this.random = seededRandom(dungeon.seed ^ 41671)
-    this.group.add(...this.lights)
     for (const cell of dungeon.cells) {
       const chunk = this.chunk(cell)
-      this.floor(chunk, 9.6, 9.6, 4.51, 5)
+      const floor = dungeon.ground[cell.id]
+      const y = floor.y
+      this.floor(chunk, floor, y + 4.51, 5)
       const dress = chunk.dress = new T.Group()
+      dress.position.y = y
       chunk.group.add(dress)
       this.dress(dress, cell.x, cell.z, cell.kind === 'secret' || cell.kind === 'exit')
-      const fire = mesh(chunk.group, new T.IcosahedronGeometry(.17, 0), this.ember, cell.x + 2.35, 2.11, cell.z - 2.2)
+      const fire = mesh(chunk.group, new T.IcosahedronGeometry(.17, 0), this.ember, cell.x + 2.35, 2.11 + y, cell.z - 2.2)
       fire.scale.y = 2
-      mesh(chunk.group, new T.CylinderGeometry(.24, .08, .20, 8), this.surface.iron, fire.position.x, 1.9, fire.position.z)
-      mesh(chunk.group, new T.CylinderGeometry(.06, .15, 1.91, 8), this.surface.iron, fire.position.x, .92, fire.position.z)
-      this.sources.push(fire)
+      mesh(chunk.group, new T.CylinderGeometry(.24, .08, .20, 8), this.surface.iron, fire.position.x, y + 1.9, fire.position.z)
+      mesh(chunk.group, new T.CylinderGeometry(.06, .15, 1.91, 8), this.surface.iron, fire.position.x, y + .92, fire.position.z)
+      this.sources.push(fire.position)
     }
+    this.group.add(torchSpill(this.sources, 2.65, 2.11))
     for (const [i, hall] of dungeon.corridors.entries()) {
       const chunk = this.chunk(hall)
-      this.floor(chunk, hall.width, hall.depth, hall.height, 2)
+      const floor = dungeon.ground[dungeon.cells.length + i]
+      this.floor(chunk, floor, dungeon.ceilings[dungeon.cells.length + i].bottom!, 2)
       const link = dungeon.links[i], origin = dungeon.cells[link.from]
       const east = origin.x !== dungeon.cells[link.to].x
       for (const sign of [-1, 1]) {
         const pier = slab(.23, 2.74, .28, .026, this.random)
-        chunk.batch.solid(pier, this.surface.trim, hall.x + (east ? 0 : sign * 1.47), 1.37, hall.z + (east ? sign * 1.47 : 0))
+        chunk.batch.solid(pier, this.surface.trim, hall.x + (east ? 0 : sign * 1.47), 1.37 + floor.y, hall.z + (east ? sign * 1.47 : 0))
       }
       const arch = new T.TorusGeometry(1.48, .13, 6, 16, Math.PI)
-      chunk.batch.solid(paint(arch, .7), this.surface.trim, hall.x, 1.57, hall.z, 0, east ? Math.PI / 2 : 0)
+      chunk.batch.solid(paint(arch, .7), this.surface.trim, hall.x, 1.57 + floor.y, hall.z, 0, east ? Math.PI / 2 : 0)
     }
     for (const wall of dungeon.walls) this.masonry(this.nearest(wall), wall)
     for (const chunk of this.chunks) chunk.batch.build(chunk.group)
-    for (const prop of dungeon.props) this.props.set(prop.id, (prop.kind === 'urn' ? urn : barrel)(this.nearest(prop).group, this.surface, prop.x, prop.z))
+    for (const prop of dungeon.props) {
+      const object = (prop.kind === 'urn' ? urn : barrel)(this.nearest(prop).group, this.surface, prop.x, prop.z)
+      object.position.y = prop.y ?? 0
+      this.props.set(prop.id, object)
+    }
     for (const item of dungeon.entities) this.place(item)
   }
   private chunk(point: Vec2): Chunk {
@@ -64,13 +85,18 @@ export class DungeonView {
   private nearest(point: Vec2) {
     return this.chunks.reduce((a, b) => Math.hypot(a.x - point.x, a.z - point.z) < Math.hypot(b.x - point.x, b.z - point.z) ? a : b)
   }
-  private floor(chunk: Chunk, width: number, depth: number, ceiling: number, n: number) {
+  private floor(chunk: Chunk, floor: Ground, ceiling: number, n: number) {
+    const { width, depth, y, sx = 0, sz = 0 } = floor
     const w = width / n, d = depth / n
-    chunk.batch.solid(paint(new T.BoxGeometry(width, .21, depth), .47), this.surface.floor, chunk.x, -.121, chunk.z)
+    const pitch = -Math.atan(sz), roll = Math.atan(sx)
+    const wr = Math.hypot(1, sx), dr = Math.hypot(1, sz)
+    chunk.batch.solid(paint(new T.BoxGeometry(width * wr, .21, depth * dr), .47), this.surface.floor, chunk.x, y - .121, chunk.z, pitch, 0, roll)
     chunk.batch.solid(paint(new T.BoxGeometry(width, .18, depth), .55), this.surface.stone, chunk.x, ceiling + .042, chunk.z)
     for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) {
-      const tile = slab(w - .019, d - .023, .12, .019, this.random, { axis: 2, direction: 1 })
-      chunk.batch.solid(tile, this.surface.floor, chunk.x + (x - (n-1)/2) * w, -.064, chunk.z + (z - (n-1)/2) * d, -Math.PI / 2)
+      const xx = chunk.x + (x - (n-1)/2) * w, zz = chunk.z + (z - (n-1)/2) * d
+      const tile = slab(w * wr - .019, d * dr - .023, .12, .019, this.random, { axis: 2, direction: 1 })
+      tile.rotateX(-Math.PI / 2)
+      chunk.batch.solid(tile, this.surface.floor, xx, heightOn(floor,xx,zz) - .064, zz, pitch, 0, roll)
     }
   }
   private masonry(chunk: Chunk, wall: Solid) {
@@ -110,6 +136,17 @@ export class DungeonView {
     for (let i = 0; i < v.count; i++) v.setXYZ(i, v.getX(i), v.getY(i) + (v.getY(i) < -.7 ? Math.abs(Math.sin(i * 1.23)) * .26 : 0), Math.sin(i * .92) * .056)
     cloth.computeVertexNormals()
     batch.solid(cloth, this.surface.cloth, x + 3.77, 2.75, z - 3.47)
+    if (this.dungeon.options.biome === 'rot') {
+      for (const dx of [-3.7, 3.7]) {
+        batch.solid(slab(.68, .97, .26, .09, this.random), this.surface.trim, x + dx, .5, z - 2.7, 0, .2, -.12)
+        batch.solid(new T.TorusGeometry(.56, .039, 5, 12, Math.PI * 1.3), this.surface.wood, x + dx, .19, z - 2.55, -1.4, .4, .7)
+      }
+    } else if (this.dungeon.options.biome === 'ritual') {
+      for (const dx of [-3.45, 3.45]) {
+        batch.solid(slab(.74, .53, .74, .07, this.random), this.surface.trim, x + dx, .25, z - 2.9)
+        batch.solid(new T.OctahedronGeometry(.32).scale(.76,2.3,.9), this.surface.magic, x + dx, .96, z - 2.9)
+      }
+    }
     if (ritual) {
       batch.solid(new T.TorusGeometry(.8, .042, 7, 24), this.surface.gold, x, .023, z - 2.5, -Math.PI / 2)
       batch.solid(new T.ConeGeometry(.16, .41, 5), this.surface.magic, x - .64, .27, z - 3.22)
@@ -118,7 +155,7 @@ export class DungeonView {
   }
   private place(entity: DungeonEntity) {
     const root = new T.Group()
-    root.position.set(entity.x, 0, entity.z)
+    root.position.set(entity.x, entity.y ?? 0, entity.z)
     this.nearest(entity).group.add(root)
     const m = this.surface
     const entry: Mechanism = { entity, mesh: root }
@@ -126,6 +163,16 @@ export class DungeonView {
       const solid = entity.solid
       root.rotation.y = solid.width < solid.depth ? Math.PI / 2 : 0
       const batch = new Batch()
+      if (entity.kind === 'secretWall') {
+        for (let row = 0; row < 5; row++) for (const dx of [-.93, 0, .93]) {
+          batch.solid(slab(.913, .595, .33, .04, this.random), m.stone, dx, .305 + row * .61, 0)
+        }
+        batch.solid(new T.BoxGeometry(.028, 1.06, .03), m.soot, .18, 1.54, .18, 0, 0, -.28)
+        batch.solid(new T.BoxGeometry(.024, 1.05, .03), m.soot, -.12, 1.07, -.18, 0, 0, .34)
+        batch.build(root)
+        this.mechanisms.push(entry)
+        return
+      }
       for (let i = 0; i < 11; i++) {
         const x = (i - 5) * .25
         batch.solid(new T.BoxGeometry(.242, 3.05, .15), m.wood, x, 1.525, 0)
@@ -137,11 +184,20 @@ export class DungeonView {
     } else if (entity.kind === 'trap') {
       mesh(root, slab(1.71, .12, 1.71, .04, this.random), m.trim, 0, -.025, 0)
       entry.lamp = new T.MeshBasicMaterial({ color: 0x934130 })
-      mesh(root, new T.RingGeometry(.73, .86, 24).rotateX(-Math.PI / 2), entry.lamp, 0, .048, 0)
+      const hazard = HAZARDS[entity.hazard ?? 'spikes']
+      const mark = entity.hazard === 'darts' ? new T.PlaneGeometry(5.9, .9) : new T.RingGeometry(hazard.x * .69, hazard.x * .82, 24)
+      mesh(root, mark.rotateX(-Math.PI / 2), entry.lamp, 0, .048, 0)
       const batch = new Batch()
       entry.spikes = new T.Group()
       root.add(entry.spikes)
-      for (const x of [-.43, 0, .43]) for (const z of [-.44, 0, .44]) batch.solid(new T.ConeGeometry(.079, .74, 5), m.iron, x, .37, z)
+      if (entity.hazard === 'curse') {
+        for (let i = 0; i < 8; i++) {
+          const theta = i * Math.PI / 4
+          batch.solid(new T.OctahedronGeometry(.17), m.magic, Math.cos(theta) * 1.25, .27, Math.sin(theta) * 1.25)
+        }
+      } else if (entity.hazard === 'darts') {
+        for (const y of [.66, .96, 1.26]) batch.solid(new T.ConeGeometry(.029, 4.9, 5), m.iron, 0, y, 0, 0, 0, -Math.PI / 2)
+      } else for (const x of [-.43, 0, .43]) for (const z of [-.44, 0, .44]) batch.solid(new T.ConeGeometry(.079, .74, 5), m.iron, x, .37, z)
       batch.build(entry.spikes)
     } else if (entity.kind === 'key') {
       mesh(root, new T.TorusGeometry(.14, .027, 8, 18), m.gold, 0, .21, 0)
@@ -159,32 +215,24 @@ export class DungeonView {
     }
     this.mechanisms.push(entry)
   }
-  update(sim: Simulation, camera: T.Vector3, time: number, quality: Quality) {
+  update(sim: Simulation, camera: T.Vector3, time: number, dt: number, quality: Quality) {
     this.stain.visible = quality.blood > 0
     for (const chunk of this.chunks) {
       chunk.group.visible = (chunk.x - camera.x) ** 2 + (chunk.z - camera.z) ** 2 <= 21 ** 2
       if (chunk.dress) chunk.dress.visible = quality.decor
     }
     for (const [id, object] of this.props) object.visible = !sim.broken.has(id)
-    const phase = sim.tick % 150
     for (const { entity, mesh, lamp, spikes } of this.mechanisms) {
       const open = sim.open.has(entity.id)
-      if (entity.kind === 'door' || entity.kind === 'key') mesh.visible = !open
+      if (entity.kind === 'door' || entity.kind === 'key' || entity.kind === 'secretWall') mesh.visible = !open
       if (entity.kind === 'chest') mesh.getObjectByName('lid')!.rotation.x = open ? -.72 : 0
       if (lamp && spikes) {
-        lamp.color.setHex(phase >= 75 ? 0xff6635 : 0x934130)
-        spikes.visible = phase >= 108 && phase <= 131
+        const hazard = HAZARDS[entity.hazard ?? 'spikes']
+        const phase = sim.tick % hazard.period
+        lamp.color.setHex(phase >= hazard.warn ? hazard.color : 0x69413b)
+        spikes.visible = phase >= hazard.strike && phase < hazard.strike + hazard.duration
       }
     }
-    const close = this.sources.map((source, i) => ({ source, i, distance: source.position.distanceToSquared(camera) }))
-      .filter(value => value.distance < 16 ** 2).sort((a, b) => a.distance - b.distance)
-    const count = Math.min(close.length, quality.lights, this.lights.length)
-    this.lights.forEach((light, i) => {
-      light.visible = i < count
-      if (!light.visible) return
-      light.position.copy(close[i].source.position)
-      light.intensity = 96 + 12 * Math.sin(time * 12 + close[i].i * 2.7)
-    })
-    return count
+    return this.lights.update(this.sources, camera, quality.lights, time, dt, 91)
   }
 }

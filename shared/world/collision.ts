@@ -1,8 +1,8 @@
 import type { Solid, Vec2, Vec3 } from './lab.js'
 
-export function moveBody(position: Vec2, dx: number, dz: number, radius: number, solids: readonly Solid[]) {
+export function moveBody(position: Vec2 & { y?: number }, dx: number, dz: number, radius: number, solids: readonly Solid[]) {
   const overlaps = (x: number, z: number) => solids.some(s =>
-    (s.bottom ?? 0) < 1.72 && Math.hypot(Math.max(0, Math.abs(s.x - x) - s.width / 2), Math.max(0, Math.abs(s.z - z) - s.depth / 2)) < radius)
+    s.height > (position.y ?? 0) + .09 && (s.bottom ?? 0) < (position.y ?? 0) + 1.72 && Math.hypot(Math.max(0, Math.abs(s.x - x) - s.width / 2), Math.max(0, Math.abs(s.z - z) - s.depth / 2)) < radius)
   if (!overlaps(position.x + dx, position.z)) position.x += dx
   if (!overlaps(position.x, position.z + dz)) position.z += dz
 }

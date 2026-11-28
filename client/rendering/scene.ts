@@ -1,3 +1,6 @@
+import { buildCamp } from './camp-view.js'
+import { support } from '../../shared/world/ground.js'
+import type { Character } from '../../shared/rpg/save.js'
 import { DungeonView } from './dungeon-view.js'
 import type { Lab } from '../../shared/world/lab.js'
 import * as T from 'three'
@@ -5,8 +8,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import type { Actor, Simulation } from '../../shared/combat/simulation.js'
-import { ATTACKS, weaponRule } from '../../shared/combat/rules.js'
+import { combatRule, type Actor, type Simulation } from '../../shared/combat/simulation.js'
+import { weaponRule } from '../../shared/combat/rules.js'
 import { Animator } from '../animation/pose.js'
 import { altar, buildHall } from '../assets/architecture.js'
 import type { Outfit } from '../assets/starting-kit.js'
@@ -19,7 +22,7 @@ import { Effects } from './effects.js'
 import { contactShadows } from './contact.js'
 import type { Quality } from './quality.js'
 
-export type View = 'hero-front' | 'hero-back' | 'enemy' | 'hall' | 'torch' | 'corridor' | 'outfit'
+export type View = 'hero-front' | 'hero-full' | 'hero-back' | 'enemy' | 'hall' | 'torch' | 'corridor' | 'outfit'
 export class LabScene {
   readonly scene = new T.Scene()
   readonly camera = new T.PerspectiveCamera(57, 1, .065, 62)
@@ -33,6 +36,7 @@ export class LabScene {
   private readonly dressing: ReturnType<typeof dressHall>
   adaptiveResolution = true
   private dungeon?: DungeonView
+  private camp?: T.Group
   private hands?: Animator
   private poseFrame = 0
   private readonly models = new Map<string, Animator>()
@@ -53,6 +57,7 @@ export class LabScene {
   private style: Style = 'B'
   private outfit: Outfit = 'armor'
   private outfitPlayer = ''
+  private avatar?: Character
   private quality: Quality
   private adaptive = 1
   private load = 0
@@ -141,7 +146,7 @@ export class LabScene {
   }
   lighting() {
     return { ambient: this.hemi.intensity, exposure: this.renderer.toneMappingExposure,
-      torch: Math.max(...this.dressing.torches.filter(t => t.light.visible).map(t => t.light.intensity), 0) }
+      torch: Math.max(...this.dressing.pool.lights.filter(t => t.visible).map(t => t.intensity), 0) }
   }
   setBrightness(exposure: number) {
     this.renderer.toneMappingExposure = exposure
@@ -159,6 +164,10 @@ export class LabScene {
     this.scene.fog = quality.fog ? this.fog : null
     this.dressing.extra.visible = quality.decor
     this.resize()
+  }
+  setCamp(active: boolean) {
+    if (active && !this.camp) { this.camp = buildCamp(); this.scene.add(this.camp) }
+    if (this.camp) this.camp.visible = active
   }
   setWorld(lab: Lab) {
     if (this.dungeon?.dungeon.checksum === lab.dungeon?.checksum) return
@@ -187,7 +196,7 @@ export class LabScene {
   private drawHands(player: Actor, dt: number, visible: boolean) {
     if (!visible) { if (this.hands) this.hands.rig.root.visible = false; return }
     if (!this.hands) {
-      const rig = makeCharacter('human', this.outfit)
+      const rig = makeCharacter('human', this.outfit, this.avatar)
       const arms = new Set<T.Object3D>()
       for (const arm of rig.arms) arm.lower.traverse(node => arms.add(node))
       rig.root.traverse(node => {
@@ -205,11 +214,20 @@ export class LabScene {
     this.hands.rig.root.position.set(0, -1.10, -.38)
     this.hands.rig.root.rotation.set(.09, Math.PI, 0)
   }
-  setOutfit(playerId: string, outfit: Outfit) {
-    if (this.outfitPlayer === playerId && this.outfit === outfit) return
+  anatomy(id: string) {
+    const read = (animation?: Animator) => animation && {
+      main: animation.rig.gear.mainHand.parent?.name, off: animation.rig.gear.offHand.parent?.name,
+      rightX: animation.rig.arms[0].upper.position.x, leftX: animation.rig.arms[1].upper.position.x,
+      offhand: animation.rig.gear.offHand.children.length, skin: animation.rig.arms[0].upper.children.filter(node => node instanceof T.SkinnedMesh).length
+    }
+    return { world: read(this.models.get(id)), hands: read(this.hands) }
+  }
+  setOutfit(playerId: string, outfit: Outfit, avatar?: Character) {
+    if (this.outfitPlayer === playerId && this.outfit === outfit && this.avatar === avatar) return
     this.clearHands()
     this.outfitPlayer = playerId
     this.outfit = outfit
+    this.avatar = avatar
     const model = this.models.get(playerId)
     if (!model) return
     model.rig.root.removeFromParent()
@@ -219,14 +237,14 @@ export class LabScene {
   private ensureModel(actor: Actor) {
     let animation = this.models.get(actor.id)
     if (!animation) {
-      animation = new Animator(makeCharacter(actor.kind, actor.kit))
+      animation = new Animator(makeCharacter(actor.kind, actor.id === this.outfitPlayer ? this.outfit : actor.kit, actor.id === this.outfitPlayer ? this.avatar : undefined, actor.role))
       this.models.set(actor.id, animation)
       this.scene.add(animation.rig.root)
       animation.rig.root.rotation.y = actor.yaw
     }
     return animation
   }
-  draw(sim: Simulation, player: Actor, dt: number, playing: boolean, previous: ReadonlyMap<string, { x: number; z: number }>, alpha: number, correction?: { x: number; z: number }) {
+  draw(sim: Simulation, player: Actor, dt: number, playing: boolean, previous: ReadonlyMap<string, { x: number; z: number }>, alpha: number, correction?: { x: number; z: number }, spectator?: Actor) {
     for (const [id, model] of this.models) {
       if (sim.actors.some(actor => actor.id === id)) continue
       model.rig.root.removeFromParent()
@@ -243,26 +261,26 @@ export class LabScene {
       const animator = this.ensureModel(actor)
       const before = previous.get(actor.id) ?? actor
       animator.rig.root.visible = true
-      animator.rig.root.position.set(T.MathUtils.lerp(before.x, actor.x, alpha), 0, T.MathUtils.lerp(before.z, actor.z, alpha))
+      animator.rig.root.position.set(T.MathUtils.lerp(before.x, actor.x, alpha), actor.y, T.MathUtils.lerp(before.z, actor.z, alpha))
       animator.rig.detail.visible = this.quality.detail > 0 && animator.rig.root.position.distanceToSquared(this.camera.position) < 70
       if (actor === player && correction) {
         animator.rig.root.position.x += correction.x
         animator.rig.root.position.z += correction.z
       }
       const far = actor !== player && animator.rig.root.position.distanceToSquared(this.camera.position) > 105
-      if (!far || (this.poseFrame + ordinal) % 3 === 0) animator.update(actor, far ? visualDt * 3 : visualDt)
+      if (!far || (this.poseFrame + ordinal) % 3 === 0) animator.update(actor, far ? visualDt * 3 : visualDt, far || !this.quality.detail ? undefined : sim.lab.dungeon?.ground)
       ordinal++
       if (shadowCount < 4) {
         this.dummy.position.copy(animator.rig.root.position)
-        this.dummy.position.y = .021
+        this.dummy.position.y += .021
         this.dummy.rotation.set(0, actor.yaw, 0)
         this.dummy.scale.setScalar(actor.action === 'dead' ? 1.24 : 1)
         this.dummy.updateMatrix()
         this.shadows.setMatrixAt(shadowCount++, this.dummy.matrix)
       }
-      if (playing && telegraphCount < 8 && actor.action === 'enemy' && actor.elapsed < ATTACKS.enemy.windup) {
-        this.dummy.position.set(actor.x, .036, actor.z)
-        this.dummy.scale.setScalar(1 + Math.sin(time * 17) * .12)
+      if (playing && telegraphCount < 8 && actor.action === 'enemy' && actor.elapsed < combatRule(actor,'enemy').windup) {
+        this.dummy.position.set(actor.x, actor.y + .036, actor.z)
+        this.dummy.scale.setScalar((actor.role === 'boss' ? (actor.pattern === 1 ? 4.7 : 2.4) : actor.role === 'mage' ? 1.5 : 1) * (1 + Math.sin(time * 17) * .12))
         this.dummy.updateMatrix()
         this.telegraphs.setMatrixAt(telegraphCount++, this.dummy.matrix)
       }
@@ -275,7 +293,7 @@ export class LabScene {
     this.props.forEach((object, id) => { object.visible = !sim.broken.has(id) })
     this.coins.count = sim.drops.length
     sim.drops.forEach((drop, i) => {
-      this.dummy.position.set(drop.x, .17 + Math.sin(time * 4 + i) * .055, drop.z)
+      this.dummy.position.set(drop.x, (support(sim.lab.dungeon?.ground,drop.x,drop.z) ?? 0) + .17 + Math.sin(time * 4 + i) * .055, drop.z)
       this.dummy.rotation.set(.45, time * 2.1 + i, .45)
       this.dummy.updateMatrix()
       this.coins.setMatrixAt(i, this.dummy.matrix)
@@ -283,16 +301,26 @@ export class LabScene {
     if (this.coins.count) this.coins.instanceMatrix.needsUpdate = true
     const locked = sim.actors.find(a => a.id === this.shoulder.locked && a.hp > 0)
     this.ring.visible = Boolean(locked && playing)
-    if (locked) this.ring.position.set(locked.x, .052, locked.z)
+    if (locked) this.ring.position.set(locked.x, locked.y + .052, locked.z)
     const root = this.models.get(player.id)!.rig.root
     if (this.view) this.inspectionCamera(this.view, player, sim)
     else if (!playing) {
       this.camera.position.set(2.6, 2.68 + Math.sin(time * .43) * .085, 10.85)
       this.camera.lookAt(.15, 1.57, -6.5)
     } else {
-      this.shoulder.update(root.position.x, root.position.z, dt, sim.cameraSolids, this.quality.shake ? Math.sin(time * 170) * this.effects.shake : 0, player.stride, player.speed)
+      if (spectator) {
+        const cameraMode = this.shoulder.mode
+        this.shoulder.mode = 'tps'
+        this.shoulder.locked = undefined
+        this.shoulder.yaw = spectator.yaw
+        this.shoulder.pitch = .21
+        this.shoulder.update(spectator.x,spectator.z,dt,sim.cameraSolids,0,spectator.stride,spectator.speed,spectator.y)
+        this.shoulder.mode = cameraMode
+      } else this.shoulder.update(root.position.x, root.position.z, dt, sim.cameraSolids,
+        this.quality.shake ? Math.sin(time * 170) * this.effects.shake : 0, player.stride, player.speed, root.position.y)
+
     }
-    const firstPerson = playing && !this.view && this.shoulder.blend > .72
+    const firstPerson = !spectator && playing && !this.view && this.shoulder.blend > .72
     root.visible = !firstPerson
     this.drawHands(player, visualDt, firstPerson && player.hp > 0)
     const blade = this.models.get(player.id)!.rig.blade
@@ -300,11 +328,12 @@ export class LabScene {
     this.effects.blade(blade.tip.getWorldPosition(this.tip), blade.root.getWorldPosition(this.pos),
       Boolean(!firstPerson && attack && player.elapsed >= attack.windup && player.elapsed < attack.windup + attack.active))
     this.effects.update(dt, this.quality)
-    if (this.dungeon) this.lights = 3 + this.dungeon.update(sim, this.camera.position, time, this.quality)
+    if (this.dungeon) this.lights = 3 + this.dungeon.update(sim, this.camera.position, time, dt, this.quality)
     else {
-      this.dressing.animate(time, this.style, this.quality.lights, this.camera.position, this.quality.blood, this.quality.particles)
-      this.lights = 3 + Number(this.dressing.beacon.visible) + this.dressing.torches.filter(t => t.light.visible).length
+      this.dressing.animate(time, dt, this.style, this.quality.lights, this.camera.position, this.quality.blood, this.quality.particles)
+      this.lights = 3 + Number(this.dressing.beacon.visible) + this.dressing.pool.lights.filter(t => t.visible).length
     }
+    if (this.camp?.visible) this.lights++
     this.renderer.info.reset()
     const started = performance.now()
     if (this.quality.bloom) this.composer.render()
@@ -337,7 +366,7 @@ export class LabScene {
     }
     const actor = view === 'enemy' ? sim.actors.find(a => a.kind === 'guard') ?? player : player
     const forward = view === 'hero-back' ? -1 : 1
-    const close = view === 'hero-front' ? .68 : view === 'outfit' ? 2.35 : view === 'enemy' ? 2.3 : 1.82
+    const close = view === 'hero-front' ? .68 : view === 'hero-full' ? 2.62 : view === 'outfit' ? 2.35 : view === 'enemy' ? 2.3 : 1.82
     const side = view === 'outfit' ? .79 : .27
     this.camera.position.set(actor.x + Math.cos(actor.yaw) * side + Math.sin(actor.yaw) * close * forward,
       view === 'hero-front' ? 1.73 : 1.71, actor.z - Math.sin(actor.yaw) * side + Math.cos(actor.yaw) * close * forward)

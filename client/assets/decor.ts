@@ -1,3 +1,4 @@
+import { TorchPool, torchSpill } from '../rendering/torch-light.js'
 import * as T from 'three'
 import { seededRandom } from '../../shared/world/random.js'
 import { Batch, lathe, mesh, paint, tube } from './geometry.js'
@@ -69,7 +70,7 @@ export function dressHall(group: T.Group, m: SurfaceLibrary, seed: number) {
   group.add(extra)
   const variations = { A: new T.Group(), B: new T.Group(), C: new T.Group() }
   group.add(...Object.values(variations))
-  const torches: { flame: T.Mesh; light: T.PointLight; aura: T.Sprite; index: number }[] = []
+  const torches: { flame: T.Mesh; source: T.Vector3; aura: T.Sprite; index: number }[] = []
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 64
   const ctx = canvas.getContext('2d')!
@@ -101,11 +102,12 @@ export function dressHall(group: T.Group, m: SurfaceLibrary, seed: number) {
     aura.position.set(x, y + .32, z)
     aura.scale.set(1.35, 1.62, 1)
     group.add(aura)
-    const light = new T.PointLight(0xffa96d, 31, 10, 2)
-    light.position.set(x, y + .42, z)
-    group.add(light)
-    torches.push({ flame, aura, light, index: torches.length })
+    const source = new T.Vector3(x, y + .42, z)
+    torches.push({ flame, aura, source, index: torches.length })
   }
+  const sources = torches.map(torch => torch.source)
+  group.add(torchSpill(sources))
+  const pool = new TorchPool(group, torches.length)
   for (const x of [-4.74, 4.74]) banner(common, m, x, -14.68, 0, x)
   const scatter = new Batch()
   for (let i = 0; i < 90; i++) {
@@ -191,17 +193,11 @@ export function dressHall(group: T.Group, m: SurfaceLibrary, seed: number) {
   beacon.position.set(0, 2.7, -11.45)
   group.add(beacon)
   return {
-    extra, torches, beacon, variations, grime,
-    animate(time: number, style: Style, count: number, camera: T.Vector3, blood: number, particleBudget: number) {
-      const nearest = torches.filter(torch => style !== 'B' || torch.index !== 2).sort((a, b) => a.light.position.distanceToSquared(camera) - b.light.position.distanceToSquared(camera))
-      const active = new Set(nearest.slice(0, Math.max(0, count - 1)))
-      for (const { flame, light, aura, index } of torches) {
+    extra, torches, beacon, variations, grime, pool,
+    animate(time: number, dt: number, style: Style, count: number, camera: T.Vector3, blood: number, particleBudget: number) {
+      pool.update(sources, camera, Math.max(0, count - 1), time, dt, style === 'B' ? 65 : 44)
+      for (const { flame, aura, index } of torches) {
         const flicker = Math.sin(time * 11 + index * 2) * .07 + Math.sin(time * 17.3 + index) * .055
-        light.visible = active.has(torches[index])
-        flame.visible = aura.visible = style !== 'B' || index !== 2
-        light.intensity = (29 + flicker * 65) * (style === 'B' ? 2.15 : style === 'A' ? 1.19 : 1)
-        light.color.setHex(style === 'B' ? 0xff9a56 : 0xffa96d)
-        light.distance = style === 'B' ? 9 : 10
         flame.scale.set(1 - flicker, 1 + flicker, 1 - flicker)
         flame.rotation.z = flicker * .33
         aura.scale.set(1.28 + flicker, 1.52 + flicker * 2, 1)

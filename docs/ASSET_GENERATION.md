@@ -12,3 +12,8 @@
 Alpha.3 oda yüzeyleri malzeme başına birleştirilir. Oda görünümü kendi texture/mesh kaynaklarına sahiptir ve seed değişiminde bırakılır. Kamera altındaki FPS rig yalnız kollara ve kuşanılmış parçalarına mesh görünürlüğü verir. PWA PNG’leri `tools/pwa-icon.py` tarafından özgün olarak üretilir.
 
 Ekipman portları baş, gövde, omuzlar, eldivenler, bacaklar, ayakkabılar, pelerin, ana/yan el ve çanta için rig içinde adlandırılır. Silah, kalkan, kapüşon ve pelerin ilgili portu kullanır. Başlangıç kökü seçimi bütün kıyafeti değiştirdiğinden mevcut görünümü yeniden kurar. Envanter ve port bazlı canlı kıyafet değişimi açık.
+
+
+## Alpha.4
+Uygulandı. `joint-skin.ts` dirsek ve diz geçişlerine iki kemikli, ağırlıklı SkinnedMesh kumaş halkası ekler. Kalkan ve silah socket’i anatomik eksene bağlanır. Irk baş ve vücut şekilleri, mezarlık ve tapınak bezemeleri koddan gelir.
+Kısmen uygulandı. Gövdenin büyük kısmı önceki parçalı rig’i korur. Tam gövde skinning ve ekipmanın bağımsız geometri önbelleği planlandı. Dış varlık bağımlılığı yok.

@@ -1,3 +1,5 @@
+import { encodeDelta } from '../../shared/protocol/delta.js'
+import type { Snapshot } from '../../shared/protocol/messages.js'
 import type { Server } from 'node:http'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { WebSocket, WebSocketServer } from 'ws'
@@ -10,9 +12,17 @@ interface Session { room: Room; clients: Set<WebSocket> }
 export function sockets(server: Server) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false })
   const rooms = new Map<string, Session>()
+  const baselines = new WeakMap<WebSocket, Snapshot>()
   let stopping = false, ticks = 0
   const send = (socket: WebSocket, packet: ServerMessage) => {
-    if (socket.readyState === WebSocket.OPEN && socket.bufferedAmount < 64_000) socket.send(JSON.stringify(packet))
+    if (socket.readyState !== WebSocket.OPEN || socket.bufferedAmount >= 64_000) return false
+    socket.send(JSON.stringify(packet))
+    return true
+  }
+  const sendSnapshot = (ws: WebSocket, next: Snapshot, full = false) => {
+    const base = baselines.get(ws)
+    const packet = !full && base && base.epoch === next.epoch ? encodeDelta(base, next) : next
+    if (send(ws, packet)) baselines.set(ws, next)
   }
   server.on('upgrade', (request, socket, head) => {
     if (request.url !== '/ws' || stopping || wss.clients.size >= 128) { socket.destroy(); return }
@@ -21,6 +31,7 @@ export function sockets(server: Server) {
   wss.on('connection', ws => {
     ws.on('error', () => ws.terminate())
     let id = '', code = '', session: Session | undefined
+    let lastResync = 0
     let received = 0, period = Date.now(), alive = true, leave = false, bad = 0
     const deadline = setTimeout(() => { if (!session) ws.close(1008, 'Join timeout') }, 10_000)
     const ping = setInterval(() => { if (!alive) ws.terminate(); else { alive = false; ws.ping() } }, 15_000)
@@ -48,7 +59,7 @@ export function sockets(server: Server) {
           if (command.mode === 'create') {
             if (rooms.size >= 32) { reject('capacity'); return }
             do { code = randomBytes(4).toString('hex').toUpperCase() } while (rooms.has(code))
-            const lab = command.world === 'dungeon' ? dungeonLab(command.seed ?? randomBytes(4).readUInt32LE()) : undefined
+            const lab = command.world === 'dungeon' ? dungeonLab(command.seed ?? randomBytes(4).readUInt32LE(), command.options) : undefined
             rooms.set(code, { room: new Room(false, true, lab), clients: new Set() })
           } else if (!/^[A-Z0-9-]{1,16}$/.test(code)) { reject('room'); return }
           const existing = rooms.get(code)
@@ -62,11 +73,15 @@ export function sockets(server: Server) {
         }
         session.clients.add(ws)
         clearTimeout(deadline)
-        send(ws, { type: 'welcome', v: PROTOCOL, id, room: code, token })
-        send(ws, session.room.snapshot(code))
+        send(ws, { type: 'welcome', v: PROTOCOL, id, room: code, token, identity: session.room.identity(id) })
+        sendSnapshot(ws, session.room.snapshot(code), true)
         return
       }
       const { room } = session
+      if (command.type === 'resync' && now - lastResync >= 250) {
+        lastResync = now
+        sendSnapshot(ws, room.snapshot(code), true)
+      }
       if (command.type === 'input') room.input(id, command)
       if (command.type === 'ready') room.ready(id, command.ready)
       if (command.type === 'start' || command.type === 'reset') {
@@ -93,10 +108,16 @@ export function sockets(server: Server) {
         session.room.prune(Date.now())
         if (!session.room.size) { rooms.delete(code); continue }
       }
-      session.room.step()
+      try { session.room.step() }
+      catch (error) {
+        console.error('Simulation error in room', code, error)
+        for (const ws of session.clients) ws.close(1011, 'Room unavailable')
+        rooms.delete(code)
+        continue
+      }
       if (ticks % (60 / SNAPSHOT_HZ) === 0 && session.clients.size) {
         const packet = session.room.snapshot(code)
-        for (const ws of session.clients) send(ws, packet)
+        for (const ws of session.clients) sendSnapshot(ws, packet, ticks % 60 === 0)
       }
     }
   })

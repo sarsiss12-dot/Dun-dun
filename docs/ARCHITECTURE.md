@@ -17,3 +17,8 @@ Bu prototip için kinematik daire–AABB ve segment–AABB seçildi. Çarpışma
 Kül Mahzeni’nin kararlı sahne kimliği vardır. Üretimde fizik verilerini `sceneId/chunkId/level` üzerinden bölerek yükle, komşu alan çatışmalarını dünya koordinatlarında çöz. Renderer sahne türüne göre yeni yapıcılar bağlayabilmeli. Kimlikler ve yeniden yüklenen nesne durumları dünya kaydıyla eşleşmeli. Yerel IndexedDB tercihlerinin kayıt migrasyonu karakter ve dünya alanlarına örnek sağlar. Karakter/dünya veritabanı ve chunk streaming planlanıyor.
 
 Prosedürel rota aynı dünya tanımından fizik, oda chunk’ları ve üretim kimlikleri türetir. Dünya seed’i oda sunucusundan gelir. İstemci jeneratör sürümü ve checksum kontrol eder. Kül Mahzeni ve seed rota ayrı görünüm yaşam döngülerine sahiptir. PWA kabuğu, CanvasTexture ve IndexedDB tercihleri platform ve görüntüleme katmanında kalır.
+
+
+## Alpha.4
+Uygulandı. `shared/rpg` sınıf, ırk, eşya, istatistik ve ödül modelini sağlar. `RpgStore` IndexedDB transaction’ında karakter, dünya ve Run ID sonuçlarını birlikte yazıp önceki arşivi saklar. `shared/protocol/delta.ts` aynı Snapshot biçimini başlangıç ve yeniden eşitleme sonrasında alan bazlı yamalarla üretir. Dikey hareket sunucuda hesaplanır.
+Kısmen uygulandı. Zemin sorgusu eğimli koridorları ve ayrı yükseklikleri destekler. Üst üste kat ve tam fiziksel merdiven planlandı. Online karakter deposu için arabirim ve RAM uygulaması var. Production kalıcı hesap deposu bekliyor.

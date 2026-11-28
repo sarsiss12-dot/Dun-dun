@@ -11,3 +11,8 @@ Başlangıç görüntüsü düşük statü hissi taşır. Çiftçi yamalı topra
 P2 kanıtları, üç sınıf ekipmanı ve sıcak/soğuk ışık karşılaştırması [sonuç raporunda](../reports/P2-RESULT.md).
 
 Alpha.3 yeni odaları aynı B taş paleti, tavan, yerel meşale, zincir, yırtık kumaş ve ritüel bezemesiyle kurar. Karakterin FPS görünümünde aynı özgün el, paçavra ve ekipman mesh’leri kullanılır. Tuzak uyarısının görünürlüğü kan, dekor veya ışık profiliyle kaybolmaz.
+
+
+## Alpha.4
+Uygulandı. Anatomik sağ silah, sol kalkan. B stilindeki sekiz alev aynı sahnede görünür. Sabit sıcak taban lekeleri ve kademeli dinamik ışık seçimi var. Mezarlıkta nemli taş, mezar işaretleri ve kökler. Ritüel tapınağında mor kristaller ve soluk ritüel işaretleri.
+Kısmen uygulandı. Altı yüz ve gövde profili, özgün deri, sivri kulak, diş, kül izi ve sürüngen başı geometrileri var. Sahneler aynı mimari kiti paylaşır. Biyoma özgü ses, tam anatomi ve fiziksel Android renk kalibrasyonu bekliyor.

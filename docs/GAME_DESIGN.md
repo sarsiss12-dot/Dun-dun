@@ -109,3 +109,8 @@ Bileşenler devriye, görüş, işitme, son bilinen konum, araştırma, takip, s
 ## Özgün müzik ve ses
 
 Sesler ve müzik proje kodu veya proje içinde üretilen dosyalardan gelir. Menü, Abyss, biyom, keşif, savaş, elit, boss, ölüm ve zafer müzikleri ve dinamik katmanlar sonraki üretimdedir. Meşale, su damlası, zincir, yankı, yaratık, ayak sesi, büyü ve tuzak ambiyansı gerekir. İlk faz kılıç, darbe, blok, ayak sesi, kırılma ve meşale seslerini sentezler.
+
+
+## Alpha.4 oynanabilir durum
+Uygulandı. Altı ırk, üç kök, üç gezgin yuvası, 66 sınıf veri düğümü, ayrı dünya kayıtları, sefer XP/SP/altın aktarımı, yerel çanta ve Abyss. Önceki ırk adları İnsan, Elf, Cüce, Ork, Külsoylu ve Sürüngen Halkı olarak korunur.
+Kısmen uygulandı. İki seviye eğimle bağlanıyor. Irksal modifier’lar yaşam, dodge ve mana hesaplarına bağlandı. Sınıf geçişi ve tam yetenek setleri planlandı. Çevrimiçi kalıcı ekonomi ve gerçek Android doğrulaması bekliyor.

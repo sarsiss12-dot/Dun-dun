@@ -1,3 +1,5 @@
+import { applyDelta } from '../dist/server/shared/protocol/delta.js'
+import { PROTOCOL } from '../dist/server/shared/protocol/messages.js'
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import { WebSocket } from 'ws'
@@ -17,6 +19,15 @@ export async function wire(url, request, impairment) {
   socket.on('error', () => {})
   let arrival = 0, sent = 0
   const accept = packet => {
+    if (packet.type === 'delta') {
+      if (packet.sequence <= (feed.latest?.sequence ?? 0)) return
+      const next = applyDelta(feed.latest, packet)
+      if (!next) {
+        if (!feed.resyncPending) { feed.resyncPending = true; feed.send({ type: 'resync' }) }
+        return
+      }
+      packet = next
+    } else if (packet.type === 'snapshot') feed.resyncPending = false
     if (packet.type === 'welcome') feed.welcome = packet
     if (packet.type === 'snapshot' && (!feed.latest || packet.sequence > feed.latest.sequence)) { feed.latest = packet; feed.received++ }
     if (packet.type === 'error') feed.error = packet.code
@@ -31,14 +42,14 @@ export async function wire(url, request, impairment) {
     feed.bytes += raw.length
     const packet = JSON.parse(String(raw))
     const index = ++arrival
-    if (impairment && packet.type === 'snapshot' && index % 4 === 0) return
+    if (impairment && packet.type === 'delta' && index % 4 === 0) return
     schedule(index, () => accept(packet))
   })
   feed.send = value => schedule(++sent, () => {
     if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(value))
   })
   feed.command = (values = {}) => feed.send({ type: 'input', sequence: ++feed.seq, epoch: feed.latest?.epoch ?? 0, x: 0, z: 0, ...values })
-  feed.sendJoin = () => feed.send({ type: 'join', v: 2, mode: 'join', kit: 'farmer', name: 'Gezgin', room: '', ...request })
+  feed.sendJoin = () => feed.send({ type: 'join', v: PROTOCOL, mode: 'join', kit: 'farmer', name: 'Gezgin', room: '', ...request })
   socket.on('open', feed.sendJoin)
   await until(() => feed.welcome || feed.error, 'join outcome')
   return feed
@@ -54,7 +65,7 @@ export async function verifyCoop(url) {
   try {
     const host = await open({ mode: 'create', name: 'A' }), code = host.welcome.room
     assert.equal((await open({ room: 'NOT-FOUND' })).error, 'room')
-    assert.equal((await open({ room: code, v: 1 })).error, 'protocol')
+    assert.equal((await open({ room: code, v: PROTOCOL - 1 })).error, 'protocol')
     const second = await open({ room: code, name: 'B' })
     const third = await open({ room: code, name: 'C' })
     const fourth = await open({ room: code, name: 'D' })

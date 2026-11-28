@@ -7,3 +7,8 @@ Kül Mahzeni sabit savaş ve sanat sahnesi olarak korunur. Prosedürel Keşif so
 3D oda ve kısa koridorlar malzemeye göre gruplanmış taş sıraları, döşeme, tavan, kemer, meşale, kapı, kemik, kumaş ve ritüel geometrisiyle inşa edilir. Görünüm yaklaşık 21 m mekânsal bütçe ve en çok dört yerel meşale ışığı kullanır. Grafik culling sunucunun AI ve çarpışmasını etkilemez. Dünya değişiminde geometri, doku ve materyalleri sahne katmanı bırakır.
 
 Anahtar, kapı, sandık, diken nabzı ve çıkış mevcut simülasyonda çalışır. Kapalı kapı hareketi, kamera hacmini ve vuruş görüş hattını keser. Açık kapı geçişe izin verir. Diken önce renk değiştirir ve sunucu tick’inde bir vuruş uygular. İlk formda rota düz zemindedir. Duvardan keşfedilen gerçek gizli kapı, çok katlı yerleşim, biyom mimarileri, koşullu boss odası ve uzun zincir sonraki P4/P6 kapsamıdır.
+
+
+## Jeneratör V2
+Uygulandı. Biyom, zorluk, yoğunluk ve 5–25 hedefli oda boyutu ayarları, yeniden birleşebilen yan rotalar, ağır saldırıyla kırılabilen gizli duvar ve üç telegraph türü. Normal/Uzun rotanın son kısımlarında Mezar Muhafızı çıkışı mühürler.
+Kısmen uygulandı. İki düzlem arasında 1,10 m fiziksel fark ve ortak rampalar, kamera tavan testi ve ayrı ayak örneklemesi. Aynı XZ üzerinde birbiri üstüne oturan odalar, ayrı kat haritası filtreleri, gerçek merdiven basamakları, biyoma özgü ambiyans, kapı/rampa yol bulma ve uyuyan AI planlandı. Fiziksel Android ve geniş oda soak bekliyor.

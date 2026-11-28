@@ -1,3 +1,4 @@
+import { dungeonOptions, type DungeonOptions } from '../../shared/world/dungeon-options.js'
 import { DungeonMap } from './dungeon-map.js'
 import type { Dungeon } from '../../shared/world/dungeon.js'
 import type { Join, Snapshot } from '../../shared/protocol/messages.js'
@@ -30,9 +31,9 @@ const select = (key: string, label: string, values: [unknown, string][]) => `<la
 
 export interface ShellActions {
   presentation: (kind: 'camera' | 'fullscreen' | 'install') => void; clearInput: () => void;
-  enter: (lab: boolean) => void; explore: (seed: number) => void; menu: () => void; restart: () => void
+  enter: (lab: boolean) => void; explore: (seed: number, options?: DungeonOptions) => void; menu: () => void; restart: () => void
   settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; connect: (request: Omit<Join, 'type' | 'v' | 'token'>) => void
-  roomAction: (action: 'ready' | 'start' | 'reset') => void
+  spectate: () => void; rpg: (mode: 'slots' | 'worlds') => void; roomAction: (action: 'ready' | 'start' | 'reset') => void
 }
 export class Shell {
   readonly host: HTMLElement
@@ -46,6 +47,10 @@ export class Shell {
   private readonly perf: HTMLElement
   private readonly dead: HTMLElement
   private readonly status: HTMLElement
+  private noticeTimer = 0
+  private lastNotice = ''
+  private noticeQueue: string[] = []
+  private victoryShown = false
   private readonly dialog: HTMLDialogElement
   private readonly barHp: HTMLElement
   private readonly barSp: HTMLElement
@@ -87,7 +92,7 @@ export class Shell {
           <div class="vitals"><div class="hud-place"><i class="diamond"></i>${tr.vault}</div>
             <div class="meter hp" title="${tr.health}"><i></i></div>
             <div class="meter stamina" title="${tr.stamina}"><i></i></div>
-            <div class="gold"><i class="diamond"></i><span>0</span> ${tr.gold}</div>
+            <div class="gold"><i class="diamond"></i><span>0</span> ${tr.gold}</div><small class="rpg-progress" hidden></small>
           </div>
           <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="perf">${tr.perf}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
         </div>
@@ -105,8 +110,8 @@ export class Shell {
         </section>
         <canvas class="dungeon-map" hidden width="176" height="126" aria-label="Dungeon rota haritası"></canvas>
         <div class="fps-reticle"  aria-hidden="true"></div><aside class="perf" hidden></aside>
-        <div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div>
-        <div class="defeat" hidden><h2>${tr.defeat}</h2><button data-action="restart">${tr.restart}</button></div>
+        <div class="boss-meter" hidden><span>Mezar Muhafızı</span><div><i></i></div></div><div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div>
+        <div class="defeat" hidden><h2>${tr.defeat}</h2><button data-action="restart">${tr.restart}</button><button data-action="spectate" hidden>Sonraki gezgini izle</button></div>
         <div class="controls-hint">${tr.controls}</div>
         <div class="joystick" data-control="stick" aria-label="${tr.movement}"><span></span></div>
         <div class="touch-buttons">${combatButtons()}</div>
@@ -167,10 +172,13 @@ export class Shell {
         if (document.pointerLockElement) document.exitPointerLock()
         this.settings.showModal()
       }
+      else if (page === 'characters') this.actions.rpg('slots')
       else if (page) this.showPage(page)
+      if (action === 'rpg-worlds') { this.dialog.close(); this.actions.rpg('worlds') }
       if (action === 'fullscreen' || action === 'install') this.actions.presentation(action)
       if (action === 'menu') this.actions.menu()
       if (action === 'restart') this.actions.restart()
+      if (action === 'spectate') this.actions.spectate()
       if (action === 'mouse') {
         const canvas = this.host.querySelector('canvas')
         if (document.pointerLockElement) document.exitPointerLock()
@@ -201,7 +209,10 @@ export class Shell {
         const seed = this.dialog.querySelector<HTMLInputElement>('[name=seed]')!
         if (seed.reportValidity()) {
           this.dialog.close()
-          this.actions.explore(seed.value ? Number(seed.value) : crypto.getRandomValues(new Uint32Array(1))[0])
+          const data = new FormData(this.dialog.querySelector('form')!)
+          this.actions.explore(seed.value ? Number(seed.value) : crypto.getRandomValues(new Uint32Array(1))[0],
+            dungeonOptions({ length: data.get('length'), biome: data.get('biome'), difficulty: Number(data.get('difficulty')),
+              floors: Number(data.get('floors')), traps: Number(data.get('traps')) }))
         }
       }
       if (action === 'ready' || action === 'start' || action === 'reset-room') this.actions.roomAction(action === 'reset-room' ? 'reset' : action)
@@ -241,8 +252,12 @@ export class Shell {
           '<label><input type="checkbox" name="procedural"> Prosedürel oda</label><button data-action="create-room">Oda oluştur</button> <button data-action="connect">Odaya katıl</button>'
         : page === 'worlds'
           ? '<p>Her seed aynı mahzeni üretir. Boş bırakırsan yeni bir seed seçilir.</p>' +
-            '<label>Seed <input type="number" name="seed" min="0" max="4294967295" step="1" inputmode="numeric"></label>' +
-            '<button data-action="explore">Mahzene in</button>'
+            '<form><label>Seed <input type="number" name="seed" min="0" max="4294967295" step="1" inputmode="numeric"></label>' +
+            '<label>Uzunluk <select name="length"><option value="short">Kısa</option><option value="normal">Normal</option><option value="long">Uzun</option></select></label>' +
+            '<label>Biyom <select name="biome"><option value="ash">Kül Mahzeni</option><option value="rot">Çürümüş Yeraltı Mezarlığı</option><option value="ritual">Lanetli Ritüel Tapınağı</option></select></label>' +
+            '<label>Zorluk <select name="difficulty"><option value="1">I</option><option value="2">II</option><option value="3">III</option></select></label>' +
+            '<label>Kat <select name="floors"><option value="1">Tek</option><option value="2">İki seviye</option></select></label><label>Tuzak <select name="traps"><option value="0">Kapalı</option><option value="1" selected>Normal</option><option value="2">Yoğun</option></select></label></form>' +
+            '<button type="button" data-action="explore">Mahzene in</button> <button data-action="rpg-worlds">Kayıtlı dünyalar</button>'
           : `<p>${page === 'notes' ? tr.notesText : tr.stage}</p>`)
     this.dialog.showModal()
   }
@@ -329,11 +344,12 @@ export class Shell {
       return line
     }))
   }
+  campTitle() { this.hud.querySelector('.hud-place')!.lastChild!.textContent = 'Abyss' }
   setDungeon(dungeon?: Dungeon) {
     this.map.set(dungeon)
     this.hud.querySelector('.hud-place')!.lastChild!.textContent = dungeon ? 'Mahzen Zinciri' : tr.vault
   }
-  scene(mode: 'menu' | 'lab' | 'game' | 'dungeon' | 'online' | 'lobby') {
+  scene(mode: 'menu' | 'lab' | 'game' | 'dungeon' | 'abyss' | 'online' | 'lobby') {
     this.menu.hidden = mode !== 'menu'
     this.hud.hidden = mode === 'menu'
     this.hud.querySelector<HTMLElement>('.room-lobby')!.hidden = true
@@ -341,10 +357,35 @@ export class Shell {
     this.root.dataset.mode = mode
     this.dead.hidden = true
     this.inspect(false)
+    window.clearTimeout(this.noticeTimer)
+    this.noticeQueue = []
+    this.lastNotice = ''
+    this.victoryShown = false
     this.status.textContent = ''
     this.prompt.textContent = ''
   }
-  hudFrame(player: Actor, nearDrop: boolean, victory: boolean) {
+  boss(hp?: number, max?: number, attack = '') {
+    const meter = this.hud.querySelector<HTMLElement>('.boss-meter')!
+    meter.hidden = !hp
+    if (!hp || !max) return
+    const name = meter.querySelector('span')!
+    const label = 'Mezar Muhafızı' + (attack ? ' · ' + attack : '')
+    if (name.textContent !== label) name.textContent = label
+    meter.querySelector('i')!.style.transform = 'scaleX(' + hp / max + ')'
+  }
+  spectating(name?: string, online = false) {
+    const label = this.dead.querySelector('h2')!
+    const text = name ? 'Seyirci · ' + name : tr.defeat
+    if (label.textContent !== text) label.textContent = text
+    this.dead.querySelector<HTMLButtonElement>('[data-action=spectate]')!.hidden = !name
+    this.dead.querySelector<HTMLButtonElement>('[data-action=restart]')!.hidden = online
+  }
+  progress(text = '') {
+    const el = this.root.querySelector<HTMLElement>('.rpg-progress')!
+    el.hidden = !text
+    if (el.textContent !== text) el.textContent = text
+  }
+  hudFrame(player: Actor, nearDrop: boolean, victory: boolean, interaction?: string) {
     if (player.hp !== this.currentHp) {
       this.barHp.style.transform = 'scaleX(' + player.hp / player.maxHp + ')'
       this.barHp.parentElement!.setAttribute('aria-label', tr.health + ' ' + player.hp)
@@ -352,17 +393,32 @@ export class Shell {
     }
     const stamina = Math.round(player.stamina)
     if (stamina !== this.currentStamina) {
-      this.barSp.style.transform = 'scaleX(' + stamina / 100 + ')'
+      this.barSp.style.transform = 'scaleX(' + stamina / (player.maxStamina ?? 100) + ')'
       this.currentStamina = stamina
     }
     this.dead.hidden = player.hp > 0
     this.hud.classList.toggle('has-interaction', nearDrop && player.hp > 0)
-    const loot = nearDrop ? 'E · Etkileşim' : ''
+    const loot = nearDrop ? 'E · ' + (interaction ?? 'Etkileşim') : ''
     if (this.prompt.textContent !== loot) this.prompt.textContent = loot
     if (this.prevGold !== player.gold) { this.gold.textContent = String(player.gold); this.prevGold = player.gold }
-    if (victory && !this.status.textContent) this.message(tr.victory + ' · ' + tr.victoryText)
+    if (victory && !this.victoryShown) { this.victoryShown = true; this.message(tr.victory + ' · ' + tr.victoryText) }
   }
-  message(message: string) { this.status.textContent = message }
+  message(message: string, immediate = false) {
+    if (message === this.lastNotice || this.noticeQueue.includes(message)) return
+    if (this.status.textContent && !immediate) {
+      if (this.noticeQueue.length < 4) this.noticeQueue.push(message)
+      return
+    }
+    if (immediate) this.noticeQueue = []
+    window.clearTimeout(this.noticeTimer)
+    this.lastNotice = this.status.textContent = message
+    this.noticeTimer = window.setTimeout(() => {
+      this.status.textContent = ''
+      this.lastNotice = ''
+      const next = this.noticeQueue.shift()
+      if (next) this.message(next)
+    }, 3200)
+  }
   metrics(numbers: Record<string, string>) {
     if (this.perf.hidden) return
     this.perf.innerHTML = Object.entries(numbers).map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')

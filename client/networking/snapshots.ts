@@ -16,7 +16,7 @@ export class SnapshotTimeline {
     if (!next) return
     const prior = this.previous.get(id) ?? next
     const blend = Math.min(1, Math.max(0, (now - this.at) / this.duration))
-    return { x: prior.x + (next.x - prior.x) * blend, z: prior.z + (next.z - prior.z) * blend }
+    return { y: prior.y + (next.y - prior.y) * blend, x: prior.x + (next.x - prior.x) * blend, z: prior.z + (next.z - prior.z) * blend }
   }
   clear() { this.previous.clear(); this.current.clear(); this.at = 0 }
 }

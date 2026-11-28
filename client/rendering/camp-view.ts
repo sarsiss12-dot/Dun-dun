@@ -1,0 +1,27 @@
+import * as T from 'three'
+import { CAMP_POINTS } from '../../shared/rpg/camp.js'
+import { mesh } from '../assets/geometry.js'
+
+export function buildCamp() {
+  const root = new T.Group()
+  const stone = new T.MeshStandardMaterial({ color:0x5c5b6c, roughness:.87 })
+  const gold = new T.MeshStandardMaterial({ color:0x947048, roughness:.62, metalness:.25 })
+  const violet = new T.MeshBasicMaterial({ color:0xa484cc })
+  for (const { id,x,z } of CAMP_POINTS) {
+    mesh(root,new T.CylinderGeometry(id==='portal'?1.17:.52,id==='portal'?1.35:.62,.17,10),stone,x,.087,z)
+    mesh(root,new T.TorusGeometry(id==='portal'?1.34:.59,.022,6,34).rotateX(Math.PI/2),gold,x,.184,z)
+    if (id === 'portal') {
+      mesh(root,new T.TorusGeometry(.94,.135,8,35),stone,x,1.21,z)
+      mesh(root,new T.TorusGeometry(.83,.033,6,30),violet,x,1.21,z+.09)
+      mesh(root,new T.OctahedronGeometry(.39).scale(.7,1.72,.5),violet,x,1.17,z)
+      continue
+    }
+    const ornament = id === 'stash' ? new T.BoxGeometry(.66,.34,.43) :
+      id === 'training' ? new T.OctahedronGeometry(.28) : new T.CylinderGeometry(.3,.16,.44,7)
+    mesh(root,ornament,id === 'training' ? violet : gold,x,.4,z)
+  }
+  const light = new T.PointLight(0x9870cc,70,9,2)
+  light.position.set(0,2,-9.7)
+  root.add(light)
+  return root
+}

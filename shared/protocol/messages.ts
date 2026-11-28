@@ -1,34 +1,39 @@
+import { dungeonOptions, type DungeonOptions } from '../world/dungeon-options.js'
+import type { Delta } from './delta.js'
 import { isRootKit, type RootKit } from '../characters/kit.js'
 import type { Actor, CombatEvent, Command, Simulation } from '../combat/simulation.js'
 
-export const PROTOCOL = 2
+export const PROTOCOL = 3
 export const MAX_PEERS = 4
 export const SNAPSHOT_HZ = 20
 export const ROOM_GRACE_MS = 30_000
-export interface Join { type: 'join'; v: number; room: string; mode: 'create' | 'join' | 'resume'; name: string; kit: RootKit; token?: string; world?: WorldKind; seed?: number }
+export interface Join { type: 'join'; v: number; room: string; mode: 'create' | 'join' | 'resume'; name: string; kit: RootKit; token?: string; world?: WorldKind; seed?: number; options?: DungeonOptions }
 export interface Move extends Omit<Command, 'targetYaw'> {
   type: 'input'; sequence: number; epoch?: number; snapshotAck?: number; targetId?: string
 }
-export const ACTOR_FIELDS = ['id', 'kind', 'kit', 'swingKit', 'x', 'z', 'yaw', 'attackYaw', 'hp', 'maxHp', 'stamina',
+export const ACTOR_FIELDS = ['id', 'kind', 'role', 'pattern', 'kit', 'swingKit', 'x', 'z', 'y', 'fall', 'yaw', 'attackYaw', 'hp', 'maxHp', 'stamina',
   'posture', 'action', 'elapsed', 'regen', 'cooldown', 'speed', 'motionX', 'motionZ', 'dodgeX', 'dodgeZ', 'gait', 'stride', 'gold'] as const
 export type Peer = Pick<Actor, typeof ACTOR_FIELDS[number]> & { ack: number }
 export type EventEnvelope = { id: number } & CombatEvent
-export interface Member { id: string; name: string; kit: RootKit; ready: boolean; connected: boolean }
+export interface Member { id: string; name: string; kit: RootKit; ready: boolean; connected: boolean; xp: number; level: number }
 export type WorldKind = 'lab' | 'dungeon'
-export interface WorldDescriptor { kind: WorldKind; seed: number; generator: number; checksum?: string }
+export interface WorldDescriptor { kind: WorldKind; seed: number; generator: number; checksum?: string; options?: DungeonOptions }
+export type RunResult = 'active' | 'success' | 'failed'
 export interface Snapshot {
+  result: RunResult
   type: 'snapshot'; sequence: number; tick: number; epoch: number; room: string
   stage: 'lobby' | 'playing'; host: string; members: Member[]; peers: Peer[]
   world: WorldDescriptor; open: number[]; keys: number[]; escaped: string[]; broken: number[]; drops: Simulation['drops']; events: EventEnvelope[]; tickMs: number
 }
 export type ErrorCode = 'protocol' | 'room' | 'full' | 'capacity' | 'session' | 'host' | 'ready' | 'input'
+export interface GuestIdentity { sessionId: string; characterId: string; worldId: string }
 export type ServerMessage =
-  | { type: 'welcome'; v: number; id: string; room: string; token: string }
-  | Snapshot
+  | { type: 'welcome'; v: number; id: string; room: string; token: string; identity: GuestIdentity }
+  | Snapshot | Delta
   | { type: 'error'; code: ErrorCode }
   | { type: 'pong'; nonce: number; tick: number }
 export type ClientMessage = Join | Move | { type: 'ready'; ready: boolean } | { type: 'start' } | { type: 'reset' } |
-  { type: 'leave' } | { type: 'ping'; nonce: number }
+  { type: 'leave' } | { type: 'ping'; nonce: number } | { type: 'resync' }
 
 const sequence = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 const coordinate = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1.001
@@ -42,7 +47,7 @@ export function decode(input: string): ClientMessage | undefined {
         (v.world !== undefined && v.world !== 'lab' && v.world !== 'dungeon') ||
         (v.seed !== undefined && (!sequence(v.seed) || v.seed > 0xffffffff)) ||
         (v.mode === 'resume' && (typeof v.token !== 'string' || !/^[a-f0-9-]{36}$/.test(v.token))))) return
-      return { type: 'join', v: v.v, room: v.room.trim().toUpperCase(), mode: v.mode, name: v.name, kit: v.kit, token: v.token, world: v.world, seed: v.seed }
+      return { type: 'join', v: v.v, room: v.room.trim().toUpperCase(), mode: v.mode, name: v.name, kit: v.kit, token: v.token, world: v.world, seed: v.seed, options: v.options === undefined ? undefined : dungeonOptions(v.options) }
     }
     if (v?.type === 'input' && sequence(v.sequence) && v.sequence > 0 && sequence(v.epoch) && coordinate(v.x) && coordinate(v.z)) {
       if ((v.snapshotAck !== undefined && !sequence(v.snapshotAck)) ||
@@ -54,7 +59,7 @@ export function decode(input: string): ClientMessage | undefined {
         facingYaw: v.facingYaw, attack: v.attack, sprint: v.sprint, walk: v.walk, block: v.block, dodge: v.dodge, parry: v.parry, interact: v.interact }
     }
     if (v?.type === 'ready' && typeof v.ready === 'boolean') return { type: 'ready', ready: v.ready }
-    if (v?.type === 'start' || v?.type === 'reset' || v?.type === 'leave') return { type: v.type }
+    if (v?.type === 'start' || v?.type === 'reset' || v?.type === 'leave' || v?.type === 'resync') return { type: v.type }
     if (v?.type === 'ping' && sequence(v.nonce)) return { type: 'ping', nonce: v.nonce }
   } catch { /* Ignore malformed JSON. */ }
 }

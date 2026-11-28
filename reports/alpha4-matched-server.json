@@ -1,0 +1,139 @@
+{
+  "ticksPerScenario": 1200,
+  "sampleHz": 20,
+  "actorHp": 50000,
+  "conditions": [
+    {
+      "version": "alpha.3",
+      "world": "lab",
+      "players": 4,
+      "enemies": 10,
+      "median": 0.06524699999999939,
+      "p95": 0.3114940000000388,
+      "p99": 0.913172000000003,
+      "meanWireBytes": 10503.58,
+      "fullBytes": 10786
+    },
+    {
+      "version": "alpha.3",
+      "world": "lab",
+      "players": 4,
+      "enemies": 20,
+      "median": 0.09901000000002114,
+      "p95": 0.2880559999999832,
+      "p99": 0.4893419999999651,
+      "meanWireBytes": 14498.49,
+      "fullBytes": 14584
+    },
+    {
+      "version": "alpha.3",
+      "world": "lab",
+      "players": 4,
+      "enemies": 40,
+      "median": 0.28381500000000415,
+      "p95": 0.5854779999999664,
+      "p99": 0.8262740000000122,
+      "meanWireBytes": 22543.645,
+      "fullBytes": 22673
+    },
+    {
+      "version": "alpha.3",
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 10,
+      "median": 0.22958399999993162,
+      "p95": 0.48628499999995256,
+      "p99": 0.7383899999999812,
+      "meanWireBytes": 10384.8675,
+      "fullBytes": 10577
+    },
+    {
+      "version": "alpha.3",
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 20,
+      "median": 0.5775039999998626,
+      "p95": 1.7349689999996372,
+      "p99": 2.988693000000012,
+      "meanWireBytes": 14466.175,
+      "fullBytes": 14630
+    },
+    {
+      "version": "alpha.3",
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 40,
+      "median": 1.6873020000002725,
+      "p95": 2.4613079999999172,
+      "p99": 3.052122000000054,
+      "meanWireBytes": 22363.6475,
+      "fullBytes": 22370
+    },
+    {
+      "version": "alpha.4",
+      "world": "lab",
+      "players": 4,
+      "enemies": 10,
+      "median": 0.07773599999927683,
+      "p95": 0.35292000000026746,
+      "p99": 0.846386999999595,
+      "meanWireBytes": 1454.615,
+      "fullBytes": 11168
+    },
+    {
+      "version": "alpha.4",
+      "world": "lab",
+      "players": 4,
+      "enemies": 20,
+      "median": 0.13036899999951856,
+      "p95": 0.41984899999988556,
+      "p99": 0.7104079999999158,
+      "meanWireBytes": 2479.795,
+      "fullBytes": 15460
+    },
+    {
+      "version": "alpha.4",
+      "world": "lab",
+      "players": 4,
+      "enemies": 40,
+      "median": 0.37355900000056863,
+      "p95": 0.8277919999991354,
+      "p99": 1.3742990000000646,
+      "meanWireBytes": 5069.595,
+      "fullBytes": 24047
+    },
+    {
+      "version": "alpha.4",
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 10,
+      "median": 0.3601150000004054,
+      "p95": 0.8966490000002523,
+      "p99": 1.3092169999999896,
+      "meanWireBytes": 1425.94,
+      "fullBytes": 11279
+    },
+    {
+      "version": "alpha.4",
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 20,
+      "median": 0.7247109999998429,
+      "p95": 1.1303969999999026,
+      "p99": 1.4525249999996959,
+      "meanWireBytes": 2439.5475,
+      "fullBytes": 15540
+    },
+    {
+      "version": "alpha.4",
+      "world": "dungeon",
+      "players": 4,
+      "enemies": 40,
+      "median": 1.9433390000012878,
+      "p95": 3.0771300000005795,
+      "p99": 3.8968559999993886,
+      "meanWireBytes": 4685.78,
+      "fullBytes": 23935
+    }
+  ]
+}

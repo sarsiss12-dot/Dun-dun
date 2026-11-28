@@ -19,3 +19,9 @@ P2 sabit ışık sayısını ve aynı mobil profil çözünürlüğünü korur. 
 Alpha.3 yakın düzlemli kamera için fizik katıları paylaşılır; segment sorguları XZ geniş fazıyla ilgisiz katıları eler. 10 m’den uzaktaki aktörlerde görsel poz üç karede bir güncellenir. Prosedürel odalar yaklaşık 21 m dışında gizlenir, koridor/oda geometrisi malzemeye göre gruplanır ve dört havuz ışığı en yakın meşalelere atanır. Düşük profilde dinamik meşaleler iki adettir. HUD stamina değeri değiştikçe yazılır. İsteğe bağlı dinamik çözünürlük 80 karelik pencere kullanır ve DOM boyutlarını etkilemez.
 
 P11 fiziksel cihaz hedefleri Düşük 50–60, Orta 45–60, Yüksek 35–50 ve Ultra 30–45 FPS. Mevcut Düşük varsayılan 30 FPS tavanını korur; Ayarlar’dan 60 seçilebilir. Alpha.3 karşılaştırması 844×390, DPR 1, aynı Kül Mahzeni doğuşu ve B stiliyle yapılır. Sabit sahne ölçümü CPU/GPU karışık yazılım kare süresidir. [Alpha.3 sonuçları](../reports/ALPHA3-SUMMARY.md)
+
+
+## Alpha.4 saha ve tezgâh verisi
+Kullanıcının ayrı koşullardaki Android referansları Alpha.1 Ultra yaklaşık 35 FPS ve Alpha.2 Düşük savaş sonrası 29,4–31 FPS, 32,2–34 ms, 74–75 draw call, yaklaşık 120.350 üçgen, 5 ışık, 0,16–0,24 ms simülasyon ve yaklaşık 42,6 MiB heap. Bunlar aynı grafik profili ve konumda alınmadı.
+Uygulandı. Düşük profilde meşale kotası büyütülmeden alevler ve batched zemin lekesi korunur. Ağda V3 delta ve periyodik tam görüntü kullanılır.
+Kısmen uygulandı. Yeni skinning bölgesi üretimde var. Sürekli cihaz heap trendi ve termal test bekliyor. [Alpha.4 performans raporu](../reports/ALPHA4-PERFORMANCE.md)
