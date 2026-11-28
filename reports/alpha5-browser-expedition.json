@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "Production IndexedDB checkpoint survives reload; checksum, chest, XP/loot, gold and unique dropped item remain consistent.",
+    "Abyss return produces three ordered route choices, merchant stock and buy, smith services and two root techniques.",
+    "Four clients in shared Abyss, ready gate, portal distance, movement into dungeon and matching authoritative graph."
+  ],
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "driver": "ANGLE SwiftShader",
+  "evidenceMode": "Expedition navigation relocates to named set pieces. Interaction, checkpoint, settlement, drop and pickup are normal gameplay."
+}

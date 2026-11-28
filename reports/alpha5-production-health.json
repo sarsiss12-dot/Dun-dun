@@ -1,0 +1,11 @@
+{
+  "node": "22.22.0",
+  "command": "PORT=0 npm start",
+  "rootStatus": 200,
+  "health": {
+    "status": "ok",
+    "version": "0.1.0-alpha.5",
+    "protocol": 4,
+    "persistence": "temporary"
+  }
+}

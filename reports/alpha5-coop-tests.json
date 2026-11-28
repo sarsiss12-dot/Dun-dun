@@ -8,19 +8,19 @@
   ],
   "samples": [
     {
-      "bytes": 27123,
+      "bytes": 27463,
       "snapshots": 28
     },
     {
-      "bytes": 27242,
-      "snapshots": 28
+      "bytes": 27432,
+      "snapshots": 27
     },
     {
-      "bytes": 8451,
+      "bytes": 8470,
       "snapshots": 4
     },
     {
-      "bytes": 22937,
+      "bytes": 23624,
       "snapshots": 25
     }
   ]
