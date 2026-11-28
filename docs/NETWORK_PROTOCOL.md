@@ -1,4 +1,4 @@
-# Ağ protokolü · V2 geçmişi ve V3
+# Ağ protokolü · V4 ve önceki sürümler
 
 Aynı origin üzerindeki `/ws` yolu kullanılır. HTTPS sayfası WSS seçer. Taşıma UTF-8 JSON, 60 Hz simülasyon ve 20 Hz tam snapshot kullanır. Oda başına dört oyuncu, süreç başına 32 oda ve 128 bağlantı sınırı vardır.
 

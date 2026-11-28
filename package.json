@@ -23,7 +23,9 @@
     "test:lobby": "node tests/alpha3-lobby.mjs",
     "test:server-performance": "node tests/server-performance.mjs",
     "test:storage": "node tests/alpha5-storage.mjs",
-    "test:expedition": "node tests/alpha5-browser.mjs"
+    "test:expedition": "node tests/alpha5-browser.mjs",
+    "test:profile": "node tests/alpha5-profile-browser.mjs",
+    "test:tls": "node tests/alpha5-tls.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",

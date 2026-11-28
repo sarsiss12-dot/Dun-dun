@@ -1,6 +1,6 @@
 # Görev defteri
 
-Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekliyor**, **Kısmi**, **Planlandı**, **Bloke** veya **Regresyon**. Önceki aşama kimlikleri ve saha gözlemleri korunur. Alpha.5 çalışma kanıtı [sürüm raporunda](../reports/ALPHA5-SUMMARY.md). Kod bağlantısındaki **Alpha.5** bu dalın aşağıdaki testleri içeren geliştirme commit’ini, **Alpha.4** doğrulanmış taban `517a297` commit’ini belirtir.
+Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekliyor**, **Kısmi**, **Planlandı**, **Bloke** veya **Regresyon**. Önceki aşama kimlikleri ve saha gözlemleri korunur. Alpha.5 çalışma kanıtı [sürüm raporunda](../reports/ALPHA5-SUMMARY.md). Kod bağlantısındaki **Alpha.5** geliştirme checkpoint’i `14347c1` commit’ini, **Alpha.4** doğrulanmış taban `517a297` commit’ini belirtir.
 
 | Kalıcı ID | İlk faz | Durum | Kod | Kanıt | Açık iş | Cihaz | Sonraki işlem |
 | --- | --- | --- | --- | --- | --- | --- | --- |

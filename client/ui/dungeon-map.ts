@@ -62,7 +62,7 @@ export class DungeonMap {
     }
     ctx.fillStyle = '#d8c6aa'
     ctx.font = '11px sans-serif'
-    ctx.fillText('Seed ' + seed + (dungeon.options.floors > 1 ? ' · Eğimli üst kat' : ''), 8, 119)
+    ctx.fillText('Seed ' + seed + (dungeon.options.floors > 1 ? ' · Merdivenli üst seviye' : ''), 8, 119)
     this.lastX = this.lastZ = Infinity
   }
   move(point: Vec2) {

@@ -29,6 +29,8 @@ npm run test:lobby
 npm run test:rpg
 npm run test:expedition
 npm run test:storage
+npm run test:profile
+npm run test:tls
 ABYSS_SOAK_SECONDS=900 npm run test:soak
 npm run test:dungeon
 ```

@@ -185,8 +185,6 @@ export class LabScene {
   reset() {
     this.effects.reset()
     this.shoulder.reset()
-    for (const id of this.outfits.keys()) this.setOutfit(id, 'armor')
-    this.outfits.clear()
   }
   private clearHands() {
     if (!this.hands) return

@@ -186,9 +186,8 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .room-members{padding-left:18px;color:#e0d7ca;font-size:.75rem;line-height:1.6}
 .room-lobby button:disabled{opacity:.45}
 [data-mode=lobby] .touch-buttons,[data-mode=lobby] .joystick,[data-mode=lobby] .lab-tools,[data-mode=lobby] .controls-hint,[data-mode=lobby] .fps-reticle{display:none}
-.dungeon-map{position:absolute;top:94px;left:max(17px,env(safe-area-inset-left));width:clamp(86px,16vw,176px);height:auto;background:#0f141dc9;border:1px solid var(--line);pointer-events:none}
+.dungeon-map{margin-top:6px;width:clamp(86px,16vw,176px);height:auto;background:#0f141dc9;border:1px solid var(--line);pointer-events:none}
 [data-mode=lobby] .dungeon-map{display:none}
-@media(max-height:460px){.dungeon-map{top:88px;left:max(11px,env(safe-area-inset-left))}}
 
 [data-mode=online] .perf{left:auto;right:max(16px,env(safe-area-inset-right));top:max(98px,calc(env(safe-area-inset-top) + 68px));max-height:43dvh;overflow:auto;pointer-events:auto}
 .rpg-dialog{width:min(790px,calc(100vw - 26px));padding:clamp(10px,2.2vw,22px)}
@@ -207,7 +206,6 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .boss-meter>div{height:7px;margin:4px 0;background:#321c25;border:1px solid #86624d}
 .boss-meter i{height:100%;display:block;background:#a6475a;transform-origin:left}
 .rpg-progress{font-size:.69rem;color:#ded3c0}
-#app[data-mode=dungeon] .dungeon-map{top:max(110px,calc(env(safe-area-inset-top) + 103px))}
 
 .online-profile { display:grid; gap:.45rem; margin-bottom:.75rem; }
 .online-profile code:not([hidden]) { display:block; user-select:text; overflow-wrap:anywhere; padding:.35rem; background:#171820; color:#f0d79a; }
@@ -219,7 +217,12 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .quick-techniques:not([hidden]){display:flex;gap:.25rem;margin-top:.2rem}
 .quick-techniques button{pointer-events:auto;padding:3px 8px;font-size:.69rem;min-height:27px}
 
-.room-lobby.shared-camp{left:auto;right:max(8px,env(safe-area-inset-right));top:65px;transform:none;width:min(230px,33vw);padding:8px 10px;max-height:52dvh;overflow:auto}
+.room-lobby.shared-camp{left:auto;right:max(8px,env(safe-area-inset-right));top:65px;transform:none;width:min(230px,33vw);padding:8px 10px;max-height:calc(100dvh - 90px);overflow:auto}
 .room-lobby.shared-camp h2{font-size:1rem}
 .room-routes p{font-size:.74rem;margin:.3rem 0}
 .room-routes button{font-size:.7rem;padding:3px 6px}
+
+.room-controls{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.shared-camp .room-controls button{font-size:.72rem;padding:4px 6px}
+.shared-camp .portal-hint{font-size:.73rem;margin:.35rem 0;color:#dbbc88}
+.hud.camp-mode .touch-buttons [data-control]:not([data-control=camera]):not([data-control=interact]){display:none}

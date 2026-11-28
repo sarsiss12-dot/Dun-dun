@@ -1,3 +1,4 @@
+import { DungeonNavigation } from '../shared/world/navigation.js'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Simulation } from '../shared/combat/simulation.js'
@@ -115,4 +116,17 @@ test('shared Abyss disables combat, gates portal by distance, and resets ready w
   room.ready('friend',true)
   assert.equal(room.chooseRoute('host',2),undefined)
   assert.ok(room.snapshot('TEST').members.every(member=>!member.ready))
+})
+
+test('room waypoint is absent behind a closed gate and points at the same passage when opened', () => {
+  const dungeon = dungeonLab(31).dungeon!
+  const gate = dungeon.entities.find(entity => entity.kind === 'door')!
+  const index = gate.id - 100
+  const link = dungeon.links[index]
+  const { from, to } = link
+  const passage = dungeon.corridors[index]
+  const path = new DungeonNavigation({ ...dungeon,
+    links:[link], corridors:[passage], entities:[{...gate,id:100}] })
+  assert.equal(path.waypoint(dungeon.cells[from],dungeon.cells[to],new Set()),undefined)
+  assert.equal(path.waypoint(dungeon.cells[from],dungeon.cells[to],new Set([100])),passage)
 })

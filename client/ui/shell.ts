@@ -92,13 +92,13 @@ export class Shell {
       </section>
       <section class="hud" hidden>
         <div class="hud-top">
-          <div class="vitals"><div class="hud-place"><i class="diamond"></i>${tr.vault}</div>
+          <div class="vitals-stack"><div class="vitals"><div class="hud-place"><i class="diamond"></i>${tr.vault}</div>
             <div class="meter hp" title="${tr.health}"><i></i></div>
             <div class="meter stamina" title="${tr.stamina}"><i></i></div>
             <div class="meter mana" title="Mana" hidden><i></i></div>
             <div class="gold"><i class="diamond"></i><span>0</span> ${tr.gold}</div><small class="rpg-progress" hidden></small>
             <div class="quick-techniques" hidden><button data-action="skill-race" title="Irk yeteneği · B">Irk</button><button data-action="skill-class" title="Kök tekniği · G">Teknik</button><button data-action="combat-bag" title="Sefer çantası · H">Çanta</button></div>
-          </div>
+          </div><canvas class="dungeon-map" hidden width="176" height="126" aria-label="Dungeon rota haritası"></canvas></div>
           <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="perf">${tr.perf}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-action="camp-return" class="camp-return" hidden>Abyss’e dön</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
         </div>
         <div class="lab-tools">
@@ -110,10 +110,10 @@ export class Shell {
           </div>
         </div>
         <section class="room-lobby" hidden>
-          <h2>Co-op hazırlığı</h2><p class="room-code"></p><button data-action="copy-room">Kodu kopyala</button><ul class="room-members"></ul><div class="room-routes" hidden></div>
-          <div><button data-action="ready">Hazırım</button><button data-action="start">Başlat</button></div>
+          <h2>Co-op hazırlığı</h2><p class="room-code"></p>
+          <div class="room-controls"><button data-action="ready">Hazırım</button><button data-action="start">Başlat</button><button data-action="copy-room">Kodu kopyala</button></div>
+          <p class="portal-hint" hidden></p><ul class="room-members"></ul><div class="room-routes" hidden></div>
         </section>
-        <canvas class="dungeon-map" hidden width="176" height="126" aria-label="Dungeon rota haritası"></canvas>
         <div class="fps-reticle"  aria-hidden="true"></div><aside class="perf" hidden></aside>
         <div class="boss-meter" hidden><span>Mezar Muhafızı</span><div><i></i></div></div><div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div>
         <div class="defeat" hidden><h2>${tr.defeat}</h2><button data-action="restart">${tr.restart}</button><button data-action="spectate" hidden>Sonraki gezgini izle</button></div>
@@ -340,6 +340,7 @@ export class Shell {
     const section = this.hud.querySelector<HTMLElement>('.room-lobby')!
     section.hidden = packet.stage === 'playing'
     section.classList.toggle('shared-camp',packet.stage === 'camp')
+    this.hud.classList.toggle('camp-mode',packet.stage === 'camp')
     const routes = section.querySelector<HTMLElement>('.room-routes')!
     routes.hidden = !packet.camp
     const routeSignature = JSON.stringify([packet.host,packet.camp])
@@ -371,7 +372,12 @@ export class Shell {
     const peer = packet.peers.find(actor => actor.id === self), portal = CAMP_POINTS[0]
     const near = packet.stage !== 'camp' || Boolean(peer && Math.hypot(peer.x-portal.x,peer.z-portal.z) <= 1.65)
     start.disabled = !near || packet.host !== self || packet.members.some(member => !member.ready || !member.connected)
-    start.title = near ? '' : 'Oda sahibinin portalın yanına gitmesi gerekiyor.'
+    const hint = section.querySelector<HTMLElement>('.portal-hint')!
+    hint.hidden = packet.stage !== 'camp'
+    if (!hint.hidden) {
+      const text = packet.host !== self ? 'Ev sahibi portalı açar.' : near ? 'Portalın yanındasın.' : 'Başlatmak için portala yaklaş.'
+      if (hint.textContent !== text) hint.textContent = text
+    }
     const description = 'Oda ' + packet.room + ' · ' + packet.members.length + '/4'
     section.querySelector('.room-code')!.textContent = description
     const members = section.querySelector<HTMLUListElement>('.room-members')!
@@ -392,6 +398,7 @@ export class Shell {
     this.hud.querySelector('.hud-place')!.lastChild!.textContent = dungeon ? 'Mahzen Zinciri' : tr.vault
   }
   scene(mode: 'menu' | 'lab' | 'game' | 'dungeon' | 'abyss' | 'online' | 'lobby') {
+    this.hud.classList.toggle('camp-mode',mode === 'abyss')
     this.menu.hidden = mode !== 'menu'
     this.hud.hidden = mode === 'menu'
     this.hud.querySelector<HTMLElement>('.room-lobby')!.hidden = true

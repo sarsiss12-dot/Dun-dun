@@ -120,3 +120,37 @@ test('all six race techniques have a gated effect and consumables resolve on the
     assert.ok(actor.hp>hp)
   }
 })
+
+test('Farmer strong sweep spends stamina, boosts an actual hit and keeps its cooldown', () => {
+  const c = newCharacter('farmer','profile','Deniz','human','farmer',DEFAULT_LOOK)
+  c.skills = ['farm-labor','farm-sweep']
+  const sim = new Simulation(undefined,false,false,{ ...generateLab(6),props:[],solids:[] })
+  const player = sim.addPlayer('local',{x:0,z:0})
+  const enemy = sim.addPlayer('enemy',{x:0,z:1.60})
+  enemy.kind = 'skeleton'; enemy.cooldown = 500
+  configureCharacter(player,c)
+  const command = new Map([[player.id,{x:0,z:0,facingYaw:0,technique:'class' as const}]])
+  sim.step(command)
+  assert.equal(player.action,'heavy')
+  assert.equal(player.stamina,player.maxStamina!-31)
+  assert.equal(player.rpg?.classCooldown,300)
+  for(let i=0;i<100;i++) sim.step(command)
+  assert.equal(enemy.maxHp-enemy.hp,42)
+  assert.equal(player.action,'idle')
+})
+
+test('Drifter dirty trick respects frontal range, spends stamina and breaks existing posture', () => {
+  const c = newCharacter('drifter','profile','Eren','human','drifter',DEFAULT_LOOK)
+  c.skills = ['street-sense','dirty-trick']
+  const sim = new Simulation(undefined,false,false,{ ...generateLab(6),props:[],solids:[] })
+  const player = sim.addPlayer('local',{x:0,z:0})
+  const enemy = sim.addPlayer('enemy',{x:0,z:1.60})
+  enemy.kind = 'skeleton'; enemy.cooldown = 500; enemy.posture = 20
+  configureCharacter(player,c)
+  sim.step(new Map([[player.id,{x:0,z:0,facingYaw:Math.PI,technique:'class'}]]))
+  assert.equal(player.rpg?.classCooldown,0)
+  sim.step(new Map([[player.id,{x:0,z:0,facingYaw:0,technique:'class'}]]))
+  assert.equal(player.stamina,player.maxStamina!-12)
+  assert.equal(enemy.action,'stagger')
+  assert.equal(player.rpg?.classCooldown,300)
+})
