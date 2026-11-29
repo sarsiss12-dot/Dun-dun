@@ -44,7 +44,7 @@ export const SPECIALIZATIONS: readonly Specialization[] = [
   {branch:'student-2-2',gift:'mercy',title:'Son Merhamet',text:'Canı çok düşük takım arkadaşları daha fazla şifa alır.',
     active:{id:'choir-mend',title:'Şifa İlahisi',description:'Görüşteki yakın takımın tamamını iyileştirir.',kind:'heal',windup:37,cooldown:550,mana:32,reach:5.5,power:23,area:true}},
   {branch:'student-3-1',gift:'spirits',title:'Ruh Biriktir',text:'Yenilen iskeletlerden ek ruh kazanır.',
-    active:{id:'bone-sigil',title:'Kemik Mührü',description:'Bir ruh karşılığında yerde oyalayıcı, geçici bir mühür bırakır.',kind:'snare',windup:30,cooldown:390,mana:19,reach:2,souls:1,shot:'snare',damage:25,effect:'weak',duration:250,power:.35}},
+    active:{id:'bone-sigil',title:'Kemik Mührü',description:'Bir ruh karşılığında savaşan geçici bir iskelet çağırır.',kind:'summon',windup:30,cooldown:480,mana:19,reach:0,souls:1,summon:'skeleton'}},
   {branch:'student-3-2',gift:'hexes',title:'Kalıcı Lanet',text:'Uyguladığın zayıflatma etkileri daha uzun sürer.',
     active:{id:'blood-hex',title:'Kan Mührü',description:'Canından vererek görüşteki düşmanların saldırı gücünü azaltır.',kind:'mark',windup:27,cooldown:510,mana:15,health:12,reach:9,effect:'weak',duration:410,power:.35,area:true}},
 ]

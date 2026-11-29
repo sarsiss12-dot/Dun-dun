@@ -1,4 +1,8 @@
-import { RACES, RACE_IDS } from '../../shared/rpg/races.js'
+import { isRootKit } from '../../shared/characters/kit.js'
+import { template } from '../../shared/rpg/items.js'
+import { statsFor } from '../../shared/rpg/progression.js'
+import { newCharacter, validName, type Character } from '../../shared/rpg/save.js'
+import { appearance, DEFAULT_LOOK, RACES, RACE_IDS, type Race, type Appearance } from '../../shared/rpg/races.js'
 import { ROOTS } from '../../shared/rpg/classes.js'
 
 const groups = {
@@ -39,4 +43,22 @@ export function shiftCreationControl(button: HTMLButtonElement) {
   if (!select || select.disabled) return
   select.selectedIndex = (select.selectedIndex + Number(button.dataset.dir) + select.length) % select.length
   select.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+export function readCreation(form:HTMLFormElement, profile:string) {
+  const data=new FormData(form), name=data.get('name'), race=data.get('race'), root=data.get('root')
+  if(!RACE_IDS.some(id=>id===race)||!isRootKit(root))return
+  const raw=Object.fromEntries(Object.keys(DEFAULT_LOOK).map(key=>[key,Number(data.get(key)??DEFAULT_LOOK[key as keyof Appearance])]))
+  const look=appearance(raw)
+  if(race==='elf'||race==='reptile')look.beard=0
+  if(race==='reptile')look.hair=0
+  return newCharacter('preview',profile,validName(name)?name:'Gezgin',race as Race,root,look)
+}
+
+export function creationNotes(out:Element,character:Character) {
+  const {race:raceId,root,gear}=character, race=RACES[raceId], stats=statsFor(character.stats,raceId,gear)
+  out.innerHTML='<h3>'+race.name+'</h3><dl><dt>Pasif</dt><dd>'+race.passives.map(([,name])=>name).join(' · ')+
+    '</dd><dt>Aktif</dt><dd>'+race.active[1]+'</dd><dt>Zayıflık</dt><dd>'+race.weakness+'</dd><dt>'+ROOTS[root]+
+    '</dt><dd>'+template(gear.right!).name+' · '+template(gear.torso!).name+'</dd><dt>Başlangıç değerleri</dt><dd>'+
+    stats.hp+' can · '+stats.stamina+' stamina · '+stats.mana+' mana</dd></dl>'
 }

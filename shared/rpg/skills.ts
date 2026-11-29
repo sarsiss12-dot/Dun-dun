@@ -56,11 +56,12 @@ export function learnSkill(character: Character, id: string, inAbyss: boolean) {
   return true
 }
 
+export function rankableSkill(id:string) { return Boolean(abilityAt(id) || Object.values(ROOT_TECHNIQUE).some(technique=>technique===id)) }
 export function skillRank(character:Character,id:string) { return character.skills.includes(id)?character.skillRanks?.[id]??1:0 }
 export const rankPrice=(current:number)=>current===1?3:5
 export function upgradeSkill(character:Character,id:string,inAbyss:boolean) {
   const current=skillRank(character,id), skill=skillsFor(character).find(value=>value.id===id)
-  if(!inAbyss||!abilityAt(id)||!skill||current<1||current>=3||character.sp<rankPrice(current)||
+  if(!inAbyss||!rankableSkill(id)||!skill||current<1||current>=3||character.sp<rankPrice(current)||
     levelForXp(character.xp)<skill.level+current*2)return false
   character.sp-=rankPrice(current)
   const ranks=character.skillRanks??={}

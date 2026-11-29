@@ -4,17 +4,17 @@ import { pathToFileURL } from 'node:url'
 import { writeFile } from 'node:fs/promises'
 
 const baseline = process.env.ABYSS_BASELINE_DIR
-if (!baseline) throw new Error('ABYSS_BASELINE_DIR must point to built Alpha.6')
+if (!baseline) throw new Error('ABYSS_BASELINE_DIR must point to built Alpha.7')
 const result = { ticksPerScenario: 1200, sampleHz: 20, actorHp: 50000, conditions: [] }
 const quantile = (samples,q) => [...samples].sort((a,b)=>a-b)[Math.min(samples.length-1,Math.floor(q*samples.length))]
-for (const [version,root] of [['alpha.6',baseline],['alpha.7',process.cwd()]]) {
+for (const [version,root] of [['alpha.7',baseline],['alpha.8',process.cwd()]]) {
   const load = path => import(pathToFileURL(resolve(root,'dist/server',path)))
   const { Room } = await load('server/sessions/room.js')
   const { dungeonLab } = await load('shared/world/dungeon.js')
   const { createActor } = await load('shared/combat/simulation.js')
   const encode = (await load('shared/protocol/delta.js')).encodeDelta
-  for (const world of ['lab','dungeon']) for (const enemies of [10,20,40]) {
-    const room = new Room(true,true,world === 'dungeon' ? dungeonLab(31) : undefined)
+  for (const world of ['lab','dungeon']) for (const enemies of [10,20,40,80]) {
+    const room = new Room(true,true,world === 'dungeon' ? dungeonLab(31,undefined,5) : undefined)
     const { actors, lab } = room.simulation
     actors.length = 0
     for (let i=0;i<enemies;i++) actors.push(createActor('bench-'+i,'skeleton',{
@@ -48,4 +48,4 @@ for (const [version,root] of [['alpha.6',baseline],['alpha.7',process.cwd()]]) {
     console.log(row)
   }
 }
-await writeFile(new URL('../reports/alpha7-matched-server.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
+await writeFile(new URL('../reports/alpha8-matched-server.json',import.meta.url),JSON.stringify(result,null,2)+'\n')

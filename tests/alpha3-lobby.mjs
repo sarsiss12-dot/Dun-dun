@@ -8,16 +8,25 @@ const pages = [], wires = [], errors = [], phases = []
 const started=performance.now()
 const checkpoint=stage=>phases.push({stage,ms:Math.round(performance.now()-started)})
 const label=process.env.ALPHA7_LOBBY_RUN??'1'
-const evidence = new URL('../reports/screenshots-alpha7/', import.meta.url)
+const startup=[]
+const evidence = new URL('../reports/screenshots-alpha8/', import.meta.url)
 const state = page => page.evaluate(() => window.abyss.state())
 const wait = (page, fn, input) => page.waitForFunction(fn, input, { timeout: 35_000, polling: 100 })
 async function open() {
+  const began=performance.now()
   const page = await chrome.newPage({ viewport: {width:620,height:360}, hasTouch: true, isMobile:true })
   pages.push(page)
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(app.url + '/?capture',{waitUntil:'domcontentloaded',timeout:60_000})
   await wait(page, () => Boolean(window.abyss))
   checkpoint('client-'+pages.length+'-initialised')
+  startup.push({ client: pages.length, endToEndMs:Math.round(performance.now()-began),
+    ...await page.evaluate(()=>({
+      marks:Object.fromEntries(performance.getEntriesByType('mark').filter(mark=>mark.name.startsWith('abyss:')).map(mark=>[mark.name,Math.round(mark.startTime)])),
+      assetRequests:performance.getEntriesByType('resource').filter(r=>r.name.includes('/assets/')).map(r=>({
+        type:r.initiatorType,durationMs:Math.round(r.duration),transferBytes:r.transferSize
+      })),
+    })) })
   await wait(page,()=>window.abyss.state().mode==='menu')
   return page
 }
@@ -69,6 +78,15 @@ try {
   await click(p1,'[data-action=perf]')
   await wait(p1, () => document.querySelector('.perf').textContent.includes('RTT'))
   await shot(p1,'08-ag-paneli')
+  const download = p1.waitForEvent('download')
+  await p1.locator('.download-diagnostics').click()
+  const file = await (await download).createReadStream()
+  const chunks=[]
+  for await (const chunk of file) chunks.push(chunk)
+  const diag=JSON.parse(Buffer.concat(chunks))
+  assert.ok(diag.events.some(event=>event.stage==='first-snapshot'))
+  assert.ok(diag.events.every(event=>Object.keys(event).join(',')==='stage,ms'))
+  assert.equal(diag.persistence,'temporary-room')
   await p2.bringToFront()
   await p2.evaluate(() => window.abyss.interrupt())
   await wait(p2, () => document.querySelector('.screen-status').textContent.includes('Yeniden bağlandı'))
@@ -76,8 +94,8 @@ try {
   assert.equal((await state(p1)).members.length,4)
   assert.deepEqual(errors,[])
   checkpoint('second-browser-reconnected')
-  await writeFile(new URL('../reports/alpha7-lobby-'+label+'.json', import.meta.url), JSON.stringify({
-    chromium: chrome.version(), participants: 4, browserClients: 2, phases, connectedAfterResume: (await state(p1)).members.filter(m => m.connected).length
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha8-lobby-'+label+'.json', import.meta.url), JSON.stringify({
+    chromium: chrome.version(), participants: 4, browserClients: 2, phases, startup, diagnosticsRedacted:true, connectedAfterResume: (await state(p1)).members.filter(m => m.connected).length
   }, null, 2) + '\n')
   console.log('Two Chromium clients plus two wire peers, lobby, start and automatic reconnect passed')
 } finally {

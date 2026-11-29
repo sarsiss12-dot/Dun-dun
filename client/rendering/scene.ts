@@ -1,3 +1,4 @@
+import { SUMMONS } from '../../shared/combat/summons.js'
 import { bossRole, enemyShot } from '../../shared/combat/enemies.js'
 import { PROJECTILE_LIMIT, type ProjectileView } from '../../shared/combat/projectiles.js'
 import { buildCamp } from './camp-view.js'
@@ -73,7 +74,9 @@ export class LabScene {
 
   constructor(private host: HTMLElement, sim: Simulation, quality: Quality) {
     this.quality = quality
+    performance.mark('abyss:webgl-start')
     this.renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false })
+    performance.mark('abyss:webgl-ready')
     this.renderer.toneMapping = T.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 1.25
     this.renderer.info.autoReset = false
@@ -114,8 +117,7 @@ export class LabScene {
     this.ring = mesh(this.scene, new T.RingGeometry(.36, .39, 36),
       new T.MeshBasicMaterial({ color: 0xffdd91, side: T.DoubleSide, transparent: true, opacity: .83 }))
     this.ring.rotation.x = -Math.PI / 2
-    for (const actor of sim.actors) this.ensureModel(actor)
-
+    performance.mark('abyss:hall-ready')
     this.scene.add(this.camera)
     this.composer = new EffectComposer(this.renderer)
     this.composer.addPass(new RenderPass(this.scene, this.camera))
@@ -253,6 +255,7 @@ export class LabScene {
     if (!animation) {
       const appearance = this.outfits.get(actor.id)
       animation = new Animator(makeCharacter(actor.kind, appearance?.outfit ?? actor.kit, appearance?.avatar, actor.role))
+      if (actor.summon) animation.rig.root.scale.multiplyScalar(SUMMONS[actor.summon.kind].size)
       this.models.set(actor.id, animation)
       this.scene.add(animation.rig.root)
       animation.rig.root.rotation.y = actor.yaw

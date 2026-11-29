@@ -4,7 +4,7 @@ import { browser, production } from './browser-support.mjs'
 
 const alpha6 = process.env.ALPHA6_REFERENCE
 const chrome = await browser()
-const out = new URL('../reports/screenshots-alpha7/', import.meta.url)
+const out = new URL('../reports/screenshots-alpha8/', import.meta.url)
 await mkdir(out,{recursive:true})
 const races = ['human','elf','dwarf','orc','ashborn','reptile']
 
@@ -56,7 +56,7 @@ async function inspect(root, reference) {
     if(process.env.ABYSS_CREATOR_VIDEO==='1'){
       const video=await page.evaluate(()=>window.stopCreatorVideo())
       assert.match(video,/^data:video\/webm/)
-      await writeFile(new URL('../reports/alpha7-creator-idle.webm',import.meta.url),Buffer.from(video.split(',')[1],'base64'))
+      await writeFile(new URL('../reports/alpha8-creator-idle.webm',import.meta.url),Buffer.from(video.split(',')[1],'base64'))
     }
     await creator.locator('[name=race]').selectOption('dwarf')
     await creator.locator('[name=beard]').selectOption('2')

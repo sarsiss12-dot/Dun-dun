@@ -4,7 +4,7 @@ import { browser, production } from './browser-support.mjs'
 
 const server = await production()
 const chrome = await browser()
-const out = new URL('../reports/screenshots-alpha7/', import.meta.url)
+const out = new URL('../reports/screenshots-alpha8/', import.meta.url)
 await mkdir(out, { recursive: true })
 
 async function layer(dialog, fullscreen) {
@@ -57,6 +57,10 @@ try {
       await editor.evaluate(dialog => dialog.close())
       await layer(settings, true)
     }
+    if (i === 8) {
+      await page.setViewportSize({ width: 915, height: 412 })
+      await layer(settings, true)
+    }
     if (i === 10) {
       await page.setViewportSize({ width: 390, height: 844 })
       await layer(settings, true)
@@ -68,8 +72,8 @@ try {
   }
   await settings.evaluate(dialog => dialog.close())
   assert.equal(await settings.isVisible(), false)
-  const result={ fullscreenCycles:20, dialogs:['settings','HUD editor'], landscape:[[844,390],[740,360]], portrait:true,
+  const result={ fullscreenCycles:20, dialogs:['settings','HUD editor'], landscape:[[844,390],[915,412],[740,360]], portrait:true,
     chromium:chrome.version(), rgbComparison:true, inputBlocked:true }
-  await writeFile(new URL('../reports/alpha7-fullscreen.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha8-fullscreen.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
   console.log(JSON.stringify(result))
 } finally { await chrome.close(); await server.stop() }

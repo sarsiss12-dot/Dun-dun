@@ -3,7 +3,7 @@ import { VERSION } from '../../shared/configuration/version.js'
 export const tr = {
   title: 'Dun & Dun', subtitle: 'Abyss', labor: 'Grafik Laboratuvarı', play: 'Oyuna Gir',
   characters: 'Karakterler', worlds: 'Dünyalar', multiplayer: 'Multiplayer', settings: 'Ayarlar', notes: 'Yapımcı Notları',
-  stage: 'Geliştirme aşamasında', build: 'P2 · KÜL MAHZENİ', vault: 'Kül Mahzeni', realm: 'ABYSS ARŞİVİ',
+  stage: 'Geliştirme aşamasında', build: 'ALPHA.8 · AĞ SÜRÜMÜ 7', vault: 'Kül Mahzeni', realm: 'ABYSS ARŞİVİ',
   menuDesc: 'Kül Mahzeni’ne in. Kılıcını sına, karanlıkta yolunu bul.',
   seed: 'SAHNE TOHUMU', version: VERSION, back: 'Ana menü', close: 'Kapat', restart: 'Yeniden başlat',
   health: 'Can', stamina: 'Stamina', gold: 'Altın', styleLabel: 'Sanat yönü', quality: 'Grafik profili',
@@ -21,7 +21,7 @@ export const tr = {
   connecting: 'Odaya bağlanılıyor…', connectionError: 'Bağlantı kurulamadı',
   connectionLost: 'Bağlantı kesildi. Ana menüden yeniden katıl.',
   room: 'Oda', players: 'oyuncu',
-  networkErrors: { protocol: 'Sürüm uyuşmuyor', full: 'Oda dolu', room: 'Oda kodu geçersiz', capacity: 'Sunucu dolu' },
+  networkErrors: { protocol: 'Oda sürümü farklı. Ana menüye dön ve oyunun güncel sürümünü aç.', full: 'Oda dolu', room: 'Oda kodu geçersiz', capacity: 'Sunucu dolu' },
   options: {
     resolution: 'Render çözünürlüğü', fps: 'FPS sınırı', shadow: 'Gölge kalitesi', lights: 'Dinamik ışık',
     detail: 'Model detayı', decor: 'Çevre süsleri', particles: 'Parçacık bütçesi', blood: 'Kan miktarı',

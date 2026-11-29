@@ -7,8 +7,13 @@ import type { SqlConnection } from './sql-connection.js'
 
 const port = parentPort!
 const pool = new pg.Pool({ connectionString: workerData, max: 2, connectionTimeoutMillis: 3000,
-  idleTimeoutMillis: 15_000, application_name: 'abyss' })
-pool.on('error', () => port.postMessage({ available: false }))
+  idleTimeoutMillis: 15_000, query_timeout:5000, application_name: 'abyss' })
+let unavailable=false
+function health(available:boolean) {
+  unavailable=!available
+  port.postMessage({ available })
+}
+pool.on('error', () => health(false))
 
 function sql(client: PoolClient): SqlConnection {
   // Repository statements use ? only for parameter slots. Input values are always sent separately.
@@ -49,20 +54,33 @@ try {
   port.close()
   process.exit(0)
 }
+let checking=false
+const ping=setInterval(async()=>{
+  if(!unavailable||checking)return
+  checking=true
+  try {
+    await pool.query('SELECT 1')
+    if(unavailable)health(true)
+  }catch { /* Health remains unavailable until a database connection succeeds. */ }
+  finally{checking=false}
+},5000)
+ping.unref()
 let queue = Promise.resolve()
 port.on('message', (request: DatabaseRequest | null) => {
   queue = queue.then(async () => {
-    if (!request) { await pool.end(); port.close(); return }
+    if (!request) { clearInterval(ping); await pool.end(); port.close(); return }
     const { id, op, args } = request
     try {
       const value = await transaction(client => {
         const run = databaseOperations(sql(client))[op] as (...args: unknown[]) => Promise<unknown>
         return run(...args)
       })
+      unavailable=false
       port.postMessage({ id, value, available: true })
     } catch (error) {
       const code = (error as { code?: string })?.code
       const available = code && (/^08|^57P0|^(ECONN|ENET|EHOST|ETIMEDOUT)/.test(code)) ? false : undefined
+      if(available===false)unavailable=true
       port.postMessage({ id, error: true, available })
     }
   })

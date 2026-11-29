@@ -1,5 +1,5 @@
 import { isSpecialtyWeapon, isTwoHanded } from '../../shared/combat/weapon-families.js'
-import { shirtWeights, weightedCloth } from './humanoid-skin.js'
+import { jointBands, shirtWeights, weightedCloth } from './humanoid-skin.js'
 import type { EnemyRole } from '../../shared/combat/enemies.js'
 import { DEFAULT_LOOK, EYES, HAIR, SKIN, type Race, type Appearance } from '../../shared/rpg/races.js'
 import { template } from '../../shared/rpg/items.js'
@@ -267,6 +267,8 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   const chest = joint(torso,'chest',0,.325,0)
   let shirt:T.BufferGeometry|undefined
   let collar:T.BufferGeometry|undefined
+  let trousers:T.BufferGeometry|undefined
+  let skirt:T.BufferGeometry|undefined
   const neck = joint(chest,'neck',0,.188,.008)
   const head = joint(neck, 'head', 0, .079, .010)
   const detail = joint(head, 'faceDetails', 0, 0, 0)
@@ -287,10 +289,24 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   const cloakMat = new T.MeshStandardMaterial({ color: 0x305d75, roughness: .96, map: clothTexture, side: T.DoubleSide })
   const eyelids = face(head, undead, detail, race, look)
   const tail = race === 'reptile' && !undead ? joint(hips, 'tail', 0,0,-.085) : undefined
+  const tailMiddle=tail&&unified ? joint(tail,'tailMiddle',.031,-.249,-.34) : undefined
+  const tailTip=tailMiddle ? joint(tailMiddle,'tailTip',.081,-.111,-.24) : undefined
+  let tailSurface:{geometry:T.BufferGeometry;material:T.Material}|undefined
   if (tail) {
     const scales = surface([0x889456,0x5a775e,0x9c9e6a,0x536758][look.skin], .89)
-    mesh(tail, tube([[0,0,0],[0,-.15,-.19],[.054,-.29,-.4],[.1,-.35,-.55]], .044, 7), scales)
-    mesh(tail, tube([[.1,-.35,-.55],[.14,-.38,-.69],[.18,-.40,-.79]], .022, 7), scales)
+    if(tailMiddle&&tailTip){
+      const geometry=tube([[0,0,0],[0,-.15,-.19],[.054,-.29,-.4],[.1,-.35,-.55],[.14,-.38,-.69],[.18,-.40,-.79]],.043,8)
+      const position=geometry.getAttribute('position')
+      for(let i=0;i<position.count;i++){
+        const at=T.MathUtils.clamp(-position.getZ(i)/.8,0,1), scale=1-at*.76
+        position.setX(i,position.getX(i)*scale + at*.12)
+      }
+      geometry.computeVertexNormals()
+      tailSurface={geometry,material:scales}
+    }else{
+      mesh(tail, tube([[0,0,0],[0,-.15,-.19],[.054,-.29,-.4],[.1,-.35,-.55]], .044, 7), scales)
+      mesh(tail, tube([[.1,-.35,-.55],[.14,-.38,-.69],[.18,-.40,-.79]], .022, 7), scales)
+    }
   }
   if (avatar?.gear.torso && ['plate','leather','chain','doublet','hardleather'].includes(avatar.gear.torso.template)) {
     mesh(slots.torso, loft([[.11,.16,.14,.01],[.21,.217,.159,.006],[.375,.255,.153,0],[.46,.17,.12,0]], 19),
@@ -323,15 +339,14 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     collar=loft([[.389, .075, .073, 0], [.51, .073, .067, 0], [.598, .071, .064, .011]], 14)
     shirt=loft([[-.13, .196, .126, 0], [.02, .171, .109, 0], [.22, .203, .125, .008],
       [.375, .245, .133, .005], [.453, .225, .112, -.01], [.506, .097, .082, 0]], 22)
-    mesh(hips, loft([[-.16, .203, .126, 0], [.04, .185, .12, 0], [.13, .172, .11, 0]], 16), under)
+    trousers=loft([[-.178,.174,.12,0],[-.124,.207,.126,0],[-.065,.2,.124,0],[.04,.185,.12,0],[.13,.172,.11,0]],18)
     const waist = lathe([[.181, -.017], [.183, -.009], [.18, .009], [.178, .016]], 24).scale(1.06, 1, .72)
     mesh(hips, waist, starter === 'drifter' ? m.gold : m.leather, 0, -.02, .006)
     patch(torso, m.gold, -.09, .239, .134, .083, .104, -.22)
     patch(torso, m.leather, .098, .115, -.123, .09, .10, .11)
     mesh(torso, tube([[-.092, .487, .059], [-.023, .339, .146], [.054, .265, .141]], .008, 5), m.gold)
     if (starter === 'student') {
-      mesh(hips, loft([[-.54, .252, .146, -.014], [-.43, .246, .14, -.006], [-.20, .22, .127, 0],
-        [-.02, .19, .123, 0]], 22), m.fabric)
+      skirt=loft([[-.54,.252,.146,-.014],[-.45,.246,.14,-.006],[-.33,.23,.135,0],[-.20,.22,.127,0],[-.11,.20,.126,0],[-.02,.19,.123,0]],22)
       patch(hips, m.gold, .083, -.344, .132, .079, .126, .18)
       patch(hips, m.leather, -.098, -.455, .132, .098, .111, -.08)
     } else if (starter === 'drifter') {
@@ -343,7 +358,7 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     }
   } else {
     collar=loft([[.35,.083,.073,0],[.49,.084,.071,0],[.59,.072,.065,.013]],16)
-    mesh(hips, loft([[-.17, .221, .117, -.014], [-.07, .226, .13, -.017], [.04, .196, .121, -.008], [.15, .172, .114, 0]]), m.fabric)
+    trousers=loft([[-.17,.221,.117,-.014],[-.13,.219,.123,-.012],[-.07,.226,.13,-.017],[.04,.196,.121,-.008],[.15,.172,.114,0]],18)
     shirt=loft([[0, .165, .103, 0], [.12, .174, .12, -.006], [.24, .205, .128, 0],
       [.37, .263, .141, -.014], [.454, .247, .124, -.004], [.515, .105, .091, 0]])
     mesh(torso, loft([[.112, .174, .117, .004], [.16, .189, .136, .004], [.224, .214, .143, .002],
@@ -379,20 +394,20 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
       if (kind === 'guard') mesh(upper, loft([[-.139, .073, .084, 0], [-.087, .113, .106, 0],
         [.004, .123, .109, .004], [.074, .038, .045, .017]], 16), m.steel)
     } else if (starter) {
-      ellipsoid(upper, m.fabric, [-side * .014, -.023, 0], [.079, .086, .073], 12)
-      mesh(upper, loft([[-.3, .063, .06, 0], [-.235, .071, .075, 0], [-.11, .088, .08, .003], [.038, .069, .071, 0]], 17), m.fabric)
-      mesh(lower, loft([[-.261, .044, .051, 0], [-.186, .059, .061, 0], [-.069, .068, .071, 0], [.014, .059, .054, 0]], 16), starter === 'farmer' ? under : m.fabric)
+      if(!unified) ellipsoid(upper, m.fabric, [-side * .014, -.023, 0], [.079, .086, .073], 12)
+      if(!unified) mesh(upper, loft([[-.3, .063, .06, 0], [-.235, .071, .075, 0], [-.11, .088, .08, .003], [.038, .069, .071, 0]], 17), m.fabric)
+      if(!unified) mesh(lower, loft([[-.261, .044, .051, 0], [-.186, .059, .061, 0], [-.069, .068, .071, 0], [.014, .059, .054, 0]], 16), starter === 'farmer' ? under : m.fabric)
       mesh(lower, lathe([[.046, 0], [.056, .016], [.052, .046]], 11), m.gold, 0, -.237, 0)
-      ellipsoid(hand, m.leather, [0, -.052, 0], [.049, .071, .036])
+      if(!unified) ellipsoid(hand, m.leather, [0, -.052, 0], [.049, .071, .036])
     } else {
-      mesh(upper, loft([[-.303, .063, .061, 0], [-.205, .077, .077, -.008], [-.108, .09, .081, .008], [.035, .065, .075, 0]]), under)
+      if(!unified) mesh(upper, loft([[-.303, .063, .061, 0], [-.205, .077, .077, -.008], [-.108, .09, .081, .008], [.035, .065, .075, 0]]), under)
       mesh(upper, loft([[-.14, .084, .1, 0], [-.105, .122, .118, .007], [-.037, .139, .125, .003],
         [.034, .101, .098, .008], [.077, .041, .043, .017]], 22), m.steel)
       for (const y of [-.124, -.064]) mesh(upper, loft([[y - .012, .12, .117, .004], [y, .126, .121, .004]], 20), m.gold)
-      mesh(lower, loft([[-.269, .044, .051, .004], [-.196, .06, .064, .003], [-.081, .073, .076, 0], [-.016, .053, .056, 0]], 18), m.leather)
+      if(!unified) mesh(lower, loft([[-.269, .044, .051, .004], [-.196, .06, .064, .003], [-.081, .073, .076, 0], [-.016, .053, .056, 0]], 18), m.leather)
       mesh(lower, loft([[-.21, .057, .065, .013], [-.195, .064, .067, .011], [-.081, .077, .074, .01],
         [-.05, .055, .057, .01]], 16), m.steel)
-      ellipsoid(hand, m.leather, [0, -.052, 0], [.051, .074, .04])
+      if(!unified) ellipsoid(hand, m.leather, [0, -.052, 0], [.051, .074, .04])
       for (let j = 0; j < 4; j++) ellipsoid(hand, m.steel, [j * .021 - .032, -.066, .031], [.011, .022, .009], 8)
     }
     const fingers=joint(hand,label+'Fingers',0,-.071,.017)
@@ -419,18 +434,18 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
       boneLimb(lower, .343, .044, bone, true)
       ellipsoid(foot, bone, [0, -.021, .038], [.058, .036, .10])
     } else {
-      mesh(upper, loft([[-.41, .065, .069, .001], [-.293, .084, .088, -.009], [-.131, .105, .109, 0],
+      if(!unified) mesh(upper, loft([[-.41, .065, .069, .001], [-.293, .084, .088, -.009], [-.131, .105, .109, 0],
         [.005, .099, .08, 0]], 22), under)
       if (starter) {
-        mesh(lower, loft([[-.36, .055, .061, 0], [-.21, .072, .072, 0], [-.12, .073, .077, 0], [.021, .064, .069, 0]], 16), under)
+        if(!unified) mesh(lower, loft([[-.36, .055, .061, 0], [-.21, .072, .072, 0], [-.12, .073, .077, 0], [.021, .064, .069, 0]], 16), under)
         if (starter === 'farmer' && side < 0) patch(lower, m.gold, 0, -.096, .08, .074, .094, -.22)
         if (starter !== 'student') mesh(lower, lathe([[.056, 0], [.064, .043], [.075, .108]], 14), m.leather, 0, -.35, 0)
-        ellipsoid(foot, starter === 'student' ? m.fabric : m.leather, [0, -.039, .063], [.072, .06, .135])
+        if(!unified||starter!=='student')ellipsoid(foot, starter === 'student' ? m.fabric : m.leather, [0, -.039, .063], [.072, .06, .135])
         ellipsoid(foot, under, [0, -.073, .058], [.076, .02, .132])
         return { upper, lower, foot, toe }
       }
       ellipsoid(lower, m.steel, [0, -.017, .028], [.077, .091, .085])
-      mesh(lower, loft([[-.354, .055, .065, .006], [-.245, .066, .071, -.006], [-.127, .081, .089, -.012],
+      if(!unified) mesh(lower, loft([[-.354, .055, .065, .006], [-.245, .066, .071, -.006], [-.127, .081, .089, -.012],
         [-.068, .078, .078, 0]], 19), m.leather)
       mesh(lower, loft([[-.299, .06, .066, .013], [-.267, .07, .073, .015], [-.089, .075, .078, .017]], 18), m.steel)
       mesh(lower, loft([[-.169, .085, .091, -.009], [-.152, .087, .092, -.009]], 14), m.gold)
@@ -453,7 +468,7 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   if (!undead) {
     root.updateMatrixWorld(true)
     const joints=[hips,torso,chest,neck,head,...arms.flatMap(arm=>[arm.clavicle,arm.upper,arm.lower,arm.hand,arm.fingers]),
-      ...legs.flatMap(leg=>[leg.upper,leg.lower,leg.foot,leg.toe]),...(tail?[tail]:[])]
+      ...legs.flatMap(leg=>[leg.upper,leg.lower,leg.foot,leg.toe]),...(tail?[tail]:[]),...(tailMiddle&&tailTip?[tailMiddle,tailTip]:[])]
     skeleton=unified?new T.Skeleton(joints):undefined
     if(shirt) weightedCloth(torso,shirt,starter?m.fabric:under,[hips,torso,chest,...arms.map(arm=>arm.upper),...legs.map(leg=>leg.upper)],shirtWeights,skeleton)
     if(collar) weightedCloth(torso,collar,m.leather,[chest,neck,head],(_x,y)=>{
@@ -461,9 +476,43 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
       const low=1-T.MathUtils.smoothstep(y,.40,.54)
       return [[0,low],[1,1-low-high],[2,high]]
     },skeleton)
-    const sleeves = arms.map(({upper, lower}) => jointSkin(upper, lower, .051*anatomy.limb, starter ? m.fabric : under,skeleton))
-    const knees = legs.map(({upper, lower}) => jointSkin(upper, lower, .06, under,skeleton))
-    for (const bind of [...sleeves, ...knees]) bind()
+    if(skeleton){
+      const sleeveProfile:[number,number,number,number][]=[[-.585,.042,.045,.012],[-.552,.043,.048,.011],
+        [-.51,.051,.054,.008],[-.45,.061,.062,.004],[-.375,.065,.064,.002],[-.322,.063,.061,0],[-.286,.064,.061,0],
+        [-.245,.073,.069,0],[-.15,.084,.076,0],[-.069,.084,.075,0],[0,.074,.073,0],[.053,.060,.055,0]]
+      for(const {upper,lower,hand,clavicle,fingers} of arms){
+        const sleeve=loft(sleeveProfile,14).scale(anatomy.limb,1,anatomy.limb)
+        const garment=weightedCloth(upper,sleeve,starter?m.fabric:under,[clavicle,upper,lower,hand],
+          (_x,y)=>jointBands(y,[[.028,.065],[-.297,.075],[-.564,.047]]),skeleton)
+        garment.name='continuous-sleeve'
+        const palm=new T.SphereGeometry(1,10,9).scale(.05*anatomy.hand,.073,.039*anatomy.hand).translate(0,-.049,0)
+        weightedCloth(hand,palm,m.leather,[lower,hand,fingers],(_x,y)=>jointBands(y,[[.004,.039],[-.077,.035]]),skeleton).name='bound-palm'
+      }
+      for(const {upper,lower,foot,toe} of legs){
+        const leg=loft([[-.761,.055,.057,.008],[-.718,.062,.06,.008],[-.65,.062,.068,0],[-.57,.074,.078,-.011],
+          [-.469,.072,.073,0],[-.42,.065,.067,0],[-.37,.068,.072,0],[-.318,.079,.081,-.002],
+          [-.25,.095,.094,0],[-.128,.103,.104,0],[-.047,.102,.092,0],[.032,.088,.075,0]],15).scale(1+(anatomy.limb-1)*.57,1,1+(anatomy.limb-1)*.66)
+        weightedCloth(upper,leg,under,[hips,upper,lower,foot],(_x,y)=>jointBands(y,[[.016,.108],[-.4,.074],[-.75,.067]]),skeleton).name='continuous-trouser'
+        if(starter==='student'){
+          const flat=new T.SphereGeometry(1,11,8).scale(.073,.054,.129).translate(0,-.04,.06)
+          weightedCloth(foot,flat,m.fabric,[foot,toe],(_x,_y,z)=>[[0,1-T.MathUtils.smoothstep(z,.06,.15)],[1,T.MathUtils.smoothstep(z,.06,.15)]],skeleton).name='bound-shoe'
+        }
+      }
+      for(const [geometry,material,limit] of [[trousers,under,.56],[skirt,m.fabric,.36]] as const)if(geometry){
+        weightedCloth(hips,geometry,material,[hips,...legs.map(leg=>leg.upper)],(x,y)=>{
+          const thighs=limit*(1-T.MathUtils.smoothstep(y,-.16,.02)), right=1-T.MathUtils.smoothstep(x,-.09,.09)
+          return [[0,1-thighs],[1,thighs*right],[2,thighs*(1-right)]]
+        },skeleton).name='bound-hip-cloth'
+      }
+      if(tailSurface&&tail&&tailMiddle&&tailTip)weightedCloth(tail,tailSurface.geometry,tailSurface.material,
+        [tail,tailMiddle,tailTip],(_x,_y,z)=>jointBands(z,[[-.34,.16],[-.58,.14]]),skeleton).name='bound-tail'
+    }else{
+      if(trousers)mesh(hips,trousers,under)
+      if(skirt)mesh(hips,skirt,m.fabric)
+      const sleeves=arms.map(({upper,lower})=>jointSkin(upper,lower,.051*anatomy.limb,starter?m.fabric:under))
+      const knees=legs.map(({upper,lower})=>jointSkin(upper,lower,.06,under))
+      for(const bind of [...sleeves,...knees])bind()
+    }
   }
   const worn=avatar?.gear
   if(undead===false&&worn){
@@ -580,6 +629,6 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     batch.build(node)
   }
   root.traverse(node => { if (node instanceof T.Mesh) { node.castShadow = true; node.receiveShadow = true } })
-  return { root, hips, torso, chest, head, detail, arms, legs, blade, cloak, gear, ranged, race, tail, eyelids, neck, skeleton, bowString, supportGrip }
+  return { root, hips, torso, chest, head, detail, arms, legs, blade, cloak, gear, ranged, race, tail, tailMiddle, tailTip, eyelids, neck, skeleton, bowString, supportGrip }
 }
 export type CharacterRig = ReturnType<typeof makeCharacter>

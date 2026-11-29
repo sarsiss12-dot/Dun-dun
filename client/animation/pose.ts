@@ -58,7 +58,7 @@ export class Animator {
   constructor(readonly rig: CharacterRig, private viewmodel = false, private fpsSway = 0) {}
   setSway(value: number) { this.fpsSway = value }
   update(actor: Actor, dt: number, ground?: readonly Ground[]) {
-    const { root, hips, torso, chest, head, arms, legs, cloak, blade, ranged, race, tail, eyelids, neck, bowString, supportGrip } = this.rig
+    const { root, hips, torso, chest, head, arms, legs, cloak, blade, ranged, race, tail, tailMiddle, tailTip, eyelids, neck, bowString, supportGrip } = this.rig
     const losses=actor.limbs??0
     arms.forEach(arm=>{arm.upper.visible=(losses&(arm.upper.name.startsWith('right')?1:2))===0})
     legs.forEach(leg=>{leg.upper.visible=(losses&(leg.upper.name.startsWith('right')?4:8))===0})
@@ -196,6 +196,11 @@ export class Animator {
     chest.rotation.y=blend(chest.rotation.y,spineY*.44)
     for (const eye of eyelids) eye.scale.y = idleWeight && !this.viewmodel ? idle.blink : 1
     if (tail) tail.rotation.y = blend(tail.rotation.y, actor.hp > 0 ? hipZ + idle.balance * idleWeight * 1.8 + (moving ? wave * .11 : 0) : 0)
+    if(tailMiddle&&tailTip){
+      const tailWave=actor.hp>0?(moving?Math.sin(this.stride-.6)*.12:idle.balance*.42):0
+      tailMiddle.rotation.y=blend(tailMiddle.rotation.y,tailWave)
+      tailTip.rotation.y=blend(tailTip.rotation.y,tailWave*.68)
+    }
     const angles = [[thighL, kneeL], [thighR, kneeR]]
     legs.forEach((leg, i) => {
       const phase = actor.stride + i * .5

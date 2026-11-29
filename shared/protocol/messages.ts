@@ -6,7 +6,7 @@ import type { Delta } from './delta.js'
 import { isRootKit, type RootKit } from '../characters/kit.js'
 import type { Actor, CombatEvent, Command, Simulation } from '../combat/simulation.js'
 
-export const PROTOCOL = 6
+export const PROTOCOL = 7
 export const MAX_PEERS = 4
 export const SNAPSHOT_HZ = 20
 export const ROOM_GRACE_MS = 30_000
@@ -15,7 +15,7 @@ export interface Move extends Omit<Command, 'targetYaw'> {
   type: 'input'; sequence: number; epoch?: number; snapshotAck?: number; targetId?: string
 }
 export const ACTOR_FIELDS = ['id', 'kind', 'role', 'pattern', 'kit', 'swingKit', 'x', 'z', 'y', 'fall', 'yaw', 'attackYaw', 'hp', 'maxHp', 'stamina',
-  'posture', 'action', 'elapsed', 'regen', 'cooldown', 'speed', 'motionX', 'motionZ', 'dodgeX', 'dodgeZ', 'gait', 'stride', 'gold', 'mana', 'maxMana', 'maxStamina', 'limbs', 'drawTicks', 'weaponFamily'] as const
+  'posture', 'action', 'elapsed', 'regen', 'cooldown', 'speed', 'motionX', 'motionZ', 'dodgeX', 'dodgeZ', 'gait', 'stride', 'gold', 'mana', 'maxMana', 'maxStamina', 'limbs', 'drawTicks', 'weaponFamily', 'summon', 'phase', 'alert'] as const
 export type Peer = Pick<Actor, typeof ACTOR_FIELDS[number]> & { ack: number }
 export type EventEnvelope = { id: number } & CombatEvent
 export interface Member { id: string; name: string; kit: RootKit; ready: boolean; connected: boolean; xp: number; level: number; skills?:string[]; activeSkills?:(string|null)[]; avatar?: Pick<Character, 'race' | 'look' | 'gear' | 'root'> }

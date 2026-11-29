@@ -1,8 +1,9 @@
+import { party, rewardable } from '../../shared/combat/summons.js'
 import { rollQuality } from '../../shared/rpg/loot-quality.js'
 import { bossRole } from '../../shared/combat/enemies.js'
 import { activeSlots } from '../../shared/rpg/skills.js'
 import { lightProjectile } from '../../shared/combat/projectiles.js'
-import { bagCapacity, isConsumable, itemUnits, takeStack, type Item } from '../../shared/rpg/items.js'
+import { bagCapacity, isConsumable, itemUnits, storeStack, takeStack, type Item } from '../../shared/rpg/items.js'
 import { supplyCount, supplyLimit } from '../../shared/rpg/economy.js'
 import type { InventoryView, Operation, Station } from '../../shared/protocol/economy.js'
 import type { ExpeditionState, RecoveredExpedition } from '../persistence/expedition-state.js'
@@ -353,7 +354,7 @@ export class Room {
         continue
       }
       const actor = this.simulation.actors.find(a => a.id === id)!
-      const target = frame.targetId && this.simulation.actors.find(a => a.id === frame.targetId && a.kind !== 'human' && a.hp > 0)
+      const target = frame.targetId && this.simulation.actors.find(a => a.id === frame.targetId && !party(a) && a.hp > 0)
       const targetYaw = target && Math.hypot(target.x - actor.x, target.z - actor.z) < 21 &&
         clipSegment({ x: actor.x, z: actor.z, y: actor.y + 1.4 }, { x: target.x, z: target.z, y: target.y + 1.4 }, this.simulation.walls, 0) === 1
         ? heading(target.x - actor.x, target.z - actor.z) : undefined
@@ -363,7 +364,17 @@ export class Room {
       member.held = held
       commands.set(id, this.stage === 'camp' ? held : { ...held, attack: frame.attack, draw:frame.draw, dodge: frame.dodge, parry: frame.parry, technique: frame.technique, aimPitch:frame.aimPitch, interact: frame.interact })
     }
-    this.simulation.step(commands)
+    this.simulation.step(commands,(actor,drop)=>{
+      const bag=this.expeditionBags.get(actor.id), character=this.character(actor.id)
+      if(!bag||!character||!drop.item)return false
+      const instance=drop.instance??rollQuality({id:this.runId+':'+drop.id,template:drop.item,durability:100},
+        this.simulation.lab.seed,drop.id,this.depth)
+      const capacity=bagCapacity(character.gear)
+      if(!storeStack(bag,instance,capacity))return false
+      actor.bagSpace=capacity-bag.length
+      this.syncAmmo(actor,bag)
+      return true
+    })
     if(this.expedition)for(const id of commands.keys()){
       const actor=this.position(id)!
       const cell=roomAt(this.simulation.lab.dungeon,actor)?.id
@@ -384,13 +395,6 @@ export class Room {
     for (const e of this.simulation.events) {
       const { type, x, y, z, source, target, yaw, region, amount } = e
       if(this.expedition){
-        if(source && type==='item' && e.item && e.lootId!==undefined){
-          const bag=this.expeditionBags.get(source)!
-          const item=e.instance??rollQuality({id:this.runId+':'+e.lootId,template:e.item,durability:100},
-            this.simulation.lab.seed,e.lootId,this.depth)
-          bag.push(item)
-          this.syncAmmo(this.position(source)!,bag)
-        }
         if(source&&type==='ammo'&&e.item){
           const bag=this.expeditionBags.get(source)
           const ammo=bag?.find(item=>item.template===e.item)
@@ -410,11 +414,11 @@ export class Room {
         }
         if(source && type==='swing' && this.expeditionBags.has(source))
           this.wear.set(source,Math.min(100,(this.wear.get(source)??0)+1))
-        if(['loot','item','death','door','chest','key','disarm','break','exit','revive','regenerate','forceDoor'].includes(type)) this.important=true
+        if(['loot','item','death','door','chest','key','disarm','break','exit','revive','regenerate','forceDoor','summon','boss-phase'].includes(type)) this.important=true
       }
       if (type === 'death' && source && target && !this.scored.has(target)) {
         const enemy = this.simulation.actors.find(actor => actor.id === target)
-        if (enemy && enemy.kind !== 'human') {
+        if (enemy && rewardable(enemy) && enemy.kind!=='human') {
           this.scored.add(target)
           this.award(source, enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind], target)
         }

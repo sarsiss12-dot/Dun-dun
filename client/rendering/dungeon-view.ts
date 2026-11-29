@@ -67,9 +67,10 @@ export class DungeonView {
     for (const [i, hall] of dungeon.corridors.entries()) {
       const floor = dungeon.ground[dungeon.cells.length + i]
       const chunk = this.chunk(floor)
-      this.floor(chunk, floor, dungeon.ceilings[dungeon.cells.length + i].bottom!, 2)
       const link = dungeon.links[i], origin = dungeon.cells[link.from]
       const east = origin.x !== dungeon.cells[link.to].x
+      if(link.bridge){this.riftBridge(chunk,floor,east);continue}
+      this.floor(chunk, floor, dungeon.ceilings[dungeon.cells.length + i].bottom!, 2)
       for (const sign of [-1, 1]) {
         const pier = slab(.23, 2.74, .28, .026, this.random)
         chunk.batch.solid(pier, this.surface.trim, hall.x + (east ? 0 : sign * 1.47), 1.37 + floor.y, hall.z + (east ? sign * 1.47 : 0))
@@ -129,6 +130,20 @@ export class DungeonView {
       const tile = slab(w * wr - .019, d * dr - .023, .12, .019, this.random, { axis: 2, direction: 1 })
       tile.rotateX(-Math.PI / 2)
       chunk.batch.solid(tile, this.surface.floor, xx, heightOn(floor,xx,zz) - .064, zz, pitch, 0, roll)
+    }
+  }
+  private riftBridge(chunk:Chunk,floor:Ground,east:boolean) {
+    const span=east?floor.width:floor.depth, rail=east?floor.depth:floor.width
+    for(let i=0;i<7;i++){
+      const offset=(i/6-.5)*span
+      const x=chunk.x+(east?offset:0), z=chunk.z+(east?0:offset)
+      chunk.batch.solid(paint(new T.BoxGeometry(east?span/7+.16:rail,.22,east?rail:span/7+.16),.55),
+        this.surface.wood,x,floor.y-.115,z)
+    }
+    for(const side of [-1,1])for(let i=0;i<5;i++){
+      const longitudinal=(i/4-.5)*span, lateral=(rail/2+.47+i*.21)*side
+      const x=chunk.x+(east?longitudinal:lateral), z=chunk.z+(east?lateral:longitudinal)
+      chunk.batch.solid(slab(.48,.95,1.43,.10,this.random),this.surface.stone,x,floor.y-1.48-i*.62,z,.17,-.4,side*.25)
     }
   }
   private masonry(chunk: Chunk, wall: Solid) {
