@@ -30,7 +30,7 @@ Pasif için seviye 5 ve 1 SP gerekir. Aktifler aynı daldaki pasifi ve 2 SP iste
 
 ## Kısmen uygulandı
 
-Altı ırk aktifi çalışır. İnsan sarf kapasitesi ve lanet zayıflığı, Elf can cezası ve gerçek atlatma sonrası takip hasarı, Cüce kısa dodge, Ork kırılan duruşta stamina ve mana dezavantajı, Külsoylu ruh hasadı ve şifa cezası, Sürüngen Halkı yenilenme, durağan gizlilik ve soğuk zayıflığı kullanır. Yaralı düşman algısı, saha tamiri, çapraz sınıf ve keşif yetkileri gibi eksikler görev defterindedir.
+Altı ırk aktifi çalışır. İnsan sarf kapasitesi, tek yabancı pasif ve lanet zayıflığı kullanır. Elf can cezası, tuzak/geçit sezgisi ve dokunulmazlıkla atlatma sonrası kısa hazırlık alır. Cüce kısa dodge, taş sezgisi ve seferde bir saha tamiri kullanır. Ork Kan Kokusu, duruş kırmada stamina ve yavaş mana yenilenmesi kullanır. Külsoylu öldürme veya lanetliyken geçerli isabetten ruh alır ve daha az iyileşir. Sürüngen Halkı durağan gizlilik, hafif yenilenme ve buz zayıflığı kullanır. Orka özel fiziksel kapı açma ve bütün pasiflerin uçtan uca saha matrisi açıktır.
 
 ## Planlandı veya bloke
 

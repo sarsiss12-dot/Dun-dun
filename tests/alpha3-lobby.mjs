@@ -12,25 +12,36 @@ async function open() {
   const page = await chrome.newPage({ viewport: {width:620,height:360}, hasTouch: true })
   pages.push(page)
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto(app.url + '/?capture')
+  await page.goto(app.url + '/?capture',{waitUntil:'domcontentloaded',timeout:60_000})
   await wait(page, () => Boolean(window.abyss))
   await click(page,'.menu [data-page=settings]')
   await page.locator('.settings [data-setting=profile]').selectOption('low')
   await click(page,'.settings [data-close]')
+  await wait(page,()=>!document.querySelector('.settings').open&&window.abyss.state().mode==='menu')
   return page
 }
 const click = (page, query) => page.locator(query).first().evaluate(el => el.click())
 const shot = (page,name) => page.screenshot({ path: fileURLToPath(new URL(name + '.png', evidence)) })
 try {
   const p1 = await open()
+  const p2 = await open()
+  await p1.bringToFront()
   await click(p1,'[data-page=multiplayer]')
   await shot(p1,'05-oda-ac-katil')
   await click(p1,'[data-action=create-room]')
   await wait(p1, () => Boolean(window.abyss.state().room))
   const code = (await state(p1)).room
-  const p2 = await open()
-  await click(p2,'[data-page=multiplayer]')
-  await p2.locator('input[name=room]').fill(code)
+  await p2.bringToFront()
+  await click(p2,'.menu [data-page=multiplayer]')
+  await wait(p2,()=>document.querySelector('dialog.information').open).catch(async error=>{
+    console.error(await p2.evaluate(()=>({mode:window.abyss.state().mode,modals:[...document.querySelectorAll('dialog[open]')].map(dialog=>dialog.className),
+      display:getComputedStyle(document.querySelector('.menu')).display,hidden:document.querySelector('.menu').hidden})))
+    throw error
+  })
+  await p2.locator('dialog.information[open] input[name=room]').evaluate((element,value)=>{
+    element.value=value
+    element.dispatchEvent(new Event('input',{bubbles:true}))
+  },code)
   await click(p2,'[data-action=connect]')
   await wait(p2, () => Boolean(window.abyss.state().room)).catch(async error => {
     console.error(await p2.locator('.screen-status').textContent(), errors, await p2.locator('input[name=room]').inputValue())

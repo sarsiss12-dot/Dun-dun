@@ -3,7 +3,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { browser, production } from './browser-support.mjs'
-import { until } from './coop-support.mjs'
+import { until, wire } from './coop-support.mjs'
+
+import { Database } from '../dist/server/server/persistence/database.js'
 
 const temp = await mkdtemp(join(tmpdir(),'abyss-profile-ui-'))
 const app = await production(process.cwd(),{ABYSS_DB_PATH:join(temp,'worlds.db')})
@@ -14,6 +16,7 @@ await mkdir(base,{recursive:true})
 const click = selector => page.locator(selector).filter({ visible:true }).first().evaluate(el=>el.click())
 const wait = (fn,arg) => page.waitForFunction(fn,arg,{timeout:30_000})
 const results = []
+let companion, worker
 async function walkTo(x,z){
   const keys=['KeyW','KeyA','KeyS','KeyD']
   const prior=new Set()
@@ -85,6 +88,7 @@ try {
     [2.65,4.2,'Eğitim ve büyü','Haydut','18-online-training'],
   ]){
     await walkTo(x,z)
+    if(label==='Tüccar')await page.screenshot({path:new URL('19-abyss-merchant-resident.png',base).pathname,timeout:30_000})
     await page.keyboard.press('e')
     const dialog=page.locator('dialog.online-economy[open]')
     await dialog.getByRole('heading',{ name:label,exact:true }).waitFor({timeout:15_000})
@@ -93,6 +97,34 @@ try {
     await dialog.getByRole('button',{name:'Kapat',exact:true}).click()
     results.push('Server proximity and real production panel '+label)
   }
+  const registered=await fetch(app.url+'/api/profile',{method:'POST'})
+  const cookie=registered.headers.get('set-cookie').split(';')[0]
+  const friend=await fetch(app.url+'/api/characters',{method:'POST',headers:{Cookie:cookie,'Content-Type':'application/json'},
+    body:JSON.stringify({name:'Eren',race:'human',root:'farmer'})}).then(response=>response.json())
+  worker=new Database(join(temp,'worlds.db'))
+  await worker.ready
+  await worker.call('award',friend.character.id,'fixture:trade',0,30)
+  const room=(await page.evaluate(()=>window.abyss.state())).room
+  companion=await wire(app.url,{room,characterId:friend.character.id},undefined,{Cookie:cookie})
+  await until(()=>companion.latest?.members.length===2,'verified party in shared camp')
+  const position=companion.latest.peers.find(peer=>peer.id===companion.welcome.id)
+  await walkTo(position.x,position.z)
+  await click('[data-action=trade-nearby]')
+  const trade=page.locator('dialog.online-economy[open]')
+  await trade.getByRole('button',{name:'Takas daveti',exact:true}).click()
+  await until(()=>companion.trade?.view?.phase==='invite','browser trade invitation')
+  companion.send({type:'trade',action:{kind:'accept',id:companion.trade.view.id}})
+  await until(()=>companion.trade?.view?.phase==='open','friend accepts')
+  companion.send({type:'trade',action:{kind:'offer',id:companion.trade.view.id,offer:{gold:5,items:[]}}})
+  await trade.getByText(/Karşı teklif 5 altın/).waitFor()
+  await trade.getByRole('button',{name:'Bu teklifi onayla',exact:true}).click()
+  await trade.getByText(/Onayladın/).waitFor()
+  await page.screenshot({path:new URL('20-two-sided-offer.png',base).pathname})
+  companion.send({type:'trade',action:{kind:'confirm',id:companion.trade.view.id,revision:companion.trade.view.revision}})
+  await until(()=>companion.trade?.message?.includes('tamamlandı'),'second confirmation')
+  assert.equal((await worker.call('inventory',traveler,0)).character.gold,5)
+  assert.equal((await worker.call('inventory',friend.character.id,0)).character.gold,25)
+  results.push('Verified trade from production Chromium with a protocol companion and durable balance on both sides.')
   await writeFile(new URL('../reports/alpha6-profile-browser.json',import.meta.url),JSON.stringify({results},null,2)+'\n')
   console.log(results.join(' '))
-} finally { await chromium.close(); await app.stop(); await rm(temp,{recursive:true,force:true}) }
+} finally { companion?.socket.terminate(); await worker?.close(); await chromium.close(); await app.stop(); await rm(temp,{recursive:true,force:true}) }

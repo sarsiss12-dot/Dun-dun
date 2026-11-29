@@ -24,7 +24,7 @@ Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekli
 | RPG-001 | Alpha.4 | Doğrulandı | Alpha.5 | üç slot, altı ırk, ayrı karakter/dünya | Online görünüm özelleştirme | Evet | Profil UI görsel düzenleme |
 | RPG-002 | Alpha.5 | Doğrulandı | `11bbaa5` | aynı doğrulanmış gezgin, solo, ortak Abyss ve kayıtlı dünya | Fiziksel WAN ve production kalıcılığı | Evet | İki cihazdan kimlik ve gerçek koşu |
 | RPG-003 | Alpha.5 | Doğrulandı | `11bbaa5` | istasyon, geçiş, SP ve tekrar öğrenme | Yetkili üretim deposu | Hayır | Sınıf 15/30 saha seferi |
-| RPG-004 | P8 | Kısmi | `4c4b201` ve Alpha.6 | 6 kök, 27 temel, 6 ırk aktifi | Uzmanlık, ileri dal, özel Ork engel etkisi ve esnek slot | Evet | İşlevsel uzmanlık paketleri |
+| RPG-004 | P8 | Kısmi | `4c4b201` ve `5e77091` | 6 kök, 27 temel, 6 ırk aktifi | Uzmanlık, ileri dal, özel Ork engel etkisi ve esnek slot | Evet | İşlevsel uzmanlık paketleri |
 | COM-002 | Alpha.5 | Saha bekliyor | `4c4b201` | fiziksel mermi, kesilme, yay/arbalet ve combo | Analog germe ve iki el IK | Evet | Mobil art arda atış ve FPS görüş |
 | ECON-001 | P7 | Doğrulandı | `11bbaa5` | 6 kademe, benzersiz eşya, online stok ve depo | Miktar stack, affix, dengeleme | Evet | Ara derinlik denge ölçümü |
 | ECON-002 | P7 | Doğrulandı | `11bbaa5` | iki onay, teklif sürümü, rezervasyon ve SQL rollback | Production depo ve gerçek WAN | Evet | Fiziksel cihazlarla onay/kesinti |
@@ -33,10 +33,10 @@ Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekli
 | WORLD-002 | Alpha.4 | Saha bekliyor | `4c4b201` | v4 kat, 27 basamak, alt salon tavanı, harita ve v3 uyum | Farklı kat tasarımları ve takım işaretleri | Evet | Katlar arası uzak co-op |
 | AI-001 | Alpha.5 | Kısmi | `4c4b201` | kapı/oda graph, köşe seçme, gürültü ve takibi hatırlama | Tam navmesh, ortak taktikler ve AI saha süresi | Hayır | Geçitli engel ve savaş matrisi |
 | WORLD-003 | Alpha.5 | Doğrulandı | Alpha.5 | tuzak kapatma, tanık canı | Irksal sezgi ve arayüz | Evet | Pasif keşif ve uzaktan kırma |
-| ART-004 | Alpha.4 | Kısmi | `4c4b201` ve Alpha.6 | deforme gövde/yaka, eklem testleri, ekipman görseli | Tam gövde tek skeleton ve retarget | Evet | Altı anatomide bağımsız rig pilotu |
-| GORE-001 | P1 | Kısmi | `4c4b201` ve Alpha.6 | 6 hacim, uzuv maskesi, checkpoint ve şifa | Ayrılan uzuv mesh’i ve alternatif animasyon | Evet | Gore seviyeleri ve çok oyunculu limb testi |
-| AUD-001 | P1 | Saha bekliyor | Alpha.6 | 5 miks seviyesi, 7 özgün cue ve IndexedDB | Uzun ses ve fiziksel Android testi | Evet | Web Audio kaynak sayacı ve ses dengeleme |
-| PERF-001 | P1 | Saha bekliyor | Alpha.6 | Node A/B ve Chromium SwiftShader | Aynı cihazlı Android FPS ve termal ölçüm | Evet | Fiziksel A/B matrisini tamamla |
+| ART-004 | Alpha.4 | Kısmi | `4c4b201` ve `5e77091` | deforme gövde/yaka, eklem testleri, ekipman görseli | Tam gövde tek skeleton ve retarget | Evet | Altı anatomide bağımsız rig pilotu |
+| GORE-001 | P1 | Kısmi | `4c4b201` ve `5e77091` | 6 hacim, uzuv maskesi, checkpoint ve şifa | Ayrılan uzuv mesh’i ve alternatif animasyon | Evet | Gore seviyeleri ve çok oyunculu limb testi |
+| AUD-001 | P1 | Saha bekliyor | `5e77091` | 5 miks seviyesi, 7 özgün cue ve IndexedDB | Uzun ses ve fiziksel Android testi | Evet | Web Audio kaynak sayacı ve ses dengeleme |
+| PERF-001 | P1 | Saha bekliyor | `5e77091` | Node A/B ve Chromium SwiftShader | Aynı cihazlı Android FPS ve termal ölçüm | Evet | Fiziksel A/B matrisini tamamla |
 | COM-003 | Alpha.6 | Saha bekliyor | `4c4b201` | geçerli isabette ustalık ve tamponlanmamış zincir | Tam silah kataloğu | Evet | Yeni silah türleri ile test |
-| DB-004 | Alpha.6 | Planlandı | Alpha.6 | SQLite korunur | PostgreSQL, paylaşılan lease ve operasyonel failover | Hayır | Yetkili test veritabanı ile adaptör |
-| WORLD-004 | Alpha.6 | Planlandı | Alpha.6 | Mezar Muhafızı korunur | Çürümenin Efendisi ve Lanetli Başrahip | Evet | Boss başına özgün model ve iki faz |
+| DB-004 | Alpha.6 | Planlandı | `5e77091` | SQLite korunur | PostgreSQL, paylaşılan lease ve operasyonel failover | Hayır | Yetkili test veritabanı ile adaptör |
+| WORLD-004 | Alpha.6 | Planlandı | `5e77091` | Mezar Muhafızı korunur | Çürümenin Efendisi ve Lanetli Başrahip | Evet | Boss başına özgün model ve iki faz |

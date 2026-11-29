@@ -9,26 +9,30 @@ if (!baseline) throw new Error('Set ABYSS_BASELINE_DIR to the built alpha.5 chec
 const engine = await browser()
 const viewport = { width: 844, height: 390 }
 const sampleMs = 3200
-const evidence = new URL('../reports/performance-alpha6.json', import.meta.url)
+const lowOnly = process.env.ABYSS_PERF_LOW_ONLY==='1'
+const evidence = new URL(lowOnly?'../reports/performance-alpha6-low.json':'../reports/performance-alpha6.json', import.meta.url)
 const result = { browser: engine.version(), driver: 'ANGLE SwiftShader', viewport, deviceScaleFactor: 1,
   sampleMs, scene: 'Kül Mahzeni, frozen field state, same spawn, Painted Fantasy Grimdark B', samples: [] }
 
 async function scenario(server, version, profile, camera) {
   const page = await engine.newPage({ ...devices['Pixel 7'], viewport, deviceScaleFactor: 1 })
   try {
-    await page.goto(server.url + '/?capture')
+    await page.goto(server.url + '/?capture',{waitUntil:'domcontentloaded',timeout:60_000})
     await page.waitForFunction(() => Boolean(window.abyss))
     await page.evaluate(() => {
       window.abyss.compare(true)
       document.querySelector('[data-enter=lab]').click()
       document.querySelector('.hud [data-page=settings]').click()
     })
-    await page.locator('.settings [data-setting=profile]').selectOption(profile)
-    await page.locator('.settings [data-close]').click()
-    if (camera === 'FPS') {
-      await page.keyboard.press('v')
-      await page.waitForFunction(() => window.abyss.state().cameraBlend >= .99)
-    }
+    await page.evaluate(({profile,camera})=>{
+      for(const [key,value] of [['profile',profile],['cameraMode',camera.toLowerCase()]]){
+        const control=document.querySelector('.settings [data-setting='+key+']')
+        control.value=value
+        control.dispatchEvent(new Event('change',{bubbles:true}))
+      }
+      document.querySelector('.settings [data-close]').click()
+    },{profile,camera})
+    if(camera==='FPS')await page.waitForFunction(()=>window.abyss.state().cameraBlend>=.96,null,{timeout:60_000})
     await page.waitForTimeout(1000)
     const values = await page.evaluate(async ms => {
       const frames = [], data = []
@@ -60,7 +64,7 @@ try {
     const server = await production(directory)
     try {
       assert.equal((await (await fetch(server.url + '/health')).json()).version, version)
-      for (const profile of ['low', 'medium', 'high', 'ultra']) {
+      for (const profile of lowOnly?['low']:['low','medium','high','ultra']) {
         await scenario(server, version, profile, 'TPS')
         await scenario(server, version, profile, 'FPS')
       }

@@ -101,3 +101,5 @@ Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değer
 - [Alpha.5 sonuçları](reports/ALPHA5-SUMMARY.md) · [Görev defteri](docs/TASK_LEDGER.md) · [Alpha.4 sonuçları](reports/ALPHA4-SUMMARY.md) · [Alpha.3 sonuçları](reports/ALPHA3-SUMMARY.md) · [P2 sonuç raporu](reports/P2-RESULT.md) · [P0/P1 arşiv raporu](reports/P0-P1-RESULT.md) · [Tasarım](docs/GAME_DESIGN.md) · [Mimari](docs/ARCHITECTURE.md) · [Yol haritası](docs/ROADMAP.md).
 
 İki seviyeli yeni dünyalarda harita katı otomatik izler. Kat düğmesi diğer katı gösterir ve tekrar otomatiğe döner. Okçu dalında yay için hafif/kısa ve ağır/uzun atış kullan. Arbalette ilk saldırı doldurur, ikinci tetik ateş eder. Ok ve arbalet oku çantadan harcanır. Cast sırasında yön sabitlenir. Ayarlar menüsündeki beş ses seviyesi cihazda saklanır.
+
+Düşük profille sınırlı SwiftShader A/B için `ABYSS_PERF_LOW_ONLY=1` kullanılabilir. `ABYSS_RECORD_COMBAT=1 npm run test:combat-browser` yalnız test hesabı ve sahnesiyle FPS/TPS yay oynanışını WebM olarak kaydeder.

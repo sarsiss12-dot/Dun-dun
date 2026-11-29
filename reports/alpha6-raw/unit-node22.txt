@@ -1,0 +1,536 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test
+> node --import tsx --test --experimental-test-isolation=none tests/*.test.ts
+
+TAP version 13
+# Subtest: delayed delta preserves limb masks and a physical projectile, and clears it correctly
+ok 1 - delayed delta preserves limb masks and a physical projectile, and clears it correctly
+  ---
+  duration_ms: 12.172849
+  type: 'test'
+  ...
+# Subtest: interior floor stone keeps visible face normals and reduces triangle count
+ok 2 - interior floor stone keeps visible face normals and reduces triangle count
+  ---
+  duration_ms: 16.376566
+  type: 'test'
+  ...
+# Subtest: local prediction cannot spend a drop or change the authoritative gold balance
+ok 3 - local prediction cannot spend a drop or change the authoritative gold balance
+  ---
+  duration_ms: 44.000738
+  type: 'test'
+  ...
+# Subtest: room controls attack, confirmed health, death, one drop, and dead command rejection
+ok 4 - room controls attack, confirmed health, death, one drop, and dead command rejection
+  ---
+  duration_ms: 24.67088
+  type: 'test'
+  ...
+# Subtest: late snapshot interpolation holds its last accepted position without extrapolating
+ok 5 - late snapshot interpolation holds its last accepted position without extrapolating
+  ---
+  duration_ms: 0.872353
+  type: 'test'
+  ...
+# Subtest: 100 reversible camera transitions keep the near plane outside inflated barriers
+ok 6 - 100 reversible camera transitions keep the near plane outside inflated barriers
+  ---
+  duration_ms: 127.840502
+  type: 'test'
+  ...
+# Subtest: FPS intent rotates movement-facing without changing a committed sweep
+ok 7 - FPS intent rotates movement-facing without changing a committed sweep
+  ---
+  duration_ms: 0.581091
+  type: 'test'
+  ...
+# Subtest: simulation checkpoint roundtrips actor actions, drops, RNG and AI across fresh simulation
+ok 8 - simulation checkpoint roundtrips actor actions, drops, RNG and AI across fresh simulation
+  ---
+  duration_ms: 101.691739
+  type: 'test'
+  ...
+# Subtest: checkpoint rolls forward once, rejects a stale tab and invalid nested data, and settles rewards once
+ok 9 - checkpoint rolls forward once, rejects a stale tab and invalid nested data, and settles rewards once
+  ---
+  duration_ms: 12.478881
+  type: 'test'
+  ...
+# Subtest: unlocked branch choices are deterministic, distinct, and depend on world depth rather than character
+ok 10 - unlocked branch choices are deterministic, distinct, and depend on world depth rather than character
+  ---
+  duration_ms: 6.859375
+  type: 'test'
+  ...
+# Subtest: Kalkan Darbesi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 11 - Kalkan Darbesi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 5.990892
+  type: 'test'
+  ...
+# Subtest: Karşı Saldırı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 12 - Karşı Saldırı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.326479
+  type: 'test'
+  ...
+# Subtest: Yıkıcı Savuruş consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 13 - Yıkıcı Savuruş consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 3.15851
+  type: 'test'
+  ...
+# Subtest: Öfke Patlaması consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 14 - Öfke Patlaması consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 4.42612
+  type: 'test'
+  ...
+# Subtest: Seri Yumruk consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 15 - Seri Yumruk consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.927835
+  type: 'test'
+  ...
+# Subtest: Sarsıcı Tekme consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 16 - Sarsıcı Tekme consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.018464
+  type: 'test'
+  ...
+# Subtest: Zehirli Bıçak consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 17 - Zehirli Bıçak consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.42679
+  type: 'test'
+  ...
+# Subtest: Gölge Hamlesi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 18 - Gölge Hamlesi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.131128
+  type: 'test'
+  ...
+# Subtest: Güçlü Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 19 - Güçlü Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 4.288639
+  type: 'test'
+  ...
+# Subtest: Hızlı Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 20 - Hızlı Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.132056
+  type: 'test'
+  ...
+# Subtest: Av İşareti consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 21 - Av İşareti consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.549459
+  type: 'test'
+  ...
+# Subtest: Kapan Kur consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 22 - Kapan Kur consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.532069
+  type: 'test'
+  ...
+# Subtest: Ateş Mermisi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 23 - Ateş Mermisi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.421726
+  type: 'test'
+  ...
+# Subtest: Buz Mızrağı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 24 - Buz Mızrağı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 2.142665
+  type: 'test'
+  ...
+# Subtest: Şifa consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 25 - Şifa consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.571887
+  type: 'test'
+  ...
+# Subtest: Kutsal Koruma consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 26 - Kutsal Koruma consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.781293
+  type: 'test'
+  ...
+# Subtest: Zayıflık Laneti consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 27 - Zayıflık Laneti consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.725553
+  type: 'test'
+  ...
+# Subtest: Ruh Mermisi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 28 - Ruh Mermisi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 2.769066
+  type: 'test'
+  ...
+# Subtest: bow has short and long draw, crossbow loads before firing, both spend a real arrow/bolt and walls intercept
+ok 29 - bow has short and long draw, crossbow loads before firing, both spend a real arrow/bolt and walls intercept
+  ---
+  duration_ms: 8.914636
+  type: 'test'
+  ...
+# Subtest: swept hit volumes distinguish the six anatomical regions and reject a different elevation
+ok 30 - swept hit volumes distinguish the six anatomical regions and reject a different elevation
+  ---
+  duration_ms: 49.044287
+  type: 'test'
+  ...
+# Subtest: enemy hits interrupt casts, clearing a pending shot without restoring spent mana
+ok 31 - enemy hits interrupt casts, clearing a pending shot without restoring spent mana
+  ---
+  duration_ms: 1.70478
+  type: 'test'
+  ...
+# Subtest: projectile causes real limb loss, checkpoint preserves it, cleric restores one limb
+ok 32 - projectile causes real limb loss, checkpoint preserves it, cleric restores one limb
+  ---
+  duration_ms: 11.432899
+  type: 'test'
+  ...
+# Subtest: empty swings grant no mastery, a single successful sweep grants one and combos keep their windup
+ok 33 - empty swings grant no mastery, a single successful sweep grants one and combos keep their windup
+  ---
+  duration_ms: 6.413431
+  type: 'test'
+  ...
+# Subtest: old style archives stay readable alongside generator 4 during restore
+ok 34 - old style archives stay readable alongside generator 4 during restore
+  ---
+  duration_ms: 0.347871
+  type: 'test'
+  ...
+# Subtest: human cross-study permits one foreign passive and rejects foreign attacks
+ok 35 - human cross-study permits one foreign passive and rejects foreign attacks
+  ---
+  duration_ms: 0.437881
+  type: 'test'
+  ...
+# Subtest: defender and martial passives change stamina through the actual combat state machine
+ok 36 - defender and martial passives change stamina through the actual combat state machine
+  ---
+  duration_ms: 2.634571
+  type: 'test'
+  ...
+# Subtest: dwarven field repair is emitted once per expedition and survives a journal checkpoint
+ok 37 - dwarven field repair is emitted once per expedition and survives a journal checkpoint
+  ---
+  duration_ms: 82.5889
+  type: 'test'
+  ...
+# Subtest: in-flight spell, cooldown and status replay the same way from a checkpoint
+ok 38 - in-flight spell, cooldown and status replay the same way from a checkpoint
+  ---
+  duration_ms: 10.883455
+  type: 'test'
+  ...
+# Subtest: delta is equivalent after a wire round trip and refuses an absent, stale or foreign epoch baseline
+ok 39 - delta is equivalent after a wire round trip and refuses an absent, stale or foreign epoch baseline
+  ---
+  duration_ms: 1.053036
+  type: 'test'
+  ...
+# Subtest: delta keeps the sliding authoritative event suffix
+ok 40 - delta keeps the sliding authoritative event suffix
+  ---
+  duration_ms: 0.558221
+  type: 'test'
+  ...
+# Subtest: 2000 seeds have stable topology, reachable exit, and spawn points outside walls
+ok 41 - 2000 seeds have stable topology, reachable exit, and spawn points outside walls
+  ---
+  duration_ms: 2011.794035
+  type: 'test'
+  ...
+# Subtest: locked door blocks camera, key unlocks, shared chest emits a single drop
+ok 42 - locked door blocks camera, key unlocks, shared chest emits a single drop
+  ---
+  duration_ms: 2.207792
+  type: 'test'
+  ...
+# Subtest: an active spike pulse is authoritative and changes player health once
+ok 43 - an active spike pulse is authoritative and changes player health once
+  ---
+  duration_ms: 3.438662
+  type: 'test'
+  ...
+# Subtest: two-level rooms share XZ while preserving floor collision, stairs and cross-floor isolation
+ok 44 - two-level rooms share XZ while preserving floor collision, stairs and cross-floor isolation
+  ---
+  duration_ms: 95.880838
+  type: 'test'
+  ...
+# Subtest: version 3 keeps Alpha.5 graph checksums, version 4 generates 2k stacked maps in varied conditions
+ok 45 - version 3 keeps Alpha.5 graph checksums, version 4 generates 2k stacked maps in varied conditions
+  ---
+  duration_ms: 3089.181555
+  type: 'test'
+  ...
+# Subtest: camera influences movement axes with no facing or aim field
+ok 46 - camera influences movement axes with no facing or aim field
+  ---
+  duration_ms: 0.250978
+  type: 'test'
+  ...
+# Subtest: walk, run and sprint progress the stride by actual distance; the grounded foot cancels body travel
+ok 47 - walk, run and sprint progress the stride by actual distance; the grounded foot cancels body travel
+  ---
+  duration_ms: 1.90697
+  type: 'test'
+  ...
+# Subtest: intentional walk, run and sprint cycles are distinct and slower than alpha.1 run and sprint
+ok 48 - intentional walk, run and sprint cycles are distinct and slower than alpha.1 run and sprint
+  ---
+  duration_ms: 1.058338
+  type: 'test'
+  ...
+# Subtest: class change respects Abyss, parent, level and retains learned skills
+ok 49 - class change respects Abyss, parent, level and retains learned skills
+  ---
+  duration_ms: 0.311324
+  type: 'test'
+  ...
+# Subtest: Spark costs mana at windup, hits once with line of sight, and preserves cooldown on restore
+ok 50 - Spark costs mana at windup, hits once with line of sight, and preserves cooldown on restore
+  ---
+  duration_ms: 3.865385
+  type: 'test'
+  ...
+# Subtest: pack tiers, downsizing, sales and repair enforce gold and capacity in one mutation
+ok 51 - pack tiers, downsizing, sales and repair enforce gold and capacity in one mutation
+  ---
+  duration_ms: 0.907813
+  type: 'test'
+  ...
+# Subtest: all six race techniques have a gated effect and consumables resolve on their tick
+ok 52 - all six race techniques have a gated effect and consumables resolve on their tick
+  ---
+  duration_ms: 8.481094
+  type: 'test'
+  ...
+# Subtest: Farmer strong sweep spends stamina, boosts an actual hit and keeps its cooldown
+ok 53 - Farmer strong sweep spends stamina, boosts an actual hit and keeps its cooldown
+  ---
+  duration_ms: 2.917724
+  type: 'test'
+  ...
+# Subtest: Drifter dirty trick respects frontal range, spends stamina and breaks existing posture
+ok 54 - Drifter dirty trick respects frontal range, spends stamina and breaks existing posture
+  ---
+  duration_ms: 1.325075
+  type: 'test'
+  ...
+# Subtest: weighted garment follows the shoulder even when separate rig sockets stay in place
+ok 55 - weighted garment follows the shoulder even when separate rig sockets stay in place
+  ---
+  duration_ms: 49.883292
+  type: 'test'
+  ...
+# Subtest: local navigation finds a corner clearance and resumes the direct line when an obstacle disappears
+ok 56 - local navigation finds a corner clearance and resumes the direct line when an obstacle disappears
+  ---
+  duration_ms: 0.158971
+  type: 'test'
+  ...
+# Subtest: all six races can enter all roots and the 66 class nodes enforce parent and tier
+ok 57 - all six races can enter all roots and the 66 class nodes enforce parent and tier
+  ---
+  duration_ms: 1.64025
+  type: 'test'
+  ...
+# Subtest: save migration validates names, slots, scope, duplicate instances and world separation
+ok 58 - save migration validates names, slots, scope, duplicate instances and world separation
+  ---
+  duration_ms: 2.152335
+  type: 'test'
+  ...
+# Subtest: earned gold settlement is idempotent, dimensions of character and world are separate
+ok 59 - earned gold settlement is idempotent, dimensions of character and world are separate
+  ---
+  duration_ms: 0.301856
+  type: 'test'
+  ...
+# Subtest: equipment swaps preserve instance IDs, carry slots and racial derived stats
+ok 60 - equipment swaps preserve instance IDs, carry slots and racial derived stats
+  ---
+  duration_ms: 0.698202
+  type: 'test'
+  ...
+# Subtest: a shared stash preserves IDs and refuses duplicate or over-capacity transfers
+ok 61 - a shared stash preserves IDs and refuses duplicate or over-capacity transfers
+  ---
+  duration_ms: 0.299398
+  type: 'test'
+  ...
+# Subtest: default options and explicitly serialized defaults produce the same checksum
+ok 62 - default options and explicitly serialized defaults produce the same checksum
+  ---
+  duration_ms: 3.7926
+  type: 'test'
+  ...
+# Subtest: 1000 configurable V3 graphs are valid across biomes, lengths and branch settings
+ok 63 - 1000 configurable V3 graphs are valid across biomes, lengths and branch settings
+  ---
+  duration_ms: 3553.447219
+  type: 'test'
+  ...
+# Subtest: lab seed determinism
+ok 64 - lab seed determinism
+  ---
+  duration_ms: 0.576391
+  type: 'test'
+  ...
+# Subtest: stamina spend and delayed recovery
+ok 65 - stamina spend and delayed recovery
+  ---
+  duration_ms: 35.789906
+  type: 'test'
+  ...
+# Subtest: windup, active sweep, one hit per target and recovery
+ok 66 - windup, active sweep, one hit per target and recovery
+  ---
+  duration_ms: 0.879804
+  type: 'test'
+  ...
+# Subtest: rapid inputs cannot restart a swing or spend unavailable stamina
+ok 67 - rapid inputs cannot restart a swing or spend unavailable stamina
+  ---
+  duration_ms: 2.453535
+  type: 'test'
+  ...
+# Subtest: dodge iframe lower and exclusive upper boundary
+ok 68 - dodge iframe lower and exclusive upper boundary
+  ---
+  duration_ms: 8.940625
+  type: 'test'
+  ...
+# Subtest: frontal parry staggers attacker
+ok 69 - frontal parry staggers attacker
+  ---
+  duration_ms: 0.197067
+  type: 'test'
+  ...
+# Subtest: render pacing produces the same six seconds of simulation
+ok 70 - render pacing produces the same six seconds of simulation
+  ---
+  duration_ms: 150.4432
+  type: 'test'
+  ...
+# Subtest: breakable reward is spawned and collected once
+ok 71 - breakable reward is spawned and collected once
+  ---
+  duration_ms: 42.259958
+  type: 'test'
+  ...
+# Subtest: camera segment hits a wall but ignores objects below its ray
+ok 72 - camera segment hits a wall but ignores objects below its ray
+  ---
+  duration_ms: 0.156428
+  type: 'test'
+  ...
+# Subtest: room discards duplicate commands and times out stale movement
+ok 73 - room discards duplicate commands and times out stale movement
+  ---
+  duration_ms: 7.972243
+  type: 'test'
+  ...
+# Subtest: free look cannot supply combat facing and a swing keeps its initial heading
+ok 74 - free look cannot supply combat facing and a swing keeps its initial heading
+  ---
+  duration_ms: 1.363988
+  type: 'test'
+  ...
+# Subtest: lock facing overrides strafe heading, dodge follows movement or retreats from facing
+ok 75 - lock facing overrides strafe heading, dodge follows movement or retreats from facing
+  ---
+  duration_ms: 17.339721
+  type: 'test'
+  ...
+# Subtest: lock sends a sweep toward its target while sideways movement keeps travel independent
+ok 76 - lock sends a sweep toward its target while sideways movement keeps travel independent
+  ---
+  duration_ms: 0.742878
+  type: 'test'
+  ...
+# Subtest: the anatomical right is on negative local X and the resting weapon profiles point forwards
+ok 77 - the anatomical right is on negative local X and the resting weapon profiles point forwards
+  ---
+  duration_ms: 0.187972
+  type: 'test'
+  ...
+# Subtest: torch selection keeps its budget, with hysteresis and a dark handoff
+ok 78 - torch selection keeps its budget, with hysteresis and a dark handoff
+  ---
+  duration_ms: 1.307464
+  type: 'test'
+  ...
+# Subtest: swept blade hits the traversed arc and near endpoints, not through the rear or beyond reach
+ok 79 - swept blade hits the traversed arc and near endpoints, not through the rear or beyond reach
+  ---
+  duration_ms: 0.15278
+  type: 'test'
+  ...
+# Subtest: root weapons trade reach, tempo and damage
+ok 80 - root weapons trade reach, tempo and damage
+  ---
+  duration_ms: 0.096459
+  type: 'test'
+  ...
+# Subtest: raised route traverses physical stairs and returns at the lower height
+ok 81 - raised route traverses physical stairs and returns at the lower height
+  ---
+  duration_ms: 83.251611
+  type: 'test'
+  ...
+# Subtest: weak wall has collision, ignores interaction and opens from a heavy sweep
+ok 82 - weak wall has collision, ignores interaction and opens from a heavy sweep
+  ---
+  duration_ms: 13.683203
+  type: 'test'
+  ...
+# Subtest: boss has three patterns, gates exit, and the authoritative party result is applied once
+ok 83 - boss has three patterns, gates exit, and the authoritative party result is applied once
+  ---
+  duration_ms: 2.153695
+  type: 'test'
+  ...
+# Subtest: online character repository enforces ownership and one session lock
+ok 84 - online character repository enforces ownership and one session lock
+  ---
+  duration_ms: 0.288831
+  type: 'test'
+  ...
+# Subtest: safe disarm is shared by all actors and prevents the next trap strike
+ok 85 - safe disarm is shared by all actors and prevents the next trap strike
+  ---
+  duration_ms: 76.672277
+  type: 'test'
+  ...
+# Subtest: shared Abyss disables combat, gates portal by distance, and resets ready when a new route is proposed
+ok 86 - shared Abyss disables combat, gates portal by distance, and resets ready when a new route is proposed
+  ---
+  duration_ms: 17.36888
+  type: 'test'
+  ...
+# Subtest: room waypoint is absent behind a closed gate and points at the same passage when opened
+ok 87 - room waypoint is absent behind a closed gate and points at the same passage when opened
+  ---
+  duration_ms: 12.383356
+  type: 'test'
+  ...
+1..87
+# tests 87
+# suites 0
+# pass 87
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12290.17546

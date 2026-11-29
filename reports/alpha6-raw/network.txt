@@ -1,0 +1,116 @@
+
+--- economy ---
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:economy
+> node tests/alpha6-economy.mjs
+
+(node:33851) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33870) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33851) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34025) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[
+  'server confirms distance, path, level, SP and no duplicate training',
+  'idempotent merchant purchase, bag capacity, smith upgrade, cross-character same-profile stash',
+  'two-sided trade, offer revision, reservation, idempotent replay and injected SQL rollback',
+  'real SIGTERM/restart, previous checkpoint fallback, same run and roster, no duplicate dropped item or spent supply',
+  'only one of two restored clients can take the same item'
+]
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+exit=0
+
+--- storage ---
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:storage
+> node tests/alpha5-storage.mjs
+
+(node:34045) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34060) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34045) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34082) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  successful: 4,
+  checks: [
+    'three profile slots, protected character listing, import cannot submit offline economy',
+    'persistent solo host, verified friend joins, cross-profile reject, duplicate lease reject, credential-bound reconnect',
+    'SQLite rollback after ledger insert, same reward retried once, concurrent duplicate ignored, level SP credited',
+    'real SIGTERM/restart with the same SQLite file, session rotation, live revocation and isolated world progress'
+  ]
+}
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+exit=0
+
+--- coop ---
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:coop
+> node tests/coop.mjs
+
+{
+  "checks": [
+    "1–4 named members, unknown room, fifth rejected, protocol version rejected",
+    "ready gate, host start, movement ACK and duplicate input",
+    "server break, shared drop, single pickup and ignored client damage",
+    "reconnect identity, single controller, current world, dodge ACK",
+    "departure and shared room reset"
+  ],
+  "samples": [
+    {
+      "bytes": 29965,
+      "snapshots": 36
+    },
+    {
+      "bytes": 29534,
+      "snapshots": 34
+    },
+    {
+      "bytes": 8672,
+      "snapshots": 4
+    },
+    {
+      "bytes": 24909,
+      "snapshots": 30
+    }
+  ]
+}
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+exit=0
+
+--- tls ---
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:tls
+> node tests/alpha5-tls.mjs
+
+(node:34156) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  httpsHealth: 200,
+  secureCookie: true,
+  httpsAuthenticatedProfile: 200,
+  wssJoin: true,
+  protocol: 5
+}
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+exit=0

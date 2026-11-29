@@ -184,3 +184,61 @@ test('human cross-study permits one foreign passive and rejects foreign attacks'
   elf.sp=20;elf.xp=xpForLevel(5)
   assert.equal(learnSkill(elf,'curious-mind',true),false)
 })
+
+test('defender and martial passives change stamina through the actual combat state machine',()=>{
+  const shield=ABILITY_FIXTURES.shieldBash
+  const armored=actors(shield)
+  const control=actors(shield)
+  control.player.rpg!.passive=undefined
+  for(const {sim,player,enemy} of [armored,control]){
+    enemy.z=1
+    enemy.yaw=enemy.attackYaw=Math.PI
+    enemy.action='enemy'
+    enemy.elapsed=24
+    for(let tick=0;tick<45;tick++)input(sim,{block:true})
+    assert.equal(player.hp,player.maxHp)
+  }
+  assert.ok(armored.player.stamina>control.player.stamina+2)
+  const martial=actors(ABILITY_FIXTURES.flurry)
+  const base=actors(ABILITY_FIXTURES.flurry)
+  base.player.rpg!.passive=undefined
+  input(martial.sim,{attack:'light'})
+  input(base.sim,{attack:'light'})
+  assert.ok(martial.player.stamina>base.player.stamina)
+})
+
+test('dwarven field repair is emitted once per expedition and survives a journal checkpoint',()=>{
+  const {sim,player,enemy}=actors()
+  enemy.x=12
+  const dwarf=newCharacter('o','p','Yalçın','dwarf','farmer',DEFAULT_LOOK)
+  configureCharacter(player,dwarf)
+  input(sim,{technique:'race'})
+  assert.ok(sim.events.some(event=>event.type==='fieldRepair'&&event.amount===15))
+  const saved=sim.checkpoint()
+  assert.ok(saved.actors[0].rpg?.repaired)
+  wait(sim,760)
+  input(sim,{technique:'race'})
+  assert.ok(!sim.events.some(event=>event.type==='fieldRepair'))
+})
+
+const ABILITY_FIXTURES={
+  shieldBash:ABILITIES.find(value=>value.id==='shield-bash')!,
+  flurry:ABILITIES.find(value=>value.id==='flurry')!
+}
+
+test('in-flight spell, cooldown and status replay the same way from a checkpoint',()=>{
+  const fire=ABILITIES.find(value=>value.id==='firebolt')!
+  const original=actors(fire)
+  input(original.sim,{technique:'primary'})
+  wait(original.sim,fire.windup)
+  assert.equal(original.sim.projectiles.length,1)
+  assert.equal(original.enemy.hp,original.enemy.maxHp)
+  const checkpoint=original.sim.checkpoint()
+  const renewed=actors(fire)
+  assert.ok(renewed.sim.restore(checkpoint))
+  wait(original.sim,34);wait(renewed.sim,34)
+  assert.ok(original.enemy.hp<original.enemy.maxHp)
+  assert.equal(renewed.enemy.hp,original.enemy.hp)
+  assert.deepEqual(renewed.enemy.effects,original.enemy.effects)
+  assert.equal(renewed.player.rpg?.abilityReady?.firebolt,original.player.rpg?.abilityReady?.firebolt)
+})

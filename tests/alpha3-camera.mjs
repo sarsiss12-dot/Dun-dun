@@ -50,7 +50,13 @@ try {
   const armed = await page.evaluate(() => window.abyss.state())
   await page.keyboard.press('v')
   await page.keyboard.press('f')
-  await wait(() => window.abyss.state().player.action === 'heavy')
+  try { await wait(() => window.abyss.state().player.action === 'heavy') }
+  catch (error) {
+    const current=await page.evaluate(()=>({state:window.abyss.state(),focus:document.activeElement?.outerHTML?.slice(0,190),
+      modal:[...document.querySelectorAll('dialog[open]')].map(dialog=>dialog.className)}))
+    console.error('Before committed strike',armed.player,'After',current.state.player,current.focus,current.modal)
+    throw error
+  }
   await page.keyboard.press('v')
   const action = await page.evaluate(() => window.abyss.state())
   assert.equal(action.player.attackYaw, armed.yaw)
