@@ -148,6 +148,7 @@ export class Shell {
           ${select('brightness', tr.brightness, [[.95, '76%'], [1.1, '88%'], [1.25, '100%'], [1.5, '120%'], [1.75, '140%']])}
           ${select('vibration', tr.vibration, [[false, tr.values.off], [true, tr.values.on]])}
           ${select('sound', tr.options.sound, [[false, tr.values.off], [true, tr.values.on]])}
+          ${[['masterVolume','Genel ses'],['musicVolume','Müzik'],['ambientVolume','Ambiyans'],['effectsVolume','Savaş ve dünya'],['uiVolume','Arayüz']].map(([id,label])=>select(id,label,[[0,'Kapalı'],[.25,'25%'],[.5,'50%'],[.75,'75%'],[1,'100%']])).join('')}
         </div>
         <footer class="settings-footer"><button data-action="hud-edit">${tr.hud.edit}</button><button data-action="fullscreen">Tam ekran</button></footer>
       </dialog>
@@ -295,6 +296,7 @@ export class Shell {
     else if (key === 'cameraMode') next.cameraMode = raw === 'fps' ? 'fps' : 'tps'
     else if (key === 'cameraKey') next.cameraKey = raw
     else if (key === 'sound' || key === 'vibration' || key === 'invertX' || key === 'invertY' || key === 'adaptiveResolution' || key === 'separateHud') next[key] = raw === 'true'
+    else if(key==='masterVolume'||key==='musicVolume'||key==='ambientVolume'||key==='effectsVolume'||key==='uiVolume') next[key]=Number(raw)
     else if (key === 'cameraDistance' || key === 'sensitivity' || key === 'brightness' || key === 'fpsFov' || key === 'tpsFov' || key === 'shoulderOffset' || key === 'fpsSensitivity' || key === 'shakeIntensity' || key === 'headBob' || key === 'smoothing') next[key] = Number(raw)
     else Object.assign(next.quality, { [key]: raw === 'true' ? true : raw === 'false' ? false : Number(raw) })
     this.sync(next)

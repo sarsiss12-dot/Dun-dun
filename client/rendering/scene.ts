@@ -37,7 +37,7 @@ export class LabScene {
   private readonly dressing: ReturnType<typeof dressHall>
   adaptiveResolution = true
   private dungeon?: DungeonView
-  private camp?: T.Group
+  private camp?: ReturnType<typeof buildCamp>
   private hands?: Animator
   private poseFrame = 0
   private readonly models = new Map<string, Animator>()
@@ -175,8 +175,8 @@ export class LabScene {
     this.resize()
   }
   setCamp(active: boolean) {
-    if (active && !this.camp) { this.camp = buildCamp(); this.scene.add(this.camp) }
-    if (this.camp) this.camp.visible = active
+    if (active && !this.camp) { this.camp = buildCamp(); this.scene.add(this.camp.root) }
+    if (this.camp) this.camp.root.visible = active
   }
   setWorld(lab: Lab) {
     if (this.dungeon?.dungeon.checksum === lab.dungeon?.checksum) return
@@ -362,7 +362,7 @@ export class LabScene {
       this.dressing.animate(time, dt, this.style, this.quality.lights, this.camera.position, this.quality.blood, this.quality.particles)
       this.lights = 3 + Number(this.dressing.beacon.visible) + this.dressing.pool.lights.filter(t => t.visible).length
     }
-    if (this.camp?.visible) this.lights++
+    if (this.camp?.root.visible) { this.camp.update(player,dt,this.quality.detail); this.lights++ }
     this.renderer.info.reset()
     const started = performance.now()
     if (this.quality.bloom) this.composer.render()

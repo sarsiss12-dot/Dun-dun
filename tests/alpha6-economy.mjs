@@ -69,14 +69,14 @@ async function confirm(feed){
 }
 try{
   await start()
-  const owner=await profile('Ayla'), companion=await profile('Bora'), outsider=await profile('Cem')
+  const owner=await profile('Ayla'), companion=await profile('Bora','drifter'), outsider=await profile('Cem')
   const sibling=(await api('characters','POST',owner.cookie,{name:'Ada',race:'human',root:'student'})).body.character
   const world=(await api('worlds','POST',owner.cookie,{name:'Abyss Journal',seed:31})).body.world
   worker=new Database(path)
   await worker.ready
   // The suite uses known starting XP and gold, credited through the actual internal repository.
   await worker.call('award',owner.id,'fixture:ready',1200,1200)
-  await worker.call('award',companion.id,'fixture:ready',0,100)
+  await worker.call('award',companion.id,'fixture:ready',1200,100)
   const a=await open(owner,{mode:'create',world:'camp',worldId:world.id}), code=a.welcome.room
   const b=await open(companion,{room:code})
   assert.equal((await open(undefined,{room:code})).error,'room')
@@ -87,6 +87,10 @@ try{
   assert.equal((await operation(a,{kind:'advance',key:'farmer-1'})).ok,true)
   assert.equal((await operation(a,{kind:'learn',key:'farm-labor'})).ok,true)
   assert.equal((await operation(a,{kind:'learn',key:'farm-labor'})).ok,false)
+  assert.equal((await operation(a,{kind:'learn',key:'shield-bash'})).ok,false)
+  assert.equal((await operation(a,{kind:'learn',key:'armor'})).ok,true)
+  assert.equal((await operation(a,{kind:'learn',key:'shield-bash'})).ok,true)
+  assert.ok((await worker.call('inventory',owner.id,0)).character.skills.includes('shield-bash'))
   checks.push('server confirms distance, path, level, SP and no duplicate training')
   await go(a,-5.1,-.7)
   assert.ok(await inspect(a,'merchant'))
@@ -142,12 +146,29 @@ try{
   }finally{control.close()}
   checks.push('two-sided trade, offer revision, reservation, idempotent replay and injected SQL rollback')
 
+  await go(b,2.65,4.2)
+  await inspect(b,'training')
+  assert.equal((await operation(b,{kind:'advance',key:'drifter-2'})).ok,true)
+  await go(b,-5.1,-.7)
+  await inspect(b,'merchant')
+  assert.equal((await operation(b,{kind:'buy',item:'bow'})).ok,true)
+  assert.equal((await operation(b,{kind:'buy',item:'arrow'})).ok,true)
+  const ranged=b.inventory.view.character.bag.find(item=>item.template==='bow').id
+  const arrow=b.inventory.view.character.bag.find(item=>item.template==='arrow').id
+  await go(b,5.1,-.7)
+  await inspect(b,'smith')
+  assert.equal((await operation(b,{kind:'equip',item:ranged})).ok,true)
+
   await go(a,0,-9.9)
   a.send({type:'ready',ready:true});b.send({type:'ready',ready:true})
   await until(()=>a.latest.members.every(member=>member.ready),'ready')
   a.send({type:'start'})
   await until(()=>a.latest?.stage==='playing'&&a.latest.durable,'durable start')
   const run=a.latest.runId
+  b.command({attack:'light',facingYaw:Math.PI})
+  await until(()=>a.latest.projectiles?.some(projectile=>projectile.shot==='arrow'),'physical arrow broadcasts to a different client')
+  assert.ok(!(await inspect(b,'expedition')).character.bag.some(item=>item.id===arrow))
+  checks.push('verified ranged equipment and physical arrow share authoritative ammo and projectile data')
   assert.equal((await api('profile','GET',owner.cookie)).body.expeditions[0].id,run)
   await inspect(a,'expedition')
   assert.equal((await operation(a,{kind:'use',item:ids.bandage})).ok,true)
@@ -170,9 +191,19 @@ try{
   assert.equal(restored.latest.members.length,2)
   assert.ok(restored.latest.drops.some(drop=>drop.instance?.id===ids.buckler))
   assert.ok(!(await inspect(restored,'expedition')).character.bag.some(item=>item.id===ids.bandage))
-  assert.ok(!(await inspect(friend,'expedition')).character.bag.some(item=>item.id===ids.buckler))
+  const restoredPack=(await inspect(friend,'expedition')).character.bag
+  assert.ok(!restoredPack.some(item=>item.id===ids.buckler||item.id===arrow))
   assert.equal((await open(owner,{room:code})).error,'session')
   checks.push('real SIGTERM/restart, previous checkpoint fallback, same run and roster, no duplicate dropped item or spent supply')
+  const dropped=restored.latest.drops.find(drop=>drop.instance?.id===ids.buckler)
+  await go(restored,dropped.x-.28,dropped.z)
+  await go(friend,dropped.x+.28,dropped.z)
+  restored.command({interact:true});friend.command({interact:true})
+  await until(()=>!restored.latest.drops.some(drop=>drop.instance?.id===ids.buckler),'concurrent pickup')
+  const left=(await inspect(restored,'expedition')).character.bag.some(item=>item.id===ids.buckler)
+  const right=(await inspect(friend,'expedition')).character.bag.some(item=>item.id===ids.buckler)
+  assert.equal(Number(left)+Number(right),1)
+  checks.push('only one of two restored clients can take the same item')
   await writeFile(new URL('../reports/alpha6-online-economy.json',import.meta.url),JSON.stringify({checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
   console.log(checks)
 }finally{

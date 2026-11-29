@@ -1,3 +1,4 @@
+import { racialHint } from '../shared/combat/perception.js'
 import { ROOT_TECHNIQUE } from '../shared/rpg/skills.js'
 import { OnlineEconomy } from './ui/online-economy.js'
 import { supplyCount, supplyLimit } from '../shared/rpg/economy.js'
@@ -46,6 +47,7 @@ async function main() {
   let run: { id: string; owner: string; character: Character; world: World; xp: number; claimed: Set<string>; loot: Item[]; spent: Set<string>; wear: number; finished: boolean } | undefined
   let loadingRun = false
   let checkpointTick = 0
+  let lastRacialHint:string|undefined
   let lastRoom: number | undefined
   let campCharacter: Character | undefined
   let simulation = new Simulation()
@@ -98,6 +100,7 @@ async function main() {
       scene.shoulder.distance = value.cameraDistance
     }
     if (controls) { controls.cameraKey = value.cameraKey; controls.deadzone = shell.currentHud().deadzone }
+    audio.mix(value)
     audio.toggle(value.sound)
   }
   function reset() {
@@ -114,9 +117,11 @@ async function main() {
     scene?.setWorld(simulation.lab)
     const inCamp = mode === 'abyss' || roomState?.stage === 'camp'
     scene?.setCamp(inCamp)
+    audio.scene(mode==='menu'?'menu':inCamp?'camp':'explore')
     audio.ambience(inCamp ? 'camp' : dungeon?.dungeon?.options.biome ?? 'ash')
     scene?.reset()
     shell.setDungeon(mode === 'lobby' ? undefined : simulation.lab.dungeon)
+    lastRacialHint=undefined
     bloodTick = -1000
     inspectOutfit = false
     if (scene) { scene.shoulder.yaw = Math.PI; scene.shoulder.pitch = .21; scene.shoulder.locked = undefined; scene.view = undefined }
@@ -412,11 +417,13 @@ async function main() {
           const ammo=runItems().find(item=>item.template===event.item)
           if(ammo) removeRunItem(ammo)
         }
+        if(event.type==='fieldRepair')run.wear=Math.max(0,run.wear-(event.amount??0))
         if (event.type === 'swing' || event.type==='ammo') run.wear = Math.min(100,run.wear + 1)
         if (event.type === 'bagfull') shell.message('Çanta dolu · Eşya yerde kaldı', true)
         shell.progress('Sv. ' + levelForXp(run.character.xp) + ' · +' + run.xp + ' XP · ' + runItems().length + '/' + bagCapacity(run.character.gear))
         if (event.type === 'exit') finishRun(true)
       }
+      if(event.type==='fieldRepair')shell.message('Usta Demirci · Bu seferin aşınması azaltıldı.',true)
       if (event.type === 'bossAlive') shell.message('Çıkış mühürlü · Mezar Muhafızı ayakta.', true)
       if (event.type === 'exit' && !run) shell.message('Çıkış bulundu · Mahzen rotası tamamlandı.')
       if (event.type === 'disarm') shell.message('Tuzak etkisizleştirildi.',true)
@@ -500,6 +507,11 @@ async function main() {
       if (!changed && next === 'online') playEvent(event)
     }
   }
+  root.addEventListener('click',event=>{
+    if(event.target instanceof HTMLElement&&event.target.closest('button')) {
+      if(prefs.sound)void audio.start().then(()=>audio.ui()).catch(()=>undefined)
+    }
+  },{signal:appEvents.signal})
   root.append(bagDialog)
   onlineEconomy=new OnlineEconomy(root,packet=>connection?.send(packet)??false,releaseInput,text=>shell.message(text,true))
   shell.scene('menu')
@@ -534,7 +546,7 @@ async function main() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseInput(); checkpoint() } }, { signal: appEvents.signal })
   let raf = 0, last = performance.now(), prevDraw = last, lastMetric = last, measuredFrames = 0, simMs = 0
   let alpha = 0
-  type Freeze = 'fight' | 'dodge' | 'break' | 'blood'
+  type Freeze = 'fight' | 'dodge' | 'break' | 'blood' | 'cast' | 'projectile'
   let freezeOn: Freeze | undefined
   let bloodTick = -1000
   let frozen = false
@@ -588,7 +600,7 @@ async function main() {
         if (player.hp <= 0) finishRun(false)
         if (run && !run.finished) {
           const room = roomAt(simulation.lab.dungeon, player)?.id
-          const important = simulation.events.some(event => ['death','loot','break','item','ammo','chest','door','key','disarm'].includes(event.type))
+          const important = simulation.events.some(event => ['death','loot','break','item','ammo','fieldRepair','chest','door','key','disarm'].includes(event.type))
           if (simulation.tick - checkpointTick >= 120 || important || (room !== undefined && room !== lastRoom)) checkpoint()
           lastRoom = room
         }
@@ -624,6 +636,8 @@ async function main() {
         if ((freezeOn === 'fight' && fighting && player.action === 'heavy' && player.elapsed >= 14 && player.elapsed <= 40) ||
           (freezeOn === 'dodge' && player.action === 'dodge' && player.elapsed >= 8) ||
           (freezeOn === 'blood' && simulation.tick - bloodTick < 12 && scene.effects.active > 0) ||
+          (freezeOn==='cast'&&player.action==='cast'&&player.elapsed>=9) ||
+          (freezeOn==='projectile'&&simulation.projectiles.length>0) ||
           (freezeOn === 'break' && simulation.broken.size > 0 && scene.effects.active > 0)) {
           frozen = true
           freezeOn = undefined
@@ -632,6 +646,15 @@ async function main() {
       measuredFrames++
     }
     if (now - lastMetric >= 600 && measuredFrames) {
+      const race=player.rpg?.race??roomState?.members.find(member=>member.id===player.id)?.avatar?.race
+      const hint=player.hp>0 ? racialHint(race,player,simulation) : undefined
+      if(hint&&hint!==lastRacialHint)shell.message(hint)
+      lastRacialHint=hint
+      const inCamp=mode==='abyss'||mode==='online'&&roomState?.stage==='camp'
+      const threats=simulation.actors.some(actor=>actor.kind!=='human'&&actor.alert&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<12)
+      const completed=roomState?.result==='success'||Boolean(run?.finished&&player.hp>0)
+      audio.scene(mode==='menu'||mode==='lobby'?'menu':inCamp?'camp':completed?'success':player.hp<=0?'failure':
+        simulation.actors.some(actor=>actor.role==='boss'&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<7)?'boss':threats?'combat':'explore')
       const fps = measuredFrames * 1000 / (now - lastMetric)
       const data = scene.renderer.info.render
       const bytes = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize
@@ -717,8 +740,8 @@ async function main() {
         const memory = scene.renderer.info.memory
         return { mode, frozen, cameraMode: scene.shoulder.mode, cameraBlend: scene.shoulder.blend, fov: scene.camera.fov, room: roomState?.room, members: roomState?.members, network: connection?.stats, outfit: labOutfit, tick: simulation.tick, yaw: scene.shoulder.yaw, lock: scene.shoulder.locked,
           lighting: scene.lighting(),
-          player: { x: player.x, z: player.z, y: player.y, action: player.action, facing: player.yaw, attackYaw: player.attackYaw, gait: player.gait, stride: player.stride, elapsed: player.elapsed, hp: player.hp, stamina: player.stamina, gold: player.gold },
-          prefs, camera: scene.camera.position.toArray(), actors: simulation.actors.map((a: Actor) => ({ id: a.id, x: a.x, z: a.z, hp: a.hp, action: a.action, elapsed: a.elapsed })),
+          player: { x: player.x, z: player.z, y: player.y, action: player.action, facing: player.yaw, attackYaw: player.attackYaw, gait: player.gait, stride: player.stride, elapsed: player.elapsed, hp: player.hp, stamina: player.stamina, gold: player.gold, mana:player.mana, limbs:player.limbs, ammo:player.rpg?.ammo },
+          prefs, camera: scene.camera.position.toArray(), projectiles:(scene.projectileViews??simulation.projectiles).map(({shot,x,y,z})=>({shot,x,y,z})), actors: simulation.actors.map((a: Actor) => ({ id: a.id, x: a.x, z: a.z, hp: a.hp, action: a.action, elapsed: a.elapsed })),
           run: run && { xp: run.xp, loot: run.loot.length, finished: run.finished },
           world: simulation.lab.dungeon && { seed: simulation.lab.seed, checksum: simulation.lab.dungeon.checksum },
           open: [...simulation.open], escaped: [...simulation.escaped],

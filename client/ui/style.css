@@ -233,3 +233,5 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .online-economy output{display:block;padding:.25rem;color:#e3ba87}
 .online-list .rpg-slot{flex-wrap:wrap}
 .online-list .rpg-slot span{flex:1 1 180px}
+
+.resident-line{margin:.3rem 0;padding:.35rem 0;color:#c5ad90;font-style:italic}

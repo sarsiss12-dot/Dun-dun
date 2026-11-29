@@ -16,7 +16,7 @@ export function statsFor(stats: Stats, race: Race, equipment: Gear, skills: read
   return {
     hp: 96 + 4 * stats.endurance + RACES[race].hp, stamina: 75 + 5 * stats.endurance + (labor ? 8 : 0), mana: 14 + stats.intelligence * 6 + (curiosity ? 10 : 0),
     physicalDamage: 1 + (stats.strength - 5) * .045 + (equipment.right?.rank ?? 0) * .08 - (equipment.right?.durability === 0 ? .25 : 0), magicDamage: 1 + (stats.intelligence - 5) * .055,
-    physicalDefense: stats.endurance * .12 + (equipment.torso?.template === 'plate' ? 3 : equipment.torso?.template === 'leather' ? 1 : 0) + (equipment.torso?.rank ?? 0) * .65,
+    physicalDefense: stats.endurance * .12 + (equipment.torso?.template === 'plate' ? 3 : equipment.torso?.template === 'leather' ? 1 : equipment.torso ? template(equipment.torso).armor??0 : 0) + (equipment.torso?.rank ?? 0) * .65,
     magicDefense: stats.willpower * .2, staminaRegen: .39 + stats.endurance * .02 + (labor ? .06 : 0),
     manaRegen: (.1 + stats.willpower * .015 + (curiosity ? .05 : 0)) * (race === 'orc' ? .75 : 1),
     carryWeight: stats.strength * 3, equipmentWeight: weight, mobility,

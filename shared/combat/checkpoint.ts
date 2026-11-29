@@ -66,6 +66,7 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
   if (!s.actors.every(a => points.every(key => finite(a[key])) && timers.every(key => integer(a[key])) &&
       optional.every(key => a[key] === undefined || finite(a[key])) && finite(a.stride) && a.hp >= 0 && a.hp <= a.maxHp &&
       a.stamina >= -1 && actions.includes(a.action) && gaits.includes(a.gait) && isKit(a.kit) && isKit(a.swingKit) &&
+      (a.protection===undefined||a.protection&&Object.entries(a.protection).every(([region,value])=>REGIONS.some(key=>key===region)&&finite(value))) &&
       (a.combo===undefined||integer(a.combo,3)) && (a.chainUntil===undefined||integer(a.chainUntil)) &&
       (a.lastMove===undefined||['light','heavy','dodge'].includes(a.lastMove)) &&
       (a.limbs===undefined||integer(a.limbs,15)) && (a.counterUntil===undefined||integer(a.counterUntil)) &&
@@ -77,6 +78,8 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
         (a.rpg.passive===undefined||CLASS_PASSIVES.some(passive=>passive[1]===a.rpg?.passive)) &&
         (a.rpg.pending===undefined||a.rpg.pending&&typeof a.rpg.pending.id==='string'&&(abilityAt(a.rpg.pending.id)||isRangedCast(a.rpg.pending.id))&&integer(a.rpg.pending.release,100)&&finite(a.rpg.pending.pitch)) &&
         (a.rpg.abilityReady===undefined||a.rpg.abilityReady&&typeof a.rpg.abilityReady==='object'&&Object.entries(a.rpg.abilityReady).every(([id,timer])=>abilityAt(id)&&integer(timer))) &&
+        (a.rpg.elfUntil===undefined||integer(a.rpg.elfUntil)) && (a.rpg.curseReady===undefined||integer(a.rpg.curseReady)) &&
+        (a.rpg.repaired===undefined||typeof a.rpg.repaired==='boolean') &&
         (a.rpg.weapon===undefined||WEAPON_MASTERY.includes(a.rpg.weapon)) &&
         (a.rpg.mastery===undefined||a.rpg.mastery&&Object.entries(a.rpg.mastery).every(([weapon,points])=>WEAPON_MASTERY.some(key=>key===weapon)&&integer(points,750))) &&
         (a.rpg.ammo===undefined||a.rpg.ammo&&Object.entries(a.rpg.ammo).every(([ammo,count])=>(ammo==='arrow'||ammo==='bolt')&&integer(count,30))) &&

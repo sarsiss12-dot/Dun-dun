@@ -387,6 +387,10 @@ export class Room {
             this.important=true
           }
         }
+        if(source&&type==='fieldRepair'){
+          this.wear.set(source,Math.max(0,(this.wear.get(source)??0)-(amount??0)))
+          this.important=true
+        }
         if(source && type==='swing' && this.expeditionBags.has(source))
           this.wear.set(source,Math.min(100,(this.wear.get(source)??0)+1))
         if(['loot','item','death','door','chest','key','disarm','break','exit'].includes(type)) this.important=true

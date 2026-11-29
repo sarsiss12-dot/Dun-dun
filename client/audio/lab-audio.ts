@@ -1,3 +1,4 @@
+import { AbyssScore, type Cue } from './score.js'
 import type { CombatEvent } from '../../shared/combat/simulation.js'
 import { seededRandom } from '../../shared/world/random.js'
 
@@ -7,9 +8,16 @@ const AMBIENCE = {
   ritual: { filter:660, noise:.016, bass:55, upper:123, resonance:.036 },
   camp: { filter:320, noise:.037, bass:49, upper:98, resonance:.022 }
 } as const
+type Mix={masterVolume:number;musicVolume:number;ambientVolume:number;effectsVolume:number;uiVolume:number}
 export class LabAudio {
   private ctx?: AudioContext
   private master?: GainNode
+  private ambientBus?:GainNode
+  private effectsBus?:GainNode
+  private uiBus?:GainNode
+  private score?:AbyssScore
+  private cue:Cue='menu'
+  private settings:Mix={masterVolume:1,musicVolume:.5,ambientVolume:1,effectsVolume:1,uiVolume:.5}
   private noise?: AudioBuffer
   private fire?: AudioBufferSourceNode
   private filter?: BiquadFilterNode
@@ -32,8 +40,15 @@ export class LabAudio {
     if (!this.ctx) {
       const ctx = this.ctx = new AudioContext()
       this.master = ctx.createGain()
-      this.master.gain.value = this.enabled ? .47 : 0
+      this.master.gain.value = this.enabled ? .47*this.settings.masterVolume : 0
       this.master.connect(ctx.destination)
+      this.ambientBus=ctx.createGain()
+      this.effectsBus=ctx.createGain()
+      this.uiBus=ctx.createGain()
+      for(const bus of [this.ambientBus,this.effectsBus,this.uiBus])bus.connect(this.master)
+      this.score=new AbyssScore(ctx,this.master)
+      this.score.scene(this.cue)
+      this.mix(this.settings)
       this.noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate)
       const output = this.noise.getChannelData(0)
       const random = seededRandom(54317)
@@ -46,11 +61,11 @@ export class LabAudio {
       filter.frequency.value = 420
       const gain = this.fireGain = ctx.createGain()
       gain.gain.value = .043
-      this.fire.connect(filter).connect(gain).connect(this.master)
+      this.fire.connect(filter).connect(gain).connect(this.ambientBus)
       this.fire.start()
       this.resonance = ctx.createGain()
       this.resonance.gain.value = 0
-      this.resonance.connect(this.master)
+      this.resonance.connect(this.ambientBus)
       for (const wave of ['sine','triangle'] as const) {
         const tone = ctx.createOscillator()
         tone.type = wave
@@ -67,7 +82,7 @@ export class LabAudio {
     if (event.type === 'bossAlive' || !this.ctx || !this.master || !this.noise || !this.enabled || distance > 17) return
     const c = this.ctx, now = c.currentTime
     const sound = {
-      ammo: [1720, 560, .135, .14], disarm: [1350, 770, .19, .12], spell: [1380, 410, .35, .16], swing: [910, 252, .19, .20], blood: [190, 65, .15, .43], bone: [1160, 345, .18, .39],
+      fieldRepair:[1100,627,.23,.13], ammo: [1720, 560, .135, .14], disarm: [1350, 770, .19, .12], spell: [1380, 410, .35, .16], swing: [910, 252, .19, .20], blood: [190, 65, .15, .43], bone: [1160, 345, .18, .39],
       block: [2370, 680, .31, .26], parry: [3280, 1470, .42, .39], break: [770, 147, .38, .49],
       door: [420, 115, .24, .18], key: [2450, 1430, .24, .17], chest: [550, 160, .31, .21], exit: [710, 390, .6, .15],
       item: [1910, 1005, .29, .19], bagfull: [410, 120, .16, .08],
@@ -78,7 +93,7 @@ export class LabAudio {
     gain.gain.setValueAtTime(.001, now)
     gain.gain.exponentialRampToValueAtTime(Math.max(.004, volume / (1 + distance * .32)), now + .008)
     gain.gain.exponentialRampToValueAtTime(.001, now + time)
-    gain.connect(this.master)
+    gain.connect(this.effectsBus??this.master)
     const filter = c.createBiquadFilter()
     filter.type = 'bandpass'
     filter.frequency.setValueAtTime(pitch, now)
@@ -101,11 +116,38 @@ export class LabAudio {
       tone.stop(now + time)
     }
   }
-  toggle(enabled: boolean) {
+  scene(cue:Cue) {
+    if(cue===this.cue)return
+    this.cue=cue
+    this.score?.scene(cue)
+  }
+  mix(settings:Mix) {
+    this.settings=settings
+    if(!this.ctx)return
+    this.score?.volume(settings.musicVolume*.7)
+    const t=this.ctx.currentTime
+    this.ambientBus?.gain.setTargetAtTime(settings.ambientVolume,t,.11)
+    this.effectsBus?.gain.setTargetAtTime(settings.effectsVolume,t,.11)
+    this.uiBus?.gain.setTargetAtTime(settings.uiVolume,t,.11)
+  }
+  ui() {
+    if(!this.ctx||!this.uiBus||!this.enabled||this.settings.uiVolume===0)return
+    const ctx=this.ctx,t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain()
+    osc.type='sine'
+    osc.frequency.setValueAtTime(210,t)
+    osc.frequency.exponentialRampToValueAtTime(406,t+.07)
+    gain.gain.setValueAtTime(.055,t)
+    gain.gain.exponentialRampToValueAtTime(.001,t+.08)
+    osc.connect(gain).connect(this.uiBus)
+    osc.start()
+    osc.stop(t+.08)
+  }
+  toggle(enabled:boolean) {
     this.enabled = enabled
-    if (this.master && this.ctx) this.master.gain.setTargetAtTime(enabled ? .47 : 0, this.ctx.currentTime, .05)
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(enabled ? .47*this.settings.masterVolume : 0, this.ctx.currentTime, .05)
   }
   dispose() {
+    this.score?.dispose()
     this.fire?.stop()
     for (const tone of this.tones) tone.stop()
     void this.ctx?.close()

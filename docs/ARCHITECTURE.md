@@ -28,3 +28,9 @@ Kısmen uygulandı. Zemin sorgusu eğimli koridorları ve ayrı yükseklikleri d
 **Uygulandı.** Simülasyon ve RNG, tercihlerden ayrı kontrol noktasına dönüştürülebilir. `shared/rpg` yerel kuralları içerir. `server/persistence` asenkron çağrılar, SQL worker ve HTTP oturum servisidir. Çevrimiçi oda yetkili simülasyonu, ortak güvenli Abyss ve 20 Hz delta ağı ayrı katmanlardır.
 
 **Kısmen uygulandı veya planlandı.** Aktif çevrimiçi odalar RAM’dedir. Kalıcı dünya derinliği ve karakter ödülleri worker’a yazılır. Otoriter sefer kurtarma, depolama sağlanmış kurulumlarda dahi açık. Ayrıntı [kalıcı kayıt tasarımında](PERSISTENCE.md).
+
+## Alpha.6 sınırları
+
+`server/persistence` SQL worker ve expedition işlemlerini ayırır. Oda seferi ve eşyayı yönetir. Journal işlemleri 60 Hz adımların dışında kuyruğa alır. Hazır SQLite kipi tek süreçli gerçek kalıcı disk içindir. Yetkisiz veya geçici kipte istasyon ekonomisi açılmaz.
+
+`shared/combat` fiziksel mermi, durum etkisi, hasar hacmi ve beceri uygulamasını kapsar. Bu katman FPS/TPS kamerasına veya Three.js’e bağlanmaz. V4 jeneratör varlıkları üç boyutlu odaya yerleştirir. Eski v3 kayıtlar checksum korunarak çalışır. İstemci 3D rig, kat haritası, Web Audio ve input sunumunu yönetir.

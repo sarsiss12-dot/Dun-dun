@@ -10,7 +10,11 @@ export function detour(from:Vec3,goal:Vec2,solids:readonly Solid[]):Vec2 {
   const scale=Math.min(1,3.4/gap)
   const probe={x:from.x+deltaX*scale,y,z:from.z+deltaZ*scale}
   let closest:Solid|undefined, t=1
+  const minX=Math.min(origin.x,probe.x)-.35, maxX=Math.max(origin.x,probe.x)+.35
+  const minZ=Math.min(origin.z,probe.z)-.35, maxZ=Math.max(origin.z,probe.z)+.35
   for(const solid of solids) {
+    if(solid.height+.35<y||(solid.bottom??0)-.35>y||
+      solid.x+solid.width/2<minX||solid.x-solid.width/2>maxX||solid.z+solid.depth/2<minZ||solid.z-solid.depth/2>maxZ) continue
     const hit=clipSegment(origin,probe,[solid],.35)
     if(hit<t){closest=solid;t=hit}
   }

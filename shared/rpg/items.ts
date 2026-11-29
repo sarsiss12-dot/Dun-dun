@@ -2,11 +2,19 @@ import type { Kit } from '../characters/kit.js'
 
 export const GEAR_SLOTS = ['head','torso','shoulders','gloves','legs','feet','cape','right','left','bag'] as const
 export type Slot = typeof GEAR_SLOTS[number]
-type Template = { name: string; slot?: Slot; weight: number; rarity: 'ordinary' | 'uncommon' | 'rare'; weapon?: Kit; stack: number; price?: number; capacity?: number }
+type Template = { name: string; slot?: Slot; weight: number; rarity: 'ordinary' | 'uncommon' | 'rare'; weapon?: Kit; stack: number; price?: number; capacity?: number; armor?:number }
 export const ITEMS = {
   rags: { name: 'Yamalı paçavra', slot: 'torso', weight: 1.1, rarity: 'ordinary', stack: 1 },
   leather: { name: 'Yıpranmış deri', slot: 'torso', weight: 2.5, rarity: 'ordinary', stack: 1 },
   plate: { name: 'Eski metal göğüslük', slot: 'torso', weight: 4.8, rarity: 'uncommon', stack: 1 },
+  chain: { name:'Kör halkalı zincir', slot:'torso', weight:3.6, rarity:'rare', stack:1, armor:2.25, price:145 },
+  hood: { name:'Keçe başlık', slot:'head', weight:.45, rarity:'ordinary', stack:1, armor:.65, price:29 },
+  helm: { name:'Kırık demir miğfer', slot:'head', weight:1.8, rarity:'uncommon', stack:1, armor:3, price:86 },
+  pauldron: { name:'Eski omuzluklar', slot:'shoulders', weight:1.8, rarity:'uncommon', stack:1, armor:2.3, price:68 },
+  gloves: { name:'Dikilmiş bileklik', slot:'gloves', weight:.45, rarity:'ordinary', stack:1, armor:.85, price:25 },
+  greaves: { name:'Perçinli tozluklar', slot:'legs', weight:2.2, rarity:'uncommon', stack:1, armor:2.4, price:68 },
+  boots: { name:'Kalın tabanlı eski bot', slot:'feet', weight:.8, rarity:'ordinary', stack:1, armor:.8, price:36 },
+  cape: { name:'Solgun küllük', slot:'cape', weight:.8, rarity:'uncommon', stack:1, armor:1, price:49 },
   sword: { name: 'Eski kılıç', slot: 'right', weight: 2.8, rarity: 'uncommon', weapon: 'armor', stack: 1 },
   pitchfork: { name: 'Eski dirgen', slot: 'right', weight: 2.2, rarity: 'ordinary', weapon: 'farmer', stack: 1 },
   dagger: { name: 'Paslı hançer', slot: 'right', weight: .5, rarity: 'ordinary', weapon: 'drifter', stack: 1 },

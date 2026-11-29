@@ -208,9 +208,13 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   const cloakMat = new T.MeshStandardMaterial({ color: 0x305d75, roughness: .96, map: clothTexture, side: T.DoubleSide })
   face(head, undead, detail, race, look)
   if (race === 'reptile' && !undead) mesh(hips, tube([[0,0,-.07],[0,-.18,-.23],[.065,-.37,-.47],[.11,-.52,-.68]], .045, 7), surface(0x66784e))
-  if (avatar?.gear.torso?.template === 'plate' || avatar?.gear.torso?.template === 'leather') {
+  if (avatar?.gear.torso && ['plate','leather','chain'].includes(avatar.gear.torso.template)) {
     mesh(slots.torso, loft([[.11,.16,.14,.01],[.21,.217,.159,.006],[.375,.255,.153,0],[.46,.17,.12,0]], 19),
-      avatar.gear.torso.template === 'plate' ? m.steel : m.leather)
+      avatar.gear.torso.template==='leather'?m.leather:m.steel)
+    if(avatar.gear.torso.template==='chain') for(let row=0;row<7;row++) for(let x=0;x<8;x++){
+      const offset=(x-3.5+row%2*.43)*.043
+      mesh(slots.torso,new T.TorusGeometry(.023,.004,4,8),m.edge,offset,.168+row*.037,.149+(.035-Math.abs(offset)*.20))
+    }
   }
   if (starter === 'drifter') hood(slots.head, m.fabric, m.gold)
   let cloak: T.Bone[] = []
@@ -352,6 +356,31 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     const sleeves = arms.map(({upper, lower}) => jointSkin(upper, lower, .051, starter ? m.fabric : under))
     const knees = legs.map(({upper, lower}) => jointSkin(upper, lower, .06, under))
     for (const bind of [...sleeves, ...knees]) bind()
+  }
+  const worn=avatar?.gear
+  if(undead===false&&worn){
+    if(worn.head?.template==='hood'&&starter!=='drifter')hood(gear.head,under,m.leather)
+    if(worn.head?.template==='helm'){
+      mesh(gear.head,loft([[.143,.115,.108,0],[.18,.128,.112,0],[.231,.106,.108,-.01],[.272,.063,.063,-.023],[.292,.018,.017,-.025]],18),m.steel)
+      mesh(gear.head,new T.BoxGeometry(.035,.123,.033),m.edge,0,.135,.112)
+    }
+    if(worn.shoulders)for(const joint of gear.shoulders){
+      mesh(joint,loft([[-.075,.107,.098,0],[-.005,.117,.105,0],[.056,.085,.092,0],[.087,.026,.035,0]],13),m.steel)
+      mesh(joint,lathe([[.105,-.081],[.11,-.075],[.105,-.062]],12),m.gold)
+    }
+    if(worn.gloves)for(const joint of gear.gloves){
+      mesh(joint,lathe([[.056,-.028],[.057,.021],[.051,.034]],11),m.leather)
+      mesh(joint,new T.BoxGeometry(.068,.035,.014),m.gold,0,-.013,.046)
+    }
+    if(worn.legs)for(const joint of gear.legs){
+      mesh(joint,loft([[-.27,.074,.072,.013],[-.19,.091,.085,.015],[-.06,.103,.080,.013]],12),m.leather)
+      for(const x of [-.04,.04])mesh(joint,new T.BoxGeometry(.012,.22,.026),m.steel,x,-.16,.078)
+    }
+    if(worn.feet)for(const joint of gear.footwear){
+      mesh(joint,loft([[-.084,.079,.135,.045],[-.066,.08,.134,.047],[-.041,.074,.12,.047]],12),m.leather)
+    }
+    if(worn.cape&&cloak.length===0)cloak=makeCloak(gear.cape,new T.MeshStandardMaterial({
+      color:0x54424b,map:clothTexture,roughness:.94,side:T.DoubleSide}),m.gold,true)
   }
   const pack = avatar?.gear.bag
   if (pack && !undead) {

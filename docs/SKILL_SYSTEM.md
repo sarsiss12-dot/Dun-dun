@@ -1,8 +1,8 @@
-# Alpha.5 sınıf ilerlemesi ve yetenekler
+# Alpha.6 sınıf ilerlemesi ve yetenekler
 
 ## Uygulandı
 
-66 düğüm tasarımda olduğu gibi korunur. Yerel Abyss eğitiminde oyuncu bir sonraki dalı inceler ve ikinci düğmeyle onaylar. Sunulan geçişin doğrudan üst düğümü ve 5/15/30 eşiği denetlenir. Öğrenilmiş kök yetenekler korunur. Altı kök yeteneğinde ilk özellik seviye 2 ve 1 SP gerektirir. Aktif yetenek aynı kökün pasifini ön koşul olarak ister. SP ve sınıf işlemi tek yerel kayıt içindedir.
+66 düğüm tasarımda olduğu gibi korunur. Yerel ve doğrulanmış çevrimiçi Abyss eğitiminde oyuncu bir sonraki dalı inceler ve ikinci düğmeyle onaylar. Sunulan geçişin doğrudan üst düğümü ve 5/15/30 eşiği denetlenir. Öğrenilmiş kök yetenekler korunur. Altı kök yeteneğinde ilk özellik seviye 2 ve 1 SP gerektirir. Aktif yetenek aynı kökün pasifini ön koşul olarak ister. SP ve sınıf işlemi tek yerel kayıt içindedir.
 
 | Kök | Pasif | Aktif |
 | --- | --- | --- |
@@ -10,16 +10,28 @@
 | Serseri | Sokak İçgüdüsü, daha uzun dodge | Kirli Numara, yakında duruş hasarı |
 | Öğrenci | Meraklı Zihin, mana ve yenilenme | Arkan Kıvılcım, hazırlığı kesilebilir görüş hattı saldırısı |
 
-G kök yeteneği, B ırk yeteneği, H yerel çantayı açar. Dokunmatik kısayol sol üst gruptadır. Mana, bekleme ve vuruş 60 Hz kurallarına bağlıdır. Kıvılcım altı metre ve dar yatay hedefleme aralığı kullanır. İsabet geometrisi kamera efektlerinden bağımsızdır.
+G kök yeteneği, B ırk yeteneği, H sefer çantasını açar. Dokunmatik kısayol sol üst gruptadır. Mana, bekleme ve vuruş 60 Hz kurallarına bağlıdır. Kıvılcım altı metrelik fiziksel mermi çıkarır. İsabet geometrisi kamera efektlerinden bağımsızdır.
+
+## Dokuz temel sınıf
+
+Pasif için seviye 5 ve 1 SP gerekir. Aktifler aynı daldaki pasifi ve 2 SP ister. İki aktif Z/X ile kullanılır. Kaynak harcaması ve bekleme hazırlıkta başlar, hasar hazırlık bittiğinde veya mermi çarptığında oluşur. Aktifleri temel sınıfın alt dalları miras alır.
+
+| Sınıf | Pasif | Aktif I | Aktif II |
+| --- | --- | --- | --- |
+| Savaşçı | Sağlam Duruş | Kalkan Darbesi | Karşı Saldırı |
+| Barbar | Savaş Öfkesi | Yıkıcı Savuruş | Öfke Patlaması |
+| Dövüşçü | Akıcı Hareket | Seri Yumruk | Sarsıcı Tekme |
+| Haydut | Fırsatçı | Zehirli Bıçak | Gölge Hamlesi |
+| Okçu | Dengeli Nişan | Güçlü Atış | Hızlı Atış |
+| Korucu | Avcı Sezgisi | Av İşareti | Kapan Kur |
+| Büyücü | Mana Disiplini | Ateş Mermisi | Buz Mızrağı |
+| Ruhban | İnanç | Şifa | Kutsal Koruma |
+| Okültist | Ruh Hasadı | Zayıflık Laneti | Ruh Mermisi |
 
 ## Kısmen uygulandı
 
-Altı ırkın simülasyon prototipi çalışır. İnsan stamina yeniler, Elf ileri dodge yapar, Cüce görüş içindeki yakın hedefleri sarsar, Ork duruşu kırar, Külsoylu birikmiş ruh harcar, Sürüngen Halkı zehir/lanet ve yaraları temizler. Tüketim avantajı, Elf can cezası, Cüce dodge cezası, Ork mana cezası, Külsoylu iyileşme cezası ve İnsan lanet süresi devrededir. İki planlı pasifin tamamı her ırkta uygulanmadı. Doğrulanmış çevrimiçi ilk karakterlerin ırk aktifleri sunucu simülasyonunda çalışır. Ders alma ve sınıf değiştirme yereldir.
+Altı ırk aktifi çalışır. İnsan sarf kapasitesi ve lanet zayıflığı, Elf can cezası ve gerçek atlatma sonrası takip hasarı, Cüce kısa dodge, Ork kırılan duruşta stamina ve mana dezavantajı, Külsoylu ruh hasadı ve şifa cezası, Sürüngen Halkı yenilenme, durağan gizlilik ve soğuk zayıflığı kullanır. Yaralı düşman algısı, saha tamiri, çapraz sınıf ve keşif yetkileri gibi eksikler görev defterindedir.
 
-## Planlandı
+## Planlandı veya bloke
 
-Dokuz temel sınıfa özel yetenekler, yetenek seviyeleri, esnek hızlı yuvaya atama, altı ırkın tam pasif setleri, fiziksel mermiler, yay/arbalet, büyü aileleri, ustalık, kombo ve özel animasyonlar.
-
-## Bloke
-
-Kalıcı çevrimiçi yetenek öğrenimi için işlemsel sunucu eğitim servisi ve güvenli merkez yetki kontrolleri gerekir.
+Uzmanlık ve ileri dal yetenekleri, yetenek rütbeleri ve bağımsız kısayol ataması planlandı. Canlı çevrimiçi öğrenim, yetkili kalıcı sunucuya bağlıdır.

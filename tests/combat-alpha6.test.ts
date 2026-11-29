@@ -172,3 +172,15 @@ test('old style archives stay readable alongside generator 4 during restore',()=
   delete saved.nextProjectile
   assert.ok(sim.restore(saved))
 })
+
+test('human cross-study permits one foreign passive and rejects foreign attacks',()=>{
+  const char=newCharacter('person','profile','Gül','human','farmer',DEFAULT_LOOK)
+  char.sp=20;char.xp=xpForLevel(5)
+  assert.ok(learnSkill(char,'curious-mind',true))
+  assert.equal(learnSkill(char,'arcane-spark',true),false)
+  assert.equal(learnSkill(char,'street-sense',true),false)
+  assert.equal(char.sp,18)
+  const elf=newCharacter('elf','profile','Lina','elf','farmer',DEFAULT_LOOK)
+  elf.sp=20;elf.xp=xpForLevel(5)
+  assert.equal(learnSkill(elf,'curious-mind',true),false)
+})

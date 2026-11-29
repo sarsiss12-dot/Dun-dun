@@ -11,6 +11,12 @@ export function configureCharacter(actor: Actor, character: Character) {
   actor.kit = actor.swingKit = character.gear.right ? template(character.gear.right).weapon ?? character.root : character.root
   actor.hp = actor.maxHp = stats.hp
   actor.stamina = actor.maxStamina = stats.stamina
+  const armor=(slot:keyof Character['gear'])=>{
+    const item=character.gear[slot]
+    return item ? (template(item).armor??0)+(item.rank??0)*.38 : 0
+  }
+  actor.protection={head:armor('head'),torso:armor('cape'),leftArm:armor('shoulders')+armor('gloves'),
+    rightArm:armor('shoulders')+armor('gloves'),leftLeg:armor('legs')+armor('feet'),rightLeg:armor('legs')+armor('feet')}
   actor.magicDefense = stats.magicDefense
   actor.staminaRate = stats.staminaRegen
   actor.damageScale = stats.physicalDamage

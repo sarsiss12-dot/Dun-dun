@@ -1,3 +1,7 @@
+import { makeCharacter } from '../assets/character.js'
+import { RESIDENTS, residentAvatar } from '../assets/camp-npcs.js'
+import { Animator } from '../animation/pose.js'
+import { createActor, type Actor } from '../../shared/combat/simulation.js'
 import * as T from 'three'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
 import { mesh } from '../assets/geometry.js'
@@ -23,5 +27,29 @@ export function buildCamp() {
   const light = new T.PointLight(0x9870cc,70,9,2)
   light.position.set(0,2,-9.7)
   root.add(light)
-  return root
+  const people=RESIDENTS.map((resident,index)=>{
+    const station=CAMP_POINTS.find(point=>point.id===resident.station)!
+    const actor=createActor('resident-'+index,'human',{x:station.x+resident.offset,y:0,z:station.z-1.2},resident.outfit)
+    const animator=new Animator(makeCharacter('human',resident.outfit,residentAvatar(resident)))
+    animator.rig.root.position.set(actor.x,0,actor.z)
+    root.add(animator.rig.root)
+    animator.update(actor,.1)
+    return {actor,animator}
+  })
+  let timeSince=0
+  return {root,update(player:Actor,dt:number,detail:number){
+    timeSince+=dt
+    const update=timeSince>=.082
+    for(const {actor,animator} of people){
+      const dx=player.x-actor.x,dz=player.z-actor.z
+      const visible=dx*dx+dz*dz<(detail?90:34)
+      animator.rig.root.visible=visible
+      if(visible&&update){
+        actor.yaw=Math.atan2(dx,dz)
+        actor.elapsed+=Math.round(timeSince*60)
+        animator.update(actor,timeSince)
+      }
+    }
+    if(update)timeSince=0
+  }}
 }

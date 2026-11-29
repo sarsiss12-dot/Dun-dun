@@ -53,7 +53,6 @@ export class DungeonView {
       mesh(chunk.group, new T.CylinderGeometry(.06, .15, 1.91, 8), this.surface.iron, fire.position.x, y + .92, fire.position.z)
       this.sources.push(fire.position)
     }
-    this.group.add(torchSpill(this.sources, 2.65, 2.11))
     for (const [i, hall] of dungeon.corridors.entries()) {
       const floor = dungeon.ground[dungeon.cells.length + i]
       const chunk = this.chunk(floor)
@@ -64,9 +63,20 @@ export class DungeonView {
         const pier = slab(.23, 2.74, .28, .026, this.random)
         chunk.batch.solid(pier, this.surface.trim, hall.x + (east ? 0 : sign * 1.47), 1.37 + floor.y, hall.z + (east ? sign * 1.47 : 0))
       }
+      if(link.stair) for(const fraction of [-.32,.32]){
+        const x=hall.x+(east?hall.width*fraction:1.03)
+        const z=hall.z+(east?1.03:hall.depth*fraction)
+        const y=heightOn(floor,x,z)
+        const fire=mesh(chunk.group,new T.IcosahedronGeometry(.125,0),this.ember,x,y+2.11,z)
+        fire.scale.y=1.9
+        mesh(chunk.group,new T.CylinderGeometry(.14,.056,.20,7),this.surface.iron,x,y+1.92,z)
+        mesh(chunk.group,new T.CylinderGeometry(.051,.106,1.94,7),this.surface.iron,x,y+.91,z)
+        this.sources.push(fire.position)
+      }
       const arch = new T.TorusGeometry(1.48, .13, 6, 16, Math.PI)
       chunk.batch.solid(paint(arch, .7), this.surface.trim, hall.x, 1.57 + floor.y, hall.z, 0, east ? Math.PI / 2 : 0)
     }
+    this.group.add(torchSpill(this.sources,2.65,2.11))
     for (const wall of dungeon.walls) this.masonry(this.nearest(wall), wall)
     for (const chunk of this.chunks) chunk.batch.build(chunk.group)
     for (const prop of dungeon.props) {

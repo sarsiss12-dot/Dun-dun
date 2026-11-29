@@ -32,10 +32,19 @@ export function advanceClass(character: Character, next: string, inAbyss: boolea
   character.classId = next
   return true
 }
-export const skillsFor=(character:Character)=>SKILLS.filter(skill=>skill.root===character.root&&(!skill.branch||branchAllows(character.classId,skill.branch)))
+const foreignPassive=(character:Character,skill:Skill)=>character.race==='human'&&skill.root!==character.root&&!skill.branch&&!skill.prerequisite
+export function skillsFor(character:Character){
+  return SKILLS.flatMap(skill=>{
+    if(skill.root===character.root)return !skill.branch||branchAllows(character.classId,skill.branch)?[skill]:[]
+    if(!foreignPassive(character,skill))return []
+    if(character.skills.includes(skill.id)||!SKILLS.some(other=>foreignPassive(character,other)&&character.skills.includes(other.id)))
+      return [{...skill,level:5,sp:2,text:skill.text+' Doğuştan Öğrenci.'}]
+    return []
+  })
+}
 export function learnSkill(character: Character, id: string, inAbyss: boolean) {
-  const skill = SKILLS.find(value => value.id === id)
-  if (!inAbyss || !skill || skill.root !== character.root || (skill.branch&&!branchAllows(character.classId,skill.branch)) || levelForXp(character.xp) < skill.level ||
+  const skill=skillsFor(character).find(value=>value.id===id)
+  if (!inAbyss || !skill || levelForXp(character.xp) < skill.level ||
     character.sp < skill.sp || character.skills.includes(id) ||
     (skill.prerequisite && !character.skills.includes(skill.prerequisite))) return false
   character.sp -= skill.sp

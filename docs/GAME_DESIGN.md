@@ -120,3 +120,9 @@ Kısmen uygulandı. İki seviye eğimle bağlanıyor. Irksal modifier’lar yaş
 **Uygulandı.** Yerel sınıf geçişi, kök yetenekleri, üç rota, altı çanta ve altı sarf oyun akışına bağlandı. İsteğe bağlı doğrulanmış profil aynı çevrimiçi karakteri solo ve co-op dünyasında kullanır. Ev sahibinin dünya ilerlemesi katılımcı karakterlerin ilerlemesinden ayrıdır.
 
 **Kısmen uygulandı veya planlandı.** Yerel ve doğrulanmış ekonomi güven alanları ayrıdır. Sıfırdan başlama kuralı, onaylı ırklar ve 3/9/18/36 ağacı korunur. Tam ırk pasifleri, NPC hizmeti, sınıf yeteneği aileleri ve ticaret sonraki faza kalır.
+
+## Alpha.6 oynanabilir kapsam
+
+Kayıtlı çevrimiçi sefer ve ekonomi kabul edilen tasarımın SQLite uygulamasını kullanır. İstasyon ile takas kimliği ve eşya sahipliğini sunucu doğrular. Offline arşiv ayrı güven alanında kalır. 3/9/18/36 yapısı ve 5/15/30 koşulları sürer. Kökler mütevazı başlangıç ekipmanını korur. Dokuz temel sınıfta 27 yetenek çalışır. Uzmanlık ve ileri dal verileri vardır, kendi yetenekleri açık kalır.
+
+İki katlı jeneratör yeni rotada bir alt salonun üzerinde hazine odası üretir. FPS ve TPS aynı mermi ve bölgesel isabeti kullanır. Kayıp uzuv ve Ruhban/Abyss rejenerasyonu prototipi kan ayarından bağımsız çalışır.

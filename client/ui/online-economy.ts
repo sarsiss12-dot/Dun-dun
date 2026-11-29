@@ -1,3 +1,5 @@
+import { RESIDENTS } from '../assets/camp-npcs.js'
+import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import { localId } from '../persistence/local-id.js'
 import { bagCapacity, isConsumable, itemTemplate, template, type Item, type ItemKey, type Slot } from '../../shared/rpg/items.js'
 import { buyPrice, salePrice } from '../../shared/rpg/economy.js'
@@ -82,16 +84,31 @@ export class OnlineEconomy {
   }
   private inventory(service:Service|'expedition',view:InventoryView){
     const fields=this.panel(titles[service])
+    for(const resident of RESIDENTS.filter(resident=>resident.station===service)) {
+      const note=document.createElement('p')
+      note.className='resident-line'
+      note.textContent=resident.name+' · '+resident.line
+      fields.append(note)
+    }
     const {character,stash}=view,gear=character.gear
     fields.append(line(character.name+' · '+character.gold+' altın · '+character.sp+' SP · '+character.bag.length+'/'+bagCapacity(gear)+' yuva'))
     const action=(label:string,operation:Operation)=>button(label,()=>this.change(operation))
     const entry=(item:Item,...actions:HTMLButtonElement[])=>line(template(item).name+' · %'+item.durability+(item.rank?' · +'+item.rank:''),...actions)
     if(service==='training'){
-      for(const stat of STATS)fields.append(line(stat+' · '+character.stats[stat],action('Geliştir',{kind:'train',key:stat})))
+      const current=CLASSES.find(node=>node.id===character.classId)
+      fields.append(line('Mevcut sınıf · '+(current?.name??character.classId)))
       for(const node of CLASSES.filter(node=>node.parent===character.classId)) fields.append(line(node.name+' · Sv. '+node.level,
         button('Geçişi incele',()=>{fields.append(line(node.name+' dalını onayla.',action('Onayla',{kind:'advance',key:node.id})))})))
-      for(const skill of skillsFor(character)) fields.append(line(skill.name+' · '+skill.text+' · '+skill.sp+' SP · Sv. '+skill.level,
-        ...(character.skills.includes(skill.id) ? []:[action('Öğren',{kind:'learn',key:skill.id})])))
+      for(const skill of skillsFor(character)){
+        const ability=abilityAt(skill.id)
+        const info=ability?' · '+[ability.mana&&ability.mana+' mana',ability.stamina&&ability.stamina+' stamina',
+          (ability.cooldown/60).toLocaleString('tr-TR',{maximumFractionDigits:1})+' sn'].filter(Boolean).join(' · '):''
+        const learned=character.skills.includes(skill.id)
+        fields.append(line(skill.name+' · '+skill.text+info+(learned?' · Öğrenildi':' · '+skill.sp+' SP · Sv. '+skill.level),
+          ...(learned?[]:[action('Öğren',{kind:'learn',key:skill.id})])))
+      }
+      const labels = {strength:'Güç',dexterity:'Çeviklik',endurance:'Dayanıklılık',intelligence:'Zekâ',willpower:'İrade',perception:'Algı'}
+      for(const stat of STATS)fields.append(line(labels[stat]+' · '+character.stats[stat],action('Geliştir',{kind:'train',key:stat})))
     }else if(service==='merchant'){
       for(const item of view.stock)if(buyPrice(item)) fields.append(line(itemTemplate(item).name+' · '+buyPrice(item)+' altın',action('Satın al',{kind:'buy',item})))
       for(const item of character.bag)if(salePrice(item.template))fields.append(entry(item,action('Sat · '+salePrice(item.template),{kind:'sell',item:item.id})))

@@ -26,7 +26,8 @@
     "test:expedition": "node tests/alpha5-browser.mjs",
     "test:profile": "node tests/alpha5-profile-browser.mjs",
     "test:tls": "node tests/alpha5-tls.mjs",
-    "test:economy": "node tests/alpha6-economy.mjs"
+    "test:economy": "node tests/alpha6-economy.mjs",
+    "test:combat-browser": "node tests/alpha6-combat-browser.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",
