@@ -1,3 +1,4 @@
+import { rollQuality } from '../shared/rpg/loot-quality.js'
 import { racialHint } from '../shared/combat/perception.js'
 import { ROOT_TECHNIQUE } from '../shared/rpg/skills.js'
 import { OnlineEconomy } from './ui/online-economy.js'
@@ -6,13 +7,13 @@ import { configureCharacter } from '../shared/combat/character.js'
 import { routesFor, type Route } from '../shared/rpg/routes.js'
 import { localId } from './persistence/local-id.js'
 import { CAMP_POINTS } from '../shared/rpg/camp.js'
-import { ENEMIES, enemyAttackName } from '../shared/combat/enemies.js'
+import { bossName, bossRole, ENEMIES, enemyAttackName } from '../shared/combat/enemies.js'
 import { support } from '../shared/world/ground.js'
 import { RpgPanel } from './ui/rpg-panel.js'
 import { RpgStore } from './persistence/rpg-store.js'
 import { blankSave, finishSavedRun, writeRun, type ActiveRun, type Character, type World, type Outcome } from '../shared/rpg/save.js'
 import { levelForXp, statsFor, XP_CLEAR, XP_KILL } from '../shared/rpg/progression.js'
-import { bagCapacity, isConsumable, template, type Item } from '../shared/rpg/items.js'
+import { bagCapacity, isConsumable, itemName, itemUnits, quantity, takeStack, template, type Item } from '../shared/rpg/items.js'
 import type { DungeonOptions } from '../shared/world/dungeon-options.js'
 import { dungeonLab, roomAt, DUNGEON_VERSION, supportedDungeon } from '../shared/world/dungeon.js'
 import './ui/style.css'
@@ -275,30 +276,35 @@ async function main() {
     for (const item of items) {
       const row = document.createElement('div')
       row.className = 'rpg-slot'
-      row.textContent = template(item).name
-      for (const action of isConsumable(item.template) ? ['use','drop'] : ['drop']) {
+      row.textContent = itemName(item)
+      for (const action of [...(isConsumable(item.template)?['use']:[]), ...(quantity(item)>1?['drop-one']:[]), 'drop']) {
         const button = document.createElement('button')
         button.dataset.bag = action
         button.dataset.id = item.id
-        button.textContent = action === 'use' ? 'Kullan' : 'Yere bırak'
+        button.textContent = action === 'use' ? 'Kullan' : action === 'drop-one' ? 'Bir tane bırak' : 'Yere bırak'
         row.append(button)
       }
       bagDialog.append(row)
     }
     if (!bagDialog.open) bagDialog.showModal()
   }
-  function removeRunItem(item: Item) {
+  function removeRunItem(item: Item, units?: number) {
     if (!run) return
+    const bag = runItems()
+    const previousSlots = bag.length
+    const moved = takeStack(bag,item.id,units,localId())
+    if (!moved) return
     if (run.character.bag.some(entry => entry.id === item.id)) run.spent.add(item.id)
-    else run.loot = run.loot.filter(entry => entry.id !== item.id)
-    player.bagSpace = (player.bagSpace ?? 0) + 1
+    run.loot = bag.filter(entry => !run!.character.bag.some(start => start.id === entry.id) || run!.spent.has(entry.id))
+    player.bagSpace = (player.bagSpace ?? 0) + previousSlots - bag.length
     syncAmmo()
+    return moved
   }
   function syncAmmo() {
     if(player.rpg?.ammo){
       const bag=runItems()
-      player.rpg.ammo.arrow=bag.filter(item=>item.template==='arrow').length
-      player.rpg.ammo.bolt=bag.filter(item=>item.template==='bolt').length
+      player.rpg.ammo.arrow=itemUnits(bag,'arrow')
+      player.rpg.ammo.bolt=itemUnits(bag,'bolt')
     }
   }
   bagDialog.addEventListener('click', event => {
@@ -311,19 +317,21 @@ async function main() {
       if (!isConsumable(item.template) || !simulation.useSupply(player,item.template)) {
         shell.message('Sarf kullanmak için hareketi ve saldırıyı bırak.', true); bagDialog.close(); return
       }
+      removeRunItem(item,1)
     } else {
       let id = 4000
       while (simulation.drops.some(drop => drop.id === id)) id++
       if (simulation.drops.length >= 250) return
-      simulation.drops.push({ id,x:player.x,z:player.z,amount:0,item:item.template,instance:item })
+      const instance = removeRunItem(item,type==='drop-one'?1:undefined)
+      if (!instance) return
+      simulation.drops.push({ id,x:player.x,y:player.y,z:player.z,amount:0,item:item.template,instance })
     }
-    removeRunItem(item)
     checkpoint(true)
     bagDialog.close()
     shell.message(template(item).name + (type === 'use' ? ' · Kullanılıyor' : ' · Yere bırakıldı'),true)
   }, { signal:appEvents.signal })
   window.addEventListener('keydown', event => {
-    if (event.code === 'KeyH' && !event.repeat && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open) inventory()
+    if (event.code === 'KeyH' && !event.repeat && !modalOpen()) inventory()
   }, { signal:appEvents.signal })
   const shell = new Shell(root, prefs, {
     presentation: present, clearInput: releaseInput, inventory,
@@ -399,6 +407,9 @@ async function main() {
       bloodTick = simulation.tick
       if (prefs.vibration) navigator.vibrate?.(25)
     }
+    if(event.type==='revive'&&(event.source===player.id||event.target===player.id)) shell.message('Bir gezgin ayağa kaldırıldı.',true)
+    if(event.type==='regenerate'&&event.target===player.id) shell.message('Yaralı uzuv yeniden oluştu.',true)
+    if(event.type==='forceDoor'&&event.source===player.id) shell.message('Kaba Kuvvet · Geçit açıldı.',true)
     if (event.source === player.id) {
       if (run && !run.finished) {
         if (event.type === 'death' && event.target && !run.claimed.has(event.target)) {
@@ -408,14 +419,15 @@ async function main() {
           if (kind && kind !== 'human') run.xp += role ? ENEMIES[role].xp : XP_KILL[kind]
         }
         if (event.type === 'item' && event.item && event.lootId !== undefined) {
-          const item = event.instance ?? { id:run.id + ':' + event.lootId,template:event.item,durability:100 }
-          if (!run.spent.delete(item.id)) run.loot.push(item)
+          const item = event.instance ?? rollQuality({id:run.id + ':' + event.lootId,template:event.item,durability:100},
+            simulation.lab.seed,event.lootId,run.world.depth)
+          run.loot.push(item)
           shell.message(template(item).name + ' · Çantaya alındı', true)
         }
         if(event.type==='item') syncAmmo()
         if(event.type==='ammo'){
           const ammo=runItems().find(item=>item.template===event.item)
-          if(ammo) removeRunItem(ammo)
+          if(ammo) removeRunItem(ammo,1)
         }
         if(event.type==='fieldRepair')run.wear=Math.max(0,run.wear-(event.amount??0))
         if (event.type === 'swing' || event.type==='ammo') run.wear = Math.min(100,run.wear + 1)
@@ -459,7 +471,7 @@ async function main() {
     shell.updateLobby(packet, onlineId)
     const member = packet.members.find(m => m.id === onlineId)
     if (changed) {
-      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.skills)
+      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.activeSkills)
       if (packet.stage === 'camp') shell.campTitle()
     }
     if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP')
@@ -534,11 +546,18 @@ async function main() {
     }
   }, beginRun, enterCamp, () => mode === 'abyss')
   if (storageError) shell.platformStatus('Kayıt alanı açılamadı. Bu sekme geçici çalışıyor.')
+  const modalOpen = () => root.querySelector('dialog[open]') !== null
+  const dialogObserver = new MutationObserver(changes => {
+    if (changes.some(change => change.target instanceof HTMLDialogElement && change.target.open)) releaseInput()
+  })
+  dialogObserver.observe(root, { subtree: true, attributes: true, attributeFilter: ['open'] })
+  appEvents.signal.addEventListener('abort', () => dialogObserver.disconnect(), { once: true })
   presentation = new BrowserPresentation(root, text => shell.platformStatus(text), active => shell.fullscreen(active))
   apply(prefs, true)
   controls = new Controls(scene.renderer.domElement, shell.joystick, shell.touch, (dx, dy) => {
-    if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open) scene.shoulder.look(dx, dy)
-  }, present, () => !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open && !portrait.matches && !inspectOutfit)
+    if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !modalOpen()) scene.shoulder.look(dx, dy)
+  }, present, () => !modalOpen() && !portrait.matches && !inspectOutfit, () => player.rpg?.ranged==='bow' ||
+    roomState?.members.find(member=>member.id===player.id)?.avatar?.gear.right?.template==='bow')
   controls.cameraKey = prefs.cameraKey
   controls.deadzone = shell.currentHud().deadzone
   portrait.addEventListener('change', releaseInput, { signal: appEvents.signal })
@@ -555,13 +574,13 @@ async function main() {
     const dt = (now - last) / 1000
     last = now
     if (frozen) { raf = requestAnimationFrame(frame); return }
-    if (mode !== 'menu' && mode !== 'lobby' && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open && !portrait.matches && !compareFrame && !inspectOutfit && !run?.finished && !loadingRun) alpha = clock.advance(dt, () => {
+    if (mode !== 'menu' && mode !== 'lobby' && !modalOpen() && !portrait.matches && !compareFrame && !inspectOutfit && !run?.finished && !loadingRun) alpha = clock.advance(dt, () => {
       const began = performance.now()
       if (controls.takeLock()) scene.shoulder.cycle(player, simulation.actors)
       const targetYaw = scene.shoulder.trackTarget(player, simulation.actors, STEP)
       const command = controls.sample(scene.shoulder.yaw)
       command.targetYaw = targetYaw
-      if(command.attack||command.technique) {
+      if(command.attack||command.technique||command.draw) {
         const locked=simulation.actors.find(actor=>actor.id===scene.shoulder.locked)
         const pitch=locked?Math.atan2(locked.y-player.y,Math.max(.1,Math.hypot(locked.x-player.x,locked.z-player.z))):
           (scene.shoulder.mode==='tps'?.21:0)-scene.shoulder.pitch
@@ -600,14 +619,15 @@ async function main() {
         if (player.hp <= 0) finishRun(false)
         if (run && !run.finished) {
           const room = roomAt(simulation.lab.dungeon, player)?.id
-          const important = simulation.events.some(event => ['death','loot','break','item','ammo','fieldRepair','chest','door','key','disarm'].includes(event.type))
+          const important = simulation.events.some(event => ['death','loot','break','item','ammo','fieldRepair','chest','door','key','disarm','revive','regenerate','forceDoor'].includes(event.type))
           if (simulation.tick - checkpointTick >= 120 || important || (room !== undefined && room !== lastRoom)) checkpoint()
           lastRoom = room
         }
       }
       simMs += performance.now() - began
     })
-    const renderInterval = 1000 / (mode === 'lobby' ? 8 : prefs.quality.fps)
+    const foregroundPanel = modalOpen()
+    const renderInterval = 1000 / (foregroundPanel ? 4 : mode === 'lobby' || mode === 'menu' ? 10 : prefs.quality.fps)
     const renderElapsed = now - prevDraw
     if (renderElapsed >= renderInterval - .75) {
       prevDraw = now - Math.max(0, Math.min(renderInterval, renderElapsed - renderInterval))
@@ -620,8 +640,8 @@ async function main() {
       const spectator = living[spectatorIndex % living.length]
       const observedName = roomState?.members.find(member => member.id === spectator?.id)?.name
       shell.spectating(observedName, mode === 'online')
-      const boss = simulation.actors.find(actor => actor.role === 'boss' && actor.hp > 0 && Math.hypot(actor.x - (spectator ?? player).x, actor.z - (spectator ?? player).z) < 8.5)
-      shell.boss(boss?.hp,boss?.maxHp,boss?.action === 'enemy' ? enemyAttackName('boss',boss.pattern) : '')
+      const boss = simulation.actors.find(actor => bossRole(actor.role) && actor.hp > 0 && Math.hypot(actor.x - (spectator ?? player).x, actor.z - (spectator ?? player).z) < 8.5)
+      shell.boss(boss?.hp,boss?.maxHp,boss?.action === 'enemy' ? enemyAttackName(boss.role,boss.pattern) : '',bossName(boss?.role))
       if(mode!=='online') scene.projectileViews=undefined
       scene.draw(simulation, player, Math.min(.08, renderElapsed / 1000), mode !== 'menu' && mode !== 'lobby', previous, alpha,
         { x: visual.x - player.x, z: visual.z - player.z }, spectator)
@@ -630,7 +650,7 @@ async function main() {
         mode === 'abyss' || roomState?.stage==='camp' ? Boolean(station) : simulation.nearbyInteraction(player),
         mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => a.kind !== 'human') && simulation.actors.filter(a => a.kind !== 'human').every(a => a.hp <= 0), station?.label)
       if (simulation.lab.dungeon) shell.map.reveal(simulation.open)
-      shell.map.move(spectator ?? player)
+      shell.map.move(spectator ?? player, mode==='online'?simulation.actors.filter(actor=>actor.kind==='human'&&actor!==player&&actor!==spectator&&actor.hp>0):[])
       if (capture && freezeOn) {
         const fighting = simulation.actors.some(a => a.kind !== 'human' && a.hp > 0 && Math.hypot(a.x - player.x, a.z - player.z) < 2.35)
         if ((freezeOn === 'fight' && fighting && player.action === 'heavy' && player.elapsed >= 14 && player.elapsed <= 40) ||
@@ -654,7 +674,7 @@ async function main() {
       const threats=simulation.actors.some(actor=>actor.kind!=='human'&&actor.alert&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<12)
       const completed=roomState?.result==='success'||Boolean(run?.finished&&player.hp>0)
       audio.scene(mode==='menu'||mode==='lobby'?'menu':inCamp?'camp':completed?'success':player.hp<=0?'failure':
-        simulation.actors.some(actor=>actor.role==='boss'&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<7)?'boss':threats?'combat':'explore')
+        simulation.actors.some(actor=>bossRole(actor.role)&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<7)?'boss':threats?'combat':'explore')
       const fps = measuredFrames * 1000 / (now - lastMetric)
       const data = scene.renderer.info.render
       const bytes = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize

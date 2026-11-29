@@ -37,6 +37,17 @@ export class DungeonView {
       this.surface.floor.color.setHex(0x494751)
       this.surface.magic.emissive.setHex(0x9e54bc)
     }
+    const palette = {
+      frost:{stone:0x66788a,floor:0x526878,trim:0x7893a2},
+      mine:{stone:0x5d5448,floor:0x4c453d,trim:0x594d3e},
+      scarlet:{stone:0x735350,floor:0x4f4048,trim:0x79504b},
+    }
+    const colors=biome==='frost'||biome==='mine'||biome==='scarlet'?palette[biome]:undefined
+    if(colors){
+      this.surface.stone.color.setHex(colors.stone)
+      this.surface.floor.color.setHex(colors.floor)
+      this.surface.trim.color.setHex(colors.trim)
+    }
     this.random = seededRandom(dungeon.seed ^ 41671)
     for (const cell of dungeon.cells) {
       const floor = dungeon.ground[cell.id]
@@ -168,6 +179,29 @@ export class DungeonView {
         batch.solid(new T.OctahedronGeometry(.32).scale(.76,2.3,.9), this.surface.magic, x + dx, .96, z - 2.9)
       }
     }
+    const biome=this.dungeon.options.biome
+    if(biome==='frost') {
+      const ice = this.surface.trim
+      for(const side of [-1,1])for(let i=0;i<5;i++){
+        const h=.46+this.random()*.83
+        batch.solid(new T.ConeGeometry(.16,h,5),ice,x+side*(3.39+i*.19),4.26-h*.5,z-3.28,Math.PI)
+      }
+      batch.solid(slab(1.7,.04,1.1,.03,this.random),ice,x+2.45,.03,z-.95,0,.19)
+    }else if(biome==='mine'){
+      for(const px of [-3.3,-2.58])batch.solid(new T.BoxGeometry(.045,.046,8.2),this.surface.iron,x+px,.064,z)
+      for(let zt=-3.8;zt<=3.8;zt+=.6)batch.solid(new T.BoxGeometry(1.07,.05,.18),this.surface.wood,x-2.94,.048,z+zt)
+      for(const pz of [-3.9,3.9]){
+        for(const side of [-1,1])batch.solid(slab(.28,3.45,.29,.03,this.random),this.surface.wood,x+side*3.92,1.72,z+pz,0,0,side*.09)
+        batch.solid(slab(8.7,.31,.26,.02,this.random),this.surface.wood,x,3.38,z+pz)
+      }
+      for(let i=0;i<8;i++)batch.solid(new T.IcosahedronGeometry(.13,.0),this.surface.gold,x-4.4,.32+i*.32,z-2.1+Math.sin(i)*.4)
+    }else if(biome==='scarlet'){
+      for(const side of [-1,1]){
+        batch.solid(slab(.81,.09,3.65,.05,this.random),this.stain,x+side*3.38,.08,z-.65)
+        for(let i=0;i<5;i++)batch.solid(new T.OctahedronGeometry(.2+this.random()*.16).scale(.8,1.94,.83),this.surface.soot,x+side*(3.64+i*.07),.32+i*.035,z-i*.51,0,i*.64,side*.25)
+        batch.solid(slab(.33,1.12,.44,.045,this.random),this.surface.trim,x+side*2.84,.55,z+1.25)
+      }
+    }
     if (ritual) {
       batch.solid(new T.TorusGeometry(.8, .042, 7, 24), this.surface.gold, x, .023, z - 2.5, -Math.PI / 2)
       batch.solid(new T.ConeGeometry(.16, .41, 5), this.surface.magic, x - .64, .27, z - 3.22)
@@ -211,7 +245,14 @@ export class DungeonView {
       const batch = new Batch()
       entry.spikes = new T.Group()
       root.add(entry.spikes)
-      if (entity.hazard === 'curse') {
+      if (entity.hazard==='frost'||entity.hazard==='falling'||entity.hazard==='scorch'){
+        for(let i=0;i<8;i++){
+          const theta=i*Math.PI/4
+          const geometry=entity.hazard==='falling'?new T.DodecahedronGeometry(.24,0):new T.ConeGeometry(.16,.59,5)
+          const material=entity.hazard==='scorch'?this.ember:entity.hazard==='frost'?m.trim:m.stone
+          batch.solid(geometry,material,Math.cos(theta)*1.1,.43+this.random()*.2,Math.sin(theta)*1.1,0,i)
+        }
+      } else if (entity.hazard === 'curse') {
         for (let i = 0; i < 8; i++) {
           const theta = i * Math.PI / 4
           batch.solid(new T.OctahedronGeometry(.17), m.magic, Math.cos(theta) * 1.25, .27, Math.sin(theta) * 1.25)

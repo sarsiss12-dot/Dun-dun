@@ -1,9 +1,11 @@
+import { validQuality } from './loot-quality.js'
 import { masteryFrom, type Mastery } from './mastery.js'
 import { validCheckpoint, type SimCheckpoint } from '../combat/checkpoint.js'
 import { isRootKit, type RootKit } from '../characters/kit.js'
 import { dungeonOptions, type DungeonOptions } from '../world/dungeon-options.js'
+import { abilityAt, branchAllows } from './class-abilities.js'
 import { classNode } from './classes.js'
-import { bagCapacity, GEAR_SLOTS, ITEMS, STARTER_WEAPON, template, type Gear, type Item } from './items.js'
+import { bagCapacity, GEAR_SLOTS, ITEMS, STARTER_WEAPON, moveStack, template, validQuantity, type Gear, type Item } from './items.js'
 import { BASE_STATS, levelForXp, STATS, type Stats } from './progression.js'
 import { appearance, RACES, type Appearance, type Race } from './races.js'
 
@@ -13,6 +15,7 @@ export const MAX_SAVE_BYTES = 512_000
 export interface Character {
   v: 1; id: string; profileId: string; name: string; race: Race; root: RootKit; classId: string
   look: Appearance; xp: number; sp: number; gold: number; stats: Stats; gear: Gear; bag: Item[]; skills: string[]
+  skillRanks?: Record<string,number>; activeSkills?: (string|null)[]
   playSeconds: number; updated: number; mastery?:Mastery
 }
 export interface World {
@@ -36,9 +39,13 @@ const record = (value: unknown) => (value && typeof value === 'object' && !Array
 const integer = (value: unknown, max: number, fallback = 0) =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max ? value : fallback
 const itemFrom = (value: unknown): Item | undefined => {
-  const { id, template, durability } = record(value)
+  const { id, template, durability, quantity, rarity, affixes } = record(value)
   if (!validId(id) || typeof template !== 'string' || !Object.hasOwn(ITEMS, template)) return
-  return { id, template: template as Item['template'], durability: integer(durability, 100, 100), ...(record(value).rank ? {rank:integer(record(value).rank,3)} : {}) }
+  if (!validQuantity(quantity,template as Item['template'])) return
+  const item:Item={ id, template: template as Item['template'], ...(quantity === undefined ? {} : {quantity}),
+    ...(rarity===undefined?{}:{rarity:rarity as Item['rarity']}), ...(affixes===undefined?{}:{affixes:affixes as Item['affixes']}),
+    durability: integer(durability, 100, 100), ...(record(value).rank ? {rank:integer(record(value).rank,3)} : {}) }
+  return validQuality(item)?item:undefined
 }
 export function blankSave(profileId: string): Save {
   return { v: SAVE_VERSION, profileId, slots: [null,null,null], worlds: [], outcomes: [], stash: [], runs: [] }
@@ -71,7 +78,12 @@ function decodeCharacter(value: unknown, profileId: string): Character | null {
   const classId = typeof c.classId === 'string' && classNode(c.classId)?.root === c.root ? c.classId : c.root
   const stats = Object.fromEntries(STATS.map(key => [key, integer(record(c.stats)[key], 99, 5)])) as Stats
   const skills = Array.isArray(c.skills) ? c.skills.filter(validId).slice(0,100) : []
-  return { ...defaults, gear: c.gear === undefined ? defaults.gear : gear, bag, classId, stats, skills, ...(c.mastery===undefined?{}:{mastery:masteryFrom(c.mastery)}),
+  const eligible = (id:unknown):id is string => typeof id==='string' && skills.includes(id) &&
+    Boolean(abilityAt(id) && branchAllows(classId,abilityAt(id)!.branch))
+  const skillRanks = Object.fromEntries(Object.entries(record(c.skillRanks)).filter(([id,value])=>eligible(id)&&(value===2||value===3))) as Record<string,number>
+  const activeSkills = Array.isArray(c.activeSkills)&&c.activeSkills.length===2 ? c.activeSkills.map(id=>eligible(id)?id:null) : undefined
+  if(activeSkills?.[0]&&activeSkills[0]===activeSkills[1])activeSkills[1]=null
+  return { ...defaults, ...(Object.keys(skillRanks).length?{skillRanks}:{}), ...(activeSkills?{activeSkills}:{}), gear: c.gear === undefined ? defaults.gear : gear, bag, classId, stats, skills, ...(c.mastery===undefined?{}:{mastery:masteryFrom(c.mastery)}),
     xp: integer(c.xp, 100_000_000), sp: integer(c.sp, 100_000), gold: integer(c.gold, 100_000_000),
     playSeconds: integer(c.playSeconds, 100_000_000), updated: integer(c.updated, 9e15) }
 }
@@ -111,19 +123,20 @@ export function decodeSave(value: unknown): Save | undefined {
           !Array.isArray(r.claimed) || r.claimed.length > 100 || !r.claimed.every(validId) ||
           !Array.isArray(r.loot) || r.loot.length > 30 ||
           (r.spent !== undefined && (!Array.isArray(r.spent) || r.spent.length > 30 || !r.spent.every(validId)))) return
+      const slot = slots.find(character => character?.id === r.character)!
+      const spent = new Set(r.spent as string[] | undefined)
+      const belongsToRun = (id: string) => spent.has(id) && slot.bag.some(item => item.id === id)
       const loot: Item[] = []
       const unique = new Set<string>()
       for (const raw of r.loot) {
         const item = itemFrom(raw)
-        if (!item || owned.has(item.id) || unique.has(item.id)) return
+        if (!item || owned.has(item.id) && !belongsToRun(item.id) || unique.has(item.id)) return
         loot.push(item); unique.add(item.id)
       }
-      const slot = slots.find(character => character?.id === r.character)!
-      const spent = new Set(r.spent as string[] | undefined)
       if ([...spent].some(id => !slot.bag.some(item => item.id === id)) ||
         slot.bag.length - spent.size + loot.length > bagCapacity(slot.gear)) return
       for (const drop of r.state.drops) if (drop.instance &&
-        (unique.has(drop.instance.id) || (owned.has(drop.instance.id) && !spent.has(drop.instance.id)))) return
+        (unique.has(drop.instance.id) || (owned.has(drop.instance.id) && !belongsToRun(drop.instance.id)))) return
       runs.push({ id: r.id, owner: r.owner, character: r.character, world: world.id, depth: world.depth,
         seed: r.seed as number, generator: r.generator as number, options: dungeonOptions(r.options), checksum: r.checksum,
         state: r.state, xp: integer(r.xp, 100_000_000), claimed: r.claimed, loot,
@@ -182,14 +195,10 @@ export function finishSavedRun(save: Save, run: ActiveRun, outcome: Outcome) {
   return true
 }
 
-export function transferStash(save: Save, characterId: string, id: string, deposit: boolean) {
+export function transferStash(save: Save, characterId: string, id: string, deposit: boolean, count?: number, splitId?: string) {
   const character = save.slots.find(c => c?.id === characterId)
   if (!character) return false
   const from = deposit ? character.bag : save.stash
   const to = deposit ? save.stash : character.bag
-  if (to.length >= (deposit ? 100 : bagCapacity(character.gear)) || to.some(item => item.id === id)) return false
-  const index = from.findIndex(item => item.id === id)
-  if (index < 0) return false
-  to.push(from.splice(index,1)[0])
-  return true
+  return moveStack(from,to,id,deposit ? 100 : bagCapacity(character.gear),count,splitId)
 }

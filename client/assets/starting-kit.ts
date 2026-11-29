@@ -17,7 +17,7 @@ export function patch(parent: T.Object3D, material: T.Material, x: number, y: nu
   piece.rotation.z = tilt
 }
 
-export function hood(head: T.Group, fabric: T.Material, stitching: T.Material) {
+export function hood(head: T.Object3D, fabric: T.Material, stitching: T.Material) {
   const rings = [[.003, .098, .109], [.079, .131, .126], [.162, .141, .137], [.223, .131, .137], [.272, .078, .1], [.289, .012, .024]]
   const vertices: number[] = [], uv: number[] = [], indices: number[] = []
   const edge: [number, number, number][] = []

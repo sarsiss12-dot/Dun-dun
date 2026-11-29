@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
-import { bagCapacity, equipItem, unequipItem, type Item } from '../../shared/rpg/items.js'
+import { bagCapacity, equipItem, moveStack, storeStack, takeStack, unequipItem, type Item } from '../../shared/rpg/items.js'
 import { buy, sell, smith, stock } from '../../shared/rpg/economy.js'
 import { levelForXp, STATS, type Stats } from '../../shared/rpg/progression.js'
-import { advanceClass, learnSkill } from '../../shared/rpg/skills.js'
+import { advanceClass, bindSkill, learnSkill, upgradeSkill } from '../../shared/rpg/skills.js'
 import type { Character, World } from '../../shared/rpg/save.js'
 import type { Offer, Operation } from '../../shared/protocol/economy.js'
 import type { DatabaseOperations, StoredCharacter, StoredWorld } from './database.js'
@@ -75,17 +75,14 @@ export function durableOperations(db:DatabaseSync, transaction:<T>(run:()=>T)=>T
   }
   function apply(character:Character, stash:Item[], depth:number, operation:Operation) {
     switch(operation.kind){
-      case 'buy': return buy(character,operation.item,randomUUID(),depth)
-      case 'sell': return sell(character,operation.item)
+      case 'buy': return buy(character,operation.item,randomUUID(),depth,operation.amount)
+      case 'sell': return sell(character,operation.item,operation.amount)
       case 'repair': case 'upgrade': return smith(character,operation.item,operation.kind)
       case 'equip': return equipItem(character.gear,character.bag,operation.item)
       case 'unequip': return operation.slot!=='right' && unequipItem(character.gear,character.bag,operation.slot)
       case 'deposit': case 'withdraw': {
         const deposit=operation.kind==='deposit', source=deposit?character.bag:stash, dest=deposit?stash:character.bag
-        const index=source.findIndex(item=>item.id===operation.item)
-        if(index<0 || dest.length>=(deposit?100:bagCapacity(character.gear))) return false
-        dest.push(source.splice(index,1)[0])
-        return true
+        return moveStack(source,dest,operation.item,deposit?100:bagCapacity(character.gear),operation.amount,randomUUID())
       }
       case 'train': {
         const key=operation.key as keyof Stats
@@ -96,6 +93,8 @@ export function durableOperations(db:DatabaseSync, transaction:<T>(run:()=>T)=>T
       }
       case 'advance': return advanceClass(character,operation.key,true)
       case 'learn': return learnSkill(character,operation.key,true)
+      case 'rank': return upgradeSkill(character,operation.key,true)
+      case 'bind': return bindSkill(character,operation.key,true)
       default:return false
     }
   }
@@ -160,18 +159,24 @@ export function durableOperations(db:DatabaseSync, transaction:<T>(run:()=>T)=>T
       if(done) return done.actor===a && done.fingerprint===fingerprint
       const first=load(a),second=load(b)
       const left=first.character,right=second.character
-      function items(character:Character,offer:Offer){
-        return character.bag.filter(item=>offer.items.includes(item.id))
+      if(left.gold<one.gold||right.gold<two.gold||(!one.gold&&!two.gold&&!one.items.length&&!two.items.length)) return false
+      const leftBag=left.bag.slice(), rightBag=right.bag.slice()
+      function reserve(bag:Item[],offer:Offer) {
+        const items:Item[]=[]
+        for(const id of offer.items){
+          const stack=takeStack(bag,id,offer.amounts&&Object.hasOwn(offer.amounts,id)?offer.amounts[id]:undefined,randomUUID())
+          if(!stack)return
+          items.push(stack)
+        }
+        return items
       }
-      const outgoing=items(left,one),incoming=items(right,two)
-      if(outgoing.length!==one.items.length||incoming.length!==two.items.length||left.gold<one.gold||right.gold<two.gold||
-        (!one.gold&&!two.gold&&!outgoing.length&&!incoming.length)||
-        left.bag.length-outgoing.length+incoming.length>bagCapacity(left.gear)||
-        right.bag.length-incoming.length+outgoing.length>bagCapacity(right.gear)) return false
+      const outgoing=reserve(leftBag,one),incoming=reserve(rightBag,two)
+      if(!outgoing||!incoming||!incoming.every(item=>storeStack(leftBag,item,bagCapacity(left.gear)))||
+        !outgoing.every(item=>storeStack(rightBag,item,bagCapacity(right.gear))))return false
       const leftGold=left.gold-one.gold+two.gold,rightGold=right.gold-two.gold+one.gold
       if(!money(leftGold)||!money(rightGold)) return false
-      left.bag=[...left.bag.filter(item=>!outgoing.includes(item)),...incoming]
-      right.bag=[...right.bag.filter(item=>!incoming.includes(item)),...outgoing]
+      left.bag=leftBag
+      right.bag=rightBag
       left.gold=leftGold
       right.gold=rightGold
       db.prepare('INSERT INTO economy_events VALUES(?,?,?)').run(id,a,fingerprint)

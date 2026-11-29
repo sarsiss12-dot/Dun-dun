@@ -16,7 +16,7 @@ import { runLoop } from '../simulation/loop.js'
 
 interface Session {
   room:Room; clients:Set<WebSocket>; players:Map<string,WebSocket>; busy:Set<string>
-  services:Map<string,Service | 'expedition'>; trade?:TradeDesk; journal?:ExpeditionJournal; parking?:boolean
+  services:Map<string,Service | 'expedition'>; trade?:TradeDesk; journal?:ExpeditionJournal; durableWrite?:Promise<boolean>; parking?:boolean
 }
 export function sockets(server: Server, database?: Database) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false })
@@ -61,12 +61,18 @@ export function sockets(server: Server, database?: Database) {
       }}
   }
   const save=(code:string,session:Session)=>{
+    const fence = session.room.important || session.room.outcome !== 'active' || session.journal?.blocked
     session.room.important=false
     if(!session.journal) return Promise.resolve(false)
-    return session.journal.save(session.room.checkpoint(code)).then(ok=>{
+    const write = session.journal.save(session.room.checkpoint(code)).then(ok=>{
       if(!ok) for(const ws of session.clients)send(ws,{type:'error',code:'storage'})
       return ok
     })
+    if(fence) {
+      session.durableWrite=write
+      void write.then(()=>{if(session.durableWrite===write)session.durableWrite=undefined})
+    }
+    return write
   }
   async function park(code:string,session:Session){
     if(session.parking)return
@@ -196,13 +202,13 @@ export function sockets(server: Server, database?: Database) {
         session.players.set(id,ws)
         clearTimeout(deadline)
         send(ws, { type: 'welcome', v: PROTOCOL, id, room: code, token, identity: session.room.identity(id) })
-        sendSnapshot(ws, session.room.snapshot(code), true)
+        if (!session.durableWrite && !session.journal?.blocked) sendSnapshot(ws, session.room.snapshot(code), true)
         return
       }
       const { room } = session
       if (command.type === 'resync' && now - lastResync >= 250) {
         lastResync = now
-        sendSnapshot(ws, room.snapshot(code), true)
+        if (!session.durableWrite && !session.journal?.blocked) sendSnapshot(ws, room.snapshot(code), true)
       }
       if (command.type === 'input' && !session.journal?.blocked) room.input(id, command)
       if(command.type==='inventory'||command.type==='economy'||command.type==='trade'){
@@ -222,6 +228,9 @@ export function sockets(server: Server, database?: Database) {
             if(!await save(code,active)){fail('Sefer kaydı bekleniyor.',command.request);return}
             send(ws,{type:'economy-result',request:command.request,ok:true,message:'Sefer eşyası güncellendi.'})
           }
+          // An inventory read is also an acknowledgement of the currently visible item state.
+          if(active.durableWrite && !await active.durableWrite){fail('Sefer kaydı bekleniyor.');return}
+          if(active.journal?.blocked){fail('Sefer kaydı bekleniyor.');return}
           const view=room.expeditionView(id)
           if(!view){fail('Sefer çantası kullanılamıyor.');return}
           active.services.set(id,service)
@@ -230,7 +239,8 @@ export function sockets(server: Server, database?: Database) {
         }
         if(!station||station==='expedition'||!room.station(id,station)){fail('Abyss istasyonuna yaklaş.');return}
         if(!service||active.busy.has(id)){fail('Bir işlem sürüyor.');return}
-        if(command.type==='economy'&&(active.trade?.has(id)||stationFor(command.operation)!==station)){
+        if(command.type==='economy'&&(active.trade?.has(id)||stationFor(command.operation)!==station&&
+          !(station==='teacher'&&['learn','rank','bind'].includes(command.operation.kind)))){
           fail('İstasyon veya takas rezervasyonu bu işleme izin vermiyor.',command.request);return
         }
         active.busy.add(id)
@@ -309,7 +319,7 @@ export function sockets(server: Server, database?: Database) {
       }
       try {
         if(!session.journal?.blocked)session.room.step()
-        if(session.journal&&(session.room.important||session.journal.shouldWrite(Date.now())))void save(code,session)
+        if(session.journal&&!session.journal.complete&&(session.room.important||session.journal.shouldWrite(Date.now())))void save(code,session)
       }
       catch (error) {
         console.error('Simulation error in room', code, error)
@@ -318,7 +328,7 @@ export function sockets(server: Server, database?: Database) {
         rooms.delete(code)
         continue
       }
-      if (!session.journal?.blocked && ticks % (60 / SNAPSHOT_HZ) === 0 && session.clients.size) {
+      if (!session.durableWrite && !session.journal?.blocked && ticks % (60 / SNAPSHOT_HZ) === 0 && session.clients.size) {
         const packet = session.room.snapshot(code)
         for (const ws of session.clients) sendSnapshot(ws, packet, ticks % 60 === 0)
       }

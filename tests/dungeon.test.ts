@@ -4,9 +4,9 @@ import { dungeonLab, generateDungeon, validateDungeon, roomAt } from '../shared/
 import { Simulation } from '../shared/combat/simulation.js'
 import { clipSegment } from '../shared/world/collision.js'
 
-test('2000 seeds have stable topology, reachable exit, and spawn points outside walls', () => {
+test('4000 seeds have stable topology, reachable exit, and spawn points outside walls', () => {
   const checksums = new Set<string>()
-  for (let seed = 0; seed < 2000; seed++) {
+  for (let seed = 0; seed < 4000; seed++) {
     const world = generateDungeon(seed)
     assert.deepEqual(validateDungeon(world), [], 'seed ' + seed)
     assert.equal(world.checksum, generateDungeon(seed).checksum)
@@ -14,7 +14,7 @@ test('2000 seeds have stable topology, reachable exit, and spawn points outside 
       Math.abs(spawn.x - wall.x) < wall.width / 2 && Math.abs(spawn.z - wall.z) < wall.depth / 2), 'seed ' + seed)
     checksums.add(world.checksum)
   }
-  assert.equal(checksums.size, 2000)
+  assert.equal(checksums.size, 4000)
 })
 test('locked door blocks camera, key unlocks, shared chest emits a single drop', () => {
   const lab = dungeonLab(99)
@@ -79,13 +79,13 @@ test('two-level rooms share XZ while preserving floor collision, stairs and cros
   assert.ok(climber.y<.41)
 })
 
-test('version 3 keeps Alpha.5 graph checksums, version 4 generates 2k stacked maps in varied conditions',()=>{
+test('version 3 keeps Alpha.5 graph checksums, version 5 generates 4000 stacked maps across six biomes',()=>{
   assert.equal(generateDungeon(31,{floors:2,length:'normal',biome:'rot'},3).checksum,'23a3bcda')
   assert.equal(generateDungeon(99,{},3).checksum,'65998fbd')
   assert.equal(generateDungeon(874,{floors:2},3).checksum,'bc55dd3d')
-  const biomes=['ash','rot','ritual'] as const,lengths=['short','normal','long'] as const
-  for(let seed=0;seed<2000;seed++){
-    const d=generateDungeon(seed,{floors:2,length:lengths[seed%3],biome:biomes[Math.floor(seed/3)%3]})
+  const biomes=['ash','rot','ritual','frost','mine','scarlet'] as const,lengths=['short','normal','long'] as const
+  for(let seed=0;seed<4000;seed++){
+    const d=generateDungeon(seed,{floors:2,length:lengths[seed%3],biome:biomes[Math.floor(seed/3)%biomes.length]})
     assert.deepEqual(validateDungeon(d),[],'seed '+seed)
     assert.ok(d.cells.some(cell=>cell.x===0&&cell.z===0&&cell.floor===1),'annex '+seed)
     assert.equal(d.ground.filter(surface=>surface.steps===27).length,1,'stair '+seed)

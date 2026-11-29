@@ -11,6 +11,7 @@ import { wire, until } from './coop-support.mjs'
 
 const dir=await mkdtemp(join(tmpdir(),'abyss-alpha6-')),path=join(dir,'journal.db')
 const peers=[],checks=[]
+const crash=process.env.ABYSS_TEST_CRASH==='1'
 let app,worker
 async function start(){
   app=await production(process.cwd(),{ABYSS_DB_PATH:path})
@@ -176,10 +177,20 @@ try{
   assert.equal((await operation(b,{kind:'drop',item:ids.buckler})).ok,true)
   await until(()=>a.latest.drops.some(drop=>drop.instance?.id===ids.buckler),'world ground item')
   const oldA=a.welcome,oldB=b.welcome, checksum=a.latest.world.checksum
-  await delay(2400)
-  assert.deepEqual(await app.stop(),[0,null])
+  if(crash){
+    // The last accepted write has already returned to the peer. Do not wait for a soft shutdown checkpoint.
+    assert.deepEqual(await app.stop('SIGKILL'),[null,'SIGKILL'])
+    const lease=new DatabaseSync(path,{readOnly:true})
+    try{
+      const {until:expires}=lease.prepare('SELECT until FROM expeditions WHERE id=?').get(run)
+      await delay(Math.max(0,expires-Date.now()+70))
+    }finally{lease.close()}
+  }else{
+    await delay(2400)
+    assert.deepEqual(await app.stop(),[0,null])
+  }
   const disk=new DatabaseSync(path)
-  try{disk.prepare('UPDATE expeditions SET current=? WHERE id=?').run('{}',run)}
+  try{if(!crash)disk.prepare('UPDATE expeditions SET current=? WHERE id=?').run('{}',run)}
   finally{disk.close()}
   await start()
   assert.equal((await open(outsider,{room:code})).error,'room')
@@ -194,7 +205,9 @@ try{
   const restoredPack=(await inspect(friend,'expedition')).character.bag
   assert.ok(!restoredPack.some(item=>item.id===ids.buckler||item.id===arrow))
   assert.equal((await open(owner,{room:code})).error,'session')
-  checks.push('real SIGTERM/restart, previous checkpoint fallback, same run and roster, no duplicate dropped item or spent supply')
+  checks.push(crash?'SIGKILL immediately after accepted write, natural lease expiry and process restart':
+    'SIGTERM/restart and previous checkpoint fallback')
+  checks.push('same run and roster, no duplicate dropped item or spent supply')
   const dropped=restored.latest.drops.find(drop=>drop.instance?.id===ids.buckler)
   await go(restored,dropped.x-.28,dropped.z)
   await go(friend,dropped.x+.28,dropped.z)
@@ -204,7 +217,7 @@ try{
   const right=(await inspect(friend,'expedition')).character.bag.some(item=>item.id===ids.buckler)
   assert.equal(Number(left)+Number(right),1)
   checks.push('only one of two restored clients can take the same item')
-  await writeFile(new URL('../reports/alpha6-online-economy.json',import.meta.url),JSON.stringify({checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
+  await writeFile(new URL('../reports/alpha7-economy-'+(crash?'sigkill':'sigterm')+'.json',import.meta.url),JSON.stringify({checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
   console.log(checks)
 }finally{
   for(const peer of peers)peer.socket.terminate()

@@ -21,8 +21,8 @@ export function buildCamp() {
       continue
     }
     const ornament = id === 'stash' ? new T.BoxGeometry(.66,.34,.43) :
-      id === 'training' ? new T.OctahedronGeometry(.28) : new T.CylinderGeometry(.3,.16,.44,7)
-    mesh(root,ornament,id === 'training' ? violet : gold,x,.4,z)
+      id === 'training'||id==='teacher' ? new T.OctahedronGeometry(.28) : new T.CylinderGeometry(.3,.16,.44,7)
+    mesh(root,ornament,id === 'training'||id==='teacher' ? violet : gold,x,.4,z)
   }
   const light = new T.PointLight(0x9870cc,70,9,2)
   light.position.set(0,2,-9.7)

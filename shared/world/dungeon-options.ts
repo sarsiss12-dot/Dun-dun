@@ -1,4 +1,4 @@
-export const BIOMES = ['ash', 'rot', 'ritual'] as const
+export const BIOMES = ['ash', 'rot', 'ritual', 'frost', 'mine', 'scarlet'] as const
 export type Biome = typeof BIOMES[number]
 export const LENGTHS = ['short', 'normal', 'long'] as const
 export interface DungeonOptions {

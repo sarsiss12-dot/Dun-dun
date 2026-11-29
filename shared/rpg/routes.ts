@@ -2,7 +2,7 @@ import { BIOMES, type DungeonOptions } from '../world/dungeon-options.js'
 import type { World } from './save.js'
 
 export const BIOME_NAMES = {
-  ash: 'Kül Mahzeni', rot: 'Çürümüş Yeraltı Mezarlığı', ritual: 'Lanetli Ritüel Tapınağı'
+  ash: 'Kül Mahzeni', rot: 'Çürümüş Yeraltı Mezarlığı', ritual: 'Lanetli Ritüel Tapınağı', frost:'Donmuş Yeraltı Geçitleri', mine:'Terk Edilmiş Madenler', scarlet:'Kızıl Uçurum'
 } as const
 export interface Route {
   id: string
@@ -17,12 +17,13 @@ export function routesFor(world: World): Route[] {
   if (depth === 0) return [{ id: '0:0', seed, options, title: BIOME_NAMES[options.biome],
     risk: 'İlk sefer · İşaretli düzenekler', reward: 'Standart keşif ödülü' }]
   const salt = (seed ^ Math.imul(depth, 0x9e3779b1)) >>> 0
+  const available=world.generator>=5?BIOMES:BIOMES.slice(0,3)
   return [
     { name: 'Keşif', risk: 'Daha az tuzak · Kısa yan yollar', reward: 'Orta XP/SP fırsatı', traps: 0, encounters: 1, treasure: 1 },
     { name: 'Define', risk: 'Yoğun düzenekler · Gizli geçit fırsatı', reward: 'Daha çok sandık fırsatı', traps: 2, encounters: 1, treasure: 2 },
     { name: 'Av', risk: 'Yoğun düşman ve elit riski', reward: 'Yüksek XP/SP fırsatı', traps: 1, encounters: 2, treasure: 1 }
   ].map((choice, i): Route => {
-    const biome = BIOMES[(salt + i) % BIOMES.length]
+    const biome = available[(salt + i) % available.length]
     const difficulty = Math.min(3, options.difficulty + Number(i === 2)) as DungeonOptions['difficulty']
     return { id: depth + ':' + i, seed: (salt ^ Math.imul(i + 1, 0x85ebca6b)) >>> 0,
       title: BIOME_NAMES[biome] + ' · ' + choice.name, risk: choice.risk, reward: choice.reward,

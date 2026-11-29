@@ -17,10 +17,10 @@ export async function production(cwd = process.cwd(), environment = {}) {
     child.once('error', error => { clearTimeout(timeout); reject(error) })
     child.once('exit', code => { clearTimeout(timeout); reject(new Error('Production server exited ' + code)) })
   })
-  return { url: 'http://127.0.0.1:' + port, async stop() {
+  return { url: 'http://127.0.0.1:' + port, async stop(signal = 'SIGTERM') {
     if (child.exitCode !== null || child.signalCode !== null) return [child.exitCode, child.signalCode]
     const exit = once(child, 'exit')
-    child.kill('SIGTERM')
+    child.kill(signal)
     return exit
   } }
 }

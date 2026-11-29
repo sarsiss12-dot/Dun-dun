@@ -2,22 +2,23 @@ import { GEAR_SLOTS, ITEMS, type Item, type ItemKey, type Slot } from '../rpg/it
 import type { Character } from '../rpg/save.js'
 import type { CampPoint } from '../rpg/camp.js'
 
-export const STORES = ['gear','merchant','smith','stash','training'] as const
+export const STORES = ['gear','merchant','smith','stash','training','teacher'] as const
 export type Service = typeof STORES[number]
 export type Station = Exclude<CampPoint['id'], 'portal'>
 export type Operation =
-  | { kind:'buy'; item:ItemKey }
-  | { kind:'sell' | 'repair' | 'upgrade' | 'equip' | 'deposit' | 'withdraw' | 'drop' | 'use'; item:string }
+  | { kind:'buy'; item:ItemKey; amount?:number }
+  | { kind:'repair' | 'upgrade' | 'equip' | 'use'; item:string }
+  | { kind:'sell' | 'deposit' | 'withdraw' | 'drop'; item:string; amount?:number }
   | { kind:'unequip'; slot:Slot }
-  | { kind:'train' | 'learn' | 'advance'; key:string }
-export type Offer = { gold:number; items:string[] }
+  | { kind:'train' | 'learn' | 'advance' | 'rank' | 'bind'; key:string }
+export type Offer = { gold:number; items:string[]; amounts?:Record<string,number> }
 export type TradeCommand = { kind:'invite'; peer:string } |
   { kind:'accept' | 'cancel'; id:string } |
   { kind:'offer'; id:string; offer:Offer } |
   { kind:'confirm'; id:string; revision:number }
 export type TradeView = {
   id:string; peer:string; name:string; phase:'invite' | 'open' | 'committing'; invited:boolean
-  revision:number; own:Offer; theirs:Offer; names:Record<string,string>; available:string[]; ready:boolean; otherReady:boolean
+  revision:number; own:Offer; theirs:Offer; names:Record<string,string>; available:string[]; quantities:Record<string,number>; ready:boolean; otherReady:boolean
 }
 export interface InventoryView { character:Character; revision:number; stash:Item[]; stock:ItemKey[] }
 export type EconomyCommand = { type:'inventory'; service:Service | 'expedition' } |
@@ -36,14 +37,19 @@ export function economyCommand(input: unknown): EconomyCommand | undefined {
     return {type:'inventory',service:v.service as Service | 'expedition'}
   if (v.type === 'economy' && uuid(v.request)) {
     const operation = object(v.operation)
-    const {kind,item,slot,key} = operation
+    const {kind,item,slot,key,amount} = operation
+    if (amount !== undefined && (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount < 1 || amount > 25)) return
+    const quantity = amount === undefined ? {} : { amount }
     if (kind === 'buy' && typeof item === 'string' && Object.hasOwn(ITEMS,item))
-      return {type:'economy',request:v.request,operation:{kind,item:item as ItemKey}}
-    if ((kind==='sell'||kind==='repair'||kind==='upgrade'||kind==='equip'||kind==='deposit'||kind==='withdraw'||kind==='drop'||kind==='use') && identifier(item))
+      return {type:'economy',request:v.request,operation:{kind,item:item as ItemKey,...quantity}}
+    if ((kind==='sell'||kind==='deposit'||kind==='withdraw'||kind==='drop') && identifier(item))
+      return {type:'economy',request:v.request,operation:{kind,item,...quantity}}
+    if (amount !== undefined) return
+    if ((kind==='repair'||kind==='upgrade'||kind==='equip'||kind==='use') && identifier(item))
       return {type:'economy',request:v.request,operation:{kind,item}}
     if (kind==='unequip' && GEAR_SLOTS.some(name=>name===slot))
       return {type:'economy',request:v.request,operation:{kind,slot:slot as Slot}}
-    if ((kind==='train'||kind==='learn'||kind==='advance') && identifier(key))
+    if ((kind==='train'||kind==='learn'||kind==='advance'||kind==='rank'||kind==='bind') && identifier(key))
       return {type:'economy',request:v.request,operation:{kind,key}}
   }
   if (v.type === 'trade') {
@@ -54,10 +60,15 @@ export function economyCommand(input: unknown): EconomyCommand | undefined {
     if(kind==='accept'||kind==='cancel') return {type:'trade',action:{kind,id}}
     if(kind==='confirm' && typeof revision==='number' && Number.isSafeInteger(revision) && revision>=0)
       return {type:'trade',action:{kind,id,revision}}
-    const {gold,items}=object(action.offer)
+    const {gold,items,amounts}=object(action.offer)
     if(kind==='offer' && typeof gold==='number' && Number.isSafeInteger(gold) && gold>=0 && gold<=100_000_000 &&
-        Array.isArray(items) && items.length<=20 && new Set(items).size===items.length && items.every(identifier))
-      return {type:'trade',action:{kind,id,offer:{gold,items}}}
+        Array.isArray(items) && items.length<=20 && new Set(items).size===items.length && items.every(identifier)){
+      if (amounts === undefined) return {type:'trade',action:{kind,id,offer:{gold,items}}}
+      if (!amounts || typeof amounts !== 'object' || Array.isArray(amounts)) return
+      const entries=Object.entries(amounts)
+      if (entries.length>items.length || entries.some(([key,units])=>!items.includes(key)||!Number.isSafeInteger(units)||units<1||units>25)) return
+      return {type:'trade',action:{kind,id,offer:{gold,items,amounts:Object.fromEntries(entries)}}}
+    }
   }
 }
 

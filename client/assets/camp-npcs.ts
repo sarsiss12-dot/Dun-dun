@@ -3,7 +3,7 @@ import type { Outfit } from './starting-kit.js'
 import type { Race, Appearance } from '../../shared/rpg/races.js'
 import type { Gear, ItemKey, Slot } from '../../shared/rpg/items.js'
 
-interface Resident { name:string; station:'merchant'|'smith'|'training'|'stash'; race:Race; outfit:Outfit;
+interface Resident { name:string; station:'merchant'|'smith'|'training'|'stash'|'teacher'; race:Race; outfit:Outfit;
   look:Partial<Appearance>; gear:Partial<Record<Slot,ItemKey>>; offset:number; line:string }
 export const RESIDENTS:readonly Resident[]=[
   {name:'Şule',station:'merchant',race:'human',outfit:'drifter',look:{hair:2,beard:0,eyes:2},gear:{torso:'leather',bag:'pack14'},offset:0,
@@ -12,7 +12,7 @@ export const RESIDENTS:readonly Resident[]=[
     line:'Çeliği masaya koy. Pasın altında hâlâ kullanılabilir bir ağız var mı, bakalım.'},
   {name:'Yalım',station:'training',race:'orc',outfit:'farmer',look:{build:1,hair:0,beard:0},gear:{shoulders:'pauldron'},offset:.54,
     line:'Duruşunu toparla. İlk adımın dövüşün kalanını belirler.'},
-  {name:'Mira',station:'training',race:'ashborn',outfit:'student',look:{hair:2,beard:0,hairColor:2},gear:{cape:'cape'},offset:-.65,
+  {name:'Mira',station:'teacher',race:'ashborn',outfit:'student',look:{hair:2,beard:0,hairColor:2},gear:{cape:'cape'},offset:-.65,
     line:'Kıvılcımı çağırmadan önce nefesini tut. Sonrasını titreyen eller belirler.'},
   {name:'Derin',station:'stash',race:'elf',outfit:'student',look:{hair:1,beard:0,eyes:1},gear:{torso:'leather'},offset:0,
     line:'Kasadaki eşyalar senin gezginlerinindir. Anahtarı bende, hakkı sende.'}

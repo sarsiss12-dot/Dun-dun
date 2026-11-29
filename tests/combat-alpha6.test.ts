@@ -6,7 +6,9 @@ import { configureCharacter } from '../shared/combat/character.js'
 import { traceRegions } from '../shared/combat/regions.js'
 import { strength } from '../shared/combat/status.js'
 import { generateLab } from '../shared/world/lab.js'
-import { learnSkill } from '../shared/rpg/skills.js'
+import { SPECIALIZATIONS } from '../shared/rpg/specializations.js'
+import { classNode } from '../shared/rpg/classes.js'
+import { bindSkill, learnSkill } from '../shared/rpg/skills.js'
 import { newCharacter } from '../shared/rpg/save.js'
 import { DEFAULT_LOOK } from '../shared/rpg/races.js'
 import type { RootKit } from '../shared/characters/kit.js'
@@ -34,14 +36,17 @@ function actors(ability?:Ability) {
     const root=ability.branch.split('-')[0] as RootKit
     const character=ability.shot==='arrow'?archer():newCharacter('char','profile','Deniz','human',root,DEFAULT_LOOK)
     character.classId=ability.branch;character.gear.left={id:'shield',template:'buckler',durability:100}
-    character.xp=xpForLevel(5);character.sp=8
-    const passive=CLASS_PASSIVES.find(entry=>entry[0]===ability.branch)![1]
+    character.xp=xpForLevel(classNode(ability.branch)!.level);character.sp=8
+    const spec=SPECIALIZATIONS.find(entry=>entry.branch===ability.branch)
+    const passive=CLASS_PASSIVES.find(entry=>entry[0]===ability.branch)?.[1]??spec!.gift
     assert.equal(learnSkill(character,ability.id,true),false)
     assert.ok(learnSkill(character,passive,true))
     assert.ok(learnSkill(character,ability.id,true))
     assert.equal(learnSkill(character,ability.id,true),false)
+    if(spec)assert.ok(bindSkill(character,'1:'+ability.id,true))
     configureCharacter(player,character)
-    assert.equal(player.rpg?.passive,passive)
+    assert.equal(spec?player.rpg?.gift:player.rpg?.passive,passive)
+    if(ability.restoreStamina) player.stamina=21
     player.rpg!.souls=2
     player.counterUntil=40
   }
@@ -54,13 +59,15 @@ for(const ability of ABILITIES) test(ability.title+' consumes resources, respect
   const pool=player.mana!
   input(sim,{technique:ability.slot===1?'primary':'secondary'})
   assert.equal(player.action,'cast')
-  assert.equal(player.stamina,initial-(ability.stamina??0))
-  assert.equal(player.mana,pool-(ability.mana??0))
+  if(ability.restoreStamina)assert.ok(player.stamina>=initial&&player.stamina<initial+1)
+  else assert.equal(player.stamina,initial-(ability.stamina??0))
+  assert.equal(player.mana,pool-Math.ceil((ability.mana??0)*(player.rpg?.gift==='runes'?.8:1)))
   if(ability.shot) assert.equal(enemy.hp,enemy.maxHp)
   wait(sim,ability.windup+(ability.kind==='shot'?27:3))
   if(ability.kind==='heal') assert.ok(ally.hp>40)
   if(ability.kind==='protect') assert.ok(strength(ally,'guard',sim.tick)>0)
-  if(ability.kind==='self') assert.ok(strength(player,ability.effect!,sim.tick)>0)
+  if(ability.kind==='self'&&ability.effect) assert.ok(strength(player,ability.effect,sim.tick)>0)
+  if(ability.restoreStamina) assert.ok(player.stamina>=initial+ability.restoreStamina)
   if(ability.kind==='mark') assert.ok(strength(enemy,ability.effect!,sim.tick)>0)
   if(ability.damage) assert.ok(enemy.hp<enemy.maxHp)
   if(ability.damage&&ability.effect) assert.ok(strength(enemy,ability.effect,sim.tick)>0)

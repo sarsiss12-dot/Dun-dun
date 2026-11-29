@@ -35,7 +35,7 @@ async function connect(payload, cookie) {
 }
 try {
   await start()
-  assert.deepEqual(health, { status:'ok', version:'0.1.0-alpha.6', protocol:5, persistence:'ready' })
+  assert.deepEqual(health, { status:'ok', version:'0.1.0-alpha.7', protocol:6, persistence:'ready' })
   const a = await request('profile','POST'), b = await request('profile','POST')
   assert.equal(a.status,201); assert.equal(b.status,201)
   assert.match(a.headers.get('set-cookie'),/HttpOnly; SameSite=Strict/)

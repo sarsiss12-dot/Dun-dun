@@ -1,4 +1,4 @@
-import { bagCapacity, isConsumable, itemTemplate, template, type ItemKey } from './items.js'
+import { bagCapacity, isConsumable, itemTemplate, quantity, storeStack, takeStack, template, validQuantity, withQuantity, type ItemKey } from './items.js'
 import { RACES } from './races.js'
 import type { Character } from './save.js'
 
@@ -10,25 +10,24 @@ const EQUIPMENT_PRICES: Partial<Record<ItemKey, number>> = {
 export const buyPrice = (id: ItemKey) => itemTemplate(id).price ?? EQUIPMENT_PRICES[id] ?? 0
 export const salePrice = (id: ItemKey) => Math.floor(buyPrice(id) * .38)
 export const stock = (depth: number): ItemKey[] => [...CORE_STOCK, ...BAGS,
-  ...(depth >= 1 ? ['sword','plate','crossbow','chain','helm','pauldron','greaves','cape'] as const : [])]
-export const supplyCount = (character: Character) => character.bag.filter(item => isConsumable(item.template)).length
+  ...(depth >= 1 ? ['sword','plate','crossbow','chain','helm','pauldron','greaves','cape'] as const : []), ...(depth >= 2 ? ['regeneration'] as const : [])]
+export const supplyCount = (character: Character) => character.bag.reduce((count,item) => count+(isConsumable(item.template)?quantity(item):0),0)
 export const supplyLimit = (character: Character) => RACES[character.race].consumables
 
-export function buy(character: Character, id: ItemKey, instance: string, depth: number) {
-  const price = buyPrice(id)
-  if (!stock(depth).includes(id) || !price || character.bag.length >= bagCapacity(character.gear) || character.gold < price ||
-      [...character.bag,...Object.values(character.gear)].some(item => item.id === instance)) return false
+export function buy(character: Character, id: ItemKey, instance: string, depth: number, count = 1) {
+  const price = buyPrice(id) * count
+  if (!validQuantity(count,id) || !stock(depth).includes(id) || !price || character.gold < price ||
+      [...character.bag,...Object.values(character.gear)].some(item => item.id === instance) ||
+      !storeStack(character.bag,withQuantity({ id:instance,template:id,durability:100 },count),bagCapacity(character.gear))) return false
   character.gold -= price
-  character.bag.push({ id:instance,template:id,durability:100 })
   return true
 }
-export function sell(character: Character, id: string) {
-  const index = character.bag.findIndex(item => item.id === id)
-  if (index < 0) return false
-  const price = salePrice(character.bag[index].template)
-  if (!price) return false
-  character.bag.splice(index,1)
-  character.gold += price
+export function sell(character: Character, id: string, count?: number) {
+  const item = character.bag.find(item => item.id === id)
+  if (!item) return false
+  const price = salePrice(item.template)
+  if (!price || !takeStack(character.bag,id,count,'units-sold')) return false
+  character.gold += price * (count ?? quantity(item))
   return true
 }
 export function smith(character: Character, id: string, mode: 'repair' | 'upgrade') {

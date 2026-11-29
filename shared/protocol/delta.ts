@@ -21,7 +21,7 @@ export function encodeDelta(base: Snapshot, next: Snapshot): Delta {
     const values: unknown[] = []
     peerFields.forEach((field, i) => {
       if (peer[field] === old[field]) return
-      mask |= 1 << i
+      mask += 2 ** i
       values.push(peer[field] ?? null)
     })
     if (mask) changed.push([peer.id, mask, ...values])
@@ -39,9 +39,9 @@ export function applyDelta(base: Snapshot | undefined, packet: Delta): Snapshot 
   for (const id of packet.remove) actors.delete(id)
   for (const [id, mask, ...values] of packet.changed) {
     const actor = actors.get(id)
-    if (!actor) return
+    if (!actor || !Number.isSafeInteger(mask) || mask<1 || mask>=2**peerFields.length) return
     let offset = 0
-    const patch = Object.fromEntries(peerFields.flatMap((field, i) => mask & (1 << i) ? [[field, values[offset++] ?? undefined]] : []))
+    const patch = Object.fromEntries(peerFields.flatMap((field, i) => Math.floor(mask / 2 ** i) % 2 ? [[field, values[offset++] ?? undefined]] : []))
     if (offset !== values.length) return
     actors.set(id, { ...actor, ...patch })
   }

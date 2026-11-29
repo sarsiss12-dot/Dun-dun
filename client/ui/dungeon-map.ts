@@ -87,7 +87,7 @@ export class DungeonMap {
     ctx.fillText('Seed ' + seed + (dungeon.options.floors>1?' · Kat '+(this.floor+1):''), 8, 119)
     this.lastX = this.lastZ = Infinity
   }
-  move(point: Vec2&{y?:number}) {
+  move(point: Vec2&{y?:number}, party:readonly (Vec2&{y?:number})[] = []) {
     if (!this.dungeon || !this.ctx) return
     const standing=roomAt(this.dungeon,point)?.floor
     if(this.manual===undefined&&standing!==undefined&&standing!==this.floor){
@@ -95,10 +95,20 @@ export class DungeonMap {
       this.draw(this.dungeon)
     }
     const x = Math.round(this.x(point.x)), z = Math.round(this.z(point.z))
-    if (x === this.lastX && z === this.lastZ) return
+    if (!party.length && x === this.lastX && z === this.lastZ) return
     this.lastX = x; this.lastZ = z
     this.ctx.clearRect(0, 0, 176, 126)
     this.ctx.drawImage(this.blueprint, 0, 0)
+    const earlier=this.ctx.fillStyle
+    let otherFloor=0
+    this.ctx.fillStyle='#b78fb5'
+    for(const ally of party){
+      const floor=roomAt(this.dungeon,ally)?.floor
+      if(floor!==undefined&&floor!==this.floor){otherFloor++;continue}
+      this.ctx.fillRect(this.x(ally.x)-1.5,this.z(ally.z)-1.5,3,3)
+    }
+    if(otherFloor) this.ctx.fillText(otherFloor+' ↑↓',140,119)
+    this.ctx.fillStyle=earlier
     if(standing!==undefined&&standing!==this.floor) return
     this.ctx.fillStyle = '#fff1c9'
     this.ctx.beginPath()
