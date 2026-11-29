@@ -11,7 +11,7 @@ const temp = await mkdtemp(join(tmpdir(),'abyss-profile-ui-'))
 const app = await production(process.cwd(),{ABYSS_DB_PATH:join(temp,'worlds.db')})
 const chromium = await browser()
 const page = await chromium.newPage({viewport:{width:1000,height:560}})
-const base = new URL('../reports/screenshots-alpha6/expedition/',import.meta.url)
+const base = new URL('../reports/screenshots-alpha7/expedition/',import.meta.url)
 await mkdir(base,{recursive:true})
 const click = selector => page.locator(selector).filter({ visible:true }).first().evaluate(el=>el.click())
 const wait = (fn,arg) => page.waitForFunction(fn,arg,{timeout:30_000})
@@ -81,11 +81,17 @@ try {
   assert.equal(await page.locator('.room-lobby').evaluate(el=>el.classList.contains('shared-camp')),true)
   await page.screenshot({path:new URL('14-verified-solo-abyss.png',base).pathname})
   results.push('Chosen character and owned world arrive in a shared-camp room with server avatar.')
+  await page.locator('.hud [data-page=settings]').click()
+  await page.locator('.settings [data-action=fullscreen]').click()
+  await wait(()=>Boolean(document.fullscreenElement))
+  await page.locator('.settings [data-close]').click()
+  results.push('Verified online stations open while the application is fullscreen.')
   for(const [x,z,label,expected,file] of [
     [-2.65,4.2,'Ortak depo','Ortak depo','15-online-stash'],
     [-5.1,-.7,'Tüccar','Tüylü ok','16-online-merchant'],
     [5.1,-.7,'Demirci','Paslı hançer','17-online-smith'],
-    [2.65,4.2,'Eğitim ve büyü','Haydut','18-online-training'],
+    [2.65,4.2,'Eğitim ve SP','Haydut','18-online-training'],
+    [5.2,5.5,'Büyü öğretmeni','Mira','21-online-teacher'],
   ]){
     await walkTo(x,z)
     if(label==='Tüccar')await page.screenshot({path:new URL('19-abyss-merchant-resident.png',base).pathname,timeout:30_000})

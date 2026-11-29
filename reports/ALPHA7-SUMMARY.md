@@ -74,3 +74,7 @@ Alpha.6 tabanı 87/87. Alpha.7 son kodu 126/126 başarılı, 0 başarısız. Typ
 Canlı Render health isteği bu ortamdan 403 döndü. Çalışan yerel aday sürümünü, protokol 6 ve iki persistence kipini üretim HTTP ve WSS testleri doğruladı.
 
 Kod checkpoint’leri `472ac77`, `b9cfc9a`, `baafc3b` ve `99374e5`. Tamamı taslak PR’nin geliştirme dalındadır.
+
+Ara derleme dört protokol istemcisiyle 31 dakika 5 saniye çalıştı. Son kodla tekrar 3 dakika 54 saniye sürdü. Yüklü 40 düşmanlık A/B’de ortalama JSON Kül Mahzeni’nde 4,53 → 3,63 KiB, prosedürel sahnede 4,55 → 3,58 KiB. Düşük SwiftShader FPS modunda medyan 3,75 → 3,33 FPS ve p95 516,6 → 800 ms. Fiziksel cihazda ölçüm bekleniyor. [Ara koşu](alpha7-soak-progress.json) · [Son koşu](alpha7-soak-final.json) · [Performans](ALPHA7-PERFORMANCE.md) · [`npm start` health](alpha7-start-health.json)
+
+Doğrulanmış profil, beş Abyss istasyonu ve iki taraflı takas üretim Chromium’unda tam ekranda geçti. [Profil ve istasyonlar](alpha7-profile-browser.json)

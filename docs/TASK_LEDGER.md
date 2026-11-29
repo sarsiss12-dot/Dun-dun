@@ -40,7 +40,7 @@ Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekli
 | COM-003 | Alpha.6 | Kısmi | b9cfc9a | Yeni silah profili ve ustalık anahtarları | Genişletilmiş benzersiz kombo setleri ve tam animasyon | Evet | Silah ailesi başına fiziksel oynanış |
 | DB-004 | Alpha.6 | Planlandı | 472ac77 | SQLite korunur | PostgreSQL adaptörü ve dağıtık kiralar geliştirilmedi | Hayır | Yerel PostgreSQL kontrat testi |
 | WORLD-004 | Alpha.6 | Kısmi | 472ac77 | İki özgün boss, model, saldırılar ve çıkış | Minion, hareketli faz ve ayrı boss dövüş kayıtları | Evet | Solo ve 4 kişilik faz dengesi |
-| UX-004 | Alpha.7 | Saha bekliyor | b9cfc9a | 20 fullscreen döngüsü, native dialog ve RGB karşılaştırması | Android/PWA standalone ve tüm paneller | Evet | Fiziksel ayar/takas/envanter |
+| UX-004 | Alpha.7 | Saha bekliyor | b9cfc9a | 20 fullscreen döngüsü, RGB, 5 online istasyon ve takas | Android/PWA standalone ve tüm paneller | Evet | Fiziksel ayar/takas/envanter |
 | UX-005 | Alpha.7 | Doğrulandı | b9cfc9a | 740/844/915, portre, kayıt ve altı ırk önizlemesi | Online oluşturucu V2 tasarımı | Evet | Çevrimiçi profilde palet |
 | ART-005 | Alpha.7 | Saha bekliyor | b9cfc9a | Altı ırk ve cüce/elf önce-sonra | Irk anatomileri ve bütün ekipman clipping | Evet | Görüntü ve FPS/TPS saha karşılaştırması |
 | ART-006 | Alpha.7 | Saha bekliyor | b9cfc9a | Yüz, saç, sakal ve başlık görselleri | Her saç ve sakal kadrajı, FPS clipping | Evet | Miğfer ve cüce örgü matrisi |
