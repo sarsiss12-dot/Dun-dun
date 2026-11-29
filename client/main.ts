@@ -671,7 +671,7 @@ async function main() {
         mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => !party(a)) && simulation.actors.filter(a => !party(a)).every(a => a.hp <= 0), station?.label)
       if(now-lastSense>=210){
         lastSense=now
-        shell.showSkillReadiness(player,simulation.tick)
+        shell.showSkillReadiness(player,roomState?.tick??simulation.tick,roomState?.members.find(member=>member.id===player.id)?.activeSkills)
         const member=roomState?.members.find(entry=>entry.id===player.id)
         const race=mode==='online'?member?.avatar?.race:player.rpg?.race
         const tracker=mode==='online'?Boolean(member?.skills?.some(skill=>skill==='tracking'||skill==='mechanisms')):

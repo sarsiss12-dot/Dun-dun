@@ -443,6 +443,12 @@ export class Room {
         const value=actor[key], scale=visualScale[key]
         return [key,scale&&typeof value==='number'?Math.round(value*scale)/scale:value]
       })),
+      ...(actor.rpg ? {skillTimers:[actor.rpg.raceCooldown ? this.simulation.tick+actor.rpg.raceCooldown : 0,
+        actor.rpg.classCooldown ? this.simulation.tick+actor.rpg.classCooldown : 0,
+        ...[0,1].map(slot=>{
+          const id=actor.rpg?.abilities?.[slot], ready=id?actor.rpg?.abilityReady?.[id]??0:0
+          return ready>this.simulation.tick?ready:0
+        })].join('/')}:{}),
       ack: this.members.get(actor.id)?.ack ?? 0
     }) as Peer)
   }

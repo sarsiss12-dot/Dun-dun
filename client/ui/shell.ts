@@ -460,12 +460,13 @@ export class Shell {
     this.hud.querySelector('[data-action=skill-palette]')?.setAttribute('aria-expanded',String(open))
     this.hud.querySelector<HTMLElement>('#skill-actions')!.hidden=!open
   }
-  showSkillReadiness(actor:Actor,tick:number) {
+  showSkillReadiness(actor:Actor,tick:number, active?:readonly (string|null)[]) {
     if(!this.skillsOpen)return
+    const remote=actor.skillTimers?.split('/').map(Number)
     for(const [key,index] of [['race',-2],['class',-1],['primary',0],['secondary',1]] as const){
       const button=this.hud.querySelector<HTMLButtonElement>('[data-action=skill-'+key+']')!
-      const rpg=actor.rpg,id=index>=0?rpg?.abilities?.[index]:undefined, skill=id?abilityAt(id):undefined
-      const wait=Math.max(0, index===-2?rpg?.raceCooldown??0:index===-1?rpg?.classCooldown??0:id?(rpg?.abilityReady?.[id]??0)-tick:0)
+      const rpg=actor.rpg,id=index>=0?(active??rpg?.abilities)?.[index]:undefined, skill=id?abilityAt(id):undefined
+      const wait=Math.max(0, remote ? remote[index+2]-tick : index===-2?rpg?.raceCooldown??0:index===-1?rpg?.classCooldown??0:id?(rpg?.abilityReady?.[id]??0)-tick:0)
       const cost=skill?.mana?Math.ceil(skill.mana*(rpg?.gift==='runes'?.8:1)):0
       const label=wait>0?Math.ceil(wait/60)+' sn':cost>(actor.mana??0)?cost+' mana':''
       if(button.dataset.timer!==label)button.dataset.timer=label

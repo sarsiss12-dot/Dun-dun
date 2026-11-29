@@ -1,7 +1,7 @@
 import { triggeredPerk, grantPerk, type PerkEvent } from './perks.js'
 import type { PerkTrigger } from '../rpg/advanced-paths.js'
 import { party, rewardable, SUMMONS, SUMMON_LIMIT, PARTY_OWNER_LIMIT, PARTY_TETHER, type SummonKind, type SummonLink } from './summons.js'
-import { FAMILIES, isTwoHanded } from './weapon-families.js'
+import { comboRule, FAMILIES, isTwoHanded, weaponTechnique } from './weapon-families.js'
 import { encounterLoot } from './treasure.js'
 import { compoundDetour, detour } from '../world/avoidance.js'
 import { masteryRank, type MasteryKey, type Mastery } from '../rpg/mastery.js'
@@ -47,7 +47,7 @@ export interface Actor extends Vec2 {
   combo?:number; chainUntil?:number; lastMove?:'light'|'heavy'|'dodge';
   attackYaw: number; gait: Gait; stride: number; targets: Set<string>
   carrying?: ItemKey[]; bagSpace?: number; maxStamina?: number; staminaRate?: number; damageScale?: number; defense?: number; dodgeScale?: number; mobility?: number
-  weaponFamily?:keyof typeof FAMILIES; drawTicks?:number; mana?: number; maxMana?: number; magicDefense?:number; protection?:Partial<Record<Region,number>>; effects?:Effects; counterUntil?:number; limbs?:number
+  weaponFamily?:keyof typeof FAMILIES; skillTimers?:string; drawTicks?:number; mana?: number; maxMana?: number; magicDefense?:number; protection?:Partial<Record<Region,number>>; effects?:Effects; counterUntil?:number; limbs?:number
   rpg?: { race: Race; technique?: RootKit; manaRate: number; spellPower: number;
     perkReady?:number; techniqueRank?:number; elfUntil?:number; curseReady?:number; repaired?:boolean; abilities?:(string|null)[]; ranks?:Record<string,number>; gift?:MasteryGift; elite?:EliteGift; passive?:Passive; shield?:boolean; weapon?:MasteryKey; mastery?:Mastery; ranged?:'bow'|'crossbow'; archer?:boolean; loaded?:boolean; ammo?:Partial<Record<Ammo,number>>; abilityReady?:Record<string,number>; pending?:{id:string; release:number; pitch:number}; aimPitch?:number; classCooldown: number; raceCooldown: number; empowered: boolean; souls: number; spark?: boolean; consuming?: Consumable; poison?: number; curse?: number; revival?:string }
   body: ReturnType<typeof createBody>; alert: boolean; cooldown: number; gold: number
@@ -58,8 +58,13 @@ export interface CombatEvent extends Vec2 {
   type: 'boss-phase' | 'summon' | 'sever' | 'revive' | 'regenerate' | 'forceDoor' | 'fieldRepair' | 'ammo' | 'bossAlive' | 'disarm' | 'spell' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
   target?: string; source?: string; y?:number; yaw: number; region?: Region; amount?: number; item?: ItemKey; instance?: Item; lootId?: number
 }
-export const combatRule = (actor: Actor, attack: Attack) => attack === 'enemy' ?
-  enemyRule(actor.role,actor.pattern) : actor.weaponFamily?FAMILIES[actor.weaponFamily][attack]:weaponRule(attack,actor.swingKit)
+const ROOT_WEAPON = { armor:'sword', farmer:'pitchfork', drifter:'dagger', student:'staff' } as const
+export const combatWeapon=(actor:Actor):MasteryKey=>actor.weaponFamily??actor.rpg?.weapon??ROOT_WEAPON[actor.swingKit]
+export function combatRule(actor:Actor,attack:Attack){
+  if(attack==='enemy')return enemyRule(actor.role,actor.pattern)
+  const base=actor.weaponFamily?FAMILIES[actor.weaponFamily][attack]:weaponRule(attack,actor.swingKit)
+  return comboRule(base,combatWeapon(actor),actor.action===attack?actor.combo??0:0,attack)
+}
 
 const attackAction = (action: Action): action is Attack => action === 'light' || action === 'heavy' || action === 'enemy'
 export function createActor(id: string, kind: Actor['kind'], point: Vec2 & { y?: number }, kit: Kit = 'armor'): Actor {
@@ -627,7 +632,7 @@ export class Simulation {
             if(counter) actor.counterUntil=0
             actor.lastMove=attack
             const phases=combatRule(actor,attack)
-            actor.chainUntil=this.tick+phases.windup+phases.active+phases.recovery+(actor.kit==='drifter'?14:22)
+            actor.chainUntil=this.tick+phases.windup+phases.active+phases.recovery+(weaponTechnique(combatWeapon(actor))?.window??22)
           }
           if (attack === 'enemy') {
             const phase2 = bossRole(actor.role) && actor.hp < actor.maxHp * .52
@@ -964,7 +969,7 @@ export class Simulation {
       const raw=rpg.ranks ? (equipped?abilityAt(equipped):undefined) : rpg.abilities?.flatMap(id=>id&&abilityAt(id)?[abilityAt(id)!]:[]).find(candidate=>candidate.slot===slot)
       const ability=raw&&rankedAbility(raw,rpg.ranks?.[raw.id])
       const manaCost=Math.ceil((ability?.mana??0)*(rpg.gift==='runes'?.8:1))
-      if (!ability || ability.weapon&&ability.weapon!==rpg.weapon || (ability.shot==='bolt'&&(!rpg.loaded||!rpg.ammo?.bolt||actor.body.leftArm.state==='lost'||actor.body.rightArm.state==='lost')) || (ability.shot==='arrow'&&(rpg.ranged!=='bow'||(rpg.ammo?.arrow??0)<(ability.ammoCost??1)||actor.body.leftArm.state==='lost'||actor.body.rightArm.state==='lost')) ||
+      if (!ability || ability.kind==='strike'&&actor.body.rightArm.state==='lost'&&!['trip-kick','low-break'].includes(ability.id) || ability.weapon&&ability.weapon!==rpg.weapon || (ability.shot==='bolt'&&(!rpg.loaded||!rpg.ammo?.bolt||actor.body.leftArm.state==='lost'||actor.body.rightArm.state==='lost')) || (ability.shot==='arrow'&&(rpg.ranged!=='bow'||(rpg.ammo?.arrow??0)<(ability.ammoCost??1)||actor.body.leftArm.state==='lost'||actor.body.rightArm.state==='lost')) ||
         (rpg.abilityReady?.[ability.id]??0)>this.tick || (ability.shield&&(!rpg.shield||actor.body.leftArm.state==='lost')) ||
         (ability.counter&&(actor.counterUntil??0)<this.tick) || actor.stamina<(ability.stamina??0) ||
         (actor.mana??0)<manaCost || actor.hp<=(ability.health??0) || rpg.souls<(ability.souls??0)) return false
@@ -1154,7 +1159,9 @@ export class Simulation {
       }
       if (frontal && target.action==='block' && this.guard(actor,target,rule.posture)) continue
       const yaw=actor.attackYaw+(toAngle+fromAngle)*.5
-      const lift=actor.action==='heavy'?1.47-progress*.86:1.06
+      const style=weaponTechnique(combatWeapon(actor))?.pose
+      const quickThrust=actor.action!=='enemy'&&(actor.combo??0)>0&&style==='thrust'
+      const lift=quickThrust?1.08:actor.action==='heavy'?1.47-progress*.86:1.06
       const from={x:actor.x,y:actor.y+lift,z:actor.z}
       const through={x:from.x+Math.sin(yaw)*rule.reach,y:from.y,z:from.z+Math.cos(yaw)*rule.reach}
       const region:Region=traceRegions(from,through,target,.12).region??'torso'

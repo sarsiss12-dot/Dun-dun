@@ -1,8 +1,9 @@
+import { weaponTechnique } from '../../shared/combat/weapon-families.js'
 import { support, type Ground } from '../../shared/world/ground.js'
 import { footPlant } from '../../shared/combat/locomotion.js'
 import { GRIP, SHIELD_GRIP } from './grip.js'
 import * as T from 'three'
-import { combatRule, type Actor } from '../../shared/combat/simulation.js'
+import { combatRule, combatWeapon, type Actor } from '../../shared/combat/simulation.js'
 import { angleDelta } from '../../shared/combat/rules.js'
 import { idleMotion, idleOffset, RACE_MOTION } from './idle.js'
 import { plantedAngles } from './feet.js'
@@ -112,6 +113,21 @@ export class Animator {
       if (actor.swingKit === 'drifter') { swordZ *= .58; hipY += .045 }
       if (actor.swingKit === 'farmer') { spineY *= .68; swordX -= .19 }
       elbow = bend; shieldX = def; thighL = left; thighR = right
+      const technique=attack!=='enemy'&&(actor.combo??0)>0?weaponTechnique(combatWeapon(actor)):undefined
+      const accent=Math.sin(Math.PI*Math.min(1,p))
+      if(technique?.pose==='thrust'){
+        spineY*=.38;swordX-=accent*.41;swordZ*=.48;elbow+=accent*.43;bladeX+=accent*.2
+      }else if(technique?.pose==='crush'){
+        spineX+=accent*.22;hipY-=accent*.047;swordX-=accent*.27;elbow-=accent*.31
+      }else if(technique?.pose==='sweep'){
+        spineY*=1.21;hipY-=accent*.039;shieldX-=accent*.24;swordZ+=accent*.18
+      }else if(technique?.pose==='hook'){
+        spineY*=.81;swordZ+=accent*.23;elbow-=accent*.27
+      }else if(technique?.pose==='hand'){
+        swordX-=accent*.51;shieldX-=accent*.28;elbow+=accent*.49;spineY*=.62
+      }else if(technique?.pose==='slash'){
+        spineY*=-.78;swordZ-=accent*.18
+      }
       kneeL = .29 + -left * .48; kneeR = .19 + -right * .38
     } else if (actor.action === 'cast' || actor.action === 'consume') {
       const wave = actor.drawTicks!==undefined ? T.MathUtils.smoothstep(actor.drawTicks,0,44) :
@@ -155,6 +171,22 @@ export class Animator {
     spineX += (idle.breath + idle.pain) * sway
     swordX -= idle.shoulder * sway
     shieldX += (idle.balance - idle.shoulder) * sway
+    const legsLost=(losses&12)===12 ? 2 : (losses&12) ? 1 : 0
+    if(legsLost===2&&actor.hp>0){
+      hipY=Math.min(hipY,.39+(moving?Math.sin(this.stride)*.032:0))
+      spineX+=.63
+      if(!attack){swordX-=.46+wave*.24;shieldX-=.42-wave*.20}
+    }else if(legsLost===1&&actor.hp>0){
+      hipY-=moving?.086+.052*Math.abs(wave):.055
+      hipZ+=(losses&4?-.13:.13)*(moving?1.2:1)
+      if(!attack){shieldX-=.16;swordX-=.11}
+    }
+    if(actor.action==='cast'&&(losses&1)&&!ranged){
+      const step=Math.sin(Math.PI*T.MathUtils.clamp(actor.elapsed/26,0,1))
+      if(!(losses&4)){thighR-=step*.55;kneeR+=step*.41}
+      else if(!(losses&8)){thighL-=step*.55;kneeL+=step*.41}
+      spineX-=step*.17
+    }
     if (this.previousAction === 'dodge' && actor.action !== 'dodge') hips.rotation.x = angleDelta(hips.rotation.x, 0)
     this.previousAction = actor.action
     const blend = (v: number, to: number) => T.MathUtils.lerp(v, to, smoothing)

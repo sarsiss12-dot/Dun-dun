@@ -15,7 +15,7 @@ export interface Move extends Omit<Command, 'targetYaw'> {
   type: 'input'; sequence: number; epoch?: number; snapshotAck?: number; targetId?: string
 }
 export const ACTOR_FIELDS = ['id', 'kind', 'role', 'pattern', 'kit', 'swingKit', 'x', 'z', 'y', 'fall', 'yaw', 'attackYaw', 'hp', 'maxHp', 'stamina',
-  'posture', 'action', 'elapsed', 'regen', 'cooldown', 'speed', 'motionX', 'motionZ', 'dodgeX', 'dodgeZ', 'gait', 'stride', 'gold', 'mana', 'maxMana', 'maxStamina', 'limbs', 'drawTicks', 'weaponFamily', 'summon', 'phase', 'alert'] as const
+  'posture', 'action', 'elapsed', 'regen', 'cooldown', 'speed', 'motionX', 'motionZ', 'dodgeX', 'dodgeZ', 'gait', 'stride', 'gold', 'mana', 'maxMana', 'maxStamina', 'limbs', 'drawTicks', 'weaponFamily', 'summon', 'phase', 'alert', 'combo', 'skillTimers'] as const
 export type Peer = Pick<Actor, typeof ACTOR_FIELDS[number]> & { ack: number }
 export type EventEnvelope = { id: number } & CombatEvent
 export interface Member { id: string; name: string; kit: RootKit; ready: boolean; connected: boolean; xp: number; level: number; skills?:string[]; activeSkills?:(string|null)[]; avatar?: Pick<Character, 'race' | 'look' | 'gear' | 'root'> }
