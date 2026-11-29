@@ -78,7 +78,8 @@ test('pack tiers, downsizing, sales and repair enforce gold and capacity in one 
   assert.ok(buy(c,'pack10','big',0))
   assert.ok(equipItem(c.gear,c.bag,'big'))
   assert.equal(bagCapacity(c.gear),10)
-  for(let i=0;i<7;i++) assert.ok(buy(c,'bandage','supply-'+i,0))
+  // Legacy archives can have one supply per slot. Keep the downsizing case over six occupied slots.
+  for(let i=0;i<7;i++) c.bag.push({id:'supply-'+i,template:'bandage',durability:100})
   assert.equal(equipItem(c.gear,c.bag,'a:pack'),false)
   assert.equal(supplyLimit(c),4)
   assert.equal(supplyCount(c),7)

@@ -4,6 +4,7 @@ import { GRIP, SHIELD_GRIP } from './grip.js'
 import * as T from 'three'
 import { combatRule, type Actor } from '../../shared/combat/simulation.js'
 import { angleDelta } from '../../shared/combat/rules.js'
+import { idleMotion, idleOffset, RACE_MOTION } from './idle.js'
 import { plantedAngles } from './feet.js'
 import type { CharacterRig } from '../assets/character.js'
 
@@ -44,10 +45,20 @@ export class Animator {
   private readonly worldRotation = new T.Quaternion()
   private readonly cuttingRotation = new T.Quaternion()
   private readonly bladeAxis = new T.Vector3(0, 1, 0)
+  private readonly shoulder = new T.Vector3()
+  private readonly reach = new T.Vector3()
+  private readonly elbow = new T.Vector3()
+  private readonly bend = new T.Vector3()
+  private readonly restArm = new T.Vector3(0,-1,0)
+  private readonly gripTarget = new T.Vector3()
   private previousAction = ''
-  constructor(readonly rig: CharacterRig, private viewmodel = false) {}
+  private idleTime = 0
+  private breathingPhase?: number
+  private exertion = 0
+  constructor(readonly rig: CharacterRig, private viewmodel = false, private fpsSway = 0) {}
+  setSway(value: number) { this.fpsSway = value }
   update(actor: Actor, dt: number, ground?: readonly Ground[]) {
-    const { root, hips, torso, chest, head, arms, legs, cloak, blade, ranged } = this.rig
+    const { root, hips, torso, chest, head, arms, legs, cloak, blade, ranged, race, tail, eyelids, neck, bowString, supportGrip } = this.rig
     const losses=actor.limbs??0
     arms.forEach(arm=>{arm.upper.visible=(losses&(arm.upper.name.startsWith('right')?1:2))===0})
     legs.forEach(leg=>{leg.upper.visible=(losses&(leg.upper.name.startsWith('right')?4:8))===0})
@@ -61,15 +72,24 @@ export class Animator {
     const moving = gait !== 'idle' && speed > .08 && (actor.action === 'idle' || actor.action === 'block')
     this.stride = actor.stride * Math.PI * 2
     const wave = Math.sin(this.stride)
+    const raceMotion=RACE_MOTION[race]
     const strafe = Math.cos(actor.yaw) * actor.motionX - Math.sin(actor.yaw) * actor.motionZ
     const advance = Math.sin(actor.yaw) * actor.motionX + Math.cos(actor.yaw) * actor.motionZ
     const athletic = gait === 'run' || gait === 'sprint'
     const guarded = gait === 'combat' || gait === 'strafe'
-    let hipY = moving ? (gait === 'sprint' ? .762 : guarded ? .803 : gait === 'run' ? .79 : .822) - .014 * Math.cos(this.stride * 2) :
-      .865 + .005 * Math.sin(actor.elapsed / 27)
-    let hipX = 0, hipZ = T.MathUtils.clamp(-strafe * .018, -.12, .12)
+    let hipY = moving ? (gait === 'sprint' ? .762 : guarded ? .803 : gait === 'run' ? .79 : .822) - .014 * raceMotion.weight * Math.cos(this.stride * 2) :
+      .865
+    let hipX = actor.role==='bonebeast'?.23:actor.role==='rotter'?.16:0, hipZ = T.MathUtils.clamp(-strafe * .018, -.12, .12)
     let spineX = athletic ? .07 + speed * .019 : .033 + (guarded ? .055 : 0)
-    let spineY = moving ? wave * (athletic ? .11 : .054) : 0
+    if(moving)spineX+=raceMotion.lean
+    let spineY = moving ? wave * (athletic ? .11 : .054) * raceMotion.roll : 0
+    this.idleTime += dt
+    this.breathingPhase ??= idleOffset(actor.id)
+    const effort = Math.min(1, Math.max(speed / 5, 1 - actor.stamina / (actor.maxStamina ?? 100)))
+    this.exertion += (effort - this.exertion) * (1 - Math.exp(-dt * 1.25))
+    const idle = idleMotion(race, this.idleTime, this.breathingPhase, this.exertion, actor.hp / actor.maxHp, actor.kind !== 'human'&&actor.role!=='venomkin'&&actor.role!=='rotter')
+    const idleWeight = actor.action === 'idle' ? (moving ? .16 : 1) : actor.action === 'block' ? .21 : 0
+    const sway = idleWeight * (this.viewmodel ? this.fpsSway * .45 : 1)
     const grip = GRIP[actor.kit]
     let swordX = guarded ? -.46 : grip.shoulder + (moving ? wave * (athletic ? .20 : .09) : 0)
     let swordZ = .18, swordY = 0, elbow = guarded ? -1.02 : grip.elbow
@@ -87,12 +107,15 @@ export class Animator {
       const [twist, lean, dip, armX, armZ, wrist, bend, def, left, right] = pose
       spineY = twist; spineX = lean; hipY += dip; hipX = lean * .31
       swordX = armX; swordZ = armZ; bladeX += wrist
+      if(actor.role==='rotter'||actor.role==='rot-king'){shieldX=armX*.73;hipX+=lean*.47}
+      if(actor.role==='bonebeast'||actor.role==='venomkin'){hipY-=.075;spineX+=.21}
       if (actor.swingKit === 'drifter') { swordZ *= .58; hipY += .045 }
       if (actor.swingKit === 'farmer') { spineY *= .68; swordX -= .19 }
       elbow = bend; shieldX = def; thighL = left; thighR = right
       kneeL = .29 + -left * .48; kneeR = .19 + -right * .38
     } else if (actor.action === 'cast' || actor.action === 'consume') {
-      const wave = actor.action === 'consume' ? Math.min(1, actor.elapsed / 14) : Math.sin(Math.PI * Math.min(1, actor.elapsed / 34))
+      const wave = actor.drawTicks!==undefined ? T.MathUtils.smoothstep(actor.drawTicks,0,44) :
+        actor.action === 'consume' ? Math.min(1, actor.elapsed / 14) : Math.sin(Math.PI * Math.min(1, actor.elapsed / 34))
       swordX = -.85 * wave
       elbow = -.72 * wave
       shieldX = -.26 * wave
@@ -127,6 +150,11 @@ export class Animator {
       swordX = -.65 * f; shieldX = -.47 * f; headX = -.23 * f
       thighL = -.41 * f; thighR = -.23 * f; kneeL = .38 * f; kneeR = .32 * f
     }
+    hipY += idle.breath * .13 * sway
+    hipZ += idle.balance * sway
+    spineX += (idle.breath + idle.pain) * sway
+    swordX -= idle.shoulder * sway
+    shieldX += (idle.balance - idle.shoulder) * sway
     if (this.previousAction === 'dodge' && actor.action !== 'dodge') hips.rotation.x = angleDelta(hips.rotation.x, 0)
     this.previousAction = actor.action
     const blend = (v: number, to: number) => T.MathUtils.lerp(v, to, smoothing)
@@ -136,8 +164,14 @@ export class Animator {
     torso.rotation.x = blend(torso.rotation.x, spineX)
     torso.rotation.y = blend(torso.rotation.y, spineY)
     head.rotation.x = blend(head.rotation.x, headX - spineX * .29)
-    head.rotation.y = blend(head.rotation.y, -spineY * .48)
+    head.rotation.y = blend(head.rotation.y, -spineY * .72 + idle.glance * sway)
+    neck.rotation.y = blend(neck.rotation.y, idle.glance * sway * .31 - spineY*.18)
+    neck.rotation.x = blend(neck.rotation.x, -spineX*.16)
     const [main, off] = arms
+    main.clavicle.rotation.z = blend(main.clavicle.rotation.z,-idle.shoulder*sway)
+    off.clavicle.rotation.z = blend(off.clavicle.rotation.z,idle.shoulder*sway)
+    off.fingers.rotation.x = blend(off.fingers.rotation.x,idle.balance*sway*1.2)
+    const limp=(['leftLeg','rightLeg'] as const).map(leg=>actor.body[leg].state==='wounded'?.085:actor.body[leg].state==='lost'?.18:0)
     main.upper.rotation.x = blend(main.upper.rotation.x, swordX)
     main.upper.rotation.z = blend(main.upper.rotation.z, -swordZ)
     main.upper.rotation.y = blend(main.upper.rotation.y, -swordY)
@@ -158,13 +192,15 @@ export class Animator {
       this.cuttingRotation.setFromUnitVectors(this.bladeAxis, this.direction)
       blade.root.quaternion.slerp(this.cuttingRotation, smoothing)
     }
-    chest.rotation.x=blend(chest.rotation.x,spineX*.36)
+    chest.rotation.x=blend(chest.rotation.x,spineX*.36 - idle.breath * sway)
     chest.rotation.y=blend(chest.rotation.y,spineY*.44)
+    for (const eye of eyelids) eye.scale.y = idleWeight && !this.viewmodel ? idle.blink : 1
+    if (tail) tail.rotation.y = blend(tail.rotation.y, actor.hp > 0 ? hipZ + idle.balance * idleWeight * 1.8 + (moving ? wave * .11 : 0) : 0)
     const angles = [[thighL, kneeL], [thighR, kneeR]]
     legs.forEach((leg, i) => {
       const phase = actor.stride + i * .5
       const foot = moving ? footPlant(phase,gait).travel : 0
-      const lateral = i === 0 ? -.116 : .116
+      const lateral = leg.upper.position.x * root.scale.x
       const sin = Math.sin(actor.yaw), cos = Math.cos(actor.yaw)
       const px = actor.x + lateral * cos + foot * sin, pz = actor.z - lateral * sin + foot * cos
       const y = ground ? support(ground,px,pz,actor.y + .36) : undefined
@@ -174,13 +210,29 @@ export class Animator {
 
       const plant = moving ? plantedAngles(actor.stride + i * .5, gait, hips.position.y,
         advance / speed, strafe / speed, actor.kind !== 'human', delta) : undefined
-      const thigh = plant?.thigh ?? angles[i][0], knee = plant?.knee ?? angles[i][1]
+      const wound=moving?limp[i]*Math.max(0,Math.sin(phase*Math.PI*2)):0
+      const thigh = (plant?.thigh ?? angles[i][0]) * (1-wound), knee = (plant?.knee ?? angles[i][1])+wound
+      leg.toe.rotation.x=blend(leg.toe.rotation.x,moving?-Math.max(0,Math.sin(phase*Math.PI*2))*.14:0)
       leg.upper.rotation.x = blend(leg.upper.rotation.x, thigh)
       leg.upper.rotation.z = blend(leg.upper.rotation.z, (i === 0 ? -.035 : .035) + (plant?.tilt ?? hipZ * .72))
       leg.lower.rotation.x = blend(leg.lower.rotation.x, knee)
       leg.foot.rotation.x = blend(leg.foot.rotation.x, -(thigh + knee) * .94 - slope)
       leg.foot.rotation.z = blend(leg.foot.rotation.z, -(plant?.tilt ?? 0) * .85)
     })
+    if(bowString&&ranged==='bow'&&actor.action!=='cast'){
+      bowString.geometry.getAttribute('position').setZ(1,.17)
+      bowString.geometry.getAttribute('position').needsUpdate=true
+    }
+    if (supportGrip && actor.hp>0 && !losses && (actor.action==='cast'||(ranged!=='bow'&&ranged!=='crossbow'&&attack))) {
+      if (ranged==='bow' && bowString) {
+        const draw=actor.drawTicks!==undefined?Math.min(1,actor.drawTicks/44):Math.min(1,actor.elapsed/27)
+        const z=.177-draw*.26
+        supportGrip.position.z=z
+        bowString.geometry.getAttribute('position').setZ(1,z)
+        bowString.geometry.getAttribute('position').needsUpdate=true
+      }
+      this.solveGrip(ranged==='bow'?main:off,supportGrip,smoothing*.85)
+    }
     if (attack && !this.viewmodel) {
       const rule = combatRule(actor,attack)
       const phase = (actor.elapsed - rule.windup + .5) / rule.active
@@ -195,8 +247,33 @@ export class Animator {
       }
     }
     cloak.forEach((bone, i) => {
-      bone.rotation.x = -.08 - speed * (.03 + .012 * i) + Math.sin(this.stride + i * .65) * .055 * (moving ? 1.3 : .3)
+      bone.rotation.x = -.08 - idle.breath * sway * .58 - speed * (.03 + .012 * i) + Math.sin(this.stride + i * .65) * .055 * (moving ? 1.3 : .3)
       bone.rotation.y = spineY * -.09 + Math.sin(this.stride + i) * (moving ? .063 : 0)
     })
   }
+  private solveGrip(arm:CharacterRig['arms'][number], grip:T.Object3D, blend:number) {
+    const parent=arm.upper.parent!
+    // Work in the arm parent's coordinates so race scale and camera parenting cancel out.
+    grip.getWorldPosition(this.gripTarget)
+    parent.worldToLocal(this.gripTarget)
+    this.shoulder.copy(arm.upper.position)
+    this.reach.copy(this.gripTarget).sub(this.shoulder)
+    const a=arm.lower.position.length(), b=arm.hand.position.length()
+    const length=T.MathUtils.clamp(this.reach.length(),.04,a+b-.012)
+    this.reach.normalize()
+    const projected=(a*a-b*b+length*length)/(2*length)
+    this.bend.set(arm.upper.position.x<0?-.7:.7,-.9,0)
+    this.bend.addScaledVector(this.reach,-this.bend.dot(this.reach)).normalize()
+    this.elbow.copy(this.shoulder).addScaledVector(this.reach,projected)
+      .addScaledVector(this.bend,Math.sqrt(Math.max(0,a*a-projected*projected)))
+    this.direction.copy(this.elbow).sub(this.shoulder).normalize()
+    this.cuttingRotation.setFromUnitVectors(this.restArm,this.direction)
+    arm.upper.quaternion.slerp(this.cuttingRotation,blend)
+    this.direction.copy(this.gripTarget).sub(this.elbow).normalize()
+    this.worldRotation.copy(arm.upper.quaternion).invert()
+    this.direction.applyQuaternion(this.worldRotation)
+    this.cuttingRotation.setFromUnitVectors(this.restArm,this.direction)
+    arm.lower.quaternion.slerp(this.cuttingRotation,blend)
+  }
+
 }

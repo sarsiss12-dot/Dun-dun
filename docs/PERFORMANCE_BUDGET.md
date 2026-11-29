@@ -35,3 +35,7 @@ Kısmen uygulandı. Yeni skinning bölgesi üretimde var. Sürekli cihaz heap tr
 ## Alpha.6
 
 Oda mermileri 48 ile sınırlıdır ve istemcide paylaşılan tek çizim nesnesi kullanır. AI köşe adaylarını kısa mesafeli bir sorgu ve 14 tick cache ile değerlendirir. Kat görünürlüğü kamera yüksekliğini hesaba katar. Render Low profilinin meşale asgari parıltısı korunur. Üretim ekranları ve aynı koşullu yazılım ölçümleri [performans raporunda](../reports/ALPHA6-PERFORMANCE.md).
+
+## Alpha.7 kapsamı
+
+Dört oyuncu ve 10/20/40 düşman için aynı 1.200 tick komutu ve seed 31 kıyaslandı. Yazılım raster sonuçları fiziksel Android GPU sonucu olarak yorumlanmaz. Menü ve modallar arka plan FPS limitine sahiptir. Karakter önizlemesi yaklaşık 20 Hz, uzaktaki aktörler seyrek poz güncellemesi kullanır. Ayrılan uzuv havuzu altı görsel parçayla sınırlı. Özgün dokular ve birleşik geometriler kullanılır. [Ölçüm dosyaları](../reports/ALPHA7-PERFORMANCE.md)

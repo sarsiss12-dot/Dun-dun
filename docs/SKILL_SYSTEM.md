@@ -35,3 +35,9 @@ Altı ırk aktifi çalışır. İnsan sarf kapasitesi, tek yabancı pasif ve lan
 ## Planlandı veya bloke
 
 Uzmanlık ve ileri dal yetenekleri, yetenek rütbeleri ve bağımsız kısayol ataması planlandı. Canlı çevrimiçi öğrenim, yetkili kalıcı sunucuya bağlıdır.
+
+## Alpha.7 · Ustalık
+
+Mevcut 66 düğüm korunur. 18 uzmanlık × iki yetenek ve altı ileri dal × iki yetenek oyuna bağlandı. İleri dallar Muhafız, Kılıç Ustası, Zehir Ustası, Arbalet Ustası, Alev Ustası ve Ruh Şifacısı. Kalan otuz ileri dal için yetenek uygulaması açık.
+
+Kök aktifler G’de kalır ve Z/X’e de takılabilir. Aynı etkin kimlik iki yuvada tutulamaz. Aktif rütbeleri 1–3. Rütbe 2 üç SP, rütbe 3 beş SP ve iki/dört ek seviye ister. Rütbe daha kısa hazırlık/bekleme ve daha kuvvetli hasar, etki veya koruma sağlar. Öğrenme, rütbe ve bağlama Abyss’te doğrulanır. Süreler istemci görsel tercihlerinden bağımsızdır.

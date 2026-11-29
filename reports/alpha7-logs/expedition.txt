@@ -1,0 +1,10 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.7 test:expedition
+> node tests/alpha5-browser.mjs
+
+{"checks":["Production IndexedDB checkpoint survives reload; checksum, chest, XP/loot, gold and unique dropped item remain consistent.","Abyss return produces three ordered route choices, merchant stock and buy, smith services, two root techniques and two cross-study choices.","Four clients in shared Abyss, ready gate, portal distance, movement into dungeon and matching authoritative graph."],"viewport":{"width":844,"height":390},"driver":"ANGLE SwiftShader","evidenceMode":"Expedition navigation relocates to named set pieces. Interaction, checkpoint, settlement, drop and pickup are normal gameplay."}
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

@@ -126,3 +126,9 @@ Kısmen uygulandı. İki seviye eğimle bağlanıyor. Irksal modifier’lar yaş
 Kayıtlı çevrimiçi sefer ve ekonomi kabul edilen tasarımın SQLite uygulamasını kullanır. İstasyon ile takas kimliği ve eşya sahipliğini sunucu doğrular. Offline arşiv ayrı güven alanında kalır. 3/9/18/36 yapısı ve 5/15/30 koşulları sürer. Kökler mütevazı başlangıç ekipmanını korur. Dokuz temel sınıfta 27 yetenek çalışır. Uzmanlık ve ileri dal verileri vardır, kendi yetenekleri açık kalır.
 
 İki katlı jeneratör yeni rotada bir alt salonun üzerinde hazine odası üretir. FPS ve TPS aynı mermi ve bölgesel isabeti kullanır. Kayıp uzuv ve Ruhban/Abyss rejenerasyonu prototipi kan ayarından bağımsız çalışır.
+
+## Alpha.7 oynanış ekleri
+
+Birinci şahıs nefes salınımı cihaz tercihidir. Altı ırk ve 3/9/18/36 sınıf ağacı korunur. Aktif yetenekler Z/X yuvasına taşınabilir. Irk aktifi B’dedir, kök G kısayolu çalışmaya devam eder. Eğitim 5/15/30 sınıf eşiklerini korur. Aktif rütbeleri 1/2/3’tür. Altı ileri dal yetenekli, kalan 30 veri ağacında açık tasarım kalemidir. Alışkanlıklar ve iki elli pozlar simülasyon sonuçlarının yanında ayrı görsel katmanda çalışır.
+
+Abyss’te yeni öğretmen istasyonu var. Savaşta yakındaki gezgini mana karşılığında ayağa kaldırma kısa, kesilebilen bir eylemdir. Tüm takım ölürse sefer başarısızdır. Eski altın ve başarısız seferin %50 yeni altın kuralı korunur. Nadir uzuv onarma parşömeni bir kayıp uzvu yaralı durumda döndürür. Gore seviyesi görsel sunumu kontrol eder. Yeni biyomlar Donmuş Yeraltı Geçitleri, Terk Edilmiş Madenler ve Kızıl Uçurum’dur.

@@ -1,3 +1,6 @@
+import { ADVANCED } from './advanced-abilities.js'
+import type { MasteryKey } from './mastery.js'
+import { SPECIALIZATIONS } from './specializations.js'
 import type { Status } from '../combat/status.js'
 
 type AbilityKind = 'strike'|'shot'|'heal'|'protect'|'self'|'mark'|'snare'
@@ -6,7 +9,7 @@ export type Passive='armor'|'anger'|'flow'|'opportunist'|'aim'|'tracking'|'disci
 export interface Ability {
   id:string; branch:string; title:string; description:string; slot:1|2; kind:AbilityKind
   windup:number; cooldown:number; stamina?:number; mana?:number; reach:number; damage?:number; posture?:number
-  effect?:Status; duration?:number; power?:number; shot?:Shot; shield?:boolean; counter?:boolean; souls?:number; area?:boolean
+  health?:number; weapon?:MasteryKey; spread?:number; regenerate?:boolean; restoreStamina?:number; effect?:Status; duration?:number; power?:number; shot?:Shot; shield?:boolean; counter?:boolean; souls?:number; area?:boolean
 }
 export const CLASS_PASSIVES = [
   ['farmer-1','armor','Sağlam Duruş','Blokta duruş maliyeti azalır.'],
@@ -20,7 +23,7 @@ export const CLASS_PASSIVES = [
   ['student-3','harvest','Ruh Hasadı','Yenilen düşmanlardan ruh kazanılır.']
 ] as const satisfies readonly (readonly [string,Passive,string,string])[]
 
-export const ABILITIES:readonly Ability[]=[
+const BASIC_ABILITIES:readonly Ability[]=[
   {id:'shield-bash',branch:'farmer-1',title:'Kalkan Darbesi',description:'Kalkanla güçlü duruş baskısı.',slot:1,kind:'strike',windup:12,cooldown:240,stamina:16,reach:1.55,damage:11,posture:48,shield:true},
   {id:'riposte',branch:'farmer-1',title:'Karşı Saldırı',description:'Başarılı blok veya parry penceresinde güçlü vuruş.',slot:2,kind:'strike',windup:8,cooldown:160,stamina:10,reach:1.9,damage:35,posture:20,counter:true},
   {id:'cleave',branch:'farmer-2',title:'Yıkıcı Savuruş',description:'Yay içindeki birden çok rakibe ağır hasar.',slot:1,kind:'strike',windup:28,cooldown:310,stamina:32,reach:2.35,damage:36,posture:40,area:true},
@@ -40,7 +43,18 @@ export const ABILITIES:readonly Ability[]=[
   {id:'frailty',branch:'student-3',title:'Zayıflık Laneti',description:'Görüşteki rakibin verdiği hasarı düşürür.',slot:1,kind:'mark',windup:19,cooldown:260,mana:12,reach:12,effect:'weak',duration:285,power:.28},
   {id:'soul-bolt',branch:'student-3',title:'Ruh Mermisi',description:'Bir ruhla yüksek fiziksel olmayan mermi.',slot:2,kind:'shot',windup:21,cooldown:200,mana:11,reach:15,damage:32,posture:28,shot:'soul',souls:1}
 ]
-export const abilityAt=(id:string)=>ABILITIES.find(ability=>ability.id===id)
+export const ABILITIES:readonly Ability[]=[...BASIC_ABILITIES,...[...SPECIALIZATIONS,...ADVANCED].map(node=>({...node.active,branch:node.branch,slot:1 as const}))]
+const byId = new Map(ABILITIES.map(ability=>[ability.id,ability]))
+export const abilityAt=(id:string)=>byId.get(id)
 export const basicClass=(classId:string)=>classId.split('-').slice(0,2).join('-')
-export const branchAllows=(classId:string,branch:string)=>basicClass(classId)===branch
+export const branchAllows=(classId:string,branch:string)=>classId===branch || classId.startsWith(branch+'-')
 export const classPassive=(branch:string)=>CLASS_PASSIVES.find(entry=>entry[0]===branch)
+
+export function rankedAbility(ability:Ability, rawRank=1):Ability {
+  const rank=Math.min(3,Math.max(1,rawRank))-1
+  if(!rank)return ability
+  return {...ability, windup:Math.max(4,ability.windup-rank*2), cooldown:Math.round(ability.cooldown*(1-rank*.08)),
+    damage:ability.damage===undefined?undefined:Math.round(ability.damage*(1+rank*.13)),
+    power:ability.power===undefined?undefined:ability.power*(1+rank*.11),
+    duration:ability.duration===undefined?undefined:Math.round(ability.duration*(1+rank*.09))}
+}

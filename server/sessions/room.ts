@@ -1,5 +1,8 @@
+import { rollQuality } from '../../shared/rpg/loot-quality.js'
+import { bossRole } from '../../shared/combat/enemies.js'
+import { activeSlots } from '../../shared/rpg/skills.js'
 import { lightProjectile } from '../../shared/combat/projectiles.js'
-import { bagCapacity, isConsumable, type Item } from '../../shared/rpg/items.js'
+import { bagCapacity, isConsumable, itemUnits, takeStack, type Item } from '../../shared/rpg/items.js'
 import { supplyCount, supplyLimit } from '../../shared/rpg/economy.js'
 import type { InventoryView, Operation, Station } from '../../shared/protocol/economy.js'
 import type { ExpeditionState, RecoveredExpedition } from '../persistence/expedition-state.js'
@@ -35,6 +38,12 @@ interface WorldProgress {
   release: () => void
 }
 const INPUT_MAX = 24
+const visualScale: Partial<Record<typeof ACTOR_FIELDS[number],number>> = {
+  x:1000,y:1000,z:1000,fall:1000,yaw:1000,attackYaw:1000,stamina:100,posture:100,speed:1000,
+  motionX:1000,motionZ:1000,dodgeX:1000,dodgeZ:1000,stride:1000,mana:100,
+}
+const eventPosition=(value:number)=>Math.round(value*1000)/1000
+
 export class Room {
   simulation: Simulation
   private readonly repository = new MemoryCharacters()
@@ -103,29 +112,34 @@ export class Room {
   expeditionOperation(id:string,request:string,operation:Operation){
     const bag=this.expeditionBags.get(id),actor=this.position(id)
     if(!actor || actor.hp<=0 || !bag || this.result!=='active' || (operation.kind!=='use' && operation.kind!=='drop')) return false
-    if(this.seenOperations.has(request)) return true
+    // Old journals store unscoped requests. New receipts are scoped to the player.
+    const receipt=id+':'+request
+    if(this.seenOperations.has(receipt)||this.seenOperations.has(request)) return true
     if(this.seenOperations.size>=4096) return false
     const at=bag.findIndex(item=>item.id===operation.item),item=bag[at]
     if(!item) return false
+    const previousSlots = bag.length
     if(operation.kind==='use'){
       if(!isConsumable(item.template)||!this.simulation.useSupply(actor,item.template)) return false
+      takeStack(bag,item.id,1,randomUUID())
     }else{
       if(this.simulation.drops.length>=250) return false
+      const instance=takeStack(bag,item.id,'amount' in operation ? operation.amount : undefined,randomUUID())
+      if(!instance) return false
       let drop=4000
       while(this.simulation.drops.some(other=>other.id===drop))drop++
-      this.simulation.drops.push({id:drop,x:actor.x,z:actor.z,y:actor.y,amount:0,item:item.template,instance:item})
+      this.simulation.drops.push({id:drop,x:actor.x,z:actor.z,y:actor.y,amount:0,item:item.template,instance})
     }
-    bag.splice(at,1)
     this.syncAmmo(actor,bag)
-    actor.bagSpace=(actor.bagSpace??0)+1
-    this.seenOperations.add(request)
+    actor.bagSpace=(actor.bagSpace??0) + previousSlots - bag.length
+    this.seenOperations.add(receipt)
     this.important=true
     return true
   }
   private syncAmmo(actor:Actor, bag:readonly Item[]) {
     if(actor.rpg?.ammo) {
-      actor.rpg.ammo.arrow=bag.filter(item=>item.template==='arrow').length
-      actor.rpg.ammo.bolt=bag.filter(item=>item.template==='bolt').length
+      actor.rpg.ammo.arrow=itemUnits(bag,'arrow')
+      actor.rpg.ammo.bolt=itemUnits(bag,'bolt')
     }
   }
   private savedRooms=new Map<string,number|undefined>()
@@ -270,7 +284,7 @@ export class Room {
     this.lastConnected=Date.now()
     if(this.history) for(const [id,{character}] of this.persistent) this.expeditionBags.set(id,structuredClone(character.bag))
     this.simulation = new Simulation(undefined, this.enemies, this.enemies, nextLab, this.expedition)
-    for (const boss of this.simulation.actors.filter(actor => actor.role === 'boss')) {
+    for (const boss of this.simulation.actors.filter(actor => bossRole(actor.role))) {
       boss.hp = boss.maxHp = Math.round(boss.maxHp * (1 + Math.max(0,this.members.size-1) * .16))
     }
     for (const [memberId, member] of this.members) {
@@ -343,11 +357,11 @@ export class Room {
       const targetYaw = target && Math.hypot(target.x - actor.x, target.z - actor.z) < 21 &&
         clipSegment({ x: actor.x, z: actor.z, y: actor.y + 1.4 }, { x: target.x, z: target.z, y: target.y + 1.4 }, this.simulation.walls, 0) === 1
         ? heading(target.x - actor.x, target.z - actor.z) : undefined
-      const held = { x: frame.x, z: frame.z, block: this.stage === 'playing' && frame.block, walk: frame.walk, sprint: frame.sprint, facingYaw: frame.facingYaw, targetYaw }
+      const held = { x: frame.x, z: frame.z, block: this.stage === 'playing' && frame.block, walk: frame.walk, sprint: frame.sprint, facingYaw: frame.facingYaw, targetYaw, draw: this.stage==='playing'&&frame.draw==='hold'?'hold' as const:undefined, aimPitch:frame.aimPitch }
       member.last = this.simulation.tick
       member.ack = frame.sequence
       member.held = held
-      commands.set(id, this.stage === 'camp' ? held : { ...held, attack: frame.attack, dodge: frame.dodge, parry: frame.parry, technique: frame.technique, aimPitch:frame.aimPitch, interact: frame.interact })
+      commands.set(id, this.stage === 'camp' ? held : { ...held, attack: frame.attack, draw:frame.draw, dodge: frame.dodge, parry: frame.parry, technique: frame.technique, aimPitch:frame.aimPitch, interact: frame.interact })
     }
     this.simulation.step(commands)
     if(this.expedition)for(const id of commands.keys()){
@@ -368,20 +382,23 @@ export class Room {
         this.result === 'success' ? human.gold : Math.floor(human.gold / 2))
     }
     for (const e of this.simulation.events) {
-      const { type, x, z, source, target, yaw, region, amount } = e
+      const { type, x, y, z, source, target, yaw, region, amount } = e
       if(this.expedition){
         if(source && type==='item' && e.item && e.lootId!==undefined){
           const bag=this.expeditionBags.get(source)!
-          bag.push(e.instance??{id:this.runId+':'+e.lootId,template:e.item,durability:100})
+          const item=e.instance??rollQuality({id:this.runId+':'+e.lootId,template:e.item,durability:100},
+            this.simulation.lab.seed,e.lootId,this.depth)
+          bag.push(item)
           this.syncAmmo(this.position(source)!,bag)
         }
         if(source&&type==='ammo'&&e.item){
           const bag=this.expeditionBags.get(source)
-          const index=bag?.findIndex(item=>item.template===e.item)??-1
-          if(bag&&index>=0) {
-            bag.splice(index,1)
+          const ammo=bag?.find(item=>item.template===e.item)
+          if(bag&&ammo) {
+            const previousSlots=bag.length
+            takeStack(bag,ammo.id,1,randomUUID())
             const actor=this.position(source)!
-            actor.bagSpace=(actor.bagSpace??0)+1
+            actor.bagSpace=(actor.bagSpace??0) + previousSlots - bag.length
             this.syncAmmo(actor,bag)
             this.wear.set(source,Math.min(100,(this.wear.get(source)??0)+1))
             this.important=true
@@ -393,7 +410,7 @@ export class Room {
         }
         if(source && type==='swing' && this.expeditionBags.has(source))
           this.wear.set(source,Math.min(100,(this.wear.get(source)??0)+1))
-        if(['loot','item','death','door','chest','key','disarm','break','exit'].includes(type)) this.important=true
+        if(['loot','item','death','door','chest','key','disarm','break','exit','revive','regenerate','forceDoor'].includes(type)) this.important=true
       }
       if (type === 'death' && source && target && !this.scored.has(target)) {
         const enemy = this.simulation.actors.find(actor => actor.id === target)
@@ -402,7 +419,8 @@ export class Room {
           this.award(source, enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind], target)
         }
       }
-      this.events.push({ id: ++this.eventID, type, x, z, source, target, yaw, region, amount })
+      this.events.push({ id: ++this.eventID, type, x:eventPosition(x), y:y?eventPosition(y):undefined,
+        z:eventPosition(z), source, target, yaw:eventPosition(yaw), region, amount })
     }
     if (this.events.length > 36) this.events.splice(0, this.events.length - 36)
     this.tickMs = performance.now() - start
@@ -417,7 +435,10 @@ export class Room {
   }
   peers(): Peer[] {
     return this.simulation.actors.map(actor => ({
-      ...Object.fromEntries(ACTOR_FIELDS.map(key => [key, actor[key]])),
+      ...Object.fromEntries(ACTOR_FIELDS.map(key => {
+        const value=actor[key], scale=visualScale[key]
+        return [key,scale&&typeof value==='number'?Math.round(value*scale)/scale:value]
+      })),
       ack: this.members.get(actor.id)?.ack ?? 0
     }) as Peer)
   }
@@ -430,7 +451,7 @@ export class Room {
         const xp = this.repository.load(identity.characterId)?.xp ?? 0
         const character = this.persistent.get(id)?.character
         const avatar = character && { race: character.race, look: character.look, gear: character.gear, root: character.root }
-        return { id, name, kit: kit === 'armor' ? 'farmer' : kit, ready, connected, xp, level: levelForXp(xp), skills:character?.skills, avatar }
+        return { id, name, kit: kit === 'armor' ? 'farmer' : kit, ready, connected, xp, level: levelForXp(xp), skills:character?.skills, activeSkills:character?activeSlots(character):undefined, avatar }
       }),
       world: { kind: camp ? 'camp' : dungeon ? 'dungeon' : 'lab', seed, generator: dungeon?.version ?? 0, checksum: dungeon?.checksum, options: dungeon?.options },
       open: [...this.simulation.open], keys: [...this.simulation.keys], escaped: [...this.simulation.escaped],

@@ -5,6 +5,9 @@ import { seededRandom } from '../../shared/world/random.js'
 const AMBIENCE = {
   ash: { filter:420, noise:.043, bass:39, upper:82, resonance:.014 },
   rot: { filter:240, noise:.065, bass:46, upper:51, resonance:.024 },
+  frost: { filter:1080,noise:.042,bass:34,upper:177,resonance:.023 },
+  mine: { filter:305,noise:.048,bass:29,upper:91,resonance:.035 },
+  scarlet: { filter:470,noise:.052,bass:32,upper:78,resonance:.041 },
   ritual: { filter:660, noise:.016, bass:55, upper:123, resonance:.036 },
   camp: { filter:320, noise:.037, bass:49, upper:98, resonance:.022 }
 } as const
@@ -82,6 +85,7 @@ export class LabAudio {
     if (event.type === 'bossAlive' || !this.ctx || !this.master || !this.noise || !this.enabled || distance > 17) return
     const c = this.ctx, now = c.currentTime
     const sound = {
+      sever:[310,97,.24,.23], revive:[493,263,.47,.15], regenerate:[972,607,.33,.15], forceDoor:[702,108,.29,.24],
       fieldRepair:[1100,627,.23,.13], ammo: [1720, 560, .135, .14], disarm: [1350, 770, .19, .12], spell: [1380, 410, .35, .16], swing: [910, 252, .19, .20], blood: [190, 65, .15, .43], bone: [1160, 345, .18, .39],
       block: [2370, 680, .31, .26], parry: [3280, 1470, .42, .39], break: [770, 147, .38, .49],
       door: [420, 115, .24, .18], key: [2450, 1430, .24, .17], chest: [550, 160, .31, .21], exit: [710, 390, .6, .15],

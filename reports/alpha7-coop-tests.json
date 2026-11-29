@@ -1,0 +1,27 @@
+{
+  "checks": [
+    "1–4 named members, unknown room, fifth rejected, protocol version rejected",
+    "ready gate, host start, movement ACK and duplicate input",
+    "server break, shared drop, single pickup and ignored client damage",
+    "reconnect identity, single controller, current world, dodge ACK",
+    "departure and shared room reset"
+  ],
+  "samples": [
+    {
+      "bytes": 25376,
+      "snapshots": 30
+    },
+    {
+      "bytes": 25195,
+      "snapshots": 28
+    },
+    {
+      "bytes": 8115,
+      "snapshots": 5
+    },
+    {
+      "bytes": 21631,
+      "snapshots": 26
+    }
+  ]
+}

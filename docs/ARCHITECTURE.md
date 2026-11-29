@@ -34,3 +34,11 @@ Kısmen uygulandı. Zemin sorgusu eğimli koridorları ve ayrı yükseklikleri d
 `server/persistence` SQL worker ve expedition işlemlerini ayırır. Oda seferi ve eşyayı yönetir. Journal işlemleri 60 Hz adımların dışında kuyruğa alır. Hazır SQLite kipi tek süreçli gerçek kalıcı disk içindir. Yetkisiz veya geçici kipte istasyon ekonomisi açılmaz.
 
 `shared/combat` fiziksel mermi, durum etkisi, hasar hacmi ve beceri uygulamasını kapsar. Bu katman FPS/TPS kamerasına veya Three.js’e bağlanmaz. V4 jeneratör varlıkları üç boyutlu odaya yerleştirir. Eski v3 kayıtlar checksum korunarak çalışır. İstemci 3D rig, kat haritası, Web Audio ve input sunumunu yönetir.
+
+## Alpha.7 veri akışı
+
+Fullscreen hedefi uygulama köküdür. Açık native dialog aynı DOM düğümüyle üst katmana yeniden alınır. Modal açıldığında tek input kapısı kontrolleri bırakır. Multiplayer simülasyonu arka planda sunucuda sürer. Menü 10 Hz, modal sırasında arka plan 4 Hz render edilir. Bu limitler 60 Hz kurallara uygulanmaz.
+
+İstemci humanoid iskeleti pelvis → gövde → göğüs → boyun/baş ve köprücüklerden kollara bağlar. Bacaklar pelvisten gider. Gövde ve eklem köprüleri ortak Skeleton kullanır. Ekipman socket’leri kemiklere bağlı sert öğelerdir. Sunucu kemik açısı göndermez. Yalnızca otoriter saldırı işi, germe sayacı, pozisyon ve uzuv maskesi taşınır.
+
+Sefer ekonomisi gözlemlenebilir hale gelmeden worker checkpoint cevabını bekleyen yayın bariyeri kullanır. Rutin simülasyon 60 Hz ve IO’dan bağımsız. Oyun bağlantısı protokol 6, dungeon 5. Yerel arşiv 2 ve SQLite şema 3 mevcut JSON kayıtlarına opsiyonel alanlarla genişler.

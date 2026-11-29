@@ -1,14 +1,15 @@
+import { qualityLabel } from '../../shared/rpg/loot-quality.js'
 import { RESIDENTS } from '../assets/camp-npcs.js'
 import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import { localId } from '../persistence/local-id.js'
-import { bagCapacity, isConsumable, itemTemplate, template, type Item, type ItemKey, type Slot } from '../../shared/rpg/items.js'
+import { bagCapacity, isConsumable, itemName, itemTemplate, quantity, template, type Item, type ItemKey, type Slot } from '../../shared/rpg/items.js'
 import { buyPrice, salePrice } from '../../shared/rpg/economy.js'
 import { CLASSES } from '../../shared/rpg/classes.js'
-import { skillsFor } from '../../shared/rpg/skills.js'
+import { activeSlots, canSlot, rankPrice, skillRank, skillsFor } from '../../shared/rpg/skills.js'
 import { STATS } from '../../shared/rpg/progression.js'
 import type { EconomyCommand, EconomyPacket, InventoryView, Operation, Service, TradeView } from '../../shared/protocol/economy.js'
 
-const titles:Record<Service|'expedition',string>={gear:'Çevrimiçi ekipman',merchant:'Tüccar',smith:'Demirci',stash:'Ortak depo',training:'Eğitim ve büyü',expedition:'Sefer çantası'}
+const titles:Record<Service|'expedition',string>={gear:'Çevrimiçi ekipman',merchant:'Tüccar',smith:'Demirci',stash:'Ortak depo',training:'Eğitim ve SP',teacher:'Büyü öğretmeni',expedition:'Sefer çantası'}
 const button = (label:string,action:()=>void)=>{
   const element=document.createElement('button')
   element.type='button'
@@ -23,6 +24,14 @@ const line=(text:string,...controls:HTMLElement[])=>{
   textNode.textContent=text
   element.append(textNode,...controls)
   return element
+}
+function amountControls(limit:number, label:string, action:(amount:number)=>void, initial=1) {
+  if (limit<=1) return [button(label,()=>action(1))]
+  let count = initial
+  const output=document.createElement('output')
+  output.textContent=String(count)
+  function set(next:number){count=Math.min(limit,Math.max(1,next));output.textContent=String(count)}
+  return [button('−',()=>set(count-1)),output,button('+',()=>set(count+1)),button(label,()=>action(count))]
 }
 export class OnlineEconomy {
   readonly dialog=document.createElement('dialog')
@@ -93,31 +102,40 @@ export class OnlineEconomy {
     const {character,stash}=view,gear=character.gear
     fields.append(line(character.name+' · '+character.gold+' altın · '+character.sp+' SP · '+character.bag.length+'/'+bagCapacity(gear)+' yuva'))
     const action=(label:string,operation:Operation)=>button(label,()=>this.change(operation))
-    const entry=(item:Item,...actions:HTMLButtonElement[])=>line(template(item).name+' · %'+item.durability+(item.rank?' · +'+item.rank:''),...actions)
-    if(service==='training'){
+    const entry=(item:Item,...actions:HTMLElement[])=>line([itemName(item),'%'+item.durability,item.rank?'+'+item.rank:'',
+      qualityLabel(item)].filter(Boolean).join(' · '),...actions)
+    if(service==='training'||service==='teacher'){
       const current=CLASSES.find(node=>node.id===character.classId)
       fields.append(line('Mevcut sınıf · '+(current?.name??character.classId)))
-      for(const node of CLASSES.filter(node=>node.parent===character.classId)) fields.append(line(node.name+' · Sv. '+node.level,
+      if(service==='training')for(const node of CLASSES.filter(node=>node.parent===character.classId)) fields.append(line(node.name+' · Sv. '+node.level,
         button('Geçişi incele',()=>{fields.append(line(node.name+' dalını onayla.',action('Onayla',{kind:'advance',key:node.id})))})))
       for(const skill of skillsFor(character)){
         const ability=abilityAt(skill.id)
         const info=ability?' · '+[ability.mana&&ability.mana+' mana',ability.stamina&&ability.stamina+' stamina',
           (ability.cooldown/60).toLocaleString('tr-TR',{maximumFractionDigits:1})+' sn'].filter(Boolean).join(' · '):''
         const learned=character.skills.includes(skill.id)
-        fields.append(line(skill.name+' · '+skill.text+info+(learned?' · Öğrenildi':' · '+skill.sp+' SP · Sv. '+skill.level),
-          ...(learned?[]:[action('Öğren',{kind:'learn',key:skill.id})])))
+        const rank=skillRank(character,skill.id), slots=activeSlots(character)
+        const controls=learned ? [] : [action('Öğren',{kind:'learn',key:skill.id})]
+        if (learned && canSlot(character,skill.id)){
+          if(ability&&rank<3)controls.push(action('Rütbe '+(rank+1)+' · '+rankPrice(rank)+' SP',{kind:'rank',key:skill.id}))
+          for(const index of [0,1]){
+            const selected=slots[index]===skill.id
+            controls.push(action((index===0?'Z':'X')+(selected?' · Boşalt':' · Ata'),{kind:'bind',key:(index+1)+':'+(selected?'none':skill.id)}))
+          }
+        }
+        fields.append(line(skill.name+' · '+skill.text+info+(learned?(ability?' · Rütbe '+rank+'/3':' · Öğrenildi'):' · '+skill.sp+' SP · Sv. '+skill.level),...controls))
       }
       const labels = {strength:'Güç',dexterity:'Çeviklik',endurance:'Dayanıklılık',intelligence:'Zekâ',willpower:'İrade',perception:'Algı'}
-      for(const stat of STATS)fields.append(line(labels[stat]+' · '+character.stats[stat],action('Geliştir',{kind:'train',key:stat})))
+      if(service==='training')for(const stat of STATS)fields.append(line(labels[stat]+' · '+character.stats[stat],action('Geliştir',{kind:'train',key:stat})))
     }else if(service==='merchant'){
-      for(const item of view.stock)if(buyPrice(item)) fields.append(line(itemTemplate(item).name+' · '+buyPrice(item)+' altın',action('Satın al',{kind:'buy',item})))
-      for(const item of character.bag)if(salePrice(item.template))fields.append(entry(item,action('Sat · '+salePrice(item.template),{kind:'sell',item:item.id})))
+      for(const item of view.stock)if(buyPrice(item)) fields.append(line(itemTemplate(item).name+' · '+buyPrice(item)+' altın',...amountControls(itemTemplate(item).stack,'Satın al',amount=>this.change({kind:'buy',item,amount}))))
+      for(const item of character.bag)if(salePrice(item.template))fields.append(entry(item,...amountControls(quantity(item),'Sat · '+salePrice(item.template),amount=>this.change({kind:'sell',item:item.id,amount}),quantity(item))))
     }else if(service==='stash'){
       fields.append(line('Ortak depo '+stash.length+'/100'))
-      for(const item of character.bag)fields.append(entry(item,action('Depola',{kind:'deposit',item:item.id})))
-      for(const item of stash)fields.append(entry(item,action('Çantaya al',{kind:'withdraw',item:item.id})))
+      for(const item of character.bag)fields.append(entry(item,...amountControls(quantity(item),'Depola',amount=>this.change({kind:'deposit',item:item.id,amount}),quantity(item))))
+      for(const item of stash)fields.append(entry(item,...amountControls(quantity(item),'Çantaya al',amount=>this.change({kind:'withdraw',item:item.id,amount}),quantity(item))))
     }else if(service==='expedition'){
-      for(const item of character.bag) fields.append(entry(item,action('Yere bırak',{kind:'drop',item:item.id}),
+      for(const item of character.bag) fields.append(entry(item,...amountControls(quantity(item),'Yere bırak',amount=>this.change({kind:'drop',item:item.id,amount}),quantity(item)),
         ...(isConsumable(item.template)?[action('Kullan',{kind:'use',item:item.id})]:[])))
     }else{
       for(const [slot,item] of Object.entries(gear)) fields.append(entry(item,
@@ -128,23 +146,29 @@ export class OnlineEconomy {
   }
   private meeting(view:TradeView){
     const fields=this.panel('Takas · '+view.name)
-    const change=(items:string[],gold:number)=>this.send({type:'trade',action:{kind:'offer',id:view.id,offer:{items,gold}}})
+    const change=(items:string[],gold:number,amounts=view.own.amounts??{})=>this.send({type:'trade',action:{kind:'offer',id:view.id,
+      offer:{items,gold,amounts:Object.fromEntries(Object.entries(amounts).filter(([id])=>items.includes(id)))}}})
     if(view.phase==='invite'){
       fields.append(line(view.invited?'Takas daveti geldi.':'Davet yanıtı bekleniyor.',
         ...(view.invited?[button('Kabul et',()=>this.send({type:'trade',action:{kind:'accept',id:view.id}}))]:[])))
       return
     }
     const label=(id:string)=>itemTemplate(view.names[id] as ItemKey)?.name??'Eşya'
-    fields.append(line((view.ready?'Onayladın · ':'')+'Teklifin '+view.own.gold+' altın · '+view.own.items.map(label).join(', ')))
-    fields.append(line((view.otherReady?'Onayladı · ':'')+'Karşı teklif '+view.theirs.gold+' altın · '+view.theirs.items.map(label).join(', ')))
+    const list=(offer:TradeView['own'])=>offer.items.map(id=>label(id)+' ×'+(offer.amounts?.[id]??view.quantities[id]??1)).join(', ')
+    fields.append(line((view.ready?'Onayladın · ':'')+'Teklifin '+view.own.gold+' altın · '+list(view.own)))
+    fields.append(line((view.otherReady?'Onayladı · ':'')+'Karşı teklif '+view.theirs.gold+' altın · '+list(view.theirs)))
     if(view.phase==='committing'){ fields.append(line('Sonuç kaydediliyor.'));return }
     const own=new Set(view.available)
     fields.append(line('Altın teklifi',
       ...[-10,-1,1,10].map(amount=>button((amount>0?'+':'')+amount,()=>change(view.own.items,Math.max(0,view.own.gold+amount))))))
-    for(const id of own)fields.append(line(label(id),button(view.own.items.includes(id)?'Tekliften çıkar':'Teklife ekle',()=>{
-      const items=view.own.items.includes(id)?view.own.items.filter(item=>item!==id):[...view.own.items,id]
-      change(items,view.own.gold)
-    })))
+    for(const id of own){
+      const offered=view.own.items.includes(id)
+      const units=view.quantities[id]??1
+      fields.append(line(label(id)+' ×'+units,
+        ...(offered?[button('Tekliften çıkar',()=>change(view.own.items.filter(item=>item!==id),view.own.gold))]:[]),
+        ...amountControls(units,offered?'Miktarı değiştir':'Teklife ekle',amount=>change(offered?view.own.items:[...view.own.items,id],
+          view.own.gold,{...view.own.amounts,[id]:amount}),view.own.amounts?.[id]??units)))
+    }
     fields.append(button('Bu teklifi onayla',()=>this.send({type:'trade',action:{kind:'confirm',id:view.id,revision:view.revision}})))
   }
 }

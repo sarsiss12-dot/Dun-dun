@@ -21,3 +21,9 @@ Yay, arbalet, iki mühimmat ve farklı koruyucu giyim yuvaları eklendi. Rol ve 
 ## Bloke
 
 Yetkili production deposu yokken doğrulanmış online ekonomi ve takas devre dışıdır. SQLite entegrasyon doğrulaması geçici yerel test sunucusunda yapıldı.
+
+## Alpha.7 · Yığın ve nitelik
+
+Ok 25, arbalet oku 20 birim. Sarflar türe göre iki–beş birim. Ekipman yığınlanmaz. Envanter sınırı slot, sefere götürülen sarf sınırı birim sayar. İnsan dört, diğer ırklar üç sarf götürebilir. Mühimmat ayrı tutulur. Yerel ve çevrimiçi işlemler toplama/bölme yardımcılarını paylaşır. Bölünen yığın yeni instance kimliği alır. Birleşen yığının hedef kimliği korunur. Çevrimiçi takas iki karakterin kopyası hazırlanıp koşullar sağlanınca tek SQL transaction’da yazılır. Yerel arayüzde tek birim veya tam deste seçenekleri vardır.
+
+Derinlik ve ganimet olayından deterministik beş nadirlik ve en çok üç özellik üretilir. Efsanevi derinlik 5’ten önce çıkmaz. Aynı olay ve sefer seed’i tekrar okunduğunda özellikler değişmez. Yeni nitelik alana idempotent olarak yerleşir. Uzun dönem ekonomi denge simülasyonu ve materyal yığınlarının kapsamı açıktır.

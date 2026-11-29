@@ -1,3 +1,5 @@
+import { BIOME_NAMES } from '../../shared/rpg/routes.js'
+import { SKILLS } from '../../shared/rpg/skills.js'
 import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import type { Technique } from '../../shared/combat/simulation.js'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
@@ -117,7 +119,7 @@ export class Shell {
           <p class="portal-hint" hidden></p><ul class="room-members"></ul><div class="room-routes" hidden></div>
         </section>
         <div class="fps-reticle"  aria-hidden="true"></div><aside class="perf" hidden></aside>
-        <div class="boss-meter" hidden><span>Mezar Muhafızı</span><div><i></i></div></div><div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div>
+        <div class="boss-meter" hidden><span>Mezar Muhafızı</span><div><i></i></div></div><div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div><output class="exploration-sense" hidden></output>
         <div class="defeat" hidden><h2>${tr.defeat}</h2><button data-action="restart">${tr.restart}</button><button data-action="spectate" hidden>Sonraki gezgini izle</button></div>
         <div class="controls-hint">${tr.controls}</div>
         <div class="joystick" data-control="stick" aria-label="${tr.movement}"><span></span></div>
@@ -140,6 +142,7 @@ export class Shell {
           ${select('invertY', 'Y eksenini ters çevir', [[false,'Kapalı'],[true,'Açık']])}
           ${select('shakeIntensity', 'Kamera sarsıntısı yoğunluğu', [[0,'Kapalı'],[.5,'Az'],[1,'Normal']])}
           ${select('headBob', 'FPS adım salınımı', [[0,'Kapalı'],[.45,'Az'],[1,'Normal']])}
+          ${select('fpsSway', 'FPS nefes salınımı', [[0,'Kapalı'],[.35,'Az'],[1,'Normal']])}
           ${select('smoothing', 'Kamera yumuşatma', [[.55,'Hızlı'],[1,'Normal'],[1.65,'Yumuşak']])}
           ${select('separateHud', 'Kamera başına HUD', [[false,'Ortak'],[true,'Ayrı']])}
           ${select('adaptiveResolution', 'Dinamik çözünürlük', [[false,'Kapalı'],[true,'Açık']])}
@@ -163,7 +166,9 @@ export class Shell {
       this.sync(next)
       this.actions.settings(next)
     })
-    this.editor.dialog.addEventListener('close', () => this.settings.showModal())
+    this.editor.dialog.addEventListener('close', () => {
+      if (!this.editor.dialog.open && !this.settings.open) this.settings.showModal()
+    })
     this.map = new DungeonMap(find<HTMLCanvasElement>('.dungeon-map'),find<HTMLButtonElement>('.map-floor'))
     this.menu = find('.menu'); this.hud = find('.hud'); this.perf = find('.perf')
     this.dead = find('.defeat'); this.status = find('.screen-status')
@@ -246,7 +251,7 @@ export class Shell {
       root.querySelector<HTMLButtonElement>('.mouse-lock')!.textContent = document.pointerLockElement ? tr.mouseRelease : tr.mouseCapture
     })
     this.settings.addEventListener('close', () => {
-      if (!this.hud.hidden) this.host.querySelector('canvas')?.focus()
+      if (!this.settings.open && !this.hud.hidden) this.host.querySelector('canvas')?.focus()
     })
     root.querySelector<HTMLSelectElement>('[data-setting="outfit"]')!.addEventListener('change', e => {
       const outfit = (e.target as HTMLSelectElement).value as Outfit
@@ -274,7 +279,7 @@ export class Shell {
           ? '<p>Her seed aynı mahzeni üretir. Boş bırakırsan yeni bir seed seçilir.</p>' +
             '<form><label>Seed <input type="number" name="seed" min="0" max="4294967295" step="1" inputmode="numeric"></label>' +
             '<label>Uzunluk <select name="length"><option value="short">Kısa</option><option value="normal">Normal</option><option value="long">Uzun</option></select></label>' +
-            '<label>Biyom <select name="biome"><option value="ash">Kül Mahzeni</option><option value="rot">Çürümüş Yeraltı Mezarlığı</option><option value="ritual">Lanetli Ritüel Tapınağı</option></select></label>' +
+            '<label>Biyom <select name="biome">'+Object.entries(BIOME_NAMES).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')+'</select></label>' +
             '<label>Zorluk <select name="difficulty"><option value="1">I</option><option value="2">II</option><option value="3">III</option></select></label>' +
             '<label>Kat <select name="floors"><option value="1">Tek</option><option value="2">İki seviye</option></select></label><label>Tuzak <select name="traps"><option value="0">Kapalı</option><option value="1" selected>Normal</option><option value="2">Yoğun</option></select></label></form>' +
             '<button type="button" data-action="explore">Mahzene in</button> <button data-action="rpg-worlds">Kayıtlı dünyalar</button>'
@@ -297,7 +302,7 @@ export class Shell {
     else if (key === 'cameraKey') next.cameraKey = raw
     else if (key === 'sound' || key === 'vibration' || key === 'invertX' || key === 'invertY' || key === 'adaptiveResolution' || key === 'separateHud') next[key] = raw === 'true'
     else if(key==='masterVolume'||key==='musicVolume'||key==='ambientVolume'||key==='effectsVolume'||key==='uiVolume') next[key]=Number(raw)
-    else if (key === 'cameraDistance' || key === 'sensitivity' || key === 'brightness' || key === 'fpsFov' || key === 'tpsFov' || key === 'shoulderOffset' || key === 'fpsSensitivity' || key === 'shakeIntensity' || key === 'headBob' || key === 'smoothing') next[key] = Number(raw)
+    else if (key === 'cameraDistance' || key === 'sensitivity' || key === 'brightness' || key === 'fpsFov' || key === 'tpsFov' || key === 'shoulderOffset' || key === 'fpsSensitivity' || key === 'shakeIntensity' || key === 'headBob' || key === 'fpsSway' || key === 'smoothing') next[key] = Number(raw)
     else Object.assign(next.quality, { [key]: raw === 'true' ? true : raw === 'false' ? false : Number(raw) })
     this.sync(next)
     this.actions.settings(next)
@@ -424,12 +429,12 @@ export class Shell {
     this.status.textContent = ''
     this.prompt.textContent = ''
   }
-  boss(hp?: number, max?: number, attack = '') {
+  boss(hp?: number, max?: number, attack = '', bossLabel='Mezar Muhafızı') {
     const meter = this.hud.querySelector<HTMLElement>('.boss-meter')!
     meter.hidden = !hp
     if (!hp || !max) return
     const name = meter.querySelector('span')!
-    const label = 'Mezar Muhafızı' + (attack ? ' · ' + attack : '')
+    const label = bossLabel + (attack ? ' · ' + attack : '')
     if (name.textContent !== label) name.textContent = label
     meter.querySelector('i')!.style.transform = 'scaleX(' + hp / max + ')'
   }
@@ -445,16 +450,17 @@ export class Shell {
     el.hidden = !text
     if (el.textContent !== text) el.textContent = text
   }
-  techniques(enabled:boolean,classSkill:boolean,bag=false,skills:readonly string[] = []) {
+  techniques(enabled:boolean,classSkill:boolean,bag=false,skills:readonly (string|null)[] = []) {
     const panel = this.hud.querySelector<HTMLElement>('.quick-techniques')!
     panel.hidden = !enabled
     panel.querySelector<HTMLButtonElement>('[data-action="combat-bag"]')!.hidden = !bag
     panel.querySelector<HTMLButtonElement>('[data-action="skill-class"]')!.hidden = !classSkill
     for (const [index,name,key] of [[1,'primary','Z'],[2,'secondary','X']] as const) {
       const button=panel.querySelector<HTMLButtonElement>('[data-action="skill-'+name+'"]')!
-      const skill=skills.map(abilityAt).find(ability=>ability?.slot===index)
-      button.hidden=!skill
-      if(skill) { button.title=skill.title+' · '+key; button.setAttribute('aria-label',skill.title) }
+      const id=skills[index-1]
+      const label=id?(abilityAt(id)?.title??SKILLS.find(skill=>skill.id===id)?.name):undefined
+      button.hidden=!label
+      if(label) { button.title=label+' · '+key; button.setAttribute('aria-label',label) }
     }
   }
   hudFrame(player: Actor, nearDrop: boolean, victory: boolean, interaction?: string) {
@@ -497,10 +503,14 @@ export class Shell {
       if (next) this.message(next)
     }, 3200)
   }
+  sense(text: string) {
+    const output=this.hud.querySelector<HTMLOutputElement>('.exploration-sense')!
+    if(output.textContent!==text)output.textContent=text
+    output.hidden=!text
+  }
   metrics(numbers: Record<string, string>) {
     if (this.perf.hidden) return
     this.perf.innerHTML = Object.entries(numbers).map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')
   }
-  get modalOpen() { return this.settings.open || this.editor.dialog.open || this.dialog.open }
   get metricsVisible() { return !this.perf.hidden }
 }

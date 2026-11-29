@@ -1,0 +1,1 @@
+{"races":["human","elf","dwarf","orc","ashborn","reptile"],"landscapes":[740,844,915],"draftSurvivedRotation":true,"characterSaved":true}

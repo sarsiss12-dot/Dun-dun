@@ -52,7 +52,7 @@ try {
   assert.ok(peers.every(p=>p.latest.world.checksum===state.world.checksum && p.latest.sequence>400))
   const output={requestedSeconds:seconds, completedResets:rounds.size, snapshotImpairment:'application-level delta skips', seconds:(performance.now()-start)/1000,ticksInLastEpoch:state.tick,reconnects,world:state.world.checksum,clients:peers.map(p=>({ snapshots:p.received, bytes:p.bytes }))}
   const tagged = /^[a-z0-9-]{1,24}$/.test(process.env.ABYSS_SOAK_LABEL ?? '') ? '-' + process.env.ABYSS_SOAK_LABEL : ''
-  await writeFile(new URL('../reports/alpha6-soak' + tagged + '.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha7-soak' + tagged + '.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
   console.log(output)
 } finally {
   for (const p of peers) p.socket.terminate()

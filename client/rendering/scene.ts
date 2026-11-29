@@ -1,3 +1,4 @@
+import { bossRole, enemyShot } from '../../shared/combat/enemies.js'
 import { PROJECTILE_LIMIT, type ProjectileView } from '../../shared/combat/projectiles.js'
 import { buildCamp } from './camp-view.js'
 import { support } from '../../shared/world/ground.js'
@@ -212,7 +213,7 @@ export class LabScene {
       const arms = new Set<T.Object3D>()
       for (const arm of rig.arms) arm.lower.traverse(node => arms.add(node))
       rig.root.traverse(node => {
-        if (node instanceof T.Mesh) {
+        if (node instanceof T.Mesh || node instanceof T.Line) {
           node.visible = arms.has(node)
           node.castShadow = node.receiveShadow = false
         }
@@ -222,6 +223,7 @@ export class LabScene {
       this.hands = new Animator(rig, true)
     }
     this.hands.rig.root.visible = true
+    this.hands.setSway(this.shoulder.settings.fpsSway)
     this.hands.update(player, dt)
     this.hands.rig.root.position.set(0, -1.10, -.38)
     this.hands.rig.root.rotation.set(.09, Math.PI, 0)
@@ -230,6 +232,7 @@ export class LabScene {
     const read = (animation?: Animator) => animation && {
       main: animation.rig.gear.mainHand.parent?.name, off: animation.rig.gear.offHand.parent?.name,
       rightX: animation.rig.arms[0].upper.position.x, leftX: animation.rig.arms[1].upper.position.x,
+      bones:animation.rig.skeleton?.bones.map(bone=>bone.name),
       offhand: animation.rig.gear.offHand.children.length, skin: animation.rig.arms[0].upper.children.filter(node => node instanceof T.SkinnedMesh).length
     }
     return { world: read(this.models.get(id)), hands: read(this.hands) }
@@ -256,7 +259,7 @@ export class LabScene {
     }
     return animation
   }
-  draw(sim: Simulation, player: Actor, dt: number, playing: boolean, previous: ReadonlyMap<string, { x: number; z: number }>, alpha: number, correction?: { x: number; z: number }, spectator?: Actor) {
+  draw(sim: Simulation, player: Actor, dt: number, playing: boolean, previous: ReadonlyMap<string, { x: number; z: number }>, alpha: number, correction?: { x: number; z: number }, spectator?: Actor, foregroundPanel=false) {
     for (const [id, model] of this.models) {
       if (sim.actors.some(actor => actor.id === id)) continue
       model.rig.root.removeFromParent()
@@ -293,7 +296,7 @@ export class LabScene {
       }
       if (playing && telegraphCount < 8 && actor.action === 'enemy' && actor.elapsed < combatRule(actor,'enemy').windup) {
         this.dummy.position.set(actor.x, actor.y + .036, actor.z)
-        this.dummy.scale.setScalar((actor.role === 'boss' ? (actor.pattern === 1 ? 4.7 : 2.4) : actor.role === 'mage' ? 1.5 : 1) * (1 + Math.sin(time * 17) * .12))
+        this.dummy.scale.setScalar((bossRole(actor.role) ? (actor.pattern === 1 ? 4.7 : 2.4) : enemyShot(actor.role) ? 1.5 : 1) * (1 + Math.sin(time * 17) * .12))
         this.dummy.updateMatrix()
         this.telegraphs.setMatrixAt(telegraphCount++, this.dummy.matrix)
       }
@@ -367,6 +370,7 @@ export class LabScene {
     const started = performance.now()
     if (this.quality.bloom) this.composer.render()
     else this.renderer.render(this.scene, this.camera)
+    if(foregroundPanel||!playing)return
     this.load += performance.now() - started
     if (++this.performanceTimer >= 80) {
       const average = this.load / this.performanceTimer
@@ -404,14 +408,16 @@ export class LabScene {
   }
   private release(root: T.Object3D) {
     const geometries = new Set<T.BufferGeometry>(), materials = new Set<T.Material>(), textures = new Set<T.Texture>()
+    const skeletons = new Set<T.Skeleton>()
     root.traverse(obj => {
       if (obj instanceof T.InstancedMesh) obj.dispose()
-      if (obj instanceof T.SkinnedMesh) obj.skeleton.dispose()
-      if (obj instanceof T.Mesh || obj instanceof T.Points || obj instanceof T.Sprite) geometries.add(obj.geometry)
-      if (obj instanceof T.Mesh || obj instanceof T.Sprite || obj instanceof T.Points) {
+      if (obj instanceof T.SkinnedMesh) skeletons.add(obj.skeleton)
+      if (obj instanceof T.Mesh || obj instanceof T.Points || obj instanceof T.Sprite || obj instanceof T.Line) geometries.add(obj.geometry)
+      if (obj instanceof T.Mesh || obj instanceof T.Sprite || obj instanceof T.Points || obj instanceof T.Line) {
         for (const material of Array.isArray(obj.material) ? obj.material : [obj.material]) materials.add(material)
       }
     })
+    for (const skeleton of skeletons) skeleton.dispose()
     for (const material of materials) {
       for (const value of Object.values(material)) if (value instanceof T.Texture) textures.add(value)
       material.dispose()

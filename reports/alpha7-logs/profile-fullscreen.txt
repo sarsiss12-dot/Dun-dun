@@ -1,0 +1,14 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.7 test:profile
+> node tests/alpha5-profile-browser.mjs
+
+(node:47563) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:47552) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Profile creation, key use, logout, cookie renewal, character and separate world from production UI. Chosen character and owned world arrive in a shared-camp room with server avatar. Verified online stations open while the application is fullscreen. Server proximity and real production panel Ortak depo Server proximity and real production panel Tüccar Server proximity and real production panel Demirci Server proximity and real production panel Eğitim ve SP Server proximity and real production panel Büyü öğretmeni Verified trade from production Chromium with a protocol companion and durable balance on both sides.
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

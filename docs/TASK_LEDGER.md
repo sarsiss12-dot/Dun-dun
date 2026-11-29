@@ -1,6 +1,6 @@
 # Görev defteri
 
-Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekliyor**, **Kısmi**, **Planlandı**, **Bloke** veya **Regresyon**. Önceki aşama kimlikleri ve saha gözlemleri korunur. Alpha.6 çalışma kanıtı [sürüm raporunda](../reports/ALPHA6-SUMMARY.md). Alpha.5 geçmişi [önceki raporda](../reports/ALPHA5-SUMMARY.md). Kod bağlantısındaki **Alpha.5** geliştirme checkpoint’i `14347c1` commit’ini, **Alpha.4** doğrulanmış taban `517a297` commit’ini belirtir.
+Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekliyor**, **Kısmi**, **Planlandı**, **Bloke** veya **Regresyon**. Önceki aşama kimlikleri ve saha gözlemleri korunur. Alpha.7 ayrıntıları [sürüm raporunda](../reports/ALPHA7-SUMMARY.md). Alpha.6 çalışma kanıtı [sürüm raporunda](../reports/ALPHA6-SUMMARY.md). Alpha.5 geçmişi [önceki raporda](../reports/ALPHA5-SUMMARY.md). Kod bağlantısındaki **Alpha.5** geliştirme checkpoint’i `14347c1` commit’ini, **Alpha.4** doğrulanmış taban `517a297` commit’ini belirtir.
 
 | Kalıcı ID | İlk faz | Durum | Kod | Kanıt | Açık iş | Cihaz | Sonraki işlem |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -16,27 +16,36 @@ Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekli
 | ART-002 | Alpha.4 | Doğrulandı | Alpha.4 | idle grip unit | Yeni ranged ve sakatlanma pozları | Evet | Rig retarget |
 | ART-003 | Alpha.4 | Doğrulandı | Alpha.4 | ışık kotası ve hysteresis | Telefon düşük profilde uzun koridor | Evet | Aynı yoldan art arda geç |
 | UX-003 | Alpha.4 | Doğrulandı | Alpha.4 | 844×390 üst panel/screenshot | Yeni kısa eylem sırası | Evet | Çentik ve ölçüm paneli birlikte |
-| NET-001 | Alpha.3 | Doğrulandı | `4c4b201` | protokol 5 ve delta, 4 WS | Gerçek dört WAN istemcisi | Evet | WAN ve mobil jitter matrisi |
-| NET-002 | Alpha.4 | Doğrulandı | `11bbaa5` | gerçek Node restart, aynı gezgin ve roster | Üretim persistent reconnect | Evet | Depolama bulunan ortamda tekrar et |
+| NET-001 | Alpha.3 | Doğrulandı | 472ac77 | protokol 6, 32+ bit delta, dört WS | Gerçek dört WAN istemcisi | Evet | WAN ve mobil jitter matrisi |
+| NET-002 | Alpha.4 | Doğrulandı | 472ac77 | SIGKILL/SIGTERM ve aynı roster | Üretim persistent reconnect | Evet | Kalıcı ortamda uzun ekonomi seferi |
 | DB-001 | Alpha.5 | Doğrulandı | `11bbaa5` | SQL rollback ve kontrol noktası | Üretim depolaması | Hayır | Yetkili disk üzerinde yedekle/geri yükle |
-| DB-002 | Alpha.5 | Bloke | `11bbaa5` | Free ve SQLite health kipi | Kalıcı üretim deposu erişimi ile PostgreSQL adaptörü | Hayır | Yetkili kalıcı depolamada hazırlık |
-| DB-003 | Alpha.5 | Doğrulandı | `11bbaa5` | yerel reload ve gerçek SQLite restart | Sert kapanış sonrası son işlem penceresi | Hayır | Uzun süreli ekonomi ve restart test döngüsü |
+| DB-002 | Alpha.5 | Bloke | 472ac77 | Free ve SQLite health kipleri | Yetkili kalıcı production depolama | Hayır | Uygun yetkili depoda doğrula |
+| DB-003 | Alpha.5 | Doğrulandı | 472ac77 | Kabul edilmiş eşya ve mühimmat sonrası gerçek SIGKILL | Bütün ödeme türlerinde crash matrisi | Hayır | İşlem türü başına hata enjeksiyonu |
 | RPG-001 | Alpha.4 | Doğrulandı | Alpha.5 | üç slot, altı ırk, ayrı karakter/dünya | Online görünüm özelleştirme | Evet | Profil UI görsel düzenleme |
 | RPG-002 | Alpha.5 | Doğrulandı | `11bbaa5` | aynı doğrulanmış gezgin, solo, ortak Abyss ve kayıtlı dünya | Fiziksel WAN ve production kalıcılığı | Evet | İki cihazdan kimlik ve gerçek koşu |
-| RPG-003 | Alpha.5 | Doğrulandı | `11bbaa5` | istasyon, geçiş, SP ve tekrar öğrenme | Yetkili üretim deposu | Hayır | Sınıf 15/30 saha seferi |
-| RPG-004 | P8 | Kısmi | `4c4b201` ve `5e77091` | 6 kök, 27 temel, 6 ırk aktifi | Uzmanlık, ileri dal, özel Ork engel etkisi ve esnek slot | Evet | İşlevsel uzmanlık paketleri |
-| COM-002 | Alpha.5 | Saha bekliyor | `4c4b201` | fiziksel mermi, kesilme, yay/arbalet ve combo | Analog germe ve iki el IK | Evet | Mobil art arda atış ve FPS görüş |
-| ECON-001 | P7 | Doğrulandı | `11bbaa5` | 6 kademe, benzersiz eşya, online stok ve depo | Miktar stack, affix, dengeleme | Evet | Ara derinlik denge ölçümü |
-| ECON-002 | P7 | Doğrulandı | `11bbaa5` | iki onay, teklif sürümü, rezervasyon ve SQL rollback | Production depo ve gerçek WAN | Evet | Fiziksel cihazlarla onay/kesinti |
-| ABYSS-001 | P6 | Doğrulandı | `11bbaa5` | 4 istemci, güvenli bölge, istasyon ve portal | NPC modelleri ve büyü öğretmenini ayırma | Evet | Kalıcı dağıtımda ortak merkez |
+| RPG-003 | Alpha.5 | Doğrulandı | 472ac77 | Abyss öğrenim, rütbe, serbest aktif yuva | Üretim deposu üzerindeki seviye 30 seferi | Hayır | Kalıcı dağıtım testi |
+| RPG-004 | P8 | Kısmi | b9cfc9a | 18 uzmanlık, altı ileri dal, Ork kapısı ve ırksal ipucu | 30 ileri dal, çağırma, altı ırk tam matris | Evet | Uzmanlık ve ileri dal savaş seferi |
+| COM-002 | Alpha.5 | Saha bekliyor | 472ac77 | Analog germe, fiziksel mermi, iki el hedefi | Silah konumu ve ırk bazlı clipping | Evet | Yay/arbaleti FPS/TPS ve uzun WAN’da ölç |
+| ECON-001 | P7 | Doğrulandı | b9cfc9a | Miktar, 25/20 mühimmat, affix ve birim sınır | İlk 5–10 derinlik dengelemesi ve kalan yerel miktar UI | Evet | Ekonomi ve affix denge koşusu |
+| ECON-002 | P7 | Doğrulandı | b9cfc9a | İki onay, rollback, kısmi miktar takası | Production depo ve fiziksel WAN | Evet | Miktarlı takası kesinti altında her yönde ölç |
+| ABYSS-001 | P6 | Doğrulandı | 472ac77 | Dört istemci, güvenli bölge, portal ve öğretmen | Tam öğretmen çevrimiçi UI saha matrisi | Evet | Ortak merkezde yetenek ve depo |
 | WORLD-001 | Alpha.3 | Doğrulandı | Alpha.5 | 2.000 seed, 3 biyom, checksum | Gelişmiş biyom/kilitler | Evet | Graph generation version uyumu |
-| WORLD-002 | Alpha.4 | Saha bekliyor | `4c4b201` | v4 kat, 27 basamak, alt salon tavanı, harita ve v3 uyum | Farklı kat tasarımları ve takım işaretleri | Evet | Katlar arası uzak co-op |
-| AI-001 | Alpha.5 | Kısmi | `4c4b201` | kapı/oda graph, köşe seçme, gürültü ve takibi hatırlama | Tam navmesh, ortak taktikler ve AI saha süresi | Hayır | Geçitli engel ve savaş matrisi |
+| WORLD-002 | Alpha.4 | Saha bekliyor | b9cfc9a | Üç üst oda ve iki kat harita göstergesi | Farklı kat şablonları ve 4 fiziksel cihaz | Evet | Merdiven ve boss dönüşü doğrula |
+| AI-001 | Alpha.5 | Kısmi | b9cfc9a | Graph, engel, ağırlık/ses algısı, yaklaşma sırası | Geniş navmesh, ekip rolleri, ayrıntılı 3D yol testi | Hayır | Kat ve dar kapıdan uzun süreli takip |
 | WORLD-003 | Alpha.5 | Doğrulandı | Alpha.5 | tuzak kapatma, tanık canı | Irksal sezgi ve arayüz | Evet | Pasif keşif ve uzaktan kırma |
-| ART-004 | Alpha.4 | Kısmi | `4c4b201` ve `5e77091` | deforme gövde/yaka, eklem testleri, ekipman görseli | Tam gövde tek skeleton ve retarget | Evet | Altı anatomide bağımsız rig pilotu |
-| GORE-001 | P1 | Kısmi | `4c4b201` ve `5e77091` | 6 hacim, uzuv maskesi, checkpoint ve şifa | Ayrılan uzuv mesh’i ve alternatif animasyon | Evet | Gore seviyeleri ve çok oyunculu limb testi |
-| AUD-001 | P1 | Saha bekliyor | `5e77091` | 5 miks seviyesi, 7 özgün cue ve IndexedDB | Uzun ses ve fiziksel Android testi | Evet | Web Audio kaynak sayacı ve ses dengeleme |
-| PERF-001 | P1 | Saha bekliyor | `5e77091` | Node A/B ve Chromium SwiftShader | Aynı cihazlı Android FPS ve termal ölçüm | Evet | Fiziksel A/B matrisini tamamla |
-| COM-003 | Alpha.6 | Saha bekliyor | `4c4b201` | geçerli isabette ustalık ve tamponlanmamış zincir | Tam silah kataloğu | Evet | Yeni silah türleri ile test |
-| DB-004 | Alpha.6 | Planlandı | `5e77091` | SQLite korunur | PostgreSQL, paylaşılan lease ve operasyonel failover | Hayır | Yetkili test veritabanı ile adaptör |
-| WORLD-004 | Alpha.6 | Planlandı | `5e77091` | Mezar Muhafızı korunur | Çürümenin Efendisi ve Lanetli Başrahip | Evet | Boss başına özgün model ve iki faz |
+| ART-004 | Alpha.4 | Kısmi | 472ac77 | Ortak Skeleton ve ağırlıklı gövde/eklem | Bütün yüzeylerin deformasyonu, ırk retarget sahası | Evet | Silah, omuz ve merdiven teması |
+| GORE-001 | P1 | Kısmi | 472ac77 | Altı hacim, havuzlu parça, uzuv maskesi, parşömen | Alternatif kayıp uzuv gait ve cihaz testi | Evet | Her gore seviyesinde uzak eşle |
+| AUD-001 | P1 | Saha bekliyor | 472ac77 | Üç özgün yeni ambiyans ve sentezli efekt | Müzik temaları ve mobil uzun ses ölçümü | Evet | Aktif node ve heap trendi |
+| PERF-001 | P1 | Saha bekliyor | b9cfc9a | Çevrimiçi 1.200 tick ve düşük SwiftShader A/B | Aynı fiziksel Android ve termal ölçüm | Evet | Dört grafik profili ve uzun saha matrisi |
+| COM-003 | Alpha.6 | Kısmi | b9cfc9a | Yeni silah profili ve ustalık anahtarları | Genişletilmiş benzersiz kombo setleri ve tam animasyon | Evet | Silah ailesi başına fiziksel oynanış |
+| DB-004 | Alpha.6 | Planlandı | 472ac77 | SQLite korunur | PostgreSQL adaptörü ve dağıtık kiralar geliştirilmedi | Hayır | Yerel PostgreSQL kontrat testi |
+| WORLD-004 | Alpha.6 | Kısmi | 472ac77 | İki özgün boss, model, saldırılar ve çıkış | Minion, hareketli faz ve ayrı boss dövüş kayıtları | Evet | Solo ve 4 kişilik faz dengesi |
+| UX-004 | Alpha.7 | Saha bekliyor | b9cfc9a | 20 fullscreen döngüsü, RGB, 5 online istasyon ve takas | Android/PWA standalone ve tüm paneller | Evet | Fiziksel ayar/takas/envanter |
+| UX-005 | Alpha.7 | Doğrulandı | b9cfc9a | 740/844/915, portre, kayıt ve altı ırk önizlemesi | Online oluşturucu V2 tasarımı | Evet | Çevrimiçi profilde palet |
+| ART-005 | Alpha.7 | Saha bekliyor | b9cfc9a | Altı ırk ve cüce/elf önce-sonra | Irk anatomileri ve bütün ekipman clipping | Evet | Görüntü ve FPS/TPS saha karşılaştırması |
+| ART-006 | Alpha.7 | Saha bekliyor | b9cfc9a | Yüz, saç, sakal ve başlık görselleri | Her saç ve sakal kadrajı, FPS clipping | Evet | Miğfer ve cüce örgü matrisi |
+| ANIM-002 | Alpha.7 | Doğrulandı | b9cfc9a | Faz, biyolojik/iskelet idle unit ve Creator WebM | 40 aktör idle profili, gerçek NPC hareketi | Evet | Oyun içi canlı/iskelet video |
+| ANIM-003 | Alpha.7 | Kısmi | b9cfc9a | Irk eğim ve stride görseli, tempo simülasyon testleri | Tam retarget ve eğimde her ırk | Evet | Merdiven/ayak ilerleme matrisi |
+| NET-003 | Alpha.7 | Doğrulandı | b9cfc9a | 3 ayrı Chromium×2/WS×2 testinde katılım ve reconnect | Timeout kök nedenini CPU/GPU A/B ayırma | Hayır | Fiziksel profilde ağır yüke bak |
+| COM-004 | Alpha.7 | Doğrulandı | b9cfc9a | Diriltme rezervasyonu, checkpoint ve koruma | Canlı dört oyuncuda kesinti/diriltme | Evet | Eşzamanlı şifa ve kopma |
+| WORLD-005 | Alpha.7 | Doğrulandı | b9cfc9a | Altı biyom production ve v5 altı tuzak | Yeni biyom başına özgün graph ve ambiyans uzun testi | Evet | Katlı biyom ve çevre tehdidi |

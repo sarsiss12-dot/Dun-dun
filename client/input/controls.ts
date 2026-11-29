@@ -1,4 +1,4 @@
-import type { Command, Technique } from '../../shared/combat/simulation.js'
+import type { Command, DrawInput, Technique } from '../../shared/combat/simulation.js'
 
 import { cameraRelative } from './direction.js'
 
@@ -11,10 +11,12 @@ export class Controls {
   private pulses = new Set<Pulse>()
   private move: { id: number; x: number; y: number; travel: number } | undefined
   private camera: { id: number; x: number; y: number } | undefined
+  private bow?: number
+  private bowEdge?: DrawInput
   private block = new Set<number>()
   private held = new Map<number, { kind: 'attack' | 'block'; since: number; timer?: number; fired: boolean }>()
   private analog = { x: 0, y: 0 }
-  constructor(canvas: HTMLElement, joystick: HTMLElement, buttons: HTMLElement, look: (x: number, y: number) => void, presentation: (action: 'camera' | 'fullscreen') => void, allowed: () => boolean) {
+  constructor(canvas: HTMLElement, joystick: HTMLElement, buttons: HTMLElement, look: (x: number, y: number) => void, presentation: (action: 'camera' | 'fullscreen') => void, allowed: () => boolean, bowEquipped: () => boolean = () => false) {
     const { signal } = this.abort
     const knob = joystick.querySelector<HTMLElement>('span')!
     const map: Record<string, Pulse> = { Space: 'dodge', KeyQ: 'lock', KeyE: 'interact', KeyF: 'heavy', KeyR: 'parry', KeyG: 'class', KeyB: 'race', KeyZ:'primary', KeyX:'secondary' }
@@ -38,7 +40,10 @@ export class Controls {
     canvas.addEventListener('pointerdown', e => {
       if (!allowed()) return
       if (e.pointerType === 'mouse') {
-        if (e.button === 0) this.pulses.add(e.shiftKey ? 'heavy' : 'light')
+        if (e.button === 0 && bowEquipped()) {
+          this.bow=e.pointerId
+          this.bowEdge=undefined
+        } else if (e.button === 0) this.pulses.add(e.shiftKey ? 'heavy' : 'light')
         if (e.button === 2) this.block.add(e.pointerId)
         return
       }
@@ -73,7 +78,9 @@ export class Controls {
         btn.setPointerCapture(e.pointerId)
         const action = btn.dataset.control
         if (action === 'camera') presentation('camera')
-        if (action === 'attack') {
+        if (action === 'attack' && bowEquipped()) {
+          if(this.bow===undefined){this.bow=e.pointerId;this.bowEdge=undefined}
+        } else if (action === 'attack') {
           const held = { kind: 'attack' as const, since: performance.now(), fired: false, timer: window.setTimeout(() => {
             held.fired = true
             this.pulses.add('heavy')
@@ -90,6 +97,10 @@ export class Controls {
         this.move = undefined; this.analog = { x: 0, y: 0 }; knob.style.transform = ''
       }
       if (this.camera?.id === e.pointerId) this.camera = undefined
+      if(this.bow===e.pointerId){
+        this.bow=undefined
+        this.bowEdge=event==='pointerup'?'release':'cancel'
+      }
       const held = this.held.get(e.pointerId)
       if (held) {
         window.clearTimeout(held.timer)
@@ -107,6 +118,7 @@ export class Controls {
     this.keys.clear()
     this.pulses.clear()
     this.block.clear()
+    this.bow=this.bowEdge=undefined
     this.move = this.camera = undefined
     this.analog = { x: 0, y: 0 }
     if (this.knob) this.knob.style.transform = ''
@@ -127,8 +139,10 @@ export class Controls {
       walk: this.keys.has('KeyC'),
       sprint: this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'), block,
       dodge: this.pulses.delete('dodge'), parry: this.pulses.delete('parry'),
-      interact: this.pulses.delete('interact')
+      interact: this.pulses.delete('interact'),
+      draw: this.bow===undefined?this.bowEdge:'hold'
     }
+    this.bowEdge=undefined
     for (const technique of ['class','race','primary','secondary'] as const) {
       if(this.pulses.delete(technique)&&!command.technique) command.technique=technique
     }

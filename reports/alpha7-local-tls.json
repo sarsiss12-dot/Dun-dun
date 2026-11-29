@@ -1,0 +1,7 @@
+{
+  "httpsHealth": 200,
+  "secureCookie": true,
+  "httpsAuthenticatedProfile": 200,
+  "wssJoin": true,
+  "protocol": 6
+}

@@ -21,8 +21,8 @@ export function buildCamp() {
       continue
     }
     const ornament = id === 'stash' ? new T.BoxGeometry(.66,.34,.43) :
-      id === 'training' ? new T.OctahedronGeometry(.28) : new T.CylinderGeometry(.3,.16,.44,7)
-    mesh(root,ornament,id === 'training' ? violet : gold,x,.4,z)
+      id === 'training'||id==='teacher' ? new T.OctahedronGeometry(.28) : new T.CylinderGeometry(.3,.16,.44,7)
+    mesh(root,ornament,id === 'training'||id==='teacher' ? violet : gold,x,.4,z)
   }
   const light = new T.PointLight(0x9870cc,70,9,2)
   light.position.set(0,2,-9.7)
@@ -34,13 +34,13 @@ export function buildCamp() {
     animator.rig.root.position.set(actor.x,0,actor.z)
     root.add(animator.rig.root)
     animator.update(actor,.1)
-    return {actor,animator}
+    return {actor,animator,station:resident.station}
   })
   let timeSince=0
   return {root,update(player:Actor,dt:number,detail:number){
     timeSince+=dt
     const update=timeSince>=.082
-    for(const {actor,animator} of people){
+    for(const {actor,animator,station} of people){
       const dx=player.x-actor.x,dz=player.z-actor.z
       const visible=dx*dx+dz*dz<(detail?90:34)
       animator.rig.root.visible=visible
@@ -48,6 +48,11 @@ export function buildCamp() {
         actor.yaw=Math.atan2(dx,dz)
         actor.elapsed+=Math.round(timeSince*60)
         animator.update(actor,timeSince)
+        const work=Math.max(0,Math.sin(actor.elapsed*(station==='smith'?.038:.018)+actor.id.charCodeAt(actor.id.length-1)))**8
+        if(station==='smith')animator.rig.arms[0].upper.rotation.x-=work*.32
+        if(station==='teacher')animator.rig.arms[1].lower.rotation.x-=work*.18
+        if(station==='merchant')animator.rig.head.rotation.x+=work*.11
+        if(station==='stash')animator.rig.arms[0].hand.rotation.z+=work*.13
       }
     }
     if(update)timeSince=0

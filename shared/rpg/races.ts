@@ -17,7 +17,7 @@ export function appearance(value: unknown): Appearance {
   const input = value && typeof value === 'object' ? value as Record<string, unknown> : {}
   return Object.fromEntries(Object.entries(DEFAULT_LOOK).map(([key, fallback]) => {
     const n = input[key]
-    const max = key === 'hairColor' || key === 'eyes' || key === 'skin' ? 3 : 2
+    const max = key === 'hair' ? 4 : key === 'hairColor' || key === 'eyes' || key === 'skin' || key === 'beard' ? 3 : 2
     return [key, typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= max ? n : fallback]
   })) as unknown as Appearance
 }

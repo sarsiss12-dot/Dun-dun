@@ -23,3 +23,9 @@ Render Free bağlı kalıcı dosya sistemi olmadan `temporary` modunda çalış�
 Birden fazla süreç için paylaşılan işlemsel adaptör, PostgreSQL, güvenli kurtarma anahtarı rotasyonu ve SQL yedekleme/geri yükleme otomasyonu.
 
 Sefer sonucu karakter kazanımlarını, kalan sarfı, eşya konumlarını, dünya sonucunu ve idempotency anahtarını aynı SQL işleminde yazdırır. Yenilgide yeni altın aşağı yuvarlanmış yarıya düşer. Tutarlı çalışma için tek süreç kullanılır. Aktif sefer 15 saniyelik sahiplik kirası ve revision ile korunur. SQL gecikmesi simülasyon adımlarından ayrı kalır. Kaynak ve kurtarma testleri [Alpha.6 kayıt raporunda](../reports/ALPHA6-PERSISTENCE.md).
+
+## Alpha.7 yayın bariyeri
+
+Normal hareket checkpoint’i rutin aralıkla alınır. Envanter hassas sefer olaylarından doğan görünüm, journal yazısı geri dönene kadar yayımlanmaz. Mühimmat, eşya bırakma, sarf, oda geçişi, kapı, XP ve sonuç olayları aynı authoritative oturum revizyonunda kalır. Sert süreç kapanışında 15 saniyelik lease doğal olarak sona erer. Kalıcı dosyalı SQLite tek web süreci için doğrulandı. Yerel arşiv 2 ve SQLite 3, eksik yığın ve rütbe alanlarını eski varsayılan olarak okur.
+
+Yetkili bir PostgreSQL deposu bu ortamda doğrulanmadı. PostgreSQL adaptörü de geliştirme kapsamı olarak açık kaldı.

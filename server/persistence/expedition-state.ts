@@ -1,6 +1,7 @@
+import { validQuality } from '../../shared/rpg/loot-quality.js'
 import { validCheckpoint, type SimCheckpoint } from '../../shared/combat/checkpoint.js'
 import { dungeonLab, supportedDungeon } from '../../shared/world/dungeon.js'
-import type { Item } from '../../shared/rpg/items.js'
+import { ITEMS, validQuantity, type Item } from '../../shared/rpg/items.js'
 import type { RunResult } from '../../shared/protocol/messages.js'
 import type { DungeonOptions } from '../../shared/world/dungeon-options.js'
 import type { StoredCharacter, StoredWorld } from './database.js'
@@ -32,6 +33,10 @@ export function decodeExpedition(text: string | null) {
         !row.members.every(member=>row.state.actors.some(actor=>actor.id===member.actor && actor.kind==='human') &&
           Array.isArray(member.bag) && member.bag.length<=30 && Number.isSafeInteger(member.gainedXp) && member.gainedXp>=0) ||
         !Array.isArray(row.scored)||!Array.isArray(row.seen)||!['active','failed','success'].includes(row.result)) return
+    const instances = [...row.members.flatMap(member=>member.bag),...row.state.drops.flatMap(drop=>drop.instance?[drop.instance]:[])]
+    if(instances.some(item=>!item||typeof item.id!=='string'||!/^[\w:-]{1,96}$/.test(item.id)||
+      !Object.hasOwn(ITEMS,item.template)||!validQuantity(item.quantity,item.template)||!validQuality(item))||
+      new Set(instances.map(item=>item.id)).size!==instances.length) return
     if (dungeonLab(row.seed,row.options,row.generator).dungeon?.checksum!==row.checksum) return
     return row
   } catch { return }

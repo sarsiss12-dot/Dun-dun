@@ -44,7 +44,7 @@ test('weak wall has collision, ignores interaction and opens from a heavy sweep'
   assert.ok(!sim.walls.includes(wall.solid!))
 })
 test('boss has three patterns, gates exit, and the authoritative party result is applied once', () => {
-  const lab = dungeonLab(31,{ length:'normal', biome:'ritual' })
+  const lab = dungeonLab(31,{ length:'normal', biome:'ritual' },4)
   const room = new Room(true,true,lab)
   room.add('p')
   const dungeon = lab.dungeon!, exit = dungeon.entities.find(e => e.kind === 'exit')!

@@ -4,20 +4,21 @@ import { writeFile } from 'node:fs/promises'
 import { production, browser } from './browser-support.mjs'
 import { wire, until } from './coop-support.mjs'
 const app = await production(), chrome = await browser()
-const pages = [], wires = [], errors = []
-const evidence = new URL('../reports/screenshots-alpha6/', import.meta.url)
+const pages = [], wires = [], errors = [], phases = []
+const started=performance.now()
+const checkpoint=stage=>phases.push({stage,ms:Math.round(performance.now()-started)})
+const label=process.env.ALPHA7_LOBBY_RUN??'1'
+const evidence = new URL('../reports/screenshots-alpha7/', import.meta.url)
 const state = page => page.evaluate(() => window.abyss.state())
 const wait = (page, fn, input) => page.waitForFunction(fn, input, { timeout: 35_000, polling: 100 })
 async function open() {
-  const page = await chrome.newPage({ viewport: {width:620,height:360}, hasTouch: true })
+  const page = await chrome.newPage({ viewport: {width:620,height:360}, hasTouch: true, isMobile:true })
   pages.push(page)
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(app.url + '/?capture',{waitUntil:'domcontentloaded',timeout:60_000})
   await wait(page, () => Boolean(window.abyss))
-  await click(page,'.menu [data-page=settings]')
-  await page.locator('.settings [data-setting=profile]').selectOption('low')
-  await click(page,'.settings [data-close]')
-  await wait(page,()=>!document.querySelector('.settings').open&&window.abyss.state().mode==='menu')
+  checkpoint('client-'+pages.length+'-initialised')
+  await wait(page,()=>window.abyss.state().mode==='menu')
   return page
 }
 const click = (page, query) => page.locator(query).first().evaluate(el => el.click())
@@ -31,6 +32,7 @@ try {
   await click(p1,'[data-action=create-room]')
   await wait(p1, () => Boolean(window.abyss.state().room))
   const code = (await state(p1)).room
+  checkpoint('host-room-created')
   await p2.bringToFront()
   await click(p2,'.menu [data-page=multiplayer]')
   await wait(p2,()=>document.querySelector('dialog.information').open).catch(async error=>{
@@ -47,6 +49,7 @@ try {
     console.error(await p2.locator('.screen-status').textContent(), errors, await p2.locator('input[name=room]').inputValue())
     throw error
   })
+  checkpoint('second-browser-joined')
   for (const name of ['Mira','Eren']) wires.push(await wire(app.url,{room:code,name}))
   await wait(p1, () => window.abyss.state().members.length === 4)
   await shot(p1,'06-dort-kisilik-lobi')
@@ -72,8 +75,9 @@ try {
   await shot(p2,'09-yeniden-baglandi')
   assert.equal((await state(p1)).members.length,4)
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha6-lobby-tests.json', import.meta.url), JSON.stringify({
-    chromium: chrome.version(), participants: 4, browserClients: 2, connectedAfterResume: (await state(p1)).members.filter(m => m.connected).length
+  checkpoint('second-browser-reconnected')
+  await writeFile(new URL('../reports/alpha7-lobby-'+label+'.json', import.meta.url), JSON.stringify({
+    chromium: chrome.version(), participants: 4, browserClients: 2, phases, connectedAfterResume: (await state(p1)).members.filter(m => m.connected).length
   }, null, 2) + '\n')
   console.log('Two Chromium clients plus two wire peers, lobby, start and automatic reconnect passed')
 } finally {

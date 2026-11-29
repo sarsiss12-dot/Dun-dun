@@ -28,3 +28,9 @@ Kısmen uygulandı. Altı yüz ve gövde profili, özgün deri, sivri kulak, di�
 Grimdark B, dahili üretim ve önceki meşale davranışı korunur. Kalça, göğüs, omuz ve baş yönüne ağırlıklı deforme olan kumaş ile yaka, mevcut eklem rig’inin üstünde çalışır. Yay ve arbalet ayrı geometri ve kısmi çift el pozuna sahiptir. Yeni miğfer, omuzluk, el/bacak/ayak ve pelerin parçaları anatomik socket’lere bağlanır. Kayıp uzuv kol veya bacak modelini gizler. Bütün anatomiyi tek sürekli rig ile deforme etme ve retarget halen açık.
 
 Abyss tüccarı, demirci, depo muhafızı, eğitim ustası ve büyü öğretmeni mevcut özgün rig’i kendi görünüm ve kıyafetleriyle kullanır. Yakınken oyuncuya dönüp nefes animasyonu sürdürürler. Eğitim ustası ile büyü öğretmeni aynı eğitim hizmetini paylaşır.
+
+## Alpha.7 karakter ve ışık
+
+Cüceye geniş/derin göğüs, iri el, kalın boyun, güçlü çene ve örgülü sakal. Elf’e daralan çene, arkaya kıvrılan sivri kulak ve daha ince omuz. Ork alt çene ve dişle, Külsoylu yüz izleriyle, Sürüngen Halkı burun-çene, pul ve kuyrukla ayrılır. Başlangıç kıyafetleri yıpranmış kurumlu kumaş ve paçavra olarak kalır. Oyuncuların ayakları, yüzü ve silahları Creator’ın bağımsız kadrajlarında incelenebilir.
+
+Koyu taş sahne sıcak yan ışık ve soğuk arka ışık kullanır. Donmuş Geçitler buz sarkıtı, Madenler ray ve tahkimat, Kızıl Uçurum koyu kristal ve kızıl kaya ile ayrılır. B ana yön olarak kalır. Düşük profilde meşale görünürlüğü ve yumuşak ilave ışık korunur.

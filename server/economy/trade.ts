@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { quantity } from '../../shared/rpg/items.js'
 import type { Offer, TradeCommand, TradeView } from '../../shared/protocol/economy.js'
 import type { Database } from '../persistence/database.js'
 import type { Room } from '../sessions/room.js'
@@ -24,13 +25,15 @@ export class TradeDesk {
     for(const [a,meeting] of this.meetings) if(!this.room.nearbyPair(...meeting.players)) this.cancel(a,'Takas mesafesi aşıldı.')
   }
   private publish(meeting:Meeting){
-    const names=Object.fromEntries(meeting.players.flatMap((p,i)=>this.room.character(p)?.bag.filter(item=>meeting.offers[i].items.includes(item.id)).map(item=>[item.id,item.template])??[]))
+    const items=meeting.players.flatMap((p,i)=>this.room.character(p)?.bag.filter(item=>meeting.offers[i].items.includes(item.id))??[])
+    const names=Object.fromEntries(items.map(item=>[item.id,item.template]))
     for(const [i,id] of meeting.players.entries()){
-      const peer=meeting.players[1-i]
+      const peer=meeting.players[1-i], bag=this.room.character(id)!.bag
       this.tell(id,{id:meeting.id,peer,name:this.room.character(peer)!.name,phase:meeting.phase,invited:i===1,
         revision:meeting.revision,own:meeting.offers[i],theirs:meeting.offers[1-i],
         names:{...names,...Object.fromEntries(this.room.character(id)!.bag.map(item=>[item.id,item.template]))},
-        available:this.room.character(id)!.bag.map(item=>item.id),
+        available:bag.map(item=>item.id),
+        quantities:Object.fromEntries([...items,...bag].map(item=>[item.id,quantity(item)])),
         ready:meeting.ready[i],otherReady:meeting.ready[1-i]})
     }
   }
@@ -62,7 +65,10 @@ export class TradeDesk {
     if(meeting.phase!=='open')return false
     if(action.kind==='offer'){
       const character=this.room.character(id)!
-      if(character.gold<action.offer.gold || action.offer.items.some(item=>!character.bag.some(owned=>owned.id===item))) return false
+      if(character.gold<action.offer.gold || action.offer.items.some(id=>{
+        const item=character.bag.find(owned=>owned.id===id)
+        return !item||Object.hasOwn(action.offer.amounts??{},id)&&action.offer.amounts![id]>quantity(item)
+      })) return false
       meeting.offers[index]=action.offer
       meeting.revision++
       meeting.ready=[false,false]

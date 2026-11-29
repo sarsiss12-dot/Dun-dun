@@ -5,6 +5,7 @@ export class BrowserPresentation {
   private installPrompt?: InstallEvent
   private readonly abort = new AbortController()
   private timer?: number
+  private fullscreenPending = false
   constructor(private root: HTMLElement, private say: (value: string) => void, private onFullscreen: (value: boolean) => void) {
     const { signal } = this.abort
     window.addEventListener('beforeinstallprompt', event => {
@@ -30,16 +31,27 @@ export class BrowserPresentation {
     }
   }
   async fullscreen() {
+    if (this.fullscreenPending) return
+    this.fullscreenPending = true
     try {
       if (document.fullscreenElement) { await document.exitFullscreen(); return }
       if (!this.root.requestFullscreen) { this.say('Bu tarayıcı tam ekran API’sini desteklemiyor.'); return }
+      const focus = document.activeElement
       await this.root.requestFullscreen()
+      // Fullscreen promotes the app above dialogs already in the browser's top layer.
+      // Reopening those same elements restores their order without rebuilding panel content.
+      for (const dialog of this.root.querySelectorAll<HTMLDialogElement>('dialog:modal')) {
+        dialog.close(dialog.returnValue)
+        dialog.showModal()
+      }
+      if (focus instanceof HTMLElement && this.root.contains(focus)) focus.focus({ preventScroll: true })
       if (matchMedia('(pointer:coarse)').matches) {
         const orientation = screen.orientation as ScreenOrientation & { lock?: (kind: string) => Promise<void> }
         try { await orientation?.lock?.('landscape') }
         catch { if (matchMedia('(orientation:portrait)').matches) this.say('Oynamak için cihazı yatay çevir.') }
       }
     } catch { this.say('Tarayıcı tam ekran isteğini engelledi.') }
+    finally { this.fullscreenPending = false }
   }
   async install() {
     const prompt = this.installPrompt
