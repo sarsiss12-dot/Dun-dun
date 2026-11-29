@@ -4,10 +4,10 @@ import { pathToFileURL } from 'node:url'
 import { writeFile } from 'node:fs/promises'
 
 const baseline = process.env.ABYSS_BASELINE_DIR
-if (!baseline) throw new Error('ABYSS_BASELINE_DIR must point to built alpha.4')
+if (!baseline) throw new Error('ABYSS_BASELINE_DIR must point to built alpha.5')
 const result = { ticksPerScenario: 1200, sampleHz: 20, actorHp: 50000, conditions: [] }
 const quantile = (samples,q) => [...samples].sort((a,b)=>a-b)[Math.min(samples.length-1,Math.floor(q*samples.length))]
-for (const [version,root] of [['alpha.4',baseline],['alpha.5',process.cwd()]]) {
+for (const [version,root] of [['alpha.5',baseline],['alpha.6',process.cwd()]]) {
   const load = path => import(pathToFileURL(resolve(root,'dist/server',path)))
   const { Room } = await load('server/sessions/room.js')
   const { dungeonLab } = await load('shared/world/dungeon.js')
@@ -44,4 +44,4 @@ for (const [version,root] of [['alpha.4',baseline],['alpha.5',process.cwd()]]) {
     console.log(row)
   }
 }
-await writeFile(new URL('../reports/alpha5-matched-server.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
+await writeFile(new URL('../reports/alpha6-matched-server.json',import.meta.url),JSON.stringify(result,null,2)+'\n')

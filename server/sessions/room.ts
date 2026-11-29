@@ -1,10 +1,11 @@
+import { lightProjectile } from '../../shared/combat/projectiles.js'
 import { bagCapacity, isConsumable, type Item } from '../../shared/rpg/items.js'
 import { supplyCount, supplyLimit } from '../../shared/rpg/economy.js'
 import type { InventoryView, Operation, Station } from '../../shared/protocol/economy.js'
 import type { ExpeditionState, RecoveredExpedition } from '../persistence/expedition-state.js'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
 import { routesFor, routePreview } from '../../shared/rpg/routes.js'
-import { dungeonLab, roomAt } from '../../shared/world/dungeon.js'
+import { DUNGEON_VERSION, supportedDungeon, dungeonLab, roomAt } from '../../shared/world/dungeon.js'
 import { dungeonOptions } from '../../shared/world/dungeon-options.js'
 import { ENEMIES } from '../../shared/combat/enemies.js'
 import type { Character, World } from '../../shared/rpg/save.js'
@@ -12,7 +13,7 @@ import { configureCharacter } from '../../shared/combat/character.js'
 import { randomUUID } from 'node:crypto'
 import { MemoryCharacters } from '../persistence/characters.js'
 import { levelForXp, XP_CLEAR, XP_KILL } from '../../shared/rpg/progression.js'
-import { Simulation, type Command } from '../../shared/combat/simulation.js'
+import { Simulation, type Actor, type Command } from '../../shared/combat/simulation.js'
 import { heading } from '../../shared/combat/rules.js'
 import { clipSegment } from '../../shared/world/collision.js'
 import type { Lab } from '../../shared/world/lab.js'
@@ -115,10 +116,17 @@ export class Room {
       this.simulation.drops.push({id:drop,x:actor.x,z:actor.z,y:actor.y,amount:0,item:item.template,instance:item})
     }
     bag.splice(at,1)
+    this.syncAmmo(actor,bag)
     actor.bagSpace=(actor.bagSpace??0)+1
     this.seenOperations.add(request)
     this.important=true
     return true
+  }
+  private syncAmmo(actor:Actor, bag:readonly Item[]) {
+    if(actor.rpg?.ammo) {
+      actor.rpg.ammo.arrow=bag.filter(item=>item.template==='arrow').length
+      actor.rpg.ammo.bolt=bag.filter(item=>item.template==='bolt').length
+    }
   }
   private savedRooms=new Map<string,number|undefined>()
   important=false
@@ -140,7 +148,7 @@ export class Room {
     this.choice=state.route
     this.epoch=state.epoch
     this.stage='playing'
-    const lab=dungeonLab(state.seed,state.options)
+    const lab=dungeonLab(state.seed,state.options,state.generator)
     this.simulation=new Simulation(undefined,true,true,lab,true)
     for(const [i,member] of state.members.entries()){
       const character=saved.characters[i].character
@@ -199,7 +207,7 @@ export class Room {
   private routes() {
     if (this.routeCache?.depth === this.depth) return this.routeCache.routes
     const world = this.history?.world ?? { v:1,id:this.worldId,name:'Abyss',seed:this.lab?.seed ?? 0,
-      generator:this.lab?.dungeon?.version ?? 3,options:this.lab?.dungeon?.options ?? dungeonOptions({}),wins:this.depth }
+      generator:this.lab?.dungeon?.version??DUNGEON_VERSION,options:this.lab?.dungeon?.options ?? dungeonOptions({}),wins:this.depth }
     const routes = routesFor({ ...world,depth:this.depth })
     this.routeCache = {depth:this.depth,routes}
     return routes
@@ -251,7 +259,8 @@ export class Room {
     this.events = []
     this.scored.clear()
     const choice = this.sharedCamp && this.routes()[this.choice]
-    const nextLab = choice ? dungeonLab(choice.seed, choice.options) : this.lab
+    const version=this.history?.world.generator
+    const nextLab=choice?dungeonLab(choice.seed,choice.options,supportedDungeon(version)?version:DUNGEON_VERSION):this.lab
     this.expeditionBags.clear()
     this.gained.clear()
     this.wear.clear()
@@ -338,7 +347,7 @@ export class Room {
       member.last = this.simulation.tick
       member.ack = frame.sequence
       member.held = held
-      commands.set(id, this.stage === 'camp' ? held : { ...held, attack: frame.attack, dodge: frame.dodge, parry: frame.parry, technique: frame.technique, interact: frame.interact })
+      commands.set(id, this.stage === 'camp' ? held : { ...held, attack: frame.attack, dodge: frame.dodge, parry: frame.parry, technique: frame.technique, aimPitch:frame.aimPitch, interact: frame.interact })
     }
     this.simulation.step(commands)
     if(this.expedition)for(const id of commands.keys()){
@@ -364,6 +373,19 @@ export class Room {
         if(source && type==='item' && e.item && e.lootId!==undefined){
           const bag=this.expeditionBags.get(source)!
           bag.push(e.instance??{id:this.runId+':'+e.lootId,template:e.item,durability:100})
+          this.syncAmmo(this.position(source)!,bag)
+        }
+        if(source&&type==='ammo'&&e.item){
+          const bag=this.expeditionBags.get(source)
+          const index=bag?.findIndex(item=>item.template===e.item)??-1
+          if(bag&&index>=0) {
+            bag.splice(index,1)
+            const actor=this.position(source)!
+            actor.bagSpace=(actor.bagSpace??0)+1
+            this.syncAmmo(actor,bag)
+            this.wear.set(source,Math.min(100,(this.wear.get(source)??0)+1))
+            this.important=true
+          }
         }
         if(source && type==='swing' && this.expeditionBags.has(source))
           this.wear.set(source,Math.min(100,(this.wear.get(source)??0)+1))
@@ -408,6 +430,6 @@ export class Room {
       }),
       world: { kind: camp ? 'camp' : dungeon ? 'dungeon' : 'lab', seed, generator: dungeon?.version ?? 0, checksum: dungeon?.checksum, options: dungeon?.options },
       open: [...this.simulation.open], keys: [...this.simulation.keys], escaped: [...this.simulation.escaped],
-      peers: this.peers(), broken: [...this.simulation.broken], drops: this.simulation.drops.slice(), events: this.events.slice(), tickMs: this.tickMs }
+      peers: this.peers(), broken: [...this.simulation.broken], drops: this.simulation.drops.slice(), projectiles:this.simulation.projectiles.map(lightProjectile), events: this.events.slice(), tickMs: this.tickMs }
   }
 }

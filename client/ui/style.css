@@ -188,6 +188,7 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 [data-mode=lobby] .touch-buttons,[data-mode=lobby] .joystick,[data-mode=lobby] .lab-tools,[data-mode=lobby] .controls-hint,[data-mode=lobby] .fps-reticle{display:none}
 .dungeon-map{margin-top:6px;width:clamp(86px,16vw,176px);height:auto;background:#0f141dc9;border:1px solid var(--line);pointer-events:none}
 [data-mode=lobby] .dungeon-map{display:none}
+.map-floor:not([hidden]){display:block;padding:2px 6px;font-size:.66rem;min-height:23px;pointer-events:auto}
 
 [data-mode=online] .perf{left:auto;right:max(16px,env(safe-area-inset-right));top:max(98px,calc(env(safe-area-inset-top) + 68px));max-height:43dvh;overflow:auto;pointer-events:auto}
 .rpg-dialog{width:min(790px,calc(100vw - 26px));padding:clamp(10px,2.2vw,22px)}

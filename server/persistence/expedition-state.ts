@@ -1,5 +1,5 @@
 import { validCheckpoint, type SimCheckpoint } from '../../shared/combat/checkpoint.js'
-import { dungeonLab, DUNGEON_VERSION } from '../../shared/world/dungeon.js'
+import { dungeonLab, supportedDungeon } from '../../shared/world/dungeon.js'
 import type { Item } from '../../shared/rpg/items.js'
 import type { RunResult } from '../../shared/protocol/messages.js'
 import type { DungeonOptions } from '../../shared/world/dungeon-options.js'
@@ -23,7 +23,7 @@ export function decodeExpedition(text: string | null) {
   if (!text || text.length>524_288) return
   try {
     const row = JSON.parse(text) as ExpeditionState
-    if (row.v!==1 || row.generator!==DUNGEON_VERSION || !validCheckpoint(row.state) ||
+    if (row.v!==1 || !supportedDungeon(row.generator) || !validCheckpoint(row.state) ||
         !Array.isArray(row.members) || !row.members.length || row.members.length>4 ||
         new Set(row.members.map(member=>member.character)).size!==row.members.length ||
         new Set(row.members.map(member=>member.actor)).size!==row.members.length ||
@@ -32,7 +32,7 @@ export function decodeExpedition(text: string | null) {
         !row.members.every(member=>row.state.actors.some(actor=>actor.id===member.actor && actor.kind==='human') &&
           Array.isArray(member.bag) && member.bag.length<=30 && Number.isSafeInteger(member.gainedXp) && member.gainedXp>=0) ||
         !Array.isArray(row.scored)||!Array.isArray(row.seen)||!['active','failed','success'].includes(row.result)) return
-    if (dungeonLab(row.seed,row.options).dungeon?.checksum!==row.checksum) return
+    if (dungeonLab(row.seed,row.options,row.generator).dungeon?.checksum!==row.checksum) return
     return row
   } catch { return }
 }

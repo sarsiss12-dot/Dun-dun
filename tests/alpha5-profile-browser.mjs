@@ -14,6 +14,29 @@ await mkdir(base,{recursive:true})
 const click = selector => page.locator(selector).filter({ visible:true }).first().evaluate(el=>el.click())
 const wait = (fn,arg) => page.waitForFunction(fn,arg,{timeout:30_000})
 const results = []
+async function walkTo(x,z){
+  const keys=['KeyW','KeyA','KeyS','KeyD']
+  const prior=new Set()
+  const deadline=performance.now()+25_000
+  try{
+    while(performance.now()<deadline){
+      const {player,yaw}=await page.evaluate(()=>window.abyss.state())
+      const dx=x-player.x,dz=z-player.z
+      if(Math.hypot(dx,dz)<1.1)return
+      const horizontal=-dx*Math.cos(yaw)+dz*Math.sin(yaw),vertical=dx*Math.sin(yaw)+dz*Math.cos(yaw)
+      const next=new Set([Math.abs(vertical)>.28&&(vertical>0?'KeyW':'KeyS'),Math.abs(horizontal)>.28&&(horizontal>0?'KeyD':'KeyA')].filter(Boolean))
+      for(const key of keys)if(prior.has(key)!==next.has(key)){
+        if(next.has(key))await page.keyboard.down(key)
+        else await page.keyboard.up(key)
+      }
+      prior.clear()
+      for(const key of next)prior.add(key)
+      await new Promise(resolve=>setTimeout(resolve,120))
+    }
+    assert.fail('Abyss station navigation timeout '+[x,z])
+  }finally{for(const key of prior)await page.keyboard.up(key)}
+}
+
 try {
   let health = false
   await until(() => {
@@ -55,6 +78,21 @@ try {
   assert.equal(await page.locator('.room-lobby').evaluate(el=>el.classList.contains('shared-camp')),true)
   await page.screenshot({path:new URL('14-verified-solo-abyss.png',base).pathname})
   results.push('Chosen character and owned world arrive in a shared-camp room with server avatar.')
+  for(const [x,z,label,expected,file] of [
+    [-2.65,4.2,'Ortak depo','Ortak depo','15-online-stash'],
+    [-5.1,-.7,'Tüccar','Tüylü ok','16-online-merchant'],
+    [5.1,-.7,'Demirci','Paslı hançer','17-online-smith'],
+    [2.65,4.2,'Eğitim ve büyü','Haydut','18-online-training'],
+  ]){
+    await walkTo(x,z)
+    await page.keyboard.press('e')
+    const dialog=page.locator('dialog.online-economy[open]')
+    await dialog.getByRole('heading',{ name:label,exact:true }).waitFor({timeout:15_000})
+    assert.match(await dialog.textContent(),new RegExp(expected))
+    await page.screenshot({path:new URL(file+'.png',base).pathname,timeout:30_000})
+    await dialog.getByRole('button',{name:'Kapat',exact:true}).click()
+    results.push('Server proximity and real production panel '+label)
+  }
   await writeFile(new URL('../reports/alpha6-profile-browser.json',import.meta.url),JSON.stringify({results},null,2)+'\n')
   console.log(results.join(' '))
 } finally { await chromium.close(); await app.stop(); await rm(temp,{recursive:true,force:true}) }

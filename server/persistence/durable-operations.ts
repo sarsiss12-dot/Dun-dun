@@ -53,6 +53,7 @@ export function durableOperations(db:DatabaseSync, transaction:<T>(run:()=>T)=>T
       character.sp+=(levelForXp(character.xp)-before)*2
       character.gold=Math.min(100_000_000,character.gold+(saved.result==='success'?actor.gold:Math.floor(actor.gold/2)))
       character.bag=member.bag
+      if(actor.rpg?.mastery) character.mastery=actor.rpg.mastery
       if(character.gear.right) character.gear.right.durability=Math.max(0,character.gear.right.durability-member.wear)
       return state
     })

@@ -2,7 +2,7 @@ import { localId } from '../persistence/local-id.js'
 import { bagCapacity, isConsumable, itemTemplate, template, type Item, type ItemKey, type Slot } from '../../shared/rpg/items.js'
 import { buyPrice, salePrice } from '../../shared/rpg/economy.js'
 import { CLASSES } from '../../shared/rpg/classes.js'
-import { SKILLS } from '../../shared/rpg/skills.js'
+import { skillsFor } from '../../shared/rpg/skills.js'
 import { STATS } from '../../shared/rpg/progression.js'
 import type { EconomyCommand, EconomyPacket, InventoryView, Operation, Service, TradeView } from '../../shared/protocol/economy.js'
 
@@ -90,7 +90,7 @@ export class OnlineEconomy {
       for(const stat of STATS)fields.append(line(stat+' · '+character.stats[stat],action('Geliştir',{kind:'train',key:stat})))
       for(const node of CLASSES.filter(node=>node.parent===character.classId)) fields.append(line(node.name+' · Sv. '+node.level,
         button('Geçişi incele',()=>{fields.append(line(node.name+' dalını onayla.',action('Onayla',{kind:'advance',key:node.id})))})))
-      for(const skill of SKILLS.filter(skill=>skill.root===character.root)) fields.append(line(skill.name+' · '+skill.text+' · '+skill.sp+' SP · Sv. '+skill.level,
+      for(const skill of skillsFor(character)) fields.append(line(skill.name+' · '+skill.text+' · '+skill.sp+' SP · Sv. '+skill.level,
         ...(character.skills.includes(skill.id) ? []:[action('Öğren',{kind:'learn',key:skill.id})])))
     }else if(service==='merchant'){
       for(const item of view.stock)if(buyPrice(item)) fields.append(line(itemTemplate(item).name+' · '+buyPrice(item)+' altın',action('Satın al',{kind:'buy',item})))

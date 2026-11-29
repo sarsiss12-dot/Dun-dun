@@ -1,5 +1,5 @@
 import { buy, buyPrice, sell, salePrice, smith, stock } from '../../shared/rpg/economy.js'
-import { advanceClass, learnSkill, SKILLS } from '../../shared/rpg/skills.js'
+import { advanceClass, learnSkill, SKILLS, skillsFor } from '../../shared/rpg/skills.js'
 import { routesFor, routePreview, type Route } from '../../shared/rpg/routes.js'
 import { localId } from '../persistence/local-id.js'
 import { CLASSES, ROOTS, classNode } from '../../shared/rpg/classes.js'
@@ -167,7 +167,7 @@ export class RpgPanel {
       const names = {strength:'Güç',dexterity:'Çeviklik',endurance:'Dayanıklılık',intelligence:'Zekâ',willpower:'İrade',perception:'Algı'}
       fields.innerHTML = '<p>' + self.sp + ' SP · Artış başına 1 SP</p>'
       for (const stat of STATS) this.appendAction(fields,names[stat] + ' · ' + self.stats[stat],'train','Geliştir',stat)
-      for (const skill of SKILLS.filter(skill => skill.root === self.root)) {
+      for (const skill of skillsFor(self)) {
         const note = skill.name + ' · ' + skill.text + ' · Sv. ' + skill.level + ' · ' + skill.sp + ' SP' +
           (skill.prerequisite ? ' · Ön koşul: ' + SKILLS.find(entry => entry.id === skill.prerequisite)?.name : '')
         if (!self.skills.includes(skill.id)) this.appendAction(fields, note, 'learn', 'Öğren', skill.id)

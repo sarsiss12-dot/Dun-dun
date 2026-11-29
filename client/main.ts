@@ -1,3 +1,4 @@
+import { ROOT_TECHNIQUE } from '../shared/rpg/skills.js'
 import { OnlineEconomy } from './ui/online-economy.js'
 import { supplyCount, supplyLimit } from '../shared/rpg/economy.js'
 import { configureCharacter } from '../shared/combat/character.js'
@@ -12,7 +13,7 @@ import { blankSave, finishSavedRun, writeRun, type ActiveRun, type Character, ty
 import { levelForXp, statsFor, XP_CLEAR, XP_KILL } from '../shared/rpg/progression.js'
 import { bagCapacity, isConsumable, template, type Item } from '../shared/rpg/items.js'
 import type { DungeonOptions } from '../shared/world/dungeon-options.js'
-import { dungeonLab, roomAt } from '../shared/world/dungeon.js'
+import { dungeonLab, roomAt, DUNGEON_VERSION, supportedDungeon } from '../shared/world/dungeon.js'
 import './ui/style.css'
 import { Simulation, createActor, type Actor } from '../shared/combat/simulation.js'
 import { moveBody } from '../shared/world/collision.js'
@@ -53,6 +54,7 @@ async function main() {
   let scene: LabScene
   let connection: Connection | undefined
   let roomState: Snapshot | undefined
+  let soloGenerator=DUNGEON_VERSION
   let soloSeed = 0
   let soloOptions: Partial<DungeonOptions> | undefined
   let handledEvent = 0
@@ -99,8 +101,8 @@ async function main() {
     audio.toggle(value.sound)
   }
   function reset() {
-    const dungeon = mode === 'dungeon' ? dungeonLab(soloSeed, soloOptions) :
-      mode === 'online' && roomState?.world.kind === 'dungeon' ? dungeonLab(roomState.world.seed, roomState.world.options) : undefined
+    const dungeon = mode === 'dungeon' ? dungeonLab(soloSeed,soloOptions,soloGenerator) :
+      mode === 'online' && roomState?.world.kind === 'dungeon' ? dungeonLab(roomState.world.seed,roomState.world.options,roomState.world.generator) : undefined
     simulation = new Simulation(undefined, mode !== 'online' && mode !== 'lobby' && mode !== 'abyss', Boolean(dungeon), dungeon, Boolean(run))
     player = simulation.addPlayer(mode === 'online' || mode === 'lobby' ? onlineId : 'local', undefined, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit)
     if (mode === 'dungeon' && run) configureCharacter(player,run.character)
@@ -128,7 +130,7 @@ async function main() {
     mode = next
     reset()
     shell.scene(mode)
-    shell.techniques(Boolean(run), Boolean(player.rpg?.technique), Boolean(run))
+    shell.techniques(Boolean(run), Boolean(player.rpg?.technique), Boolean(run), player.rpg?.abilities)
     scene.setArt(mode === 'lab' ? prefs.style : 'B')
     scene.setOutfit(player.id, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit, run?.character ?? campCharacter)
     if (mode === 'abyss' && campCharacter) { shell.campTitle(); campProgress(campCharacter) }
@@ -198,6 +200,7 @@ async function main() {
     }
     loadingRun = true
     campCharacter = undefined
+    soloGenerator=saved?.generator??(supportedDungeon(world.generator)?world.generator:DUNGEON_VERSION)
     soloSeed = saved?.seed ?? choice.seed
     soloOptions = saved?.options ?? choice.options
     run = { id: saved?.id ?? localId(), owner: localId(), character, world, xp: saved?.xp ?? 0,
@@ -236,7 +239,7 @@ async function main() {
     current.finished = true
     const snapshot = captureRun()
     const outcome: Outcome = { id: current.id, character: current.character.id, world: current.world.id, won,
-      xp: current.xp + (won ? XP_CLEAR : 0), gold: player.gold, seconds: Math.floor(simulation.tick / 60), loot: current.loot, spent: [...current.spent], wear: current.wear }
+      xp: current.xp + (won ? XP_CLEAR : 0), gold: player.gold, seconds: Math.floor(simulation.tick / 60), loot: current.loot, spent: [...current.spent], wear: current.wear, mastery:player.rpg?.mastery }
     void store.change(draft => {
       if (!finishSavedRun(draft, snapshot, outcome)) throw new Error('Kayıt artık erişilebilir değil.')
     }).then(next => {
@@ -284,6 +287,14 @@ async function main() {
     if (run.character.bag.some(entry => entry.id === item.id)) run.spent.add(item.id)
     else run.loot = run.loot.filter(entry => entry.id !== item.id)
     player.bagSpace = (player.bagSpace ?? 0) + 1
+    syncAmmo()
+  }
+  function syncAmmo() {
+    if(player.rpg?.ammo){
+      const bag=runItems()
+      player.rpg.ammo.arrow=bag.filter(item=>item.template==='arrow').length
+      player.rpg.ammo.bolt=bag.filter(item=>item.template==='bolt').length
+    }
   }
   bagDialog.addEventListener('click', event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-bag]')
@@ -322,7 +333,7 @@ async function main() {
       if (!lab && save.active) panel?.open('worlds')
       else enter(lab ? 'lab' : 'game')
     },
-    explore: (seed, options) => { run = undefined; campCharacter = undefined; soloSeed = seed; soloOptions = options; enter('dungeon') },
+    explore: (seed, options) => { run = undefined; campCharacter = undefined; soloGenerator=DUNGEON_VERSION; soloSeed = seed; soloOptions = options; enter('dungeon') },
     menu: () => { checkpoint(); run = undefined; campCharacter = undefined; enter('menu') },
     restart: () => {
       if (run) {
@@ -396,7 +407,12 @@ async function main() {
           if (!run.spent.delete(item.id)) run.loot.push(item)
           shell.message(template(item).name + ' · Çantaya alındı', true)
         }
-        if (event.type === 'swing') run.wear = Math.min(100,run.wear + 1)
+        if(event.type==='item') syncAmmo()
+        if(event.type==='ammo'){
+          const ammo=runItems().find(item=>item.template===event.item)
+          if(ammo) removeRunItem(ammo)
+        }
+        if (event.type === 'swing' || event.type==='ammo') run.wear = Math.min(100,run.wear + 1)
         if (event.type === 'bagfull') shell.message('Çanta dolu · Eşya yerde kaldı', true)
         shell.progress('Sv. ' + levelForXp(run.character.xp) + ' · +' + run.xp + ' XP · ' + runItems().length + '/' + bagCapacity(run.character.gear))
         if (event.type === 'exit') finishRun(true)
@@ -411,8 +427,8 @@ async function main() {
   }
   function applySnapshot(packet: Snapshot) {
     if ((!roomState || roomState.epoch !== packet.epoch) && packet.world.kind === 'dungeon') {
-      const definition = dungeonLab(packet.world.seed, packet.world.options).dungeon!
-      if (definition.version !== packet.world.generator || definition.checksum !== packet.world.checksum) {
+      const definition=supportedDungeon(packet.world.generator)?dungeonLab(packet.world.seed,packet.world.options,packet.world.generator).dungeon:undefined
+      if (!definition||definition.checksum !== packet.world.checksum) {
         connection?.dispose()
         shell.message('Dungeon sürümü uyuşmuyor. Ana menüden uygulamayı güncelle.')
         return
@@ -436,7 +452,7 @@ async function main() {
     shell.updateLobby(packet, onlineId)
     const member = packet.members.find(m => m.id === onlineId)
     if (changed) {
-      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.skills?.length),Boolean(member?.avatar&&packet.durable))
+      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.skills)
       if (packet.stage === 'camp') shell.campTitle()
     }
     if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP')
@@ -450,6 +466,7 @@ async function main() {
     simulation.broken.clear()
     for (const prop of packet.broken) simulation.broken.add(prop)
     simulation.drops.splice(0, simulation.drops.length, ...packet.drops)
+    scene.projectileViews=packet.projectiles??[]
     timeline.accept(packet.peers, performance.now())
     const known = new Map(simulation.actors.map(actor => [actor.id, actor]))
     simulation.actors.length = 0
@@ -532,6 +549,12 @@ async function main() {
       const targetYaw = scene.shoulder.trackTarget(player, simulation.actors, STEP)
       const command = controls.sample(scene.shoulder.yaw)
       command.targetYaw = targetYaw
+      if(command.attack||command.technique) {
+        const locked=simulation.actors.find(actor=>actor.id===scene.shoulder.locked)
+        const pitch=locked?Math.atan2(locked.y-player.y,Math.max(.1,Math.hypot(locked.x-player.x,locked.z-player.z))):
+          (scene.shoulder.mode==='tps'?.21:0)-scene.shoulder.pitch
+        command.aimPitch=Math.max(-.85,Math.min(.85,pitch))
+      }
       if (scene.shoulder.mode === 'fps') command.facingYaw = scene.shoulder.yaw
       for (const actor of simulation.actors) {
         const point = previous.get(actor.id)
@@ -565,7 +588,7 @@ async function main() {
         if (player.hp <= 0) finishRun(false)
         if (run && !run.finished) {
           const room = roomAt(simulation.lab.dungeon, player)?.id
-          const important = simulation.events.some(event => ['death','loot','break','item','chest','door','key','disarm'].includes(event.type))
+          const important = simulation.events.some(event => ['death','loot','break','item','ammo','chest','door','key','disarm'].includes(event.type))
           if (simulation.tick - checkpointTick >= 120 || important || (room !== undefined && room !== lastRoom)) checkpoint()
           lastRoom = room
         }
@@ -587,6 +610,7 @@ async function main() {
       shell.spectating(observedName, mode === 'online')
       const boss = simulation.actors.find(actor => actor.role === 'boss' && actor.hp > 0 && Math.hypot(actor.x - (spectator ?? player).x, actor.z - (spectator ?? player).z) < 8.5)
       shell.boss(boss?.hp,boss?.maxHp,boss?.action === 'enemy' ? enemyAttackName('boss',boss.pattern) : '')
+      if(mode!=='online') scene.projectileViews=undefined
       scene.draw(simulation, player, Math.min(.08, renderElapsed / 1000), mode !== 'menu' && mode !== 'lobby', previous, alpha,
         { x: visual.x - player.x, z: visual.z - player.z }, spectator)
       const station = campNearby()
@@ -651,13 +675,15 @@ async function main() {
       compare(active: boolean) { compareFrame = active },
       teardown,
       interrupt() { connection?.interrupt() },
-      dungeonLocation(kind: 'corridor' | 'treasure' | 'trap' | 'door' | 'exit' | 'chest' | 'ramp' | 'secret' | 'boss') {
+      dungeonLocation(kind: 'corridor' | 'treasure' | 'trap' | 'door' | 'exit' | 'chest' | 'ramp' | 'secret' | 'boss' | 'stacked-stair' | 'upper-room') {
         if (mode !== 'dungeon' || !simulation.lab.dungeon) return
         const dungeon = simulation.lab.dungeon
         const { corridors, cells, entities, ground } = dungeon
-        const ramp = kind === 'ramp' ? ground.find(piece => piece.sx || piece.sz) : undefined
+        const ramp = kind === 'stacked-stair' ? ground.find(piece=>piece.steps===27) :
+          kind === 'ramp' ? ground.find(piece=>piece.sx||piece.sz) : undefined
         const secret = kind === 'secret' ? entities.find(e => e.kind === 'secretWall') : undefined
-        const point = ramp ?? secret ?? (kind === 'corridor' ? corridors[0] :
+        const upper=kind==='upper-room'?cells.find(cell=>cell.elevation===5.4):undefined
+        const point = ramp ?? secret ?? upper ?? (kind === 'corridor' ? corridors[0] :
           kind === 'door' || kind === 'chest' || kind === 'exit' ? entities.find(e => e.kind === kind) : cells.find(c => c.kind === kind))
         if (!point) return
         player.x = point.x; player.z = point.z
@@ -673,7 +699,8 @@ async function main() {
           else { player.z += 1.05; scene.shoulder.yaw = Math.PI }
         }
         if (kind === 'corridor') scene.shoulder.yaw = corridors[0].width < corridors[0].depth ? Math.PI / 2 : Math.PI
-        player.y = support(ground,player.x,player.z) ?? 0
+        if(upper){player.z+=2.4;scene.shoulder.yaw=Math.PI}
+        player.y = support(ground,player.x,player.z,upper?Infinity:ramp?ramp.y+1.5:kind==='chest'?3:2.7) ?? 0
         player.yaw = scene.shoulder.yaw
         player.fall = 0
         previous.clear()

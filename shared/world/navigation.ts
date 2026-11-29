@@ -1,4 +1,4 @@
-import type { Cell, Dungeon } from './dungeon.js'
+import { cellHeight, type Cell, type Dungeon } from './dungeon.js'
 import type { Vec2 } from './lab.js'
 
 interface Edge { to: Cell; passage: Vec2; gate?: number }
@@ -17,15 +17,15 @@ export class DungeonNavigation {
       }
     }
   }
-  private nearest(point: Vec2) {
+  private nearest(point: Vec2&{y?:number}) {
     let room = this.dungeon.cells[0], distance = Infinity
     for (const candidate of this.dungeon.cells) {
-      const gap = (candidate.x-point.x)**2 + (candidate.z-point.z)**2
+      const gap = (candidate.x-point.x)**2 + (candidate.z-point.z)**2 + (point.y===undefined?0:2*(cellHeight(candidate)-point.y)**2)
       if (gap < distance) { room = candidate; distance = gap }
     }
     return room
   }
-  waypoint(from: Vec2, target: Vec2, open: ReadonlySet<number>) {
+  waypoint(from: Vec2&{y?:number}, target: Vec2&{y?:number}, open: ReadonlySet<number>) {
     const start = this.nearest(from), end = this.nearest(target)
     if (start === end) return target
     const seen = new Set([start.id])

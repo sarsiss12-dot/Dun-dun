@@ -1,3 +1,4 @@
+import { masteryFrom, type Mastery } from './mastery.js'
 import { validCheckpoint, type SimCheckpoint } from '../combat/checkpoint.js'
 import { isRootKit, type RootKit } from '../characters/kit.js'
 import { dungeonOptions, type DungeonOptions } from '../world/dungeon-options.js'
@@ -12,7 +13,7 @@ export const MAX_SAVE_BYTES = 512_000
 export interface Character {
   v: 1; id: string; profileId: string; name: string; race: Race; root: RootKit; classId: string
   look: Appearance; xp: number; sp: number; gold: number; stats: Stats; gear: Gear; bag: Item[]; skills: string[]
-  playSeconds: number; updated: number
+  playSeconds: number; updated: number; mastery?:Mastery
 }
 export interface World {
   v: 1; id: string; name: string; seed: number; generator: number; options: DungeonOptions
@@ -27,7 +28,7 @@ export interface ActiveRun {
   options: DungeonOptions; generator: number; checksum: string; state: SimCheckpoint
   xp: number; claimed: string[]; loot: Item[]; spent?: string[]; wear?: number
 }
-export interface Outcome { id: string; character: string; world: string; won: boolean; xp: number; gold: number; seconds: number; loot: Item[]; spent?: string[]; wear?: number }
+export interface Outcome { id: string; character: string; world: string; won: boolean; xp: number; gold: number; seconds: number; loot: Item[]; spent?: string[]; wear?: number; mastery?:Mastery }
 export const validName = (name: unknown): name is string =>
   typeof name === 'string' && /^[\p{L}\p{M}][\p{L}\p{M}\p{N} '\-]{1,23}$/u.test(name.trim())
 const validId = (id: unknown): id is string => typeof id === 'string' && /^[\w:-]{1,96}$/.test(id)
@@ -70,7 +71,7 @@ function decodeCharacter(value: unknown, profileId: string): Character | null {
   const classId = typeof c.classId === 'string' && classNode(c.classId)?.root === c.root ? c.classId : c.root
   const stats = Object.fromEntries(STATS.map(key => [key, integer(record(c.stats)[key], 99, 5)])) as Stats
   const skills = Array.isArray(c.skills) ? c.skills.filter(validId).slice(0,100) : []
-  return { ...defaults, gear: c.gear === undefined ? defaults.gear : gear, bag, classId, stats, skills,
+  return { ...defaults, gear: c.gear === undefined ? defaults.gear : gear, bag, classId, stats, skills, ...(c.mastery===undefined?{}:{mastery:masteryFrom(c.mastery)}),
     xp: integer(c.xp, 100_000_000), sp: integer(c.sp, 100_000), gold: integer(c.gold, 100_000_000),
     playSeconds: integer(c.playSeconds, 100_000_000), updated: integer(c.updated, 9e15) }
 }
@@ -149,6 +150,7 @@ export function settle(save: Save, result: Outcome) {
   character.playSeconds += result.seconds
   character.updated = Date.now()
   if (result.spent?.length) character.bag = character.bag.filter(item => !result.spent?.includes(item.id))
+  if(result.mastery) character.mastery=masteryFrom(result.mastery)
   if (result.wear && character.gear.right) character.gear.right.durability = Math.max(0,character.gear.right.durability-result.wear)
   const owned = new Set([...character.bag, ...Object.values(character.gear)].map(item => item.id))
   for (const item of result.loot) if (character.bag.length < bagCapacity(character.gear) && !owned.has(item.id)) {

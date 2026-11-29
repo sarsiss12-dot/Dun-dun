@@ -1,3 +1,4 @@
+import { shirtWeights, weightedCloth } from './humanoid-skin.js'
 import type { EnemyRole } from '../../shared/combat/enemies.js'
 import { DEFAULT_LOOK, EYES, HAIR, SKIN, type Race, type Appearance } from '../../shared/rpg/races.js'
 import { template } from '../../shared/rpg/items.js'
@@ -185,6 +186,9 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   else if (role === 'brute') root.scale.set(1.13,1.09,1.13)
   const hips = joint(root, 'pelvis', 0, .87, 0)
   const torso = joint(hips, 'spine', 0, .045, 0)
+  const chest = joint(torso,'chest',0,.325,0)
+  let shirt:T.BufferGeometry|undefined
+  let collar:T.BufferGeometry|undefined
   const head = joint(torso, 'head', 0, .592, .018)
   const detail = joint(head, 'faceDetails', 0, 0, 0)
   const slots = {
@@ -227,9 +231,9 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
         [.28, .067, .063, -.017], [.301, .005, .01, -.016]], 23), m.steel)
     }
   } else if (starter) {
-    mesh(torso, loft([[.389, .075, .073, 0], [.51, .073, .067, 0], [.598, .071, .064, .011]], 14), m.leather)
-    mesh(torso, loft([[-.13, .196, .126, 0], [.02, .171, .109, 0], [.22, .203, .125, .008],
-      [.375, .245, .133, .005], [.453, .225, .112, -.01], [.506, .097, .082, 0]], 22), m.fabric)
+    collar=loft([[.389, .075, .073, 0], [.51, .073, .067, 0], [.598, .071, .064, .011]], 14)
+    shirt=loft([[-.13, .196, .126, 0], [.02, .171, .109, 0], [.22, .203, .125, .008],
+      [.375, .245, .133, .005], [.453, .225, .112, -.01], [.506, .097, .082, 0]], 22)
     mesh(hips, loft([[-.16, .203, .126, 0], [.04, .185, .12, 0], [.13, .172, .11, 0]], 16), under)
     const waist = lathe([[.181, -.017], [.183, -.009], [.18, .009], [.178, .016]], 24).scale(1.06, 1, .72)
     mesh(hips, waist, starter === 'drifter' ? m.gold : m.leather, 0, -.02, .006)
@@ -249,10 +253,10 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
       patch(hips, m.gold, -.073, -.13, .119, .09, .093, .12)
     }
   } else {
-    mesh(torso, loft([[.35, .083, .073, 0], [.49, .084, .071, 0], [.59, .072, .065, .013]], 16), m.leather)
+    collar=loft([[.35,.083,.073,0],[.49,.084,.071,0],[.59,.072,.065,.013]],16)
     mesh(hips, loft([[-.17, .221, .117, -.014], [-.07, .226, .13, -.017], [.04, .196, .121, -.008], [.15, .172, .114, 0]]), m.fabric)
-    mesh(torso, loft([[0, .165, .103, 0], [.12, .174, .12, -.006], [.24, .205, .128, 0],
-      [.37, .263, .141, -.014], [.454, .247, .124, -.004], [.515, .105, .091, 0]]), under)
+    shirt=loft([[0, .165, .103, 0], [.12, .174, .12, -.006], [.24, .205, .128, 0],
+      [.37, .263, .141, -.014], [.454, .247, .124, -.004], [.515, .105, .091, 0]])
     mesh(torso, loft([[.112, .174, .117, .004], [.16, .189, .136, .004], [.224, .214, .143, .002],
       [.353, .256, .157, -.009], [.418, .22, .152, -.009], [.477, .139, .112, 0]]), m.steel)
     for (let i = 0; i < 3; i++) {
@@ -340,6 +344,11 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     offHand: joint(arms[1].hand, 'gearOffHand', 0, 0, 0)
   }
   if (!undead) {
+    if(shirt) weightedCloth(torso,shirt,starter?m.fabric:under,[hips,torso,chest,...arms.map(arm=>arm.upper),...legs.map(leg=>leg.upper)],shirtWeights)
+    if(collar) weightedCloth(torso,collar,m.leather,[chest,head],(_x,y)=>{
+      const neck=T.MathUtils.smoothstep(y,.45,.61)
+      return [[0,1-neck],[1,neck]]
+    })
     const sleeves = arms.map(({upper, lower}) => jointSkin(upper, lower, .051, starter ? m.fabric : under))
     const knees = legs.map(({upper, lower}) => jointSkin(upper, lower, .06, under))
     for (const bind of [...sleeves, ...knees]) bind()
@@ -355,7 +364,19 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   }
   const handKit = avatar?.gear.right ? template(avatar.gear.right).weapon ?? starter : starter
   const blade = handKit && handKit !== 'armor' ? simpleWeapon(gear.mainHand, handKit, m) : sword(gear.mainHand, m)
-  if (role === 'boss' || role === 'brute') {
+  const ranged=avatar?.gear.right?.template
+  if (ranged==='bow'||ranged==='crossbow') {
+    blade.root.visible=false
+    const holder=gear.mainHand
+    if (ranged==='bow') {
+      mesh(holder,tube([[0,-.40,.17],[0,-.24,.28],[0,0,.35],[0,.24,.28],[0,.40,.17]],.019,7),m.leather)
+      mesh(holder,tube([[0,-.40,.17],[0,.40,.17]],.003,4),m.gold)
+    } else {
+      mesh(holder,new T.BoxGeometry(.076,.09,.42),m.leather,0,-.043,.13)
+      mesh(holder,tube([[-.29,.01,.18],[-.16,.02,.31],[0,.02,.35],[.16,.02,.31],[.29,.01,.18]],.021,6),m.steel)
+      mesh(holder,tube([[-.29,.01,.18],[.29,.01,.18]],.003,4),m.gold)
+    }
+  } else if (role === 'boss' || role === 'brute') {
     blade.root.scale.set(1.27,1.26,1.12)
     mesh(gear.head,new T.ConeGeometry(.038,.13,5),m.steel,.077,.293,-.036).rotation.z = -.26
   } else if (role === 'archer') {
@@ -365,7 +386,7 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   } else if (role === 'mage') {
     mesh(gear.mainHand,new T.OctahedronGeometry(.095).scale(.75,1.53,.8),new T.MeshBasicMaterial({color:0xad75cc}),0,.14,.29)
   }
-  if (role !== 'archer' && role !== 'mage' && kind !== 'skeleton' && (!starter || avatar?.gear.left?.template === 'buckler')) shield(gear.offHand, m, kind === 'guard')
+  if (ranged!=='bow' && ranged!=='crossbow' && role !== 'archer' && role !== 'mage' && kind !== 'skeleton' && (!starter || avatar?.gear.left?.template === 'buckler')) shield(gear.offHand, m, kind === 'guard')
   // Merge geometries that live on the same rigid joint and use the same material.
   // The joints remain independent for gear swapping, blending and future regional damage.
   const joints: T.Group[] = []
@@ -381,6 +402,6 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     batch.build(node)
   }
   root.traverse(node => { if (node instanceof T.Mesh) { node.castShadow = true; node.receiveShadow = true } })
-  return { root, hips, torso, head, detail, arms, legs, blade, cloak, gear }
+  return { root, hips, torso, chest, head, detail, arms, legs, blade, cloak, gear, ranged }
 }
 export type CharacterRig = ReturnType<typeof makeCharacter>

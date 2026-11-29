@@ -1,3 +1,4 @@
+import type { ProjectileView } from '../combat/projectiles.js'
 import { economyCommand, type EconomyCommand, type EconomyPacket } from './economy.js'
 import type { Character } from '../rpg/save.js'
 import { dungeonOptions, type DungeonOptions } from '../world/dungeon-options.js'
@@ -14,7 +15,7 @@ export interface Move extends Omit<Command, 'targetYaw'> {
   type: 'input'; sequence: number; epoch?: number; snapshotAck?: number; targetId?: string
 }
 export const ACTOR_FIELDS = ['id', 'kind', 'role', 'pattern', 'kit', 'swingKit', 'x', 'z', 'y', 'fall', 'yaw', 'attackYaw', 'hp', 'maxHp', 'stamina',
-  'posture', 'action', 'elapsed', 'regen', 'cooldown', 'speed', 'motionX', 'motionZ', 'dodgeX', 'dodgeZ', 'gait', 'stride', 'gold', 'mana', 'maxMana', 'maxStamina'] as const
+  'posture', 'action', 'elapsed', 'regen', 'cooldown', 'speed', 'motionX', 'motionZ', 'dodgeX', 'dodgeZ', 'gait', 'stride', 'gold', 'mana', 'maxMana', 'maxStamina', 'limbs'] as const
 export type Peer = Pick<Actor, typeof ACTOR_FIELDS[number]> & { ack: number }
 export type EventEnvelope = { id: number } & CombatEvent
 export interface Member { id: string; name: string; kit: RootKit; ready: boolean; connected: boolean; xp: number; level: number; skills?:string[]; avatar?: Pick<Character, 'race' | 'look' | 'gear' | 'root'> }
@@ -22,6 +23,7 @@ export type WorldKind = 'lab' | 'dungeon' | 'camp'
 export interface WorldDescriptor { kind: WorldKind; seed: number; generator: number; checksum?: string; options?: DungeonOptions }
 export type RunResult = 'active' | 'success' | 'failed'
 export interface Snapshot {
+  projectiles?:ProjectileView[]
   durable?:boolean
   runId?:string
   result: RunResult
@@ -60,11 +62,12 @@ export function decode(input: string): ClientMessage | undefined {
       if ((v.snapshotAck !== undefined && !sequence(v.snapshotAck)) ||
         (v.facingYaw !== undefined && (typeof v.facingYaw !== 'number' || !Number.isFinite(v.facingYaw) || Math.abs(v.facingYaw) > Math.PI + .001)) ||
         (v.targetId !== undefined && (typeof v.targetId !== 'string' || !/^[\w-]{1,40}$/.test(v.targetId))) ||
-        (v.technique !== undefined && v.technique !== 'class' && v.technique !== 'race') ||
+        (v.technique !== undefined && !['class','race','primary','secondary'].includes(v.technique)) ||
+        (v.aimPitch !== undefined && (!coordinate(v.aimPitch)||Math.abs(v.aimPitch)>.851)) ||
         (v.attack !== undefined && v.attack !== 'light' && v.attack !== 'heavy') ||
         flags.some(key => v[key] !== undefined && typeof v[key] !== 'boolean')) return
       return { type: 'input', sequence: v.sequence, epoch: v.epoch, snapshotAck: v.snapshotAck, targetId: v.targetId, x: v.x, z: v.z,
-        facingYaw: v.facingYaw, technique: v.technique, attack: v.attack, sprint: v.sprint, walk: v.walk, block: v.block, dodge: v.dodge, parry: v.parry, interact: v.interact }
+        facingYaw: v.facingYaw, aimPitch:v.aimPitch, technique: v.technique, attack: v.attack, sprint: v.sprint, walk: v.walk, block: v.block, dodge: v.dodge, parry: v.parry, interact: v.interact }
     }
     if (v?.type === 'route' && [0,1,2].includes(v.index)) return { type: 'route', index: v.index }
     if (v?.type === 'ready' && typeof v.ready === 'boolean') return { type: 'ready', ready: v.ready }

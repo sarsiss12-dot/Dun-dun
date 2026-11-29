@@ -1,3 +1,4 @@
+import { PROJECTILE_LIMIT, type ProjectileView } from '../../shared/combat/projectiles.js'
 import { buildCamp } from './camp-view.js'
 import { support } from '../../shared/world/ground.js'
 import type { Character } from '../../shared/rpg/save.js'
@@ -41,6 +42,11 @@ export class LabScene {
   private poseFrame = 0
   private readonly models = new Map<string, Animator>()
   private readonly props = new Map<number, T.Object3D>()
+  projectileViews?:readonly ProjectileView[]
+  private readonly projectileMesh: T.InstancedMesh
+  private readonly projectileAxis=new T.Vector3(0,1,0)
+  private readonly projectileDirection=new T.Vector3()
+  private readonly projectileColor=new T.Color()
   private readonly coins: T.InstancedMesh
   private readonly telegraphs: T.InstancedMesh
   private readonly shadows = contactShadows()
@@ -95,6 +101,10 @@ export class LabScene {
     this.coins = new T.InstancedMesh(new T.CylinderGeometry(.095, .095, .035, 10), this.m.gold, 96)
     this.coins.frustumCulled = false
     this.scene.add(this.coins)
+    this.projectileMesh=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xffffff}),PROJECTILE_LIMIT)
+    this.projectileMesh.frustumCulled=false
+    this.projectileMesh.count=0
+    this.scene.add(this.projectileMesh)
     this.telegraphs = new T.InstancedMesh(new T.TorusGeometry(.58, .026, 7, 38).rotateX(-Math.PI / 2),
       new T.MeshBasicMaterial({ color: 0xff9255, transparent: true, opacity: .75, depthWrite: false }), 8)
     this.telegraphs.frustumCulled = false
@@ -294,9 +304,25 @@ export class LabScene {
     this.telegraphs.instanceMatrix.needsUpdate = true
     this.dummy.scale.setScalar(1)
     this.props.forEach((object, id) => { object.visible = !sim.broken.has(id) })
-    this.coins.count = sim.drops.length
-    sim.drops.forEach((drop, i) => {
-      this.dummy.position.set(drop.x, (support(sim.lab.dungeon?.ground,drop.x,drop.z) ?? 0) + .17 + Math.sin(time * 4 + i) * .055, drop.z)
+    const shots=this.projectileViews??sim.projectiles
+    const colors = {spark:0xb89bff,fire:0xff7347,ice:0x7ad4fa,soul:0xc485d7,arrow:0xf2cd8e,bolt:0xd9e3ea,snare:0xac9868}
+    this.projectileMesh.count=shots.length
+    for(const [i,shot] of shots.entries()){
+      const slender=shot.shot==='arrow'||shot.shot==='bolt'
+      this.dummy.position.set(shot.x,shot.y,shot.z)
+      this.projectileDirection.set(shot.vx,shot.vy,shot.vz).normalize()
+      if(shot.shot==='snare') this.dummy.rotation.set(0,0,0)
+      else this.dummy.quaternion.setFromUnitVectors(this.projectileAxis,this.projectileDirection)
+      this.dummy.scale.set(shot.shot==='snare'?.33:slender?.022:.092,shot.shot==='snare'?.045:slender?.27:.17,shot.shot==='snare'?.33:slender?.022:.092)
+      this.dummy.updateMatrix()
+      this.projectileMesh.setMatrixAt(i,this.dummy.matrix)
+      this.projectileMesh.setColorAt(i,this.projectileColor.setHex(colors[shot.shot]))
+    }
+    if(shots.length) { this.projectileMesh.instanceMatrix.needsUpdate=true; this.projectileMesh.instanceColor!.needsUpdate=true }
+    this.dummy.scale.setScalar(1)
+    this.coins.count = Math.min(96,sim.drops.length)
+    sim.drops.slice(0,this.coins.count).forEach((drop, i) => {
+      this.dummy.position.set(drop.x, (drop.y??support(sim.lab.dungeon?.ground,drop.x,drop.z)??0) + .17 + Math.sin(time * 4 + i) * .055, drop.z)
       this.dummy.rotation.set(.45, time * 2.1 + i, .45)
       this.dummy.updateMatrix()
       this.coins.setMatrixAt(i, this.dummy.matrix)
