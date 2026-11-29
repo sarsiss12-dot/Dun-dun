@@ -9,7 +9,7 @@ import { configureCharacter } from '../dist/server/shared/combat/character.js'
 import { xpForLevel } from '../dist/server/shared/rpg/progression.js'
 
 const app=await production(),chrome=await browser()
-const folder=new URL('../reports/screenshots-alpha6/combat/',import.meta.url)
+const folder=new URL('../reports/screenshots-alpha7/combat/',import.meta.url)
 await mkdir(folder,{recursive:true})
 const page=await chrome.newPage({viewport:{width:960,height:540},deviceScaleFactor:1})
 const wait=(fn,arg)=>page.waitForFunction(fn,arg,{timeout:40_000})
@@ -113,7 +113,7 @@ try{
     await page.waitForTimeout(1200)
     const encoded=await page.evaluate(()=>window.finishCombatRecording())
     assert.ok(encoded.startsWith('data:video/webm;base64,'))
-    await writeFile(new URL('../reports/alpha6-ranged-gameplay.webm',import.meta.url),Buffer.from(encoded.split(',')[1],'base64'))
+    await writeFile(new URL('../reports/alpha7-ranged-gameplay.webm',import.meta.url),Buffer.from(encoded.split(',')[1],'base64'))
     checks.push('Production canvas WebM with uninterrupted FPS and TPS shots and a camera transition')
   }
   await page.locator('.hud [data-action=menu]').evaluate(el=>el.click())
@@ -163,7 +163,7 @@ try{
     await take('06-cleric-regeneration')
     checks.push('A staged checkpoint with an incoming authoritative bolt causes a visible lost arm and playing the cleric restores it')
   }
-  await writeFile(new URL('../reports/alpha6-combat-browser.json',import.meta.url),JSON.stringify({checks,fixture:'staged local archer, ammunition and old generator archive, capture freezes only visual evidence',viewport:page.viewportSize()},null,2)+'\n')
+  await writeFile(new URL('../reports/alpha7-combat-browser.json',import.meta.url),JSON.stringify({checks,fixture:'staged local archer, ammunition and old generator archive, capture freezes only visual evidence',viewport:page.viewportSize()},null,2)+'\n')
   console.log(checks)
 }finally{
   await chrome.close()

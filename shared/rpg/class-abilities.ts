@@ -1,3 +1,5 @@
+import { ADVANCED } from './advanced-abilities.js'
+import type { MasteryKey } from './mastery.js'
 import { SPECIALIZATIONS } from './specializations.js'
 import type { Status } from '../combat/status.js'
 
@@ -7,7 +9,7 @@ export type Passive='armor'|'anger'|'flow'|'opportunist'|'aim'|'tracking'|'disci
 export interface Ability {
   id:string; branch:string; title:string; description:string; slot:1|2; kind:AbilityKind
   windup:number; cooldown:number; stamina?:number; mana?:number; reach:number; damage?:number; posture?:number
-  health?:number; restoreStamina?:number; effect?:Status; duration?:number; power?:number; shot?:Shot; shield?:boolean; counter?:boolean; souls?:number; area?:boolean
+  health?:number; weapon?:MasteryKey; spread?:number; regenerate?:boolean; restoreStamina?:number; effect?:Status; duration?:number; power?:number; shot?:Shot; shield?:boolean; counter?:boolean; souls?:number; area?:boolean
 }
 export const CLASS_PASSIVES = [
   ['farmer-1','armor','Sağlam Duruş','Blokta duruş maliyeti azalır.'],
@@ -41,7 +43,7 @@ const BASIC_ABILITIES:readonly Ability[]=[
   {id:'frailty',branch:'student-3',title:'Zayıflık Laneti',description:'Görüşteki rakibin verdiği hasarı düşürür.',slot:1,kind:'mark',windup:19,cooldown:260,mana:12,reach:12,effect:'weak',duration:285,power:.28},
   {id:'soul-bolt',branch:'student-3',title:'Ruh Mermisi',description:'Bir ruhla yüksek fiziksel olmayan mermi.',slot:2,kind:'shot',windup:21,cooldown:200,mana:11,reach:15,damage:32,posture:28,shot:'soul',souls:1}
 ]
-export const ABILITIES:readonly Ability[]=[...BASIC_ABILITIES,...SPECIALIZATIONS.map(node=>({...node.active,branch:node.branch,slot:1 as const}))]
+export const ABILITIES:readonly Ability[]=[...BASIC_ABILITIES,...[...SPECIALIZATIONS,...ADVANCED].map(node=>({...node.active,branch:node.branch,slot:1 as const}))]
 const byId = new Map(ABILITIES.map(ability=>[ability.id,ability]))
 export const abilityAt=(id:string)=>byId.get(id)
 export const basicClass=(classId:string)=>classId.split('-').slice(0,2).join('-')

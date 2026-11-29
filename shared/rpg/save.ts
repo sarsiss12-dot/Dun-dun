@@ -3,6 +3,7 @@ import { masteryFrom, type Mastery } from './mastery.js'
 import { validCheckpoint, type SimCheckpoint } from '../combat/checkpoint.js'
 import { isRootKit, type RootKit } from '../characters/kit.js'
 import { dungeonOptions, type DungeonOptions } from '../world/dungeon-options.js'
+import { canSlot } from './skills.js'
 import { abilityAt, branchAllows } from './class-abilities.js'
 import { classNode } from './classes.js'
 import { bagCapacity, GEAR_SLOTS, ITEMS, STARTER_WEAPON, moveStack, template, validQuantity, type Gear, type Item } from './items.js'
@@ -81,7 +82,7 @@ function decodeCharacter(value: unknown, profileId: string): Character | null {
   const eligible = (id:unknown):id is string => typeof id==='string' && skills.includes(id) &&
     Boolean(abilityAt(id) && branchAllows(classId,abilityAt(id)!.branch))
   const skillRanks = Object.fromEntries(Object.entries(record(c.skillRanks)).filter(([id,value])=>eligible(id)&&(value===2||value===3))) as Record<string,number>
-  const activeSkills = Array.isArray(c.activeSkills)&&c.activeSkills.length===2 ? c.activeSkills.map(id=>eligible(id)?id:null) : undefined
+  const activeSkills = Array.isArray(c.activeSkills)&&c.activeSkills.length===2 ? c.activeSkills.map(id=>typeof id==='string'&&canSlot({root:c.root as RootKit,classId,skills},id)?id:null) : undefined
   if(activeSkills?.[0]&&activeSkills[0]===activeSkills[1])activeSkills[1]=null
   return { ...defaults, ...(Object.keys(skillRanks).length?{skillRanks}:{}), ...(activeSkills?{activeSkills}:{}), gear: c.gear === undefined ? defaults.gear : gear, bag, classId, stats, skills, ...(c.mastery===undefined?{}:{mastery:masteryFrom(c.mastery)}),
     xp: integer(c.xp, 100_000_000), sp: integer(c.sp, 100_000), gold: integer(c.gold, 100_000_000),

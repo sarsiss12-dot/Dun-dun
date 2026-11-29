@@ -1,4 +1,4 @@
-export const WEAPON_MASTERY = ['sword','pitchfork','dagger','staff','bow','crossbow','unarmed'] as const
+export const WEAPON_MASTERY = ['sword','pitchfork','dagger','staff','bow','crossbow','unarmed','longsword','greatsword','axe','greataxe','mace','hammer','spear','warstaff','runestaff','longbow'] as const
 export type MasteryKey = typeof WEAPON_MASTERY[number]
 export type Mastery = Partial<Record<MasteryKey,number>>
 export function masteryFrom(value:unknown):Mastery {

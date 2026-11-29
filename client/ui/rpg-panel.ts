@@ -1,7 +1,7 @@
 import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import { RESIDENTS } from '../assets/camp-npcs.js'
 import { buy, buyPrice, sell, salePrice, smith, stock } from '../../shared/rpg/economy.js'
-import { activeSlots, advanceClass, bindSkill, learnSkill, rankPrice, skillRank, SKILLS, skillsFor, upgradeSkill } from '../../shared/rpg/skills.js'
+import { activeSlots, canSlot, advanceClass, bindSkill, learnSkill, rankPrice, skillRank, SKILLS, skillsFor, upgradeSkill } from '../../shared/rpg/skills.js'
 import { BIOME_NAMES, routesFor, routePreview, type Route } from '../../shared/rpg/routes.js'
 import { localId } from '../persistence/local-id.js'
 import { CLASSES, ROOTS, classNode } from '../../shared/rpg/classes.js'
@@ -190,8 +190,8 @@ export class RpgPanel {
           const ability=abilityAt(skill.id), rank=skillRank(self,skill.id)
           line.textContent = skill.name + ' · Öğrenildi' + (ability?' · Rütbe '+rank+'/3':'')
           fields.append(line)
-          if(ability){
-            if(rank<3)this.appendAction(fields,'Rütbe '+(rank+1)+' · '+rankPrice(rank)+' SP · Sv. '+(skill.level+rank*2),'rank','Yükselt',skill.id)
+          if(canSlot(self,skill.id)){
+            if(ability&&rank<3)this.appendAction(fields,'Rütbe '+(rank+1)+' · '+rankPrice(rank)+' SP · Sv. '+(skill.level+rank*2),'rank','Yükselt',skill.id)
             const slots=activeSlots(self)
             for(const slot of [1,2])this.appendAction(fields,slot===1?'Z':'X','bind',slots[slot-1]===skill.id?'Yuvayı boşalt':'Yuvaya ata',slot+':'+(slots[slot-1]===skill.id?'none':skill.id))
           }

@@ -1,7 +1,10 @@
 import { validQuality } from '../rpg/loot-quality.js'
 import { WEAPON_MASTERY } from '../rpg/mastery.js'
 import { PROJECTILE_DATA, PROJECTILE_LIMIT, type Projectile } from './projectiles.js'
+import { ELITE_BY_ID } from '../rpg/advanced-abilities.js'
+import { ROOT_TECHNIQUE } from '../rpg/skills.js'
 import { GIFT_BY_ID } from '../rpg/specializations.js'
+import { FAMILIES } from './weapon-families.js'
 import { ENEMIES } from './enemies.js'
 import { STATUS } from './status.js'
 import { abilityAt, CLASS_PASSIVES } from '../rpg/class-abilities.js'
@@ -67,7 +70,7 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
   if (!Array.isArray(s.actors) || s.actors.length < 1 || s.actors.length > 100 ||
       !strings(s.actors.map(a => a?.id)) || new Set(s.actors.map(a => a.id)).size !== s.actors.length) return false
   if (!s.actors.every(a => points.every(key => finite(a[key])) && timers.every(key => integer(a[key])) &&
-      (a.role===undefined||Object.hasOwn(ENEMIES,a.role)) && optional.every(key => a[key] === undefined || finite(a[key])) && finite(a.stride) && a.hp >= 0 && a.hp <= a.maxHp &&
+      (a.weaponFamily===undefined||Object.hasOwn(FAMILIES,a.weaponFamily)) && (a.role===undefined||Object.hasOwn(ENEMIES,a.role)) && optional.every(key => a[key] === undefined || finite(a[key])) && finite(a.stride) && a.hp >= 0 && a.hp <= a.maxHp &&
       a.stamina >= -1 && actions.includes(a.action) && gaits.includes(a.gait) && isKit(a.kit) && isKit(a.swingKit) &&
       (a.protection===undefined||a.protection&&Object.entries(a.protection).every(([region,value])=>REGIONS.some(key=>key===region)&&finite(value))) &&
       (a.drawTicks===undefined||integer(a.drawTicks,55)&&a.action==='cast'&&a.rpg?.ranged==='bow') &&
@@ -78,8 +81,9 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
         STATUS.some(status=>status===key)&&effect&&integer(effect.until)&&strings([effect.source])&&finite(effect.power))) &&
       typeof a.alert === 'boolean' && (!a.rpg || (Object.hasOwn(RACES,a.rpg.race) &&
         (a.rpg.technique === undefined || isRootKit(a.rpg.technique)) && finite(a.rpg.manaRate) && finite(a.rpg.spellPower) &&
-        (a.rpg.abilities===undefined||Array.isArray(a.rpg.abilities)&&a.rpg.abilities.length<=2&&a.rpg.abilities.every(id=>id===null||abilityAt(id))) &&
+        (a.rpg.abilities===undefined||Array.isArray(a.rpg.abilities)&&a.rpg.abilities.length<=2&&a.rpg.abilities.every(id=>id===null||abilityAt(id)||Object.values(ROOT_TECHNIQUE).some(skill=>skill===id))) &&
         (a.rpg.ranks===undefined||a.rpg.ranks&&Object.entries(a.rpg.ranks).length<=2&&Object.entries(a.rpg.ranks).every(([id,rank])=>abilityAt(id)&&integer(rank,3)&&rank>=1)) &&
+        (a.rpg.elite===undefined||ELITE_BY_ID.has(a.rpg.elite)) &&
         (a.rpg.gift===undefined||GIFT_BY_ID.has(a.rpg.gift)) &&
         (a.rpg.passive===undefined||CLASS_PASSIVES.some(passive=>passive[1]===a.rpg?.passive)) &&
         (a.rpg.pending===undefined||a.rpg.pending&&typeof a.rpg.pending.id==='string'&&(abilityAt(a.rpg.pending.id)||isRangedCast(a.rpg.pending.id))&&integer(a.rpg.pending.release,100)&&finite(a.rpg.pending.pitch)) &&

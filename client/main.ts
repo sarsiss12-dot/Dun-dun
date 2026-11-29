@@ -557,7 +557,7 @@ async function main() {
   controls = new Controls(scene.renderer.domElement, shell.joystick, shell.touch, (dx, dy) => {
     if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !modalOpen()) scene.shoulder.look(dx, dy)
   }, present, () => !modalOpen() && !portrait.matches && !inspectOutfit, () => player.rpg?.ranged==='bow' ||
-    roomState?.members.find(member=>member.id===player.id)?.avatar?.gear.right?.template==='bow')
+    ['bow','longbow'].some(key=>roomState?.members.find(member=>member.id===player.id)?.avatar?.gear.right?.template===key))
   controls.cameraKey = prefs.cameraKey
   controls.deadzone = shell.currentHud().deadzone
   portrait.addEventListener('change', releaseInput, { signal: appEvents.signal })
@@ -644,7 +644,7 @@ async function main() {
       shell.boss(boss?.hp,boss?.maxHp,boss?.action === 'enemy' ? enemyAttackName(boss.role,boss.pattern) : '',bossName(boss?.role))
       if(mode!=='online') scene.projectileViews=undefined
       scene.draw(simulation, player, Math.min(.08, renderElapsed / 1000), mode !== 'menu' && mode !== 'lobby', previous, alpha,
-        { x: visual.x - player.x, z: visual.z - player.z }, spectator)
+        { x: visual.x - player.x, z: visual.z - player.z }, spectator, foregroundPanel)
       const station = campNearby()
       if (mode !== 'menu') shell.hudFrame(player,
         mode === 'abyss' || roomState?.stage==='camp' ? Boolean(station) : simulation.nearbyInteraction(player),
@@ -760,7 +760,7 @@ async function main() {
         const memory = scene.renderer.info.memory
         return { mode, frozen, cameraMode: scene.shoulder.mode, cameraBlend: scene.shoulder.blend, fov: scene.camera.fov, room: roomState?.room, members: roomState?.members, network: connection?.stats, outfit: labOutfit, tick: simulation.tick, yaw: scene.shoulder.yaw, lock: scene.shoulder.locked,
           lighting: scene.lighting(),
-          player: { x: player.x, z: player.z, y: player.y, action: player.action, facing: player.yaw, attackYaw: player.attackYaw, gait: player.gait, stride: player.stride, elapsed: player.elapsed, hp: player.hp, stamina: player.stamina, gold: player.gold, mana:player.mana, limbs:player.limbs, ammo:player.rpg?.ammo },
+          player: { x: player.x, z: player.z, y: player.y, action: player.action, facing: player.yaw, attackYaw: player.attackYaw, gait: player.gait, stride: player.stride, elapsed: player.elapsed, hp: player.hp, stamina: player.stamina, gold: player.gold, mana:player.mana, limbs:player.limbs, ammo:player.rpg?.ammo,draw:player.drawTicks },
           prefs, camera: scene.camera.position.toArray(), projectiles:(scene.projectileViews??simulation.projectiles).map(({shot,x,y,z})=>({shot,x,y,z})), actors: simulation.actors.map((a: Actor) => ({ id: a.id, x: a.x, z: a.z, hp: a.hp, action: a.action, elapsed: a.elapsed })),
           run: run && { xp: run.xp, loot: run.loot.length, finished: run.finished },
           world: simulation.lab.dungeon && { seed: simulation.lab.seed, checksum: simulation.lab.dungeon.checksum },

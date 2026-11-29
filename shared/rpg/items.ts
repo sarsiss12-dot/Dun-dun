@@ -1,7 +1,7 @@
 import type { Affix, Rarity } from './loot-quality.js'
 import type { Kit } from '../characters/kit.js'
 
-export const GEAR_SLOTS = ['head','torso','shoulders','gloves','legs','feet','cape','right','left','bag'] as const
+export const GEAR_SLOTS = ['head','torso','shoulders','gloves','legs','feet','cape','right','left','bag','ring','necklace','talisman'] as const
 export type Slot = typeof GEAR_SLOTS[number]
 type Template = { name: string; slot?: Slot; weight: number; rarity: Rarity; weapon?: Kit; stack: number; price?: number; capacity?: number; armor?:number }
 export const ITEMS = {
@@ -17,6 +17,22 @@ export const ITEMS = {
   boots: { name:'Kalın tabanlı eski bot', slot:'feet', weight:.8, rarity:'ordinary', stack:1, armor:.8, price:36 },
   cape: { name:'Solgun küllük', slot:'cape', weight:.8, rarity:'uncommon', stack:1, armor:1, price:49 },
   sword: { name: 'Eski kılıç', slot: 'right', weight: 2.8, rarity: 'uncommon', weapon: 'armor', stack: 1 },
+  longsword:{name:'Uzun çelik kılıç',slot:'right',weight:3.3,rarity:'uncommon',weapon:'armor',stack:1,price:118},
+  greatsword:{name:'Çift elli demir kılıç',slot:'right',weight:6.2,rarity:'rare',weapon:'armor',stack:1,price:186},
+  axe:{name:'Yarık ağızlı balta',slot:'right',weight:2.7,rarity:'ordinary',weapon:'armor',stack:1,price:51},
+  greataxe:{name:'İki elli savaş baltası',slot:'right',weight:6.5,rarity:'rare',weapon:'armor',stack:1,price:179},
+  mace:{name:'Dilme başlı topuz',slot:'right',weight:3.2,rarity:'uncommon',weapon:'armor',stack:1,price:83},
+  hammer:{name:'Perçinli savaş çekici',slot:'right',weight:4.7,rarity:'uncommon',weapon:'armor',stack:1,price:134},
+  spear:{name:'Dar uçlu mızrak',slot:'right',weight:2.9,rarity:'uncommon',weapon:'farmer',stack:1,price:72},
+  warstaff:{name:'Demir çemberli savaş asası',slot:'right',weight:2.4,rarity:'ordinary',weapon:'student',stack:1,price:55},
+  runestaff:{name:'Rünlü karaağaç asa',slot:'right',weight:2.2,rarity:'rare',weapon:'student',stack:1,price:161},
+  longbow:{name:'Uzun porsuk yayı',slot:'right',weight:2.3,rarity:'uncommon',stack:1,price:96},
+  doublet:{name:'Kapitoneli kumaş kaftan',slot:'torso',weight:1.6,rarity:'ordinary',armor:1.2,stack:1,price:45},
+  hardleather:{name:'Perçinli sert deri',slot:'torso',weight:3.3,rarity:'uncommon',armor:2.1,stack:1,price:103},
+  ironshield:{name:'Solgun metal kalkan',slot:'left',weight:4.1,rarity:'rare',armor:1.45,stack:1,price:121},
+  ring:{name:'Eski bakır yüzük',slot:'ring',weight:.1,rarity:'uncommon',stack:1,price:58},
+  pendant:{name:'Kül taşı kolye',slot:'necklace',weight:.15,rarity:'rare',stack:1,price:91},
+  talisman:{name:'Kemik düğümlü tılsım',slot:'talisman',weight:.13,rarity:'uncommon',stack:1,price:69},
   pitchfork: { name: 'Eski dirgen', slot: 'right', weight: 2.2, rarity: 'ordinary', weapon: 'farmer', stack: 1 },
   dagger: { name: 'Paslı hançer', slot: 'right', weight: .5, rarity: 'ordinary', weapon: 'drifter', stack: 1 },
   bow: { name: 'Kısa porsuk yayı', slot:'right', weight:1.5, rarity:'ordinary', stack:1, price:42 },

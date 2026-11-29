@@ -88,3 +88,19 @@ test('distinct v5 dungeon bosses spawn in the matching biome and block the exit'
   for(const [biome,hazard] of [['frost','frost'],['mine','falling'],['scarlet','scorch']] as const)
     assert.ok(dungeonLab(31,{biome}).dungeon!.entities.some(entity=>entity.hazard===hazard))
 })
+
+test('forged heavy weapon changes authoritative sweep reach, stamina and posture independently of the camera',()=>{
+  const sim=new Simulation(undefined,false,false,empty())
+  const p=sim.addPlayer('hero',{x:0,z:0}),enemy=sim.addPlayer('target',{x:0,z:1.7})
+  enemy.kind='skeleton';enemy.action='stagger';enemy.cooldown=1000
+  const c=newCharacter('sword','p','Ali','human','farmer',DEFAULT_LOOK)
+  c.gear.right={id:'great',template:'greatsword',durability:100}
+  configureCharacter(p,c)
+  assert.equal(p.weaponFamily,'greatsword')
+  const stamina=p.stamina
+  sim.step(new Map([[p.id,{x:0,z:0,attack:'heavy',facingYaw:0}]]))
+  assert.ok(p.stamina<stamina-36)
+  for(let i=0;i<65;i++)sim.step(new Map())
+  assert.ok(enemy.hp<enemy.maxHp)
+  assert.ok(sim.restore(sim.checkpoint()))
+})

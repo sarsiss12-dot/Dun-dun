@@ -83,6 +83,9 @@ test('version 3 keeps Alpha.5 graph checksums, version 5 generates 4000 stacked 
   assert.equal(generateDungeon(31,{floors:2,length:'normal',biome:'rot'},3).checksum,'23a3bcda')
   assert.equal(generateDungeon(99,{},3).checksum,'65998fbd')
   assert.equal(generateDungeon(874,{floors:2},3).checksum,'bc55dd3d')
+  assert.equal(generateDungeon(31,{floors:2,length:'normal',biome:'rot'},4).checksum,'a4d25239')
+  assert.equal(generateDungeon(99,{},4).checksum,'7d268fac')
+  assert.equal(generateDungeon(874,{floors:2},4).checksum,'3c6710f1')
   const biomes=['ash','rot','ritual','frost','mine','scarlet'] as const,lengths=['short','normal','long'] as const
   for(let seed=0;seed<4000;seed++){
     const d=generateDungeon(seed,{floors:2,length:lengths[seed%3],biome:biomes[Math.floor(seed/3)%biomes.length]})

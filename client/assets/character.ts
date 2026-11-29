@@ -1,3 +1,4 @@
+import { isSpecialtyWeapon, isTwoHanded } from '../../shared/combat/weapon-families.js'
 import { shirtWeights, weightedCloth } from './humanoid-skin.js'
 import type { EnemyRole } from '../../shared/combat/enemies.js'
 import { DEFAULT_LOOK, EYES, HAIR, SKIN, type Race, type Appearance } from '../../shared/rpg/races.js'
@@ -9,7 +10,7 @@ import * as T from 'three'
 import { Batch, lathe, mesh, tube } from './geometry.js'
 import { paintedTexture } from './materials.js'
 import { CLOTH, hood, patch, simpleWeapon, type Outfit } from './starting-kit.js'
-import { shield, sword, type EquipmentMaterials } from './equipment.js'
+import { forgedWeapon, shield, sword, type EquipmentMaterials } from './equipment.js'
 
 function loft(rings: [number, number, number, number][], segments = 24, head = false) {
   const vertices: number[] = [], uv: number[] = [], indices: number[] = []
@@ -124,7 +125,12 @@ function face(parent: T.Object3D, undead: boolean, detail: T.Object3D, race: Rac
       ellipsoid(detail, skinShade, [side*.12*brow,.105,.009],[.008,.022,.009])
     }
     if (!undead && race === 'orc') mesh(parent, new T.ConeGeometry(.015,.06,6), eye, side*.061,.049,.126).rotation.z = side * .16
-    const depth = race === 'dwarf' || race === 'orc' ? .081 : .074
+    const depth = race === 'dwarf' || race === 'orc' ? .085 : .076
+    if(!undead){
+      const temple = race==='dwarf'? .047 : .039
+      ellipsoid(detail,skin,[side*.067*brow,.106,.068],[temple,.032,.025],11)
+      ellipsoid(detail,skin,[side*.045*brow,.151,.077],[.029,.014,.017],10).rotation.z=side*-.1
+    }
     const eyeX = side * .045 * brow
     const shape = race === 'reptile' ? 1.12 : race === 'elf' ? .79 : 1
     ellipsoid(parent, dark, [eyeX,.132,depth],[undead ? .028 : .022,undead ? .024 : .009*shape,.009])
@@ -132,7 +138,8 @@ function face(parent: T.Object3D, undead: boolean, detail: T.Object3D, race: Rac
     eyelids.push(eyeRig)
     if (!undead) ellipsoid(eyeRig, eye, [0,0,.008],[.016,.0054*shape,.005])
     ellipsoid(eyeRig, iris, [-side*.002,0,.013],[undead ? .012 : race === 'reptile' ? .003 : .005,undead ? .01 : .0055,.002])
-    mesh(detail, tube([[side * .02, .153, .082], [side * .042, .155, .085], [side * .069, .15, .075]], .006, 5), undead ? skinShade : hair)
+    const eyebrow=undead?.005:race==='dwarf'?.008:.005
+    mesh(detail,tube([[side*.02,.157,depth+.007],[side*.046*brow,.159,depth+.010],[side*.071*brow,.151,depth-.002]],eyebrow,5),undead?skinShade:hair)
     if (!undead) ellipsoid(detail, skinShade, [side * .02, .089, .099], [.011, .008, .01])
   }
   if (undead) {
@@ -144,8 +151,11 @@ function face(parent: T.Object3D, undead: boolean, detail: T.Object3D, race: Rac
     return eyelids
   }
   const nose = race === 'dwarf' ? 1.27 : race === 'elf' ? .88 : 1
-  mesh(parent, loft([[.079, .01, .013, .094], [.092, .02, .022, .100], [.112, .014, .018, .096],
-    [.136, .01, .011, .083], [.158, .006, .006, .08]], 14).scale(nose,1,1), skin)
+  const snout=race==='dwarf'?.024:race==='elf'?.006:.014
+  mesh(parent, loft([[.079,.008,.008,.101],[.092,.019,.024,.106+snout],[.112,.014,.022,.099+snout*.6],
+    [.136,.011,.013,.082+snout*.42],[.158,.006,.006,.077]],14).scale(nose,1,1),skin)
+  if(race!=='reptile')for(const side of [-1,1])
+    ellipsoid(detail,skinShade,[side*.012*nose,.091,.121+snout],[.0085,.004,.003],8)
   mesh(parent, tube([[-.034, .052, .091], [0, .055, .106], [.034, .052, .091]], .004, 5), dark)
   mesh(detail, tube([[-.029, .045, .097], [0, .043, .107], [.029, .045, .097]], .005, 5), skinShade)
   if (race === 'reptile') {
@@ -158,21 +168,22 @@ function face(parent: T.Object3D, undead: boolean, detail: T.Object3D, race: Rac
   if (race === 'ashborn') mesh(parent, tube([[-.072,.197,.065],[-.059,.174,.077],[-.075,.158,.067],[-.052,.144,.08]], .0026, 4), surface(0x5a437d))
   if (look.beard === 3) mesh(detail,tube([[-.039,.046,.104],[-.022,.061,.117],[0,.057,.116],[.022,.061,.117],[.039,.046,.104]],.006,6),hair)
   if (look.beard === 1 || look.beard === 2) {
-  const beardGrowth = loft([[-.04, .046, .053, .031], [-.009, .075, .079, .032], [.025, .095, .094, .014],
-    [.04, .098, .094, .01]], 28)
-  const beardPosition = beardGrowth.getAttribute('position')
-  for (let i = beardPosition.count - 29; i < beardPosition.count; i++) {
-    const edge = Math.abs(beardPosition.getX(i)) / .098
-    beardPosition.setY(i, .025 + .057 * edge ** 2.2)
-  }
-  beardGrowth.computeVertexNormals()
-  if (look.beard === 2) beardGrowth.scale(1, 1.24, 1)
-  mesh(parent, beardGrowth, hair)
-  for (let i = -4; i <= 4; i++) {
-    const x = i * .014
-    mesh(detail, tube([[x * .86, .035, .081 + .014 * (1 - Math.abs(i) / 4)],
-      [x * .83, .004, .092 - Math.abs(i) * .004], [x * .69, -.014, .087 - Math.abs(i) * .004]], .0021, 4), hairLight)
-  }
+    const broad=race==='dwarf'?1.16:1
+    const long=look.beard===2||race==='dwarf'
+    const beardGrowth=loft([[long?-.086:-.036,.041,.066,.065],[-.019,.077*broad,.089,.068],[.024,.092*broad,.092,.027],
+      [.061,.095*broad,.091,.01]],25)
+    const positions=beardGrowth.getAttribute('position')
+    for(let i=positions.count-26;i<positions.count;i++){
+      const edge=Math.abs(positions.getX(i))/(.095*broad)
+      positions.setY(i,.028+.061*edge**2.3+Math.sin(i*2.4)*.007)
+    }
+    beardGrowth.computeVertexNormals()
+    mesh(parent,beardGrowth,hair)
+    for(let i=-4;i<=4;i++){
+      const x=i*.016
+      mesh(detail,tube([[x,.039,.11+(1-Math.abs(i/4))*.014],[x*.88,-.001,.147-Math.abs(i)*.005],
+        [x*.69,long?-.075:-.024,.119-Math.abs(i)*.004]],.0035,5),hairLight)
+    }
   }
   if (race === 'dwarf' && look.beard === 2) for (const side of [-1,1]) {
     for (let strand=0; strand<3; strand++) {
@@ -197,8 +208,15 @@ function face(parent: T.Object3D, undead: boolean, detail: T.Object3D, race: Rac
     const x=(i-2.5)*.032
     mesh(hairCrown,tube([[x*.66,.227,.027],[x*.85,.28-i%2*.025,.072],[x+.015,.207,.117],[x+.021,.154+i%3*.015,.091]],.014,5),i%2?hair:hairLight)
   }
-  mesh(hairCrown, loft([[.126, .082, .065, -.034], [.158, .113, .094, -.022], [.201, .119, .109, -.009],
-    [.23, .105, .093, -.003], [.255, .068, .068, -.016], [.263, .009, .013, -.031]], 26), hair)
+  const cap=loft([[.127,.084,.06,-.035],[.156,.112,.093,-.024],[.2,.115,.107,-.01],
+    [.233,.101,.089,-.004],[.254,.071,.067,-.017],[.265,.009,.013,-.031]],26)
+  const hairline=cap.getAttribute('position')
+  for(let i=0;i<54;i++) {
+    const side=hairline.getX(i)
+    if(hairline.getZ(i)>0) hairline.setY(i,hairline.getY(i)+.025+.014*Math.sin(side*32)+.02*Math.cos(side*17))
+  }
+  cap.computeVertexNormals()
+  mesh(hairCrown,cap,hair)
   ellipsoid(hairCrown, hair, [0, .146, -.067], [.097, .072, .046])
   for (let i = 0; i < 13; i++) {
     const x = (i - 6) * .0165
@@ -274,9 +292,9 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     mesh(tail, tube([[0,0,0],[0,-.15,-.19],[.054,-.29,-.4],[.1,-.35,-.55]], .044, 7), scales)
     mesh(tail, tube([[.1,-.35,-.55],[.14,-.38,-.69],[.18,-.40,-.79]], .022, 7), scales)
   }
-  if (avatar?.gear.torso && ['plate','leather','chain'].includes(avatar.gear.torso.template)) {
+  if (avatar?.gear.torso && ['plate','leather','chain','doublet','hardleather'].includes(avatar.gear.torso.template)) {
     mesh(slots.torso, loft([[.11,.16,.14,.01],[.21,.217,.159,.006],[.375,.255,.153,0],[.46,.17,.12,0]], 19),
-      avatar.gear.torso.template==='leather'?m.leather:m.steel)
+      avatar.gear.torso.template==='doublet'?m.fabric:['leather','hardleather'].includes(avatar.gear.torso.template)?m.leather:m.steel)
     if(avatar.gear.torso.template==='chain') for(let row=0;row<7;row++) for(let x=0;x<8;x++){
       const offset=(x-3.5+row%2*.43)*.043
       mesh(slots.torso,new T.TorusGeometry(.023,.004,4,8),m.edge,offset,.168+row*.037,.149+(.035-Math.abs(offset)*.20))
@@ -502,9 +520,15 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
       mesh(gear.bag,tube([[x,.09,-.132],[x,.032,-.171],[x,-.107,-.156]],.008,5),m.gold)
     }
   }
+  const equipped=avatar?.gear.right?.template
   const handKit = avatar?.gear.right ? template(avatar.gear.right).weapon ?? starter : starter
-  const blade = handKit && handKit !== 'armor' ? simpleWeapon(gear.mainHand, handKit, m) : sword(gear.mainHand, m)
-  const ranged=avatar?.gear.right?.template
+  const blade = isSpecialtyWeapon(equipped)?forgedWeapon(gear.mainHand,equipped,m):
+    handKit&&handKit!=='armor'?simpleWeapon(gear.mainHand,handKit,m):sword(gear.mainHand,m)
+  if(avatar&&!equipped)blade.root.visible=false
+  if(worn?.ring)mesh(arms[0].fingers,new T.TorusGeometry(.012,.003,4,11).rotateX(Math.PI/2),m.gold,-.011,-.012,.009)
+  if(worn?.necklace)mesh(chest,new T.OctahedronGeometry(.043),m.gold,0,.077,.139)
+  if(worn?.talisman)mesh(hips,new T.ConeGeometry(.031,.091,6),m.leather,.12,-.114,.139)
+  const ranged=equipped==='longbow'?'bow':equipped
   let bowString:T.Line|undefined, supportGrip:T.Object3D|undefined
   if (ranged==='bow'||ranged==='crossbow') {
     blade.root.visible=false
@@ -522,6 +546,8 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
       mesh(holder,tube([[-.29,.01,.18],[.29,.01,.18]],.003,4),m.gold)
       supportGrip=joint(holder,'frontGrip',0,-.09,.29)
     }
+  } else if(isTwoHanded(equipped)){
+    supportGrip=joint(blade.root,'rearGrip',0,-.19,.004)
   } else if (role === 'boss' || role === 'brute' || role==='knight') {
     blade.root.scale.set(1.27,1.26,1.12)
     mesh(gear.head,new T.ConeGeometry(.038,.13,5),m.steel,.077,.293,-.036).rotation.z = -.26
@@ -538,7 +564,7 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
     }
     mesh(gear.mainHand,new T.OctahedronGeometry(.095).scale(.75,1.53,.8),new T.MeshBasicMaterial({color:0xad75cc}),0,.14,.29)
   }
-  if (ranged!=='bow' && ranged!=='crossbow' && !['archer','mage','rotter','rot-king','bonebeast','venomkin','warlock','high-priest'].includes(role??'') && kind !== 'skeleton' && (!starter || avatar?.gear.left?.template === 'buckler')) shield(gear.offHand, m, kind === 'guard')
+  if (ranged!=='bow' && ranged!=='crossbow' && !['archer','mage','rotter','rot-king','bonebeast','venomkin','warlock','high-priest'].includes(role??'') && !isTwoHanded(equipped) && kind !== 'skeleton' && (!starter || avatar?.gear.left)) shield(gear.offHand, m, kind === 'guard'||worn?.left?.template==='ironshield')
   // Merge geometries that live on the same rigid joint and use the same material.
   // The joints remain independent for gear swapping, blending and future regional damage.
   const joints: T.Object3D[] = []

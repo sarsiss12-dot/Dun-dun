@@ -4,7 +4,7 @@ import { GRIP, SHIELD_GRIP } from './grip.js'
 import * as T from 'three'
 import { combatRule, type Actor } from '../../shared/combat/simulation.js'
 import { angleDelta } from '../../shared/combat/rules.js'
-import { idleMotion, idleOffset } from './idle.js'
+import { idleMotion, idleOffset, RACE_MOTION } from './idle.js'
 import { plantedAngles } from './feet.js'
 import type { CharacterRig } from '../assets/character.js'
 
@@ -72,15 +72,17 @@ export class Animator {
     const moving = gait !== 'idle' && speed > .08 && (actor.action === 'idle' || actor.action === 'block')
     this.stride = actor.stride * Math.PI * 2
     const wave = Math.sin(this.stride)
+    const raceMotion=RACE_MOTION[race]
     const strafe = Math.cos(actor.yaw) * actor.motionX - Math.sin(actor.yaw) * actor.motionZ
     const advance = Math.sin(actor.yaw) * actor.motionX + Math.cos(actor.yaw) * actor.motionZ
     const athletic = gait === 'run' || gait === 'sprint'
     const guarded = gait === 'combat' || gait === 'strafe'
-    let hipY = moving ? (gait === 'sprint' ? .762 : guarded ? .803 : gait === 'run' ? .79 : .822) - .014 * Math.cos(this.stride * 2) :
+    let hipY = moving ? (gait === 'sprint' ? .762 : guarded ? .803 : gait === 'run' ? .79 : .822) - .014 * raceMotion.weight * Math.cos(this.stride * 2) :
       .865
     let hipX = actor.role==='bonebeast'?.23:actor.role==='rotter'?.16:0, hipZ = T.MathUtils.clamp(-strafe * .018, -.12, .12)
     let spineX = athletic ? .07 + speed * .019 : .033 + (guarded ? .055 : 0)
-    let spineY = moving ? wave * (athletic ? .11 : .054) : 0
+    if(moving)spineX+=raceMotion.lean
+    let spineY = moving ? wave * (athletic ? .11 : .054) * raceMotion.roll : 0
     this.idleTime += dt
     this.breathingPhase ??= idleOffset(actor.id)
     const effort = Math.min(1, Math.max(speed / 5, 1 - actor.stamina / (actor.maxStamina ?? 100)))
@@ -198,7 +200,7 @@ export class Animator {
     legs.forEach((leg, i) => {
       const phase = actor.stride + i * .5
       const foot = moving ? footPlant(phase,gait).travel : 0
-      const lateral = i === 0 ? -.116 : .116
+      const lateral = leg.upper.position.x * root.scale.x
       const sin = Math.sin(actor.yaw), cos = Math.cos(actor.yaw)
       const px = actor.x + lateral * cos + foot * sin, pz = actor.z - lateral * sin + foot * cos
       const y = ground ? support(ground,px,pz,actor.y + .36) : undefined
@@ -217,7 +219,11 @@ export class Animator {
       leg.foot.rotation.x = blend(leg.foot.rotation.x, -(thigh + knee) * .94 - slope)
       leg.foot.rotation.z = blend(leg.foot.rotation.z, -(plant?.tilt ?? 0) * .85)
     })
-    if (supportGrip && actor.hp>0 && !losses && actor.action==='cast') {
+    if(bowString&&ranged==='bow'&&actor.action!=='cast'){
+      bowString.geometry.getAttribute('position').setZ(1,.17)
+      bowString.geometry.getAttribute('position').needsUpdate=true
+    }
+    if (supportGrip && actor.hp>0 && !losses && (actor.action==='cast'||(ranged!=='bow'&&ranged!=='crossbow'&&attack))) {
       if (ranged==='bow' && bowString) {
         const draw=actor.drawTicks!==undefined?Math.min(1,actor.drawTicks/44):Math.min(1,actor.elapsed/27)
         const z=.177-draw*.26

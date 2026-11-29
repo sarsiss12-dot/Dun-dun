@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir,writeFile } from 'node:fs/promises'
 import { browser, production } from './browser-support.mjs'
 
 const alpha6 = process.env.ALPHA6_REFERENCE
@@ -17,6 +17,25 @@ async function inspect(root, reference) {
     await page.locator('[data-rpg=new]').first().click()
     const creator = page.locator('.rpg-dialog')
     const preview = creator.locator('.rpg-preview')
+    if(!reference&&process.env.ABYSS_CREATOR_VIDEO==='1'){
+      await preview.locator('canvas').waitFor()
+      await preview.locator('canvas').evaluate(canvas=>{
+        const stream=canvas.captureStream(15)
+        const recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:840000})
+        const pieces=[]
+        recorder.ondataavailable=event=>pieces.push(event.data)
+        window.stopCreatorVideo=()=>new Promise(resolve=>{
+          recorder.onstop=()=>{
+            stream.getTracks().forEach(track=>track.stop())
+            const reader=new FileReader()
+            reader.onload=()=>resolve(reader.result)
+            reader.readAsDataURL(new Blob(pieces,{type:'video/webm'}))
+          }
+          recorder.stop()
+        })
+        recorder.start()
+      })
+    }
     for (const race of races) {
       await creator.locator('[name=race]').selectOption(race)
       await preview.locator('canvas').waitFor()
@@ -29,10 +48,16 @@ async function inspect(root, reference) {
         await creator.locator('[data-rpg=angle]').click()
         await creator.locator('[data-rpg=portrait]').click()
         await preview.screenshot({path:new URL(race+'-face.png',out).pathname})
+        if(process.env.ABYSS_CREATOR_VIDEO==='1')await page.waitForTimeout(1900)
         await creator.locator('[data-rpg=angle]').click()
       }
     }
     if (reference) return
+    if(process.env.ABYSS_CREATOR_VIDEO==='1'){
+      const video=await page.evaluate(()=>window.stopCreatorVideo())
+      assert.match(video,/^data:video\/webm/)
+      await writeFile(new URL('../reports/alpha7-creator-idle.webm',import.meta.url),Buffer.from(video.split(',')[1],'base64'))
+    }
     await creator.locator('[name=race]').selectOption('dwarf')
     await creator.locator('[name=beard]').selectOption('2')
     await creator.locator('[name=name]').fill('Demir Torun')

@@ -5,7 +5,7 @@ import { localId } from '../persistence/local-id.js'
 import { bagCapacity, isConsumable, itemName, itemTemplate, quantity, template, type Item, type ItemKey, type Slot } from '../../shared/rpg/items.js'
 import { buyPrice, salePrice } from '../../shared/rpg/economy.js'
 import { CLASSES } from '../../shared/rpg/classes.js'
-import { activeSlots, rankPrice, skillRank, skillsFor } from '../../shared/rpg/skills.js'
+import { activeSlots, canSlot, rankPrice, skillRank, skillsFor } from '../../shared/rpg/skills.js'
 import { STATS } from '../../shared/rpg/progression.js'
 import type { EconomyCommand, EconomyPacket, InventoryView, Operation, Service, TradeView } from '../../shared/protocol/economy.js'
 
@@ -116,8 +116,8 @@ export class OnlineEconomy {
         const learned=character.skills.includes(skill.id)
         const rank=skillRank(character,skill.id), slots=activeSlots(character)
         const controls=learned ? [] : [action('Öğren',{kind:'learn',key:skill.id})]
-        if (learned && ability){
-          if(rank<3)controls.push(action('Rütbe '+(rank+1)+' · '+rankPrice(rank)+' SP',{kind:'rank',key:skill.id}))
+        if (learned && canSlot(character,skill.id)){
+          if(ability&&rank<3)controls.push(action('Rütbe '+(rank+1)+' · '+rankPrice(rank)+' SP',{kind:'rank',key:skill.id}))
           for(const index of [0,1]){
             const selected=slots[index]===skill.id
             controls.push(action((index===0?'Z':'X')+(selected?' · Boşalt':' · Ata'),{kind:'bind',key:(index+1)+':'+(selected?'none':skill.id)}))

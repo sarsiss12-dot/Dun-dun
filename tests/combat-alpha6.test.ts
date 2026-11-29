@@ -6,6 +6,7 @@ import { configureCharacter } from '../shared/combat/character.js'
 import { traceRegions } from '../shared/combat/regions.js'
 import { strength } from '../shared/combat/status.js'
 import { generateLab } from '../shared/world/lab.js'
+import { ADVANCED } from '../shared/rpg/advanced-abilities.js'
 import { SPECIALIZATIONS } from '../shared/rpg/specializations.js'
 import { classNode } from '../shared/rpg/classes.js'
 import { bindSkill, learnSkill } from '../shared/rpg/skills.js'
@@ -34,18 +35,21 @@ function actors(ability?:Ability) {
   enemy.kind='skeleton';enemy.cooldown=1000; enemy.posture=25
   if(ability){
     const root=ability.branch.split('-')[0] as RootKit
-    const character=ability.shot==='arrow'?archer():newCharacter('char','profile','Deniz','human',root,DEFAULT_LOOK)
+    const character=ability.shot==='arrow'||ability.shot==='bolt'?archer(ability.shot==='bolt'?'crossbow':'bow'):newCharacter('char','profile','Deniz','human',root,DEFAULT_LOOK)
     character.classId=ability.branch;character.gear.left={id:'shield',template:'buckler',durability:100}
-    character.xp=xpForLevel(classNode(ability.branch)!.level);character.sp=8
-    const spec=SPECIALIZATIONS.find(entry=>entry.branch===ability.branch)
+    character.xp=xpForLevel(classNode(ability.branch)!.level);character.sp=16
+    const rank=classNode(ability.branch)!.level
+    const spec=[...SPECIALIZATIONS,...ADVANCED].find(entry=>entry.branch===ability.branch)
     const passive=CLASS_PASSIVES.find(entry=>entry[0]===ability.branch)?.[1]??spec!.gift
     assert.equal(learnSkill(character,ability.id,true),false)
     assert.ok(learnSkill(character,passive,true))
     assert.ok(learnSkill(character,ability.id,true))
     assert.equal(learnSkill(character,ability.id,true),false)
+    if(ability.weapon==='sword') character.gear.right={id:'sword',template:'sword',durability:100}
     if(spec)assert.ok(bindSkill(character,'1:'+ability.id,true))
     configureCharacter(player,character)
-    assert.equal(spec?player.rpg?.gift:player.rpg?.passive,passive)
+    assert.equal(rank===30?player.rpg?.elite:spec?player.rpg?.gift:player.rpg?.passive,passive)
+    if(ability.shot==='bolt')player.rpg!.loaded=true
     if(ability.restoreStamina) player.stamina=21
     player.rpg!.souls=2
     player.counterUntil=40

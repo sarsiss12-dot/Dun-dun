@@ -4,7 +4,7 @@ import { devices } from 'playwright-core'
 import { browser, production } from './browser-support.mjs'
 
 const app = await production(), chrome = await browser()
-const base = new URL('../reports/screenshots-alpha6/rpg/', import.meta.url)
+const base = new URL('../reports/screenshots-alpha7/rpg/', import.meta.url)
 await mkdir(base, { recursive:true })
 const notes = [], errors = []
 const page = await chrome.newPage({ ...devices['Pixel 7'], viewport: { width:844,height:390 }, deviceScaleFactor:1 })
@@ -170,6 +170,6 @@ try {
   await page.evaluate(() => window.abyss.view())
   await shot('14-low-torch-hall')
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha6-rpg-browser.json',import.meta.url),JSON.stringify({ chromium:chrome.version(), notes },null,2)+'\n')
+  await writeFile(new URL('../reports/alpha7-rpg-browser.json',import.meta.url),JSON.stringify({ chromium:chrome.version(), notes },null,2)+'\n')
   console.log(notes.join('\n'))
 } finally { await chrome.close(); await app.stop() }

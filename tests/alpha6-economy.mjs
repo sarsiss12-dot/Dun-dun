@@ -59,9 +59,9 @@ async function operation(feed,operation,request=randomUUID()){
   feed.send({type:'economy',request,operation})
   return until(()=>feed.transaction?.request===request&&feed.transaction,'economy result')
 }
-async function offer(feed,items,gold){
+async function offer(feed,items,gold,amounts){
   const previous=feed.trade.view.revision
-  feed.send({type:'trade',action:{kind:'offer',id:feed.trade.view.id,offer:{items,gold}}})
+  feed.send({type:'trade',action:{kind:'offer',id:feed.trade.view.id,offer:{items,gold,amounts}}})
   await until(()=>feed.trade?.view?.revision>previous,'updated bilateral offer')
 }
 async function confirm(feed){
@@ -147,15 +147,31 @@ try{
   }finally{control.close()}
   checks.push('two-sided trade, offer revision, reservation, idempotent replay and injected SQL rollback')
 
+  await worker.call('award',companion.id,'fixture:ammunition',0,95)
   await go(b,2.65,4.2)
   await inspect(b,'training')
   assert.equal((await operation(b,{kind:'advance',key:'drifter-2'})).ok,true)
   await go(b,-5.1,-.7)
   await inspect(b,'merchant')
   assert.equal((await operation(b,{kind:'buy',item:'bow'})).ok,true)
-  assert.equal((await operation(b,{kind:'buy',item:'arrow'})).ok,true)
+  assert.equal((await operation(b,{kind:'buy',item:'arrow',amount:12})).ok,true)
+  assert.equal(b.inventory.view.character.bag.find(item=>item.template==='arrow')?.quantity,12)
+  assert.equal((await operation(b,{kind:'buy',item:'arrow',amount:25})).ok,true)
+  assert.equal(b.inventory.view.character.bag.filter(item=>item.template==='arrow').length,2)
+  assert.equal((await operation(b,{kind:'sell',item:b.inventory.view.character.bag.find(item=>item.template==='arrow').id,amount:2})).ok,true)
+  assert.equal(b.inventory.view.character.bag.find(item=>item.template==='arrow')?.quantity,10)
   const ranged=b.inventory.view.character.bag.find(item=>item.template==='bow').id
   const arrow=b.inventory.view.character.bag.find(item=>item.template==='arrow').id
+  b.send({type:'trade',action:{kind:'invite',peer:a.welcome.id}})
+  await until(()=>a.trade?.view?.phase==='invite','ammunition share invite')
+  a.send({type:'trade',action:{kind:'accept',id:a.trade.view.id}})
+  await until(()=>a.trade?.view?.phase==='open','ammunition share accept')
+  await offer(b,[arrow],0,{[arrow]:3})
+  await confirm(b);await confirm(a)
+  await until(()=>a.trade?.message?.includes('tamamlandı')&&!a.trade?.view,'ammunition share complete')
+  assert.equal((await worker.call('inventory',owner.id,0)).character.bag.find(item=>item.template==='arrow')?.quantity,3)
+  assert.equal((await worker.call('inventory',companion.id,0)).character.bag.find(item=>item.id===arrow)?.quantity,7)
+  checks.push('purchase and sell with amount, partial stack trade and independent item ownership')
   await go(b,5.1,-.7)
   await inspect(b,'smith')
   assert.equal((await operation(b,{kind:'equip',item:ranged})).ok,true)
@@ -168,7 +184,7 @@ try{
   const run=a.latest.runId
   b.command({attack:'light',facingYaw:Math.PI})
   await until(()=>a.latest.projectiles?.some(projectile=>projectile.shot==='arrow'),'physical arrow broadcasts to a different client')
-  assert.ok(!(await inspect(b,'expedition')).character.bag.some(item=>item.id===arrow))
+  assert.equal((await inspect(b,'expedition')).character.bag.find(item=>item.id===arrow)?.quantity,6)
   checks.push('verified ranged equipment and physical arrow share authoritative ammo and projectile data')
   assert.equal((await api('profile','GET',owner.cookie)).body.expeditions[0].id,run)
   await inspect(a,'expedition')
@@ -203,7 +219,8 @@ try{
   assert.ok(restored.latest.drops.some(drop=>drop.instance?.id===ids.buckler))
   assert.ok(!(await inspect(restored,'expedition')).character.bag.some(item=>item.id===ids.bandage))
   const restoredPack=(await inspect(friend,'expedition')).character.bag
-  assert.ok(!restoredPack.some(item=>item.id===ids.buckler||item.id===arrow))
+  assert.ok(!restoredPack.some(item=>item.id===ids.buckler))
+  assert.equal(restoredPack.find(item=>item.id===arrow)?.quantity,6)
   assert.equal((await open(owner,{room:code})).error,'session')
   checks.push(crash?'SIGKILL immediately after accepted write, natural lease expiry and process restart':
     'SIGTERM/restart and previous checkpoint fallback')

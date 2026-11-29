@@ -1,5 +1,7 @@
+import { FAMILIES, isTwoHanded } from './weapon-families.js'
 import { masteryFrom, WEAPON_MASTERY, type MasteryKey } from '../rpg/mastery.js'
-import { basicClass, branchAllows, classPassive } from '../rpg/class-abilities.js'
+import { ADVANCED } from '../rpg/advanced-abilities.js'
+import { abilityAt, basicClass, branchAllows, classPassive } from '../rpg/class-abilities.js'
 import type { Character } from '../rpg/save.js'
 import { statsFor } from '../rpg/progression.js'
 import { bagCapacity, itemUnits, template } from '../rpg/items.js'
@@ -28,16 +30,18 @@ export function configureCharacter(actor: Actor, character: Character) {
   const branch = basicClass(character.classId)
   const passive = classPassive(branch)?.[1]
   const right = character.gear.right?.template
+  actor.weaponFamily=right&&Object.hasOwn(FAMILIES,right)?right as keyof typeof FAMILIES:right===undefined?'unarmed':undefined
   const gift = SPECIALIZATIONS.find(spec=>branchAllows(character.classId,spec.branch)&&character.skills.includes(spec.gift))?.gift
+  const elite=ADVANCED.find(spec=>branchAllows(character.classId,spec.branch)&&character.skills.includes(spec.gift))?.gift
   const slots = activeSlots(character)
   actor.rpg = { race: character.race, technique: character.skills.includes(ROOT_TECHNIQUE[character.root]) ? character.root : undefined,
     manaRate: stats.manaRegen, spellPower: stats.magicDamage,
     abilities: slots,
-    ranks:Object.fromEntries(slots.flatMap(id=>id?[[id,skillRank(character,id)]]:[])), gift,
+    ranks:Object.fromEntries(slots.flatMap(id=>id&&abilityAt(id)?[[id,skillRank(character,id)]]:[])), gift,elite,
     passive: passive && character.skills.includes(passive) ? passive : undefined,
     mastery:masteryFrom(character.mastery), weapon:WEAPON_MASTERY.includes(right as MasteryKey)?right as MasteryKey:'unarmed',
-    shield: Boolean(character.gear.left),
-    ranged: right==='bow'||right==='crossbow' ? right : undefined,
+    shield: Boolean(character.gear.left)&&!isTwoHanded(right),
+    ranged: right==='bow'||right==='longbow'?'bow':right==='crossbow'?'crossbow':undefined,
     ammo: { arrow:itemUnits(character.bag,'arrow'), bolt:itemUnits(character.bag,'bolt') },
     archer:branch==='drifter-2',
     classCooldown: 0, raceCooldown: 0, empowered: false, souls: 0 }

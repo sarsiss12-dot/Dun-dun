@@ -3,6 +3,8 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { abilityAt, rankedAbility } from '../shared/rpg/class-abilities.js'
 import { decodeSave, blankSave, newCharacter } from '../shared/rpg/save.js'
+import { statsFor } from '../shared/rpg/progression.js'
+import { rollQuality } from '../shared/rpg/loot-quality.js'
 import { DEFAULT_LOOK } from '../shared/rpg/races.js'
 import { activeSlots, bindSkill, learnSkill, skillRank, upgradeSkill } from '../shared/rpg/skills.js'
 import { xpForLevel } from '../shared/rpg/progression.js'
@@ -74,4 +76,24 @@ test('specialization rank and free slots persist, reject invalid ancestry and up
   assert.equal(skillRank(loaded,'needle-shot'),3)
   assert.ok(bindSkill(loaded,'1:needle-shot',true))
   assert.deepEqual(activeSlots(loaded),['needle-shot',null])
+})
+
+test('equipment rolls are deterministic, bounded, preserved by save/load and affect derived stats',()=>{
+  const plain:Item={id:'salt-rune',template:'staff',durability:100}
+  let improved:Item=plain
+  for(let index=0;index<10_000;index++){
+    const low=rollQuality(plain,12,index,0)
+    assert.ok(low.rarity!=='legendary'&&low.rarity!=='epic')
+    const high=rollQuality(plain,12,index,8)
+    assert.deepEqual(high,rollQuality(plain,12,index,8))
+    if(high.affixes?.physical)improved=high
+  }
+  assert.notDeepEqual(improved,plain)
+  const character=create(),save=blankSave('profile')
+  const stats=statsFor(character.stats,character.race,{right:plain})
+  character.gear.right=improved
+  save.slots[0]=character
+  const loaded=decodeSave(JSON.parse(JSON.stringify(save)))!.slots[0]!
+  assert.deepEqual(loaded.gear.right,improved)
+  assert.ok(statsFor(loaded.stats,loaded.race,loaded.gear).physicalDamage>stats.physicalDamage)
 })

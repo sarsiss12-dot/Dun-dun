@@ -31,3 +31,9 @@ export function idleMotion(race: Race, seconds: number, offset: number, exertion
     blink: undead || pulse > .17 ? 1 : 1 - Math.sin(pulse / .17 * Math.PI) * .92,
   }
 }
+
+export const RACE_MOTION:Record<Race,{ lean:number; roll:number; weight:number }> = {
+  human:{lean:0,roll:1,weight:1}, elf:{lean:.03,roll:.67,weight:.64},
+  dwarf:{lean:-.025,roll:1.15,weight:1.12}, orc:{lean:.066,roll:1.3,weight:1.31},
+  ashborn:{lean:-.017,roll:.58,weight:.75}, reptile:{lean:.047,roll:.95,weight:1.08},
+}

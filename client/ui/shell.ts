@@ -1,4 +1,5 @@
 import { BIOME_NAMES } from '../../shared/rpg/routes.js'
+import { SKILLS } from '../../shared/rpg/skills.js'
 import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import type { Technique } from '../../shared/combat/simulation.js'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
@@ -457,9 +458,9 @@ export class Shell {
     for (const [index,name,key] of [[1,'primary','Z'],[2,'secondary','X']] as const) {
       const button=panel.querySelector<HTMLButtonElement>('[data-action="skill-'+name+'"]')!
       const id=skills[index-1]
-      const skill=id?abilityAt(id):undefined
-      button.hidden=!skill
-      if(skill) { button.title=skill.title+' · '+key; button.setAttribute('aria-label',skill.title) }
+      const label=id?(abilityAt(id)?.title??SKILLS.find(skill=>skill.id===id)?.name):undefined
+      button.hidden=!label
+      if(label) { button.title=label+' · '+key; button.setAttribute('aria-label',label) }
     }
   }
   hudFrame(player: Actor, nearDrop: boolean, victory: boolean, interaction?: string) {

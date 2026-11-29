@@ -71,7 +71,7 @@ export function validateDungeon(graph: Graph): string[] {
   return errors
 }
 const annexSlots=[[0,12],[-12,12],[-24,12],[-24,0],[-12,0]] as const
-function topology(random: () => number, options: DungeonOptions, stacked:boolean): Graph {
+function topology(random: () => number, options: DungeonOptions, stacked:boolean, expanded:boolean): Graph {
   const cells: Cell[] = [{ id: 0, x: 0, z: 0, kind: 'start' }], links: Link[] = [], entities: DungeonEntity[] = []
   const push = (from: Cell, x: number, z: number, kind: RoomKind, lock?: number) => {
     const next:Cell = { id: cells.length, x, z, kind }
@@ -123,6 +123,11 @@ function topology(random: () => number, options: DungeonOptions, stacked:boolean
     elevated.elevation=5.4
     links.at(-1)!.stair=true
     entities.push({id:84,room:elevated.id,kind:'chest',x:-1.35,z:-1.8,y:elevated.elevation})
+    if(expanded){
+      const landing=push(elevated,0,-12,'junction')
+      const balcony=push(landing,12,-12,'combat')
+      for(const upper of [landing,balcony]){upper.floor=1;upper.elevation=elevated.elevation}
+    }
   }
   return { cells, links, entities }
 }
@@ -131,9 +136,9 @@ export function generateDungeon(seed: number, settings?:Partial<DungeonOptions>,
   const options = dungeonOptions(settings)
   if(version<DUNGEON_VERSION&&!['ash','rot','ritual'].includes(options.biome))options.biome='ash'
   const stacked = version>=STACKED_DUNGEON_VERSION && options.floors===2
-  let graph = topology(seededRandom(number), options,stacked)
-  for (let attempt = 1; attempt <= 3 && validateDungeon(graph).length; attempt++) graph = topology(seededRandom(number ^ (attempt * 127)), options,stacked)
-  if (validateDungeon(graph).length) graph = topology(seededRandom(17), options,stacked)
+  let graph = topology(seededRandom(number), options,stacked,version>=DUNGEON_VERSION)
+  for (let attempt = 1; attempt <= 3 && validateDungeon(graph).length; attempt++) graph = topology(seededRandom(number ^ (attempt * 127)), options,stacked,version>=DUNGEON_VERSION)
+  if (validateDungeon(graph).length) graph = topology(seededRandom(17), options,stacked,version>=DUNGEON_VERSION)
   const { cells, links, entities } = graph
   const random = seededRandom(number ^ 0x1197af)
   const corridors: Solid[] = [], walls: Solid[] = [], ceilings: Solid[] = [], props: Prop[] = [], enemies: Dungeon['enemies'] = []

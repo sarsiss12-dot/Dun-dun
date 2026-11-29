@@ -232,6 +232,7 @@ export class LabScene {
     const read = (animation?: Animator) => animation && {
       main: animation.rig.gear.mainHand.parent?.name, off: animation.rig.gear.offHand.parent?.name,
       rightX: animation.rig.arms[0].upper.position.x, leftX: animation.rig.arms[1].upper.position.x,
+      bones:animation.rig.skeleton?.bones.map(bone=>bone.name),
       offhand: animation.rig.gear.offHand.children.length, skin: animation.rig.arms[0].upper.children.filter(node => node instanceof T.SkinnedMesh).length
     }
     return { world: read(this.models.get(id)), hands: read(this.hands) }
@@ -258,7 +259,7 @@ export class LabScene {
     }
     return animation
   }
-  draw(sim: Simulation, player: Actor, dt: number, playing: boolean, previous: ReadonlyMap<string, { x: number; z: number }>, alpha: number, correction?: { x: number; z: number }, spectator?: Actor) {
+  draw(sim: Simulation, player: Actor, dt: number, playing: boolean, previous: ReadonlyMap<string, { x: number; z: number }>, alpha: number, correction?: { x: number; z: number }, spectator?: Actor, foregroundPanel=false) {
     for (const [id, model] of this.models) {
       if (sim.actors.some(actor => actor.id === id)) continue
       model.rig.root.removeFromParent()
@@ -369,6 +370,7 @@ export class LabScene {
     const started = performance.now()
     if (this.quality.bloom) this.composer.render()
     else this.renderer.render(this.scene, this.camera)
+    if(foregroundPanel||!playing)return
     this.load += performance.now() - started
     if (++this.performanceTimer >= 80) {
       const average = this.load / this.performanceTimer
