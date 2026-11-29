@@ -38,6 +38,12 @@ interface WorldProgress {
   release: () => void
 }
 const INPUT_MAX = 24
+const visualScale: Partial<Record<typeof ACTOR_FIELDS[number],number>> = {
+  x:1000,y:1000,z:1000,fall:1000,yaw:1000,attackYaw:1000,stamina:100,posture:100,speed:1000,
+  motionX:1000,motionZ:1000,dodgeX:1000,dodgeZ:1000,stride:1000,mana:100,
+}
+const eventPosition=(value:number)=>Math.round(value*1000)/1000
+
 export class Room {
   simulation: Simulation
   private readonly repository = new MemoryCharacters()
@@ -413,7 +419,8 @@ export class Room {
           this.award(source, enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind], target)
         }
       }
-      this.events.push({ id: ++this.eventID, type, x, y, z, source, target, yaw, region, amount })
+      this.events.push({ id: ++this.eventID, type, x:eventPosition(x), y:y?eventPosition(y):undefined,
+        z:eventPosition(z), source, target, yaw:eventPosition(yaw), region, amount })
     }
     if (this.events.length > 36) this.events.splice(0, this.events.length - 36)
     this.tickMs = performance.now() - start
@@ -428,7 +435,10 @@ export class Room {
   }
   peers(): Peer[] {
     return this.simulation.actors.map(actor => ({
-      ...Object.fromEntries(ACTOR_FIELDS.map(key => [key, actor[key]])),
+      ...Object.fromEntries(ACTOR_FIELDS.map(key => {
+        const value=actor[key], scale=visualScale[key]
+        return [key,scale&&typeof value==='number'?Math.round(value*scale)/scale:value]
+      })),
       ack: this.members.get(actor.id)?.ack ?? 0
     }) as Peer)
   }

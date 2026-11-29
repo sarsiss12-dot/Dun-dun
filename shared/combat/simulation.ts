@@ -141,7 +141,13 @@ export class Simulation {
       const existing=this.actors[i]
       const defaults=existing.rpg
       Object.assign(existing,actor,{targets:new Set(actor.targets)})
-      if(actor.rpg&&defaults)existing.rpg={...defaults,...actor.rpg}
+      if(actor.rpg&&defaults){
+        existing.rpg={...defaults,...actor.rpg}
+        if(actor.rpg.ranks===undefined&&actor.rpg.abilities&&defaults.ranks){
+          const legacy=actor.rpg.abilities.flatMap(id=>id&&abilityAt(id)?[abilityAt(id)!]:[])
+          existing.rpg.abilities=([1,2] as const).map(slot=>legacy.find(ability=>ability.slot===slot)?.id??null)
+        }
+      }
     }
     for (const id of data.broken) this.broken.add(id)
     for (const id of data.open) this.open.add(id)

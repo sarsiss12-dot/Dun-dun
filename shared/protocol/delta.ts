@@ -3,6 +3,7 @@ import { ACTOR_FIELDS, type Peer, type Snapshot } from './messages.js'
 const metadata = ['stage', 'host', 'members', 'world', 'open', 'keys', 'escaped', 'broken', 'drops', 'result', 'camp', 'durable', 'runId', 'projectiles'] as const
 type Metadata = Pick<Snapshot, typeof metadata[number]>
 const peerFields = [...ACTOR_FIELDS.slice(1), 'ack'] as readonly Exclude<keyof Peer, 'id'>[]
+const peerBits=peerFields.map((_,i)=>2 ** i)
 type PeerPatch = [id: string, mask: number, ...values: unknown[]]
 export interface Delta {
   type: 'delta'; baseline: number; sequence: number; tick: number; epoch: number; tickMs: number
@@ -21,7 +22,7 @@ export function encodeDelta(base: Snapshot, next: Snapshot): Delta {
     const values: unknown[] = []
     peerFields.forEach((field, i) => {
       if (peer[field] === old[field]) return
-      mask += 2 ** i
+      mask += peerBits[i]
       values.push(peer[field] ?? null)
     })
     if (mask) changed.push([peer.id, mask, ...values])
@@ -41,7 +42,7 @@ export function applyDelta(base: Snapshot | undefined, packet: Delta): Snapshot 
     const actor = actors.get(id)
     if (!actor || !Number.isSafeInteger(mask) || mask<1 || mask>=2**peerFields.length) return
     let offset = 0
-    const patch = Object.fromEntries(peerFields.flatMap((field, i) => Math.floor(mask / 2 ** i) % 2 ? [[field, values[offset++] ?? undefined]] : []))
+    const patch = Object.fromEntries(peerFields.flatMap((field, i) => Math.floor(mask / peerBits[i]) % 2 ? [[field, values[offset++] ?? undefined]] : []))
     if (offset !== values.length) return
     actors.set(id, { ...actor, ...patch })
   }

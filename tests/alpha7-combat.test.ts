@@ -104,3 +104,35 @@ test('forged heavy weapon changes authoritative sweep reach, stamina and posture
   assert.ok(enemy.hp<enemy.maxHp)
   assert.ok(sim.restore(sim.checkpoint()))
 })
+
+test('snapshot quantization reduces payload precision without changing authoritative positions',()=>{
+  const room=new Room()
+  room.add('hero')
+  const actor=room.simulation.actors[0]
+  actor.x=1.01298743
+  actor.yaw=-1.98440144
+  actor.stamina=93.51991
+  const peer=room.snapshot('T').peers[0]
+  assert.equal(peer.x,1.013)
+  assert.equal(peer.yaw,-1.984)
+  assert.equal(peer.stamina,93.52)
+  assert.equal(actor.x,1.01298743)
+})
+
+test('legacy compact learned actives keep their original slots after a checkpoint upgrade',()=>{
+  const sim=new Simulation(undefined,false,false,empty())
+  const actor=sim.addPlayer('archer',{x:0,z:0})
+  const character=newCharacter('archer','profile','Ada','human','drifter',DEFAULT_LOOK)
+  character.classId='drifter-2'
+  character.skills=['aim','quick-shot']
+  character.gear.right={id:'shortbow',template:'bow',durability:100}
+  character.bag=[{id:'shaft',template:'arrow',durability:100}]
+  configureCharacter(actor,character)
+  const checkpoint=sim.checkpoint()
+  checkpoint.actors[0].rpg!.abilities=['quick-shot']
+  delete checkpoint.actors[0].rpg!.ranks
+  assert.ok(sim.restore(checkpoint))
+  assert.deepEqual(actor.rpg!.abilities,[null,'quick-shot'])
+  sim.step(new Map([[actor.id,{x:0,z:0,technique:'secondary',facingYaw:0}]]))
+  assert.equal(actor.rpg!.pending?.id,'quick-shot')
+})
