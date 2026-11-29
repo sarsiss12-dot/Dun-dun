@@ -25,7 +25,7 @@ Yetkili canlı kalıcılık ve fiziksel dört cihazlı WAN doğrulaması dış b
 
 ## Doğrulama
 
-Node 22.22.0, production Vite/TypeScript ve Chromium SwiftShader kullanıldı. Alpha.5 tabanı 54 birim testi, SQLite, co-op, RPG ve tarayıcı ile çalıştırıldı. Yeni sürümde 87 birim testi geçti. Eski testlerde fiziksel merminin uçuş süresi ve kamera geçişi sırasındaki tekrar üretilebilir hareket yolu güncellendi. APK, gerçek Android ve dört fiziksel WAN cihazı bu ölçüm ortamında yoktu.
+Node 22.22.0, production Vite/TypeScript ve Chromium SwiftShader kullanıldı. Alpha.5 tabanı 54 birim testi, SQLite, co-op, RPG ve tarayıcı ile çalıştırıldı. Yeni sürümde 87 birim testi geçti. Eski testlerde fiziksel merminin uçuş süresi ve kamera geçişi sırasındaki tekrar üretilebilir hareket yolu güncellendi. APK, gerçek Android ve dört fiziksel WAN cihazı bu ölçüm ortamında yoktu. Son dört protokol istemcili sunucu koşusu 21 dakika 37 saniye, 16 oda sıfırlaması ve 15 yeniden bağlantıyla geçti. Ayrı iki Chromium lobi denemesinde zaman aşımı kaydedildi.
 
 [Çevrimiçi ve uzun oturum](ALPHA6-MULTIPLAYER.md) · [Performans](ALPHA6-PERFORMANCE.md) · [Ham Alpha.5 başlangıcı](alpha6-baseline-node22.txt)
 
