@@ -29,3 +29,9 @@ Kısmen uygulandı. Gövdenin büyük kısmı önceki parçalı rig’i korur. T
 Kumaş ve yaka loft geometrileri Three.js kemik ağırlıkları alır. Tüm altı ırk aynı üretim fonksiyonunu ve kendi ölçeğini kullanır. Yeni zırh geometrileri prosedürel loft, lathe ve düşük segmentli torus ile üretilir. Yay ve arbalet yerel boru ve yüzey geometrilerinden oluşur. Mermiler tek instanced mesh ve renk paleti kullanır. Ses efektleri ve müzik Web Audio osilatörleri, filtrelenmiş seed’li gürültü ve zarflarla üretilir.
 
 Abyss sakinleri aynı procedural karakter fabrikasından, ayrı ırk/görünüm/ekipman ayarlarıyla üretilir. Görsel aktörleri istemcide kalır. İstasyon erişiminin konumu ve ekonomisi sunucunun paylaşılan veri tanımından gelir.
+
+## Alpha.7
+
+Kafatası profili, kaş ve elmacık hacmi, kulak ve saç çizgisi prosedürel loft, tube ve ellipsoid ile üretilir. Cüce sakal örgüleri ayrı sarmal tutamlardır. Altı ırkta ortak kemik hiyerarşisi vardır. Ekipman ve benzer materyaller eklemler içinde gruplanır. Yaya dinamik kiriş, iki elli silahlara kavrama hedefi eklenir. Farklı silah ailesi için ahşap, dövme metal ve kaynak dokusu proje kodundan gelir.
+
+Yeni biyom süsleri taş, ray, ahşap tahkimat, buz ve kristal geometrisini oda gruplarına böler. Web Audio dijital sentezdir. Dosyaya kaydedilen PNG ve WebM yalnızca otomasyon kanıtıdır ve oyuna asset olarak yüklenmez.

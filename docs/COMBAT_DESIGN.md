@@ -49,3 +49,9 @@ Kısmen uygulandı. Boss grupta %16/ek oyuncu can alır. Gelişmiş çok oyuncul
 Fiziksel mermi ve trap aktörleri oda başına 48 ile sınırlıdır. Önceki ve sonraki konumu birleştiren segment kapı, duvar, tavan ve hedef hacmini sınar. İnsan ve düşmanlar aynı 60 Hz simülasyonu kullanır. Dost ateşi kapalıdır. Kaynak ve bekleme otoritede tutulur ve hazırlık darbe ya da uygun dodge ile kesilebilir. Yaralanma, geçici efektler, mermiler ve kombo pencereleri kayda dahil edilir.
 
 Yakın vuruşlar yatay sweep ve temas yüksekliğini altı bölge hacmine bağlar. Mermi tam üç boyutlu hacmi kullanır. Silah, kalkan ve hareket bölgesel kayıptan etkilenir. Ruhban Şifa’sı bir kayıp uzvu yaralı seviyeye getirir. Abyss dönüşü yeni sağlıklı aktör oluşturur. İstemcide kan ayarı yalnızca görsel etkiyi değiştirir. Ayrılan bağımsız uzuv geometrisi, diriltme ve ayrıntılı yaralanma seviyeleri açık.
+
+## Alpha.7
+
+Analog yay sekiz tick altı germe sonrası ok bırakmaz. Güç, hız ve erişim 44 tick’e kadar artar. Germe dayanıklılık tüketir. Dodge, darbe, kesilen giriş veya pencere odağı kaybı atışı iptal edebilir. Arbalet ayrı yükleme ve ateşleme eylemleri kullanır. Yay gövdesi sol elde, ok çekişi sağ elde. Yakın dövüş ana silahı sağ, kalkan soldadır. Çift elli modellerde ikinci el görsel IK hedefini izler.
+
+Bölgesel sonuçlar aynıdır. Orta/yüksek kan profilinde kopan uzuv havuzdan kısa süreli görsel nesne alır. Rejenerasyon bir uzvu yaralı duruma getirir. Diriltme 1,75 m içinde görüş hattı ve mana ister. Normal 82 tick ve 34 mana, İnanç ile 20 mana, Ruh Bağı ile 62 tick ve 14 mana. Diriltmede hedef tek yardımcıya ayrılır. Ağır bir darbe hazırlığı keser.

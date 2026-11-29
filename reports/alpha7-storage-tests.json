@@ -1,0 +1,9 @@
+{
+  "successful": 4,
+  "checks": [
+    "three profile slots, protected character listing, import cannot submit offline economy",
+    "persistent solo host, verified friend joins, cross-profile reject, duplicate lease reject, credential-bound reconnect",
+    "SQLite rollback after ledger insert, same reward retried once, concurrent duplicate ignored, level SP credited",
+    "real SIGTERM/restart with the same SQLite file, session rotation, live revocation and isolated world progress"
+  ]
+}

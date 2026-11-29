@@ -1,0 +1,44 @@
+0.1.0-alpha.6 low TPS 3.75 400 {
+  FPS: '3.5',
+  'Kare süresi': '288.9 ms',
+  'Çizim çağrısı': '174',
+  'Üçgen': '158.498',
+  'Işıklar': '5',
+  'Parçacık': '0',
+  'Fizik nesnesi': '24',
+  'Simülasyon': '0.00 ms',
+  'JS heap': '45.2 MiB'
+}
+0.1.0-alpha.6 low FPS 3.75 516.6 {
+  FPS: '2.9',
+  'Kare süresi': '349.9 ms',
+  'Çizim çağrısı': '136',
+  'Üçgen': '147.908',
+  'Işıklar': '5',
+  'Parçacık': '0',
+  'Fizik nesnesi': '24',
+  'Simülasyon': '0.00 ms',
+  'JS heap': '44.2 MiB'
+}
+0.1.0-alpha.7 low TPS 3.75 566.7 {
+  FPS: '1.9',
+  'Kare süresi': '516.7 ms',
+  'Çizim çağrısı': '176',
+  'Üçgen': '159.728',
+  'Işıklar': '5',
+  'Parçacık': '0',
+  'Fizik nesnesi': '24',
+  'Simülasyon': '0.00 ms',
+  'JS heap': '47.2 MiB'
+}
+0.1.0-alpha.7 low FPS 3.33 800 {
+  FPS: '5.0',
+  'Kare süresi': '200.0 ms',
+  'Çizim çağrısı': '135',
+  'Üçgen': '147.656',
+  'Işıklar': '5',
+  'Parçacık': '0',
+  'Fizik nesnesi': '24',
+  'Simülasyon': '0.00 ms',
+  'JS heap': '47.5 MiB'
+}

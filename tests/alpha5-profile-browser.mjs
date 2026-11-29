@@ -125,6 +125,6 @@ try {
   assert.equal((await worker.call('inventory',traveler,0)).character.gold,5)
   assert.equal((await worker.call('inventory',friend.character.id,0)).character.gold,25)
   results.push('Verified trade from production Chromium with a protocol companion and durable balance on both sides.')
-  await writeFile(new URL('../reports/alpha6-profile-browser.json',import.meta.url),JSON.stringify({results},null,2)+'\n')
+  await writeFile(new URL('../reports/alpha7-profile-browser.json',import.meta.url),JSON.stringify({results},null,2)+'\n')
   console.log(results.join(' '))
 } finally { companion?.socket.terminate(); await worker?.close(); await chromium.close(); await app.stop(); await rm(temp,{recursive:true,force:true}) }

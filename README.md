@@ -1,6 +1,10 @@
 # DUN & DUN: ABYSS
 
-**0.1.0-alpha.6** · Türkçe 3D Soulslike prototipi. Ana menüde Karakterler’e gir ve üç yuvadan birini seç. Altı ırktan bir karakter yarat ve bağımsız bir dünya kaydet. Seçili karakter olmadan Oyuna Gir solo Kül Mahzeni’ni açar. Grafik Laboratuvarı Painted Fantasy Grimdark B, deneysel A/C ve üç kök görünümü sunar. Prosedürel Keşif ile bir seed seçip yeni mahzene in. Multiplayer menüsünden 1–4 kişilik otoriter savaş odası aç veya kodla katıl. TPS varsayılandır ve oyun sırasında FPS’ye geçilebilir.
+[Alpha.7 teslimat ve test raporu](reports/ALPHA7-SUMMARY.md) · [Görev defteri](docs/TASK_LEDGER.md) · [Taslak PR #7](https://github.com/sarsiss12-dot/Dun-dun/pull/7)
+
+Karakter oluşturucu yatay üç panelde görünüm, canlı 3D model ve ırk özelliklerini gösterir. Abyss’te Eğitim veya Büyü Öğretmeni üzerinden uzmanlık öğren, aktiflerin rütbesini yükselt ve Z/X yuvalarını değiştir. Tüccar, depo ve takasta mühimmat ile sarf miktarları ayarlanabilir. Bir ok destesi 25, arbalet oku destesi 20 birim taşır. Çevrimiçi kalıcı işlemler doğrulanmış SQLite oturumu gerektirir.
+
+**0.1.0-alpha.7** · Türkçe 3D Soulslike prototipi. Ana menüde Karakterler’e gir ve üç yuvadan birini seç. Altı ırktan bir karakter yarat ve bağımsız bir dünya kaydet. Seçili karakter olmadan Oyuna Gir solo Kül Mahzeni’ni açar. Grafik Laboratuvarı Painted Fantasy Grimdark B, deneysel A/C ve üç kök görünümü sunar. Prosedürel Keşif ile bir seed seçip yeni mahzene in. Multiplayer menüsünden 1–4 kişilik otoriter savaş odası aç veya kodla katıl. TPS varsayılandır ve oyun sırasında FPS’ye geçilebilir.
 
 ## Çalıştırma
 
@@ -72,7 +76,7 @@ Ayar kalıcı diski olan tek sunucu süreci içindir. Veritabanı, WAL ve ortak 
 | Q | İlk hedef, sıradaki hedef, kilidi aç |
 | E | Ganimet al, kapı/sandık/çıkışla etkileş, güvenli fazdaki tuzağı kapat |
 | G, B, H | Öğrenilmiş kök tekniği, ırk yeteneği, sefer çantası |
-| Z, X | Öğrenilmiş temel sınıf aktifleri I ve II |
+| Z, X | Öğrenilmiş aktif yuvaları I ve II |
 | V | TPS/FPS değiştir. Ayarlardan yeniden eşle |
 | U | Tam ekranı değiştir |
 
@@ -82,17 +86,17 @@ Co-op için bir oyuncu oda kurar, diğerleri kod ile katılır. Herkes hazır ol
 
 ## Render
 
-1. Render Dashboard’da mevcut **dun-and-dun-abyss** Web Service ayarlarında `sarsiss12-dot/Dun-dun` deposuna bağlı dalı `codex/abyss-combat-economy0` olarak seç. Root Directory boş kalsın.
+1. Render Dashboard’da mevcut **dun-and-dun-abyss** Web Service ayarlarında `sarsiss12-dot/Dun-dun` deposuna bağlı dalı `codex/abyss-class-art-mastery0` olarak seç. Root Directory boş kalsın.
 2. Service Name `dun-and-dun-abyss`, Runtime **Node**, Region **Frankfurt**, Instance **Free**. Environment'a `NODE_VERSION=22.22.0` ve `NPM_CONFIG_INCLUDE=dev` ekle. Bu ayar build sırasında TypeScript ve Vite’ı kurar.
 3. Build Command `npm ci && npm run build`, Start Command `npm start`, Health Check Path `/health`. İstersen aynı değerler için repodaki `render.yaml` dosyasını belirterek Blueprint kullan.
-4. Deploy sonrası HTTPS sayfasını ve `/health` yanıtını aç. `version=0.1.0-alpha.6` ve `protocol=5` beklenir. Free yapılandırmasında `persistence=temporary` beklenir. İki sekmede aynı odayı aç, hazır olup ortak bir kırılabilir nesne ve ganimeti doğrula. Sunucu Render’ın `PORT` değerini kullanır ve `0.0.0.0` üzerinde dinler. Tarayıcı HTTPS üzerinden `wss://<servis>/ws` kullanır.
+4. Deploy sonrası HTTPS sayfasını ve `/health` yanıtını aç. `version=0.1.0-alpha.7` ve `protocol=6` beklenir. Free yapılandırmasında `persistence=temporary` beklenir. İki sekmede aynı odayı aç, hazır olup ortak bir kırılabilir nesne ve ganimeti doğrula. Sunucu Render’ın `PORT` değerini kullanır ve `0.0.0.0` üzerinde dinler. Tarayıcı HTTPS üzerinden `wss://<servis>/ws` kullanır.
 5. Sunucu oda durumu bellektedir. Tarayıcı tercihleri ve solo RPG arşivi ayrı IndexedDB veritabanlarında tutulur. Render diski üzerinde kalıcı karakter veya dünya kaydı tutulmaz.
 
-Alpha.6 yapılandırması repoda hazır. Mevcut Render servisinde dalı seçip deploy ettikten sonra canlı HTTPS/WSS testini yap. Free yeniden başlatması RAM’deki odaları sonlandırır.
+Alpha.7 yapılandırması repoda hazır. Canlı Render dağıtımı bu teslimatta yapılmadı. Free yeniden başlatması RAM’deki odaları sonlandırır.
 
 ## Codex Cloud
 
-Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değerlerle değiştir. Ortam düzenleyicisinde repo dalını seçemiyorsan kurulumdan önce çalışma ağacında `git fetch origin` ve `git switch --track origin/codex/abyss-combat-economy0` çalıştır.
+Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değerlerle değiştir. Ortam düzenleyicisinde repo dalını seçemiyorsan kurulumdan önce çalışma ağacında `git fetch origin` ve `git switch --track origin/codex/abyss-class-art-mastery0` çalıştır.
 
 - Node çalışma zamanı 22.16+ (Render ile eşleştirmek için 22.22.0).
 - Setup `npm ci`. Test `npm run typecheck && npm test`.
@@ -100,6 +104,10 @@ Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değer
 - Tarayıcı QA Chromium erişimi gerektirir. Yürütülebilir dosya farklıysa `CHROMIUM_PATH` ver. Ortam yalnız SSH portalı sağlıyorsa, HTTP Previews üzerinden 3000/TCP ekleyip oturuma uygula.
 - [Alpha.5 sonuçları](reports/ALPHA5-SUMMARY.md) · [Görev defteri](docs/TASK_LEDGER.md) · [Alpha.4 sonuçları](reports/ALPHA4-SUMMARY.md) · [Alpha.3 sonuçları](reports/ALPHA3-SUMMARY.md) · [P2 sonuç raporu](reports/P2-RESULT.md) · [P0/P1 arşiv raporu](reports/P0-P1-RESULT.md) · [Tasarım](docs/GAME_DESIGN.md) · [Mimari](docs/ARCHITECTURE.md) · [Yol haritası](docs/ROADMAP.md).
 
-İki seviyeli yeni dünyalarda harita katı otomatik izler. Kat düğmesi diğer katı gösterir ve tekrar otomatiğe döner. Okçu dalında yay için hafif/kısa ve ağır/uzun atış kullan. Arbalette ilk saldırı doldurur, ikinci tetik ateş eder. Ok ve arbalet oku çantadan harcanır. Cast sırasında yön sabitlenir. Ayarlar menüsündeki beş ses seviyesi cihazda saklanır.
+İki seviyeli yeni dünyalarda harita katı otomatik izler. Kat düğmesi diğer katı gösterir ve tekrar otomatiğe döner. Okçu dalında yay için saldırıyı basılı tut ve bırak. Eşiğe ulaşmadan bırakırsan ok harcanmaz. PC’de F ile eski ağır atış komutu da kullanılabilir. Arbalette ilk saldırı doldurur, ikinci tetik ateş eder. Ok ve arbalet oku çantadan harcanır. Cast sırasında yön sabitlenir. Ayarlar menüsündeki beş ses seviyesi cihazda saklanır.
 
 Düşük profille sınırlı SwiftShader A/B için `ABYSS_PERF_LOW_ONLY=1` kullanılabilir. `ABYSS_RECORD_COMBAT=1 npm run test:combat-browser` yalnız test hesabı ve sahnesiyle FPS/TPS yay oynanışını WebM olarak kaydeder.
+
+## Alpha.7 için testler
+
+`npm run build && npm test` ardından `node tests/alpha7-fullscreen.mjs`, `node tests/alpha7-creator.mjs` ve `node tests/alpha7-world-browser.mjs` çalıştır. `ABYSS_CREATOR_VIDEO=1` önizleme WebM kaydını açar. `ABYSS_TEST_CRASH=1 npm run test:economy` ayrı bir test SQLite dosyasında sert süreç kapanışını çalıştırır. Referans dizinini `ABYSS_BASELINE_DIR` ile vererek Alpha.6/7 eş koşullu karşılaştırmasını çalıştır.

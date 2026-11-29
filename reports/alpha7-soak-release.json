@@ -1,0 +1,43 @@
+{
+  "requestedSeconds": 190,
+  "completedResets": 2,
+  "snapshotImpairment": "application-level delta skips",
+  "seconds": 200.56860326199998,
+  "ticksInLastEpoch": 3273,
+  "reconnects": [
+    {
+      "ms": 26.169777999999496,
+      "rtt": 0,
+      "jitter": 0
+    },
+    {
+      "ms": 140.23622800000885,
+      "rtt": 50,
+      "jitter": 12
+    },
+    {
+      "ms": 240.59090099998866,
+      "rtt": 100,
+      "jitter": 25
+    }
+  ],
+  "world": "bbb18e4a",
+  "clients": [
+    {
+      "snapshots": 4016,
+      "bytes": 5458672
+    },
+    {
+      "snapshots": 3777,
+      "bytes": 5176105
+    },
+    {
+      "snapshots": 482,
+      "bytes": 4292514
+    },
+    {
+      "snapshots": 109,
+      "bytes": 877420
+    }
+  ]
+}

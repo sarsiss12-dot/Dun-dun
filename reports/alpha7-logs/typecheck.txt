@@ -1,0 +1,3 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.7 typecheck
+> tsc --noEmit

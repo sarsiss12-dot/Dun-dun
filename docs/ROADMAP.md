@@ -1,5 +1,11 @@
 # Yol haritası
 
+## Alpha.7 · Doğrulanan durum
+
+Tam ekran katmanı, yeni karakter oluşturucu, 18 uzmanlık, altı ileri dal, serbest aktif yuva, rütbeler, yığın ve miktarlı online işlemler, analog yay, görsel uzuv ayrılması, rejenerasyon ve takım diriltme ilk sürümü uygulandı. Jeneratör 5 altı biyom, üç üst kat odası ve biyom karşılaşmaları içerir. Eski jeneratörler 3 ve 4 kullanılabilir.
+
+Kalan 30 ileri dal, çağrılan müttefikler, ileri boss davranışları, fiziksel Android ile dört cihaz WAN, üretim kalıcılığı ve PostgreSQL adaptörü açıktır. Gövde/yaka ve eklem skinning’i ortak iskelete bağlıdır. Bütün kıyafet ve gövde yüzeyinin sürekli deformasyonu ile iki elli pozların ırk bazlı saha testi kısmi. Alt başlıkların geçmiş faz durumları korunur. [Görev defteri](TASK_LEDGER.md)
+
 ## Uygulanmış
 
 - P0/P1 eski main ucunun doğrulanması ve arşiv dalı. Ayrı geliştirme çalışma ağacı.

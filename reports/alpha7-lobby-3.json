@@ -1,0 +1,28 @@
+{
+  "chromium": "156.0.8078.79",
+  "participants": 4,
+  "browserClients": 2,
+  "phases": [
+    {
+      "stage": "client-1-initialised",
+      "ms": 4618
+    },
+    {
+      "stage": "client-2-initialised",
+      "ms": 14032
+    },
+    {
+      "stage": "host-room-created",
+      "ms": 17244
+    },
+    {
+      "stage": "second-browser-joined",
+      "ms": 31538
+    },
+    {
+      "stage": "second-browser-reconnected",
+      "ms": 52203
+    }
+  ],
+  "connectedAfterResume": 4
+}

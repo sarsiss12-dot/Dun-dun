@@ -41,3 +41,9 @@ Hareket komutu sayısal ve ±0,85 radyan aralığında isteğe bağlı atış e�
 `inventory` özel envanter görünümü ister. `economy` komutu UUID işlem kimliği ve dar bir işlem şeması taşır. `trade` davet, kabul, teklif, iptal ve onaydan oluşur. Onay teklif revizyonuna bağlıdır. Sunucu istasyona uzaklık, kimlik, oda, aşama ve sahipliği yeniden denetler. Profil API’si kimliği doğrulanmış oyuncuya ait kurtarılabilir seferleri gösterir. Kat tanımı v3 veya v4 ile checksum üzerinden doğrulanır.
 
 Dört fiziksel cihaz ve gerçek WAN bekler. Simüle edilen RTT, jitter ve atlanan deltalara ait veri [ağ raporunda](../reports/ALPHA6-MULTIPLAYER.md).
+
+## Protokol 6
+
+Protokol 5 istemcisi güncelleme gerektiren protokol hatası alır. Delta yaması 32 bit sınırını aşan alanlar için güvenli JavaScript tamsayısıyla bit basamaklarını hesaplar. Germe sayacı, silah ailesi ve serbest aktif yuva görünümü aktarılır. İstemci germe niyeti olarak hold/release/cancel yollar. Ok, kaynak ve menzil hesabı sunucuda kalır.
+
+Miktarlı ticaret, depo ve tüccar komutlarında pozitif sınırlandırılmış tamsayı bulunur. Eski miktarsız kayıtlar tek birim ya da tam eşya hareketi varsayımını korur. Takas onayı teklif sürümüne bağlıdır. Journal hassas değişikliklerin snapshot ve envanter yanıtlarından önce tamamlanmasını sağlar.
