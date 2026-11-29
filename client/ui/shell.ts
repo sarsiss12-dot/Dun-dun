@@ -119,7 +119,7 @@ export class Shell {
           <p class="portal-hint" hidden></p><ul class="room-members"></ul><div class="room-routes" hidden></div>
         </section>
         <div class="fps-reticle"  aria-hidden="true"></div><aside class="perf" hidden></aside>
-        <div class="boss-meter" hidden><span>Mezar Muhafızı</span><div><i></i></div></div><div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div>
+        <div class="boss-meter" hidden><span>Mezar Muhafızı</span><div><i></i></div></div><div class="screen-status" aria-live="polite"></div><div class="loot-prompt"></div><output class="exploration-sense" hidden></output>
         <div class="defeat" hidden><h2>${tr.defeat}</h2><button data-action="restart">${tr.restart}</button><button data-action="spectate" hidden>Sonraki gezgini izle</button></div>
         <div class="controls-hint">${tr.controls}</div>
         <div class="joystick" data-control="stick" aria-label="${tr.movement}"><span></span></div>
@@ -503,10 +503,14 @@ export class Shell {
       if (next) this.message(next)
     }, 3200)
   }
+  sense(text: string) {
+    const output=this.hud.querySelector<HTMLOutputElement>('.exploration-sense')!
+    if(output.textContent!==text)output.textContent=text
+    output.hidden=!text
+  }
   metrics(numbers: Record<string, string>) {
     if (this.perf.hidden) return
     this.perf.innerHTML = Object.entries(numbers).map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')
   }
-  get modalOpen() { return this.settings.open || this.editor.dialog.open || this.dialog.open }
   get metricsVisible() { return !this.perf.hidden }
 }

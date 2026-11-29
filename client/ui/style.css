@@ -271,3 +271,5 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
   .creator .rpg-layout{grid-template-rows:minmax(0,1fr) minmax(0,105px)}
   .creator .race-notes{max-height:105px}
 }
+
+.exploration-sense{position:absolute;bottom:max(17%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:55%;padding:4px 9px;background:#171820c9;color:#e3c798;font-size:.69rem;text-align:center;border:1px solid var(--line);pointer-events:none}

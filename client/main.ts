@@ -1,3 +1,4 @@
+import { explorationHint } from '../shared/world/senses.js'
 import { rollQuality } from '../shared/rpg/loot-quality.js'
 import { racialHint } from '../shared/combat/perception.js'
 import { ROOT_TECHNIQUE } from '../shared/rpg/skills.js'
@@ -564,7 +565,7 @@ async function main() {
   window.addEventListener('blur', releaseInput, { signal: appEvents.signal })
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseInput(); checkpoint() } }, { signal: appEvents.signal })
   let raf = 0, last = performance.now(), prevDraw = last, lastMetric = last, measuredFrames = 0, simMs = 0
-  let alpha = 0
+  let alpha = 0, lastSense = -1000
   type Freeze = 'fight' | 'dodge' | 'break' | 'blood' | 'cast' | 'projectile'
   let freezeOn: Freeze | undefined
   let bloodTick = -1000
@@ -649,6 +650,14 @@ async function main() {
       if (mode !== 'menu') shell.hudFrame(player,
         mode === 'abyss' || roomState?.stage==='camp' ? Boolean(station) : simulation.nearbyInteraction(player),
         mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => a.kind !== 'human') && simulation.actors.filter(a => a.kind !== 'human').every(a => a.hp <= 0), station?.label)
+      if(now-lastSense>=210){
+        lastSense=now
+        const member=roomState?.members.find(entry=>entry.id===player.id)
+        const race=mode==='online'?member?.avatar?.race:player.rpg?.race
+        const tracker=mode==='online'?Boolean(member?.skills?.some(skill=>skill==='tracking'||skill==='mechanisms')):
+          player.rpg?.passive==='tracking'||player.rpg?.gift==='mechanisms'
+        shell.sense(player.hp>0?explorationHint(simulation.lab.dungeon,player,simulation.open,simulation.walls,race,tracker):'')
+      }
       if (simulation.lab.dungeon) shell.map.reveal(simulation.open)
       shell.map.move(spectator ?? player, mode==='online'?simulation.actors.filter(actor=>actor.kind==='human'&&actor!==player&&actor!==spectator&&actor.hp>0):[])
       if (capture && freezeOn) {

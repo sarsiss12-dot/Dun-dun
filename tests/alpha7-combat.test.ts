@@ -4,6 +4,7 @@ import { Simulation, type Command } from '../shared/combat/simulation.js'
 import { configureCharacter } from '../shared/combat/character.js'
 import { generateLab } from '../shared/world/lab.js'
 import { bossRole, enemyShot } from '../shared/combat/enemies.js'
+import { explorationHint } from '../shared/world/senses.js'
 import { dungeonLab } from '../shared/world/dungeon.js'
 import { DEFAULT_LOOK } from '../shared/rpg/races.js'
 import { newCharacter } from '../shared/rpg/save.js'
@@ -135,4 +136,33 @@ test('legacy compact learned actives keep their original slots after a checkpoin
   assert.deepEqual(actor.rpg!.abilities,[null,'quick-shot'])
   sim.step(new Map([[actor.id,{x:0,z:0,technique:'secondary',facingYaw:0}]]))
   assert.equal(actor.rpg!.pending?.id,'quick-shot')
+})
+
+test('race exploration hints stay on the current floor and respect unseen solid obstructions',()=>{
+  const dungeon=dungeonLab(9,{length:'normal',traps:2}).dungeon!
+  const trap=dungeon.entities.find(item=>item.kind==='trap')!
+  const point={x:trap.x-1,y:trap.y??0,z:trap.z}
+  assert.match(explorationHint(dungeon,point,new Set(),[],'elf',false),/tuzak/)
+  assert.equal(explorationHint(dungeon,{...point,y:point.y+5.4},new Set(),[],'elf',false),'')
+  assert.equal(explorationHint(dungeon,point,new Set([trap.id]),[],'elf',false),'')
+  assert.equal(explorationHint(dungeon,point,new Set(),[{x:point.x+.5,z:point.z,width:.1,depth:.7,bottom:point.y,height:point.y+3}],'elf',false),'')
+})
+
+test('Orc brute force opens a locked gate without granting the key or charging twice',()=>{
+  const lab=dungeonLab(31,{length:'normal'})
+  const gate=lab.dungeon!.entities.find(entity=>entity.kind==='door'&&entity.lock!==undefined)!
+  const sim=new Simulation(undefined,false,false,lab)
+  const p=sim.addPlayer('hero',gate)
+  const interact=()=>sim.step(new Map([[p.id,{x:0,z:0,interact:true}]]))
+  configureCharacter(p,newCharacter('normal','profile','Ali','human','farmer',DEFAULT_LOOK))
+  interact()
+  assert.ok(!sim.open.has(gate.id))
+  configureCharacter(p,newCharacter('ork','profile','Okan','orc','farmer',DEFAULT_LOOK))
+  interact()
+  assert.ok(sim.open.has(gate.id))
+  assert.equal(sim.keys.size,0)
+  assert.equal(p.stamina,p.maxStamina!-39)
+  const stamina=p.stamina
+  interact()
+  assert.equal(p.stamina,stamina)
 })
