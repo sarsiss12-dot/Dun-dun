@@ -1,0 +1,46 @@
+
+--- combat-browser ---
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:combat-browser
+> node tests/alpha6-combat-browser.mjs
+
+[
+  'IndexedDB read + visible resume for a staged Alpha.5 version 3 graph with original checksum',
+  'TPS base draw and FPS quick-shot consume authorized physical arrows using the production UI',
+  'independent Web Audio preferences persisted across reload'
+]
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+exit=0
+
+--- profile ---
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:profile
+> node tests/alpha5-profile-browser.mjs
+
+(node:35324) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Profile creation, key use, logout, cookie renewal, character and separate world from production UI. Chosen character and owned world arrive in a shared-camp room with server avatar. Server proximity and real production panel Ortak depo Server proximity and real production panel Tüccar Server proximity and real production panel Demirci Server proximity and real production panel Eğitim ve büyü
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+exit=0
+
+--- rpg ---
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:rpg
+> node tests/alpha4-rpg.mjs
+
+generator 4 stacked room, stepped walking at height and interactive mini-map floor filter
+six production preview rigs, name constraints, three slots, 66 class nodes, saved world, physical stairs, FPS hand, loot, XP, durable gear, confirmed deletion independent world, Abyss return and shared stash
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+exit=0

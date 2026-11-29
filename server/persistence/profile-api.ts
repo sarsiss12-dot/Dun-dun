@@ -45,7 +45,7 @@ export function profileApi(database: Database | undefined, revoke: (session: str
       if (method === 'GET' && path === '/api/profile') {
         const records = session && await database.call('list', session)
         if (!records || !session) json(401, { error: 'session' })
-        else json(200, { characters: records, worlds:await database.call('worlds',session) })
+        else json(200, { characters: records, worlds:await database.call('worlds',session), expeditions:await database.call('activeExpeditions',session) })
         return
       }
       const now = Date.now(), address = request.socket.remoteAddress ?? ''

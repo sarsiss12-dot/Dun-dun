@@ -57,7 +57,7 @@ export class Effects {
   }
   onEvent(event: CombatEvent, quality: Quality, localId: string) {
     const { type } = event
-    if (type === 'disarm' || type === 'step' || type === 'swing' || type === 'death' || type === 'bossAlive' || type === 'item' || type === 'bagfull' || type === 'door' || type === 'key' || type === 'chest' || type === 'exit') return
+    if (type === 'fieldRepair' || type === 'ammo' || type === 'disarm' || type === 'step' || type === 'swing' || type === 'death' || type === 'bossAlive' || type === 'item' || type === 'bagfull' || type === 'door' || type === 'key' || type === 'chest' || type === 'exit') return
     if (type === 'blood' && quality.blood === 0) return
     const count = Math.round((type === 'break' ? 29 : type === 'bone' ? 17 : type === 'blood' ? 21 * quality.blood : 13) * quality.particles / 88)
     for (let i = 0; i < count; i++) {

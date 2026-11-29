@@ -51,7 +51,7 @@ export function gravity(body: VerticalBody, ground: readonly Ground[] | undefine
     body.y += body.fall / 60
     if (height !== undefined && body.y <= height) { body.y = height; body.fall = 0 }
     if (body.y < -8) {
-      body.x = spawn.x; body.z = spawn.z; body.y = support(ground, spawn.x, spawn.z) ?? 0; body.fall = 0
+      body.x = spawn.x; body.z = spawn.z; body.y = support(ground,spawn.x,spawn.z,1.4)??0; body.fall = 0
       return true
     }
   }

@@ -1,0 +1,46 @@
+
+--- camera ---
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:camera
+> node tests/alpha3-camera.mjs
+
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+exit=0
+
+--- lobby ---
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:lobby
+> node tests/alpha3-lobby.mjs
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.menu [data-page=multiplayer]')[22m
+[2m    - locator resolved to <button data-page="multiplayer">Multiplayer</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+
+    at /workspace/abyss-alpha6/tests/alpha3-lobby.mjs:33:53 {
+  log: [
+    "  - waiting for locator('.menu [data-page=multiplayer]')",
+    '    - locator resolved to <button data-page="multiplayer">Multiplayer</button>',
+    '  - attempting click action',
+    '    - waiting for element to be visible, enabled and stable'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.22.0
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+exit=1

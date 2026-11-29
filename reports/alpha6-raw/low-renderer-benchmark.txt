@@ -1,0 +1,53 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:performance
+> node tests/performance.mjs
+
+0.1.0-alpha.5 low TPS 0.8 2749.9 {
+  FPS: '2.9',
+  'Kare süresi': '341.6 ms',
+  'Çizim çağrısı': '174',
+  'Üçgen': '158.498',
+  'Işıklar': '5',
+  'Parçacık': '0',
+  'Fizik nesnesi': '24',
+  'Simülasyon': '0.00 ms',
+  'JS heap': '45.3 MiB'
+}
+0.1.0-alpha.5 low FPS 1.13 1683.3 {
+  FPS: '1.1',
+  'Kare süresi': '883.3 ms',
+  'Çizim çağrısı': '136',
+  'Üçgen': '147.908',
+  'Işıklar': '5',
+  'Parçacık': '0',
+  'Fizik nesnesi': '24',
+  'Simülasyon': '0.00 ms',
+  'JS heap': '48.6 MiB'
+}
+0.1.0-alpha.6 low TPS 1.36 1349.9 {
+  FPS: '0.8',
+  'Kare süresi': '1299.9 ms',
+  'Çizim çağrısı': '174',
+  'Üçgen': '158.498',
+  'Işıklar': '5',
+  'Parçacık': '0',
+  'Fizik nesnesi': '24',
+  'Simülasyon': '0.00 ms',
+  'JS heap': '46.1 MiB'
+}
+0.1.0-alpha.6 low FPS 1.18 1052.3 {
+  FPS: '1.2',
+  'Kare süresi': '849.9 ms',
+  'Çizim çağrısı': '136',
+  'Üçgen': '147.908',
+  'Işıklar': '5',
+  'Parçacık': '0',
+  'Fizik nesnesi': '24',
+  'Simülasyon': '0.00 ms',
+  'JS heap': '53.0 MiB'
+}
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

@@ -30,6 +30,9 @@ export async function wire(url, request, impairment, headers) {
     } else if (packet.type === 'snapshot') feed.resyncPending = false
     if (packet.type === 'welcome') feed.welcome = packet
     if (packet.type === 'snapshot' && (!feed.latest || packet.sequence > feed.latest.sequence)) { feed.latest = packet; feed.received++ }
+    if(packet.type==='inventory') feed.inventory=packet
+    if(packet.type==='trade') feed.trade=packet
+    if(packet.type==='economy-result') feed.transaction=packet
     if (packet.type === 'error') feed.error = packet.code
     if (packet.type === 'pong') { feed.pong = packet.nonce; feed.pongAt = performance.now() }
   }

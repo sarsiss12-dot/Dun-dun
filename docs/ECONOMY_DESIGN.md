@@ -8,14 +8,16 @@ Sargı, küçük can ve mana iksiri, stamina iksiri, panzehir ve lanet giderme p
 
 Yerel demirci tamir maliyetini aşınmaya göre hesaplar. Ana silah aktif saldırıyla aşınır. Silah/kalkan/gövde yükseltmesi yerel işlem ile +3’e kadar gider. Silah rütbesi hasarı, gövde rütbesi fiziksel savunmayı etkiler. Harcama ile ekipman güncellemesi aynı IndexedDB işlemi içindedir.
 
-## Kısmen uygulandı
+## Alpha.6 online otorite
 
-Katalog sıradan, yaygın olmayan ve nadir eşya verisini kullanır. Rastgele özellikli ganimet, geniş katalog ve kalkan rütbesinin blok etkisi açık. Ortak depo yerel profil boyunca ortaktır. Sunucuda doğrulanmış XP/SP ile sefer altını ayrı tutulur.
+SQLite şema 3 karakter, ekipman ve 100 yuvalı hesap deposu için benzersiz eşya konumu tutar. Tüccar, demirci, depo, eğitim ve sınıf gelişimine yalnızca doğrulanmış oyuncu istasyon çevresindeyken erişebilir. Sefer çantası, sarf, mermi ve yere bırakılan nesneler oda simülasyonu ve journal tarafından yönetilir.
 
-## Planlandı
+Takas davetini kabul eden iki gezgin eşya ve altın teklif eder. Teklif değişirse iki onay silinir. İşlem resmileşene kadar eşyalar ayrı takasa veya istasyon işlemine giremez. Bakiye ve kapasite iki taraf için yeniden denetlenir. Eşya ve altın transferi ile idempotency makbuzu tek SQL işlemine girer. XP/SP işleme giremez. Bağlantı kopunca tamamlanmamış teklif iptal edilir. Süreç yeniden başlamasında commit edilmiş işlem sonucu korunur.
 
-Çevrimiçi envanter, üretim, sarf, eşya bırakma ve ticaret. Takasta ev sahibi denetimi yerine sunucu sahiplik/kapsam kontrolü, çift onay, “teklif değişince ikisi de sıfırlanır”, kapasite/bakiye, işlem idempotency ve atomik yer değiştirme uygulanmalıdır. XP/SP değişim konusu olamaz.
+## Kısmen uygulandı veya planlandı
+
+Yay, arbalet, iki mühimmat ve farklı koruyucu giyim yuvaları eklendi. Rol ve seed bazlı rastgele düşüş tabloları kullanılır. Rastgele ekipman affix’leri, üst nadirlik kademeleri, miktar tabanlı stack, daha geniş silah kataloğu ve ekonomik uzun dönem dengelemesi açık.
 
 ## Bloke
 
-Canlı kalıcı çevrimiçi ticaret için yetkili kalıcı depo ve birden fazla oturumla işlem doğrulaması gerekir. Geçici misafir modunda ticaret açık değildir.
+Yetkili production deposu yokken doğrulanmış online ekonomi ve takas devre dışıdır. SQLite entegrasyon doğrulaması geçici yerel test sunucusunda yapıldı.

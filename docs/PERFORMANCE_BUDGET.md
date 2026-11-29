@@ -31,3 +31,7 @@ Kısmen uygulandı. Yeni skinning bölgesi üretimde var. Sürekli cihaz heap tr
 **Uygulandı.** Çarpışma slab hesabında eksen başına geçici dizi kaldırıldı. Geçit takibi yalnızca görüşünü kaybetmiş aktif düşmanlarda ve yeniden hesaplama aralığıyla çalışır. Ses için iki sürekli osilatör ve bir paylaşılan gürültü tamponu kullanılır.
 
 **Kısmen uygulandı veya planlandı.** Ölçüm ayrıntıları [Alpha.5 performans raporunda](../reports/ALPHA5-PERFORMANCE.md). Termal, Android GPU ve fiziksel WAN hedefleri saha ölçümü bekler.
+
+## Alpha.6
+
+Oda mermileri 48 ile sınırlıdır ve istemcide paylaşılan tek çizim nesnesi kullanır. AI köşe adaylarını kısa mesafeli bir sorgu ve 14 tick cache ile değerlendirir. Kat görünürlüğü kamera yüksekliğini hesaba katar. Render Low profilinin meşale asgari parıltısı korunur. Üretim ekranları ve aynı koşullu yazılım ölçümleri [performans raporunda](../reports/ALPHA6-PERFORMANCE.md).

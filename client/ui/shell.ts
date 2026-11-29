@@ -1,3 +1,5 @@
+import { abilityAt } from '../../shared/rpg/class-abilities.js'
+import type { Technique } from '../../shared/combat/simulation.js'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
 import { loadOnlineProfile } from './online-profile.js'
 import { dungeonOptions, type DungeonOptions } from '../../shared/world/dungeon-options.js'
@@ -35,7 +37,7 @@ export interface ShellActions {
   presentation: (kind: 'camera' | 'fullscreen' | 'install') => void; clearInput: () => void;
   enter: (lab: boolean) => void; explore: (seed: number, options?: DungeonOptions) => void; menu: () => void; restart: () => void
   settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; connect: (request: Omit<Join, 'type' | 'v' | 'token'>) => void
-  inventory: () => void; technique: (kind: 'class' | 'race') => void; spectate: () => void; rpg: (mode: 'slots' | 'worlds') => void; roomAction: (action: 'ready' | 'start' | 'reset' | 'camp-return' | 'route', index?: number) => void
+  trade:()=>void; inventory: () => void; technique: (kind: Technique) => void; spectate: () => void; rpg: (mode: 'slots' | 'worlds') => void; roomAction: (action: 'ready' | 'start' | 'reset' | 'camp-return' | 'route', index?: number) => void
 }
 export class Shell {
   readonly host: HTMLElement
@@ -97,8 +99,8 @@ export class Shell {
             <div class="meter stamina" title="${tr.stamina}"><i></i></div>
             <div class="meter mana" title="Mana" hidden><i></i></div>
             <div class="gold"><i class="diamond"></i><span>0</span> ${tr.gold}</div><small class="rpg-progress" hidden></small>
-            <div class="quick-techniques" hidden><button data-action="skill-race" title="Irk yeteneği · B">Irk</button><button data-action="skill-class" title="Kök tekniği · G">Teknik</button><button data-action="combat-bag" title="Sefer çantası · H">Çanta</button></div>
-          </div><canvas class="dungeon-map" hidden width="176" height="126" aria-label="Dungeon rota haritası"></canvas></div>
+            <div class="quick-techniques" hidden><button data-action="skill-race" title="Irk yeteneği · B">Irk</button><button data-action="skill-class" title="Kök tekniği · G">Teknik</button><button data-action="skill-primary" hidden>I</button><button data-action="skill-secondary" hidden>II</button><button data-action="combat-bag" title="Sefer çantası · H">Çanta</button></div>
+          </div><canvas class="dungeon-map" hidden width="176" height="126" aria-label="Dungeon rota haritası"></canvas><button class="map-floor" data-action="map-floor" aria-label="Harita katını değiştir" hidden></button></div>
           <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="perf">${tr.perf}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-action="camp-return" class="camp-return" hidden>Abyss’e dön</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
         </div>
         <div class="lab-tools">
@@ -111,7 +113,7 @@ export class Shell {
         </div>
         <section class="room-lobby" hidden>
           <h2>Co-op hazırlığı</h2><p class="room-code"></p>
-          <div class="room-controls"><button data-action="ready">Hazırım</button><button data-action="start">Başlat</button><button data-action="copy-room">Kodu kopyala</button></div>
+          <div class="room-controls"><button data-action="ready">Hazırım</button><button data-action="start">Başlat</button><button data-action="copy-room">Kodu kopyala</button><button data-action="trade-nearby" hidden>Takas</button></div>
           <p class="portal-hint" hidden></p><ul class="room-members"></ul><div class="room-routes" hidden></div>
         </section>
         <div class="fps-reticle"  aria-hidden="true"></div><aside class="perf" hidden></aside>
@@ -146,6 +148,7 @@ export class Shell {
           ${select('brightness', tr.brightness, [[.95, '76%'], [1.1, '88%'], [1.25, '100%'], [1.5, '120%'], [1.75, '140%']])}
           ${select('vibration', tr.vibration, [[false, tr.values.off], [true, tr.values.on]])}
           ${select('sound', tr.options.sound, [[false, tr.values.off], [true, tr.values.on]])}
+          ${[['masterVolume','Genel ses'],['musicVolume','Müzik'],['ambientVolume','Ambiyans'],['effectsVolume','Savaş ve dünya'],['uiVolume','Arayüz']].map(([id,label])=>select(id,label,[[0,'Kapalı'],[.25,'25%'],[.5,'50%'],[.75,'75%'],[1,'100%']])).join('')}
         </div>
         <footer class="settings-footer"><button data-action="hud-edit">${tr.hud.edit}</button><button data-action="fullscreen">Tam ekran</button></footer>
       </dialog>
@@ -161,7 +164,7 @@ export class Shell {
       this.actions.settings(next)
     })
     this.editor.dialog.addEventListener('close', () => this.settings.showModal())
-    this.map = new DungeonMap(find<HTMLCanvasElement>('.dungeon-map'))
+    this.map = new DungeonMap(find<HTMLCanvasElement>('.dungeon-map'),find<HTMLButtonElement>('.map-floor'))
     this.menu = find('.menu'); this.hud = find('.hud'); this.perf = find('.perf')
     this.dead = find('.defeat'); this.status = find('.screen-status')
     this.barHp = find('.hp i'); this.barSp = find('.stamina i'); this.gold = find('.gold span'); this.prompt = find('.loot-prompt')
@@ -183,8 +186,11 @@ export class Shell {
       if (action === 'fullscreen' || action === 'install') this.actions.presentation(action)
       if (action === 'menu') this.actions.menu()
       if (action === 'restart') this.actions.restart()
+      if(action==='map-floor')this.map.switchFloor()
+      if(action==='trade-nearby')this.actions.trade()
       if (action === 'combat-bag') this.actions.inventory()
-      if (action === 'skill-race' || action === 'skill-class') this.actions.technique(action === 'skill-class' ? 'class' : 'race')
+      if(action==='skill-race'||action==='skill-class'||action==='skill-primary'||action==='skill-secondary')
+        this.actions.technique(action.slice(6) as Technique)
       if (action === 'spectate') this.actions.spectate()
       if (action === 'mouse') {
         const canvas = this.host.querySelector('canvas')
@@ -275,7 +281,10 @@ export class Shell {
           : `<p>${page === 'notes' ? tr.notesText : tr.stage}</p>`)
     this.dialog.showModal()
     const online = this.dialog.querySelector<HTMLElement>('.online-profile')
-    if (online) void loadOnlineProfile(online)
+    if (online) void loadOnlineProfile(online,(room,characterId)=>{
+      this.dialog.close()
+      this.actions.connect({mode:'join',room,characterId,kit:this.value.rootKit,name:'Gezgin'})
+    })
   }
   private change(key: string, raw: string) {
     const next = { ...this.value, quality: { ...this.value.quality } }
@@ -287,6 +296,7 @@ export class Shell {
     else if (key === 'cameraMode') next.cameraMode = raw === 'fps' ? 'fps' : 'tps'
     else if (key === 'cameraKey') next.cameraKey = raw
     else if (key === 'sound' || key === 'vibration' || key === 'invertX' || key === 'invertY' || key === 'adaptiveResolution' || key === 'separateHud') next[key] = raw === 'true'
+    else if(key==='masterVolume'||key==='musicVolume'||key==='ambientVolume'||key==='effectsVolume'||key==='uiVolume') next[key]=Number(raw)
     else if (key === 'cameraDistance' || key === 'sensitivity' || key === 'brightness' || key === 'fpsFov' || key === 'tpsFov' || key === 'shoulderOffset' || key === 'fpsSensitivity' || key === 'shakeIntensity' || key === 'headBob' || key === 'smoothing') next[key] = Number(raw)
     else Object.assign(next.quality, { [key]: raw === 'true' ? true : raw === 'false' ? false : Number(raw) })
     this.sync(next)
@@ -367,6 +377,7 @@ export class Shell {
     reset.hidden ||= section.dataset.campRoom === packet.room
     const ready = section.querySelector<HTMLButtonElement>('[data-action=ready]')!
     const mine = packet.members.find(member => member.id === self)
+    section.querySelector<HTMLButtonElement>('[data-action=trade-nearby]')!.hidden=packet.stage!=='camp'||!mine?.avatar
     ready.textContent = mine?.ready ? 'Hazır değilim' : 'Hazırım'
     const start = section.querySelector<HTMLButtonElement>('[data-action=start]')!
     const peer = packet.peers.find(actor => actor.id === self), portal = CAMP_POINTS[0]
@@ -434,11 +445,17 @@ export class Shell {
     el.hidden = !text
     if (el.textContent !== text) el.textContent = text
   }
-  techniques(enabled: boolean, classSkill: boolean, bag = false) {
+  techniques(enabled:boolean,classSkill:boolean,bag=false,skills:readonly string[] = []) {
     const panel = this.hud.querySelector<HTMLElement>('.quick-techniques')!
     panel.hidden = !enabled
     panel.querySelector<HTMLButtonElement>('[data-action="combat-bag"]')!.hidden = !bag
     panel.querySelector<HTMLButtonElement>('[data-action="skill-class"]')!.hidden = !classSkill
+    for (const [index,name,key] of [[1,'primary','Z'],[2,'secondary','X']] as const) {
+      const button=panel.querySelector<HTMLButtonElement>('[data-action="skill-'+name+'"]')!
+      const skill=skills.map(abilityAt).find(ability=>ability?.slot===index)
+      button.hidden=!skill
+      if(skill) { button.title=skill.title+' · '+key; button.setAttribute('aria-label',skill.title) }
+    }
   }
   hudFrame(player: Actor, nearDrop: boolean, victory: boolean, interaction?: string) {
     if (player.hp !== this.currentHp) {

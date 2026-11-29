@@ -23,3 +23,9 @@ Kısmen uygulandı. Gövdenin büyük kısmı önceki parçalı rig’i korur. T
 **Uygulandı.** Taş basamak ve altı kapasiteye ölçeklenen kumaş/deri çanta mevcut prosedürel mesh ve materyal üretimini kullanır. Rün ve kıvılcım efekti mevcut efekt havuzunda. Ambiyans, kodla sentezlenen gürültü ve osilatörler kullanır.
 
 **Kısmen uygulandı veya planlandı.** Yay, arbalet, yeni düşman ve tam rig deformasyonu kapsamı sonraki faza kalır.
+
+## Alpha.6 özgün üretim
+
+Kumaş ve yaka loft geometrileri Three.js kemik ağırlıkları alır. Tüm altı ırk aynı üretim fonksiyonunu ve kendi ölçeğini kullanır. Yeni zırh geometrileri prosedürel loft, lathe ve düşük segmentli torus ile üretilir. Yay ve arbalet yerel boru ve yüzey geometrilerinden oluşur. Mermiler tek instanced mesh ve renk paleti kullanır. Ses efektleri ve müzik Web Audio osilatörleri, filtrelenmiş seed’li gürültü ve zarflarla üretilir.
+
+Abyss sakinleri aynı procedural karakter fabrikasından, ayrı ırk/görünüm/ekipman ayarlarıyla üretilir. Görsel aktörleri istemcide kalır. İstasyon erişiminin konumu ve ekonomisi sunucunun paylaşılan veri tanımından gelir.

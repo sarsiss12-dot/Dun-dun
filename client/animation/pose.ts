@@ -47,7 +47,10 @@ export class Animator {
   private previousAction = ''
   constructor(readonly rig: CharacterRig, private viewmodel = false) {}
   update(actor: Actor, dt: number, ground?: readonly Ground[]) {
-    const { root, hips, torso, head, arms, legs, cloak, blade } = this.rig
+    const { root, hips, torso, chest, head, arms, legs, cloak, blade, ranged } = this.rig
+    const losses=actor.limbs??0
+    arms.forEach(arm=>{arm.upper.visible=(losses&(arm.upper.name.startsWith('right')?1:2))===0})
+    legs.forEach(leg=>{leg.upper.visible=(losses&(leg.upper.name.startsWith('right')?4:8))===0})
     const smoothing = 1 - Math.exp(-dt * 23)
     hips.rotation.order = 'YXZ'
     const attack = actor.action === 'light' || actor.action === 'heavy' || actor.action === 'enemy' ? actor.action : null
@@ -93,6 +96,15 @@ export class Animator {
       swordX = -.85 * wave
       elbow = -.72 * wave
       shieldX = -.26 * wave
+      if (ranged==='bow'||ranged==='crossbow') {
+        swordX=-.73-wave*.29
+        swordZ=.18
+        elbow=-1.1
+        shieldX=-.56-wave*.24
+        shieldY=.48
+        shieldElbow=-1.02
+        spineY = ranged==='bow' ? .27*wave : .09
+      }
     } else if (actor.action === 'dodge') {
       const t = Math.min(1, actor.elapsed / 32)
       const arc = Math.sin(Math.PI * t)
@@ -146,6 +158,8 @@ export class Animator {
       this.cuttingRotation.setFromUnitVectors(this.bladeAxis, this.direction)
       blade.root.quaternion.slerp(this.cuttingRotation, smoothing)
     }
+    chest.rotation.x=blend(chest.rotation.x,spineX*.36)
+    chest.rotation.y=blend(chest.rotation.y,spineY*.44)
     const angles = [[thighL, kneeL], [thighR, kneeR]]
     legs.forEach((leg, i) => {
       const phase = actor.stride + i * .5

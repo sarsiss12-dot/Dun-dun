@@ -1,0 +1,26 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:lobby
+> node tests/alpha3-lobby.mjs
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.evaluate: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.menu [data-page=multiplayer]').first()[22m
+
+    at click (/workspace/abyss-alpha6/tests/alpha3-lobby.mjs:23:60)
+    at /workspace/abyss-alpha6/tests/alpha3-lobby.mjs:35:9 {
+  log: [
+    "  - waiting for locator('.menu [data-page=multiplayer]').first()"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.22.0
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

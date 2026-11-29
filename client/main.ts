@@ -1,3 +1,6 @@
+import { racialHint } from '../shared/combat/perception.js'
+import { ROOT_TECHNIQUE } from '../shared/rpg/skills.js'
+import { OnlineEconomy } from './ui/online-economy.js'
 import { supplyCount, supplyLimit } from '../shared/rpg/economy.js'
 import { configureCharacter } from '../shared/combat/character.js'
 import { routesFor, type Route } from '../shared/rpg/routes.js'
@@ -11,7 +14,7 @@ import { blankSave, finishSavedRun, writeRun, type ActiveRun, type Character, ty
 import { levelForXp, statsFor, XP_CLEAR, XP_KILL } from '../shared/rpg/progression.js'
 import { bagCapacity, isConsumable, template, type Item } from '../shared/rpg/items.js'
 import type { DungeonOptions } from '../shared/world/dungeon-options.js'
-import { dungeonLab, roomAt } from '../shared/world/dungeon.js'
+import { dungeonLab, roomAt, DUNGEON_VERSION, supportedDungeon } from '../shared/world/dungeon.js'
 import './ui/style.css'
 import { Simulation, createActor, type Actor } from '../shared/combat/simulation.js'
 import { moveBody } from '../shared/world/collision.js'
@@ -44,6 +47,7 @@ async function main() {
   let run: { id: string; owner: string; character: Character; world: World; xp: number; claimed: Set<string>; loot: Item[]; spent: Set<string>; wear: number; finished: boolean } | undefined
   let loadingRun = false
   let checkpointTick = 0
+  let lastRacialHint:string|undefined
   let lastRoom: number | undefined
   let campCharacter: Character | undefined
   let simulation = new Simulation()
@@ -52,6 +56,7 @@ async function main() {
   let scene: LabScene
   let connection: Connection | undefined
   let roomState: Snapshot | undefined
+  let soloGenerator=DUNGEON_VERSION
   let soloSeed = 0
   let soloOptions: Partial<DungeonOptions> | undefined
   let handledEvent = 0
@@ -59,6 +64,8 @@ async function main() {
   const timeline = new SnapshotTimeline()
   const offset = { x: 0, z: 0 }
   let onlineId = ''
+  let onlineEconomy:OnlineEconomy
+  const onlineAvatars=new Map<string,Snapshot['members'][number]['avatar']>()
   let labOutfit: Outfit = 'armor'
   let inspectOutfit = false
   let controls: Controls
@@ -93,11 +100,12 @@ async function main() {
       scene.shoulder.distance = value.cameraDistance
     }
     if (controls) { controls.cameraKey = value.cameraKey; controls.deadzone = shell.currentHud().deadzone }
+    audio.mix(value)
     audio.toggle(value.sound)
   }
   function reset() {
-    const dungeon = mode === 'dungeon' ? dungeonLab(soloSeed, soloOptions) :
-      mode === 'online' && roomState?.world.kind === 'dungeon' ? dungeonLab(roomState.world.seed, roomState.world.options) : undefined
+    const dungeon = mode === 'dungeon' ? dungeonLab(soloSeed,soloOptions,soloGenerator) :
+      mode === 'online' && roomState?.world.kind === 'dungeon' ? dungeonLab(roomState.world.seed,roomState.world.options,roomState.world.generator) : undefined
     simulation = new Simulation(undefined, mode !== 'online' && mode !== 'lobby' && mode !== 'abyss', Boolean(dungeon), dungeon, Boolean(run))
     player = simulation.addPlayer(mode === 'online' || mode === 'lobby' ? onlineId : 'local', undefined, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit)
     if (mode === 'dungeon' && run) configureCharacter(player,run.character)
@@ -109,22 +117,25 @@ async function main() {
     scene?.setWorld(simulation.lab)
     const inCamp = mode === 'abyss' || roomState?.stage === 'camp'
     scene?.setCamp(inCamp)
+    audio.scene(mode==='menu'?'menu':inCamp?'camp':'explore')
     audio.ambience(inCamp ? 'camp' : dungeon?.dungeon?.options.biome ?? 'ash')
     scene?.reset()
     shell.setDungeon(mode === 'lobby' ? undefined : simulation.lab.dungeon)
+    lastRacialHint=undefined
     bloodTick = -1000
     inspectOutfit = false
     if (scene) { scene.shoulder.yaw = Math.PI; scene.shoulder.pitch = .21; scene.shoulder.locked = undefined; scene.view = undefined }
   }
   function enter(next: typeof mode) {
     bagDialog.close()
+    onlineEconomy?.close()
     if (next !== 'online' && next !== 'lobby') {
       connection?.dispose(); connection = undefined; roomState = undefined
     }
     mode = next
     reset()
     shell.scene(mode)
-    shell.techniques(Boolean(run), Boolean(player.rpg?.technique), Boolean(run))
+    shell.techniques(Boolean(run), Boolean(player.rpg?.technique), Boolean(run), player.rpg?.abilities)
     scene.setArt(mode === 'lab' ? prefs.style : 'B')
     scene.setOutfit(player.id, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit, run?.character ?? campCharacter)
     if (mode === 'abyss' && campCharacter) { shell.campTitle(); campProgress(campCharacter) }
@@ -155,7 +166,7 @@ async function main() {
     enter('abyss')
   }
   function campNearby() {
-    if (mode !== 'abyss') return
+    if (mode !== 'abyss' && !(mode==='online' && roomState?.stage==='camp')) return
     return CAMP_POINTS.find(point => Math.hypot(point.x-player.x,point.z-player.z) < 1.52)
   }
   function updateSave(next: typeof save) {
@@ -194,6 +205,7 @@ async function main() {
     }
     loadingRun = true
     campCharacter = undefined
+    soloGenerator=saved?.generator??(supportedDungeon(world.generator)?world.generator:DUNGEON_VERSION)
     soloSeed = saved?.seed ?? choice.seed
     soloOptions = saved?.options ?? choice.options
     run = { id: saved?.id ?? localId(), owner: localId(), character, world, xp: saved?.xp ?? 0,
@@ -232,7 +244,7 @@ async function main() {
     current.finished = true
     const snapshot = captureRun()
     const outcome: Outcome = { id: current.id, character: current.character.id, world: current.world.id, won,
-      xp: current.xp + (won ? XP_CLEAR : 0), gold: player.gold, seconds: Math.floor(simulation.tick / 60), loot: current.loot, spent: [...current.spent], wear: current.wear }
+      xp: current.xp + (won ? XP_CLEAR : 0), gold: player.gold, seconds: Math.floor(simulation.tick / 60), loot: current.loot, spent: [...current.spent], wear: current.wear, mastery:player.rpg?.mastery }
     void store.change(draft => {
       if (!finishSavedRun(draft, snapshot, outcome)) throw new Error('Kayıt artık erişilebilir değil.')
     }).then(next => {
@@ -250,6 +262,9 @@ async function main() {
     return run ? [...run.character.bag.filter(item => !run!.spent.has(item.id)),...run.loot] : []
   }
   function inventory() {
+    if(mode==='online'&&roomState?.stage==='playing'&&roomState.members.find(member=>member.id===onlineId)?.avatar){
+      onlineEconomy.open('expedition');return
+    }
     if (!run || run.finished || mode !== 'dungeon') return
     releaseInput()
     bagDialog.innerHTML = '<header class="dialog-head"><h2>Sefer çantası</h2><button data-bag="close">Kapat</button></header>'
@@ -277,6 +292,14 @@ async function main() {
     if (run.character.bag.some(entry => entry.id === item.id)) run.spent.add(item.id)
     else run.loot = run.loot.filter(entry => entry.id !== item.id)
     player.bagSpace = (player.bagSpace ?? 0) + 1
+    syncAmmo()
+  }
+  function syncAmmo() {
+    if(player.rpg?.ammo){
+      const bag=runItems()
+      player.rpg.ammo.arrow=bag.filter(item=>item.template==='arrow').length
+      player.rpg.ammo.bolt=bag.filter(item=>item.template==='bolt').length
+    }
   }
   bagDialog.addEventListener('click', event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-bag]')
@@ -300,10 +323,14 @@ async function main() {
     shell.message(template(item).name + (type === 'use' ? ' · Kullanılıyor' : ' · Yere bırakıldı'),true)
   }, { signal:appEvents.signal })
   window.addEventListener('keydown', event => {
-    if (event.code === 'KeyH' && !event.repeat && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open) inventory()
+    if (event.code === 'KeyH' && !event.repeat && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open) inventory()
   }, { signal:appEvents.signal })
   const shell = new Shell(root, prefs, {
-    presentation: present, clearInput: releaseInput, inventory, technique: kind => controls?.queueTechnique(kind),
+    presentation: present, clearInput: releaseInput, inventory,
+    trade:()=>onlineEconomy.showPeers((roomState?.members??[]).filter(member=>{
+      const peer=simulation.actors.find(actor=>actor.id===member.id)
+      return member.id!==onlineId && member.avatar && peer && Math.hypot(peer.x-player.x,peer.z-player.z)<=2.8
+    })), technique: kind => controls?.queueTechnique(kind),
     spectate: () => { spectatorIndex++ },
     rpg: view => panel?.open(view),
     enter: lab => {
@@ -311,7 +338,7 @@ async function main() {
       if (!lab && save.active) panel?.open('worlds')
       else enter(lab ? 'lab' : 'game')
     },
-    explore: (seed, options) => { run = undefined; campCharacter = undefined; soloSeed = seed; soloOptions = options; enter('dungeon') },
+    explore: (seed, options) => { run = undefined; campCharacter = undefined; soloGenerator=DUNGEON_VERSION; soloSeed = seed; soloOptions = options; enter('dungeon') },
     menu: () => { checkpoint(); run = undefined; campCharacter = undefined; enter('menu') },
     restart: () => {
       if (run) {
@@ -357,6 +384,7 @@ async function main() {
           if (resumed) { offset.x = offset.z = 0; timeline.clear(); previous.clear() }
           shell.message(resumed ? 'Yeniden bağlandı' : 'Oda ' + packet.room, true)
         } else if (packet.type === 'snapshot' && onlineId) applySnapshot(packet)
+        else if(packet.type==='inventory'||packet.type==='trade'||packet.type==='economy-result')onlineEconomy.receive(packet)
       }, status => {
         if (status === 'waiting') shell.message('Sunucu yanıtı bekleniyor · İlk bağlantıda sunucu uykudan uyanıyor olabilir.')
         if (status === 'resuming') shell.message('Bağlantı koptu · Yeniden bağlanılıyor…', true)
@@ -384,11 +412,18 @@ async function main() {
           if (!run.spent.delete(item.id)) run.loot.push(item)
           shell.message(template(item).name + ' · Çantaya alındı', true)
         }
-        if (event.type === 'swing') run.wear = Math.min(100,run.wear + 1)
+        if(event.type==='item') syncAmmo()
+        if(event.type==='ammo'){
+          const ammo=runItems().find(item=>item.template===event.item)
+          if(ammo) removeRunItem(ammo)
+        }
+        if(event.type==='fieldRepair')run.wear=Math.max(0,run.wear-(event.amount??0))
+        if (event.type === 'swing' || event.type==='ammo') run.wear = Math.min(100,run.wear + 1)
         if (event.type === 'bagfull') shell.message('Çanta dolu · Eşya yerde kaldı', true)
         shell.progress('Sv. ' + levelForXp(run.character.xp) + ' · +' + run.xp + ' XP · ' + runItems().length + '/' + bagCapacity(run.character.gear))
         if (event.type === 'exit') finishRun(true)
       }
+      if(event.type==='fieldRepair')shell.message('Usta Demirci · Bu seferin aşınması azaltıldı.',true)
       if (event.type === 'bossAlive') shell.message('Çıkış mühürlü · Mezar Muhafızı ayakta.', true)
       if (event.type === 'exit' && !run) shell.message('Çıkış bulundu · Mahzen rotası tamamlandı.')
       if (event.type === 'disarm') shell.message('Tuzak etkisizleştirildi.',true)
@@ -399,8 +434,8 @@ async function main() {
   }
   function applySnapshot(packet: Snapshot) {
     if ((!roomState || roomState.epoch !== packet.epoch) && packet.world.kind === 'dungeon') {
-      const definition = dungeonLab(packet.world.seed, packet.world.options).dungeon!
-      if (definition.version !== packet.world.generator || definition.checksum !== packet.world.checksum) {
+      const definition=supportedDungeon(packet.world.generator)?dungeonLab(packet.world.seed,packet.world.options,packet.world.generator).dungeon:undefined
+      if (!definition||definition.checksum !== packet.world.checksum) {
         connection?.dispose()
         shell.message('Dungeon sürümü uyuşmuyor. Ana menüden uygulamayı güncelle.')
         return
@@ -411,6 +446,8 @@ async function main() {
     const priorResult = roomState?.result
     roomState = packet
     if (changed) {
+      onlineEconomy.close()
+      onlineAvatars.clear()
       mode = next
       reset()
       connection?.resetPrediction()
@@ -422,7 +459,7 @@ async function main() {
     shell.updateLobby(packet, onlineId)
     const member = packet.members.find(m => m.id === onlineId)
     if (changed) {
-      shell.techniques(packet.stage === 'playing' && Boolean(member?.avatar), false)
+      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.skills)
       if (packet.stage === 'camp') shell.campTitle()
     }
     if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP')
@@ -436,6 +473,7 @@ async function main() {
     simulation.broken.clear()
     for (const prop of packet.broken) simulation.broken.add(prop)
     simulation.drops.splice(0, simulation.drops.length, ...packet.drops)
+    scene.projectileViews=packet.projectiles??[]
     timeline.accept(packet.peers, performance.now())
     const known = new Map(simulation.actors.map(actor => [actor.id, actor]))
     simulation.actors.length = 0
@@ -444,9 +482,12 @@ async function main() {
       const x = actor.x, z = actor.z, y = actor.y
       Object.assign(actor, data)
       simulation.actors.push(actor)
-      if (changed || !known.has(data.id)) {
-        const avatar = packet.members.find(member => member.id === data.id)?.avatar
-        if (data.kind === 'human') scene.setOutfit(data.id, data.kit, avatar)
+      if(data.kind==='human'){
+        const avatar=packet.members.find(member=>member.id===data.id)?.avatar
+        const priorAvatar=onlineAvatars.get(data.id)
+        if(changed||!known.has(data.id)||(avatar!==priorAvatar&&JSON.stringify(avatar)!==JSON.stringify(priorAvatar)))
+          scene.setOutfit(data.id,data.kit,avatar)
+        onlineAvatars.set(data.id,avatar)
       }
       if (data.id === onlineId) {
         player = actor
@@ -466,7 +507,13 @@ async function main() {
       if (!changed && next === 'online') playEvent(event)
     }
   }
+  root.addEventListener('click',event=>{
+    if(event.target instanceof HTMLElement&&event.target.closest('button')) {
+      if(prefs.sound)void audio.start().then(()=>audio.ui()).catch(()=>undefined)
+    }
+  },{signal:appEvents.signal})
   root.append(bagDialog)
+  onlineEconomy=new OnlineEconomy(root,packet=>connection?.send(packet)??false,releaseInput,text=>shell.message(text,true))
   shell.scene('menu')
   try { scene = new LabScene(shell.host, simulation, prefs.quality) }
   catch (error) {
@@ -490,8 +537,8 @@ async function main() {
   presentation = new BrowserPresentation(root, text => shell.platformStatus(text), active => shell.fullscreen(active))
   apply(prefs, true)
   controls = new Controls(scene.renderer.domElement, shell.joystick, shell.touch, (dx, dy) => {
-    if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open) scene.shoulder.look(dx, dy)
-  }, present, () => !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !portrait.matches && !inspectOutfit)
+    if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open) scene.shoulder.look(dx, dy)
+  }, present, () => !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open && !portrait.matches && !inspectOutfit)
   controls.cameraKey = prefs.cameraKey
   controls.deadzone = shell.currentHud().deadzone
   portrait.addEventListener('change', releaseInput, { signal: appEvents.signal })
@@ -499,7 +546,7 @@ async function main() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseInput(); checkpoint() } }, { signal: appEvents.signal })
   let raf = 0, last = performance.now(), prevDraw = last, lastMetric = last, measuredFrames = 0, simMs = 0
   let alpha = 0
-  type Freeze = 'fight' | 'dodge' | 'break' | 'blood'
+  type Freeze = 'fight' | 'dodge' | 'break' | 'blood' | 'cast' | 'projectile'
   let freezeOn: Freeze | undefined
   let bloodTick = -1000
   let frozen = false
@@ -508,12 +555,18 @@ async function main() {
     const dt = (now - last) / 1000
     last = now
     if (frozen) { raf = requestAnimationFrame(frame); return }
-    if (mode !== 'menu' && mode !== 'lobby' && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !portrait.matches && !compareFrame && !inspectOutfit && !run?.finished && !loadingRun) alpha = clock.advance(dt, () => {
+    if (mode !== 'menu' && mode !== 'lobby' && !shell.modalOpen && !panel?.dialog.open && !bagDialog.open && !onlineEconomy?.dialog.open && !portrait.matches && !compareFrame && !inspectOutfit && !run?.finished && !loadingRun) alpha = clock.advance(dt, () => {
       const began = performance.now()
       if (controls.takeLock()) scene.shoulder.cycle(player, simulation.actors)
       const targetYaw = scene.shoulder.trackTarget(player, simulation.actors, STEP)
       const command = controls.sample(scene.shoulder.yaw)
       command.targetYaw = targetYaw
+      if(command.attack||command.technique) {
+        const locked=simulation.actors.find(actor=>actor.id===scene.shoulder.locked)
+        const pitch=locked?Math.atan2(locked.y-player.y,Math.max(.1,Math.hypot(locked.x-player.x,locked.z-player.z))):
+          (scene.shoulder.mode==='tps'?.21:0)-scene.shoulder.pitch
+        command.aimPitch=Math.max(-.85,Math.min(.85,pitch))
+      }
       if (scene.shoulder.mode === 'fps') command.facingYaw = scene.shoulder.yaw
       for (const actor of simulation.actors) {
         const point = previous.get(actor.id)
@@ -521,6 +574,10 @@ async function main() {
         else previous.set(actor.id, { x: actor.x, z: actor.z })
       }
       if (mode === 'online') {
+        if(roomState?.stage==='camp' && command.interact){
+          const station=campNearby()
+          if(station && station.id!=='portal')onlineEconomy.open(station.id)
+        }
         const intent = roomState?.stage === 'camp' ? { x:command.x,z:command.z,walk:command.walk,sprint:command.sprint,facingYaw:command.facingYaw } : command
         if (player.hp > 0 && connection?.input(intent, scene.shoulder.locked, roomState?.epoch ?? 0)) simulation.predict(player, intent)
         for (const actor of simulation.actors) {
@@ -543,7 +600,7 @@ async function main() {
         if (player.hp <= 0) finishRun(false)
         if (run && !run.finished) {
           const room = roomAt(simulation.lab.dungeon, player)?.id
-          const important = simulation.events.some(event => ['death','loot','break','item','chest','door','key','disarm'].includes(event.type))
+          const important = simulation.events.some(event => ['death','loot','break','item','ammo','fieldRepair','chest','door','key','disarm'].includes(event.type))
           if (simulation.tick - checkpointTick >= 120 || important || (room !== undefined && room !== lastRoom)) checkpoint()
           lastRoom = room
         }
@@ -565,11 +622,12 @@ async function main() {
       shell.spectating(observedName, mode === 'online')
       const boss = simulation.actors.find(actor => actor.role === 'boss' && actor.hp > 0 && Math.hypot(actor.x - (spectator ?? player).x, actor.z - (spectator ?? player).z) < 8.5)
       shell.boss(boss?.hp,boss?.maxHp,boss?.action === 'enemy' ? enemyAttackName('boss',boss.pattern) : '')
+      if(mode!=='online') scene.projectileViews=undefined
       scene.draw(simulation, player, Math.min(.08, renderElapsed / 1000), mode !== 'menu' && mode !== 'lobby', previous, alpha,
         { x: visual.x - player.x, z: visual.z - player.z }, spectator)
       const station = campNearby()
       if (mode !== 'menu') shell.hudFrame(player,
-        mode === 'abyss' ? Boolean(station) : simulation.nearbyInteraction(player),
+        mode === 'abyss' || roomState?.stage==='camp' ? Boolean(station) : simulation.nearbyInteraction(player),
         mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => a.kind !== 'human') && simulation.actors.filter(a => a.kind !== 'human').every(a => a.hp <= 0), station?.label)
       if (simulation.lab.dungeon) shell.map.reveal(simulation.open)
       shell.map.move(spectator ?? player)
@@ -578,6 +636,8 @@ async function main() {
         if ((freezeOn === 'fight' && fighting && player.action === 'heavy' && player.elapsed >= 14 && player.elapsed <= 40) ||
           (freezeOn === 'dodge' && player.action === 'dodge' && player.elapsed >= 8) ||
           (freezeOn === 'blood' && simulation.tick - bloodTick < 12 && scene.effects.active > 0) ||
+          (freezeOn==='cast'&&player.action==='cast'&&player.elapsed>=9) ||
+          (freezeOn==='projectile'&&simulation.projectiles.length>0) ||
           (freezeOn === 'break' && simulation.broken.size > 0 && scene.effects.active > 0)) {
           frozen = true
           freezeOn = undefined
@@ -586,6 +646,15 @@ async function main() {
       measuredFrames++
     }
     if (now - lastMetric >= 600 && measuredFrames) {
+      const race=player.rpg?.race??roomState?.members.find(member=>member.id===player.id)?.avatar?.race
+      const hint=player.hp>0 ? racialHint(race,player,simulation) : undefined
+      if(hint&&hint!==lastRacialHint)shell.message(hint)
+      lastRacialHint=hint
+      const inCamp=mode==='abyss'||mode==='online'&&roomState?.stage==='camp'
+      const threats=simulation.actors.some(actor=>actor.kind!=='human'&&actor.alert&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<12)
+      const completed=roomState?.result==='success'||Boolean(run?.finished&&player.hp>0)
+      audio.scene(mode==='menu'||mode==='lobby'?'menu':inCamp?'camp':completed?'success':player.hp<=0?'failure':
+        simulation.actors.some(actor=>actor.role==='boss'&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<7)?'boss':threats?'combat':'explore')
       const fps = measuredFrames * 1000 / (now - lastMetric)
       const data = scene.renderer.info.render
       const bytes = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize
@@ -629,13 +698,15 @@ async function main() {
       compare(active: boolean) { compareFrame = active },
       teardown,
       interrupt() { connection?.interrupt() },
-      dungeonLocation(kind: 'corridor' | 'treasure' | 'trap' | 'door' | 'exit' | 'chest' | 'ramp' | 'secret' | 'boss') {
+      dungeonLocation(kind: 'corridor' | 'treasure' | 'trap' | 'door' | 'exit' | 'chest' | 'ramp' | 'secret' | 'boss' | 'stacked-stair' | 'upper-room') {
         if (mode !== 'dungeon' || !simulation.lab.dungeon) return
         const dungeon = simulation.lab.dungeon
         const { corridors, cells, entities, ground } = dungeon
-        const ramp = kind === 'ramp' ? ground.find(piece => piece.sx || piece.sz) : undefined
+        const ramp = kind === 'stacked-stair' ? ground.find(piece=>piece.steps===27) :
+          kind === 'ramp' ? ground.find(piece=>piece.sx||piece.sz) : undefined
         const secret = kind === 'secret' ? entities.find(e => e.kind === 'secretWall') : undefined
-        const point = ramp ?? secret ?? (kind === 'corridor' ? corridors[0] :
+        const upper=kind==='upper-room'?cells.find(cell=>cell.elevation===5.4):undefined
+        const point = ramp ?? secret ?? upper ?? (kind === 'corridor' ? corridors[0] :
           kind === 'door' || kind === 'chest' || kind === 'exit' ? entities.find(e => e.kind === kind) : cells.find(c => c.kind === kind))
         if (!point) return
         player.x = point.x; player.z = point.z
@@ -651,14 +722,15 @@ async function main() {
           else { player.z += 1.05; scene.shoulder.yaw = Math.PI }
         }
         if (kind === 'corridor') scene.shoulder.yaw = corridors[0].width < corridors[0].depth ? Math.PI / 2 : Math.PI
-        player.y = support(ground,player.x,player.z) ?? 0
+        if(upper){player.z+=2.4;scene.shoulder.yaw=Math.PI}
+        player.y = support(ground,player.x,player.z,upper?Infinity:ramp?ramp.y+1.5:kind==='chest'?3:2.7) ?? 0
         player.yaw = scene.shoulder.yaw
         player.fall = 0
         previous.clear()
         scene.shoulder.reset()
       },
       campLocation(id: string) {
-        if (mode !== 'abyss') return
+        if (mode !== 'abyss' && !(mode==='online' && roomState?.stage==='camp')) return
         const point = CAMP_POINTS.find(point => point.id === id)
         if (point) { player.x=point.x; player.z=point.z+.6; previous.clear(); scene.shoulder.reset() }
       },
@@ -668,8 +740,8 @@ async function main() {
         const memory = scene.renderer.info.memory
         return { mode, frozen, cameraMode: scene.shoulder.mode, cameraBlend: scene.shoulder.blend, fov: scene.camera.fov, room: roomState?.room, members: roomState?.members, network: connection?.stats, outfit: labOutfit, tick: simulation.tick, yaw: scene.shoulder.yaw, lock: scene.shoulder.locked,
           lighting: scene.lighting(),
-          player: { x: player.x, z: player.z, y: player.y, action: player.action, facing: player.yaw, attackYaw: player.attackYaw, gait: player.gait, stride: player.stride, elapsed: player.elapsed, hp: player.hp, stamina: player.stamina, gold: player.gold },
-          prefs, camera: scene.camera.position.toArray(), actors: simulation.actors.map((a: Actor) => ({ id: a.id, x: a.x, z: a.z, hp: a.hp, action: a.action, elapsed: a.elapsed })),
+          player: { x: player.x, z: player.z, y: player.y, action: player.action, facing: player.yaw, attackYaw: player.attackYaw, gait: player.gait, stride: player.stride, elapsed: player.elapsed, hp: player.hp, stamina: player.stamina, gold: player.gold, mana:player.mana, limbs:player.limbs, ammo:player.rpg?.ammo },
+          prefs, camera: scene.camera.position.toArray(), projectiles:(scene.projectileViews??simulation.projectiles).map(({shot,x,y,z})=>({shot,x,y,z})), actors: simulation.actors.map((a: Actor) => ({ id: a.id, x: a.x, z: a.z, hp: a.hp, action: a.action, elapsed: a.elapsed })),
           run: run && { xp: run.xp, loot: run.loot.length, finished: run.finished },
           world: simulation.lab.dungeon && { seed: simulation.lab.seed, checksum: simulation.lab.dungeon.checksum },
           open: [...simulation.open], escaped: [...simulation.escaped],

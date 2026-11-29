@@ -1,0 +1,9 @@
+{
+  "npmStart": true,
+  "node": "v22.22.0",
+  "version": "0.1.0-alpha.6",
+  "protocol": 5,
+  "persistence": "temporary",
+  "health": 200,
+  "index": 200
+}

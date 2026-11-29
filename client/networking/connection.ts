@@ -71,7 +71,7 @@ export class Connection {
           this.stats.jitter += (Math.abs(this.stats.rtt - rtt) - this.stats.jitter) * .22
           this.stats.rtt = rtt
         }
-      } else if (packet.code === 'protocol' || packet.code === 'session') this.token = undefined
+      } else if (packet.type==='error' && (packet.code === 'protocol' || packet.code === 'session')) this.token = undefined
       this.onPacket(packet)
     }
     socket.onclose = event => {

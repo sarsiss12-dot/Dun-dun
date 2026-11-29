@@ -3,14 +3,14 @@ import { RACES } from './races.js'
 import type { Character } from './save.js'
 
 export const BAGS = ['pack6','pack10','pack14','pack18','pack24','pack30'] as const
-const CORE_STOCK = ['bandage','health','mana','vigor','antidote','cleanse','buckler','leather'] as const
+const CORE_STOCK = ['bandage','health','mana','vigor','antidote','cleanse','buckler','leather','bow','arrow','bolt','hood','gloves','boots'] as const
 const EQUIPMENT_PRICES: Partial<Record<ItemKey, number>> = {
   rags: 8, sword: 85, leather: 65, plate: 175, buckler: 38, pitchfork: 21, dagger: 23, staff: 23
 }
 export const buyPrice = (id: ItemKey) => itemTemplate(id).price ?? EQUIPMENT_PRICES[id] ?? 0
 export const salePrice = (id: ItemKey) => Math.floor(buyPrice(id) * .38)
 export const stock = (depth: number): ItemKey[] => [...CORE_STOCK, ...BAGS,
-  ...(depth >= 1 ? ['sword','plate'] as const : [])]
+  ...(depth >= 1 ? ['sword','plate','crossbow','chain','helm','pauldron','greaves','cape'] as const : [])]
 export const supplyCount = (character: Character) => character.bag.filter(item => isConsumable(item.template)).length
 export const supplyLimit = (character: Character) => RACES[character.race].consumables
 

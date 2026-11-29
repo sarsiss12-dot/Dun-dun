@@ -26,12 +26,16 @@
 - Alpha.5 doğrulanmış profil, kimlik ve dünya kayıtları için opt-in SQLite, protokol 4, ortak güvenli Abyss, hazır kontrolü ve portal.
 - Alpha.5 altı çanta, altı sarf, yerel eşya bırakma/geri alma, alım/satım, tamir/geliştirme, gerçek basamaklar, kapı duyarlı takip, tuzak kapatma ve dört prosedürel ambiyans.
 
+- Alpha.6 doğrulanmış SQLite sefer kurtarma ve atomik online ekonomi, ortak depo, Abyss istasyonları, protokol 5 ve iki taraflı takas.
+- Alpha.6 dokuz temel sınıf, fiziksel atış, yay/arbalet, statü etkileri, ustalık ve kombo.
+- Alpha.6 v4 fiziksel üst üste kat ve harita filtresi, bölgesel hasar ve uzuv prototipi, rollere özgü düşüş ve ses miksajı.
+
 ## Kısmen uygulanmış
 
-- P0/P1 tek salon topolojisinde seed kontrollü dekor ve kırılabilir yerleşimi. Alpha.5 prosedürel odaları iki fiziksel yükseklikte basamaklarla bağlar. Aynı XZ izdüşümünde üst üste kat, çok katlı minimap ve yapısal gezinme açık.
-- P0/P1 ayrı görünüm parçalı eklem rig’i, pelerin skinning’i ve poz geçişleri. P2 düz zeminli ayak hedefleri ekler. Tam gövde skinning’i, yüz iyileştirmesi, eğimli yüzey IK’si ve retarget açık.
-- P3/Alpha.4 delta snapshot ve resync uygular. Alpha.5 SQLite ile doğrulanmış profil ve yazılmış karakter/dünya ilerlemesini korur. Süreç yeniden başlatmasında aktif oda/sefer kurtarma ve fiziksel WAN doğrulaması açık.
-- P0/P1 uzuv durum veri modeli, kollar/gövde temas eşlemesi ve darbe tepkisi. Tam bölgesel kapsama, ayrılma ve alternatif hareket P9.
+- P0/P1 tek salon topolojisinde seed kontrollü dekor ve kırılabilir yerleşimi. Alpha.5 prosedürel odaları iki fiziksel yükseklikte basamaklarla bağlar. Alpha.6 aynı XZ’de kat, harita filtresi ve bir merdiven bağlantısı ekler. Tekrarlanabilir çok katlı oda aileleri ve takım işaretleri açık.
+- P0/P1 ayrı görünüm parçalı eklem rig’i, pelerin skinning’i ve poz geçişleri. P2 düz zeminli ayak hedefleri ekler. Alpha.6 gövde ve yaka deformasyonu ekler. Ortak tam gövde iskeleti, yüz yenileme ve retarget açık.
+- P3/Alpha.4 delta snapshot ve resync uygular. Alpha.5 SQLite ile doğrulanmış profil ve yazılmış karakter/dünya ilerlemesini korur. Alpha.6 aynı seferi tek SQLite sürecinde kurtarır. Paylaşılan kalıcı üretim deposu ve fiziksel WAN doğrulaması açık.
+- P0/P1 uzuv durum veri modeli, kollar/gövde temas eşlemesi ve darbe tepkisi. Alpha.6 altı hacim, kayıp, sınırlı alternatif vuruş ve rejenerasyon bağladı. Ayrılan uzuv mesh’i ve gelişmiş animasyon açık.
 
 ## Planlanmış
 
@@ -41,8 +45,8 @@ Sınıf hattı **3/9/18/36** ilerler. Çiftçi → Savaşçı, Barbar, Dövüş�
 | Faz | Kapsam |
 | --- | --- |
 | P2 ek iyileştirmeler | Tam gövde skinning, eğimli zemine ayak yerleşimi, animasyon LOD’u ve gerçek cihazda görsel ayar kalibrasyonu |
-| P3 devam | Durable aktif sefer, doğrulanmış çevrimiçi ekonomi ve fiziksel WAN gecikme matrisi |
-| P4 devam | Üst üste fiziksel katlar, kat filtreli harita, gelişmiş gezinme ve boss çeşitliliği |
+| P3 devam | Dağıtık üretim kalıcılığı, fiziksel WAN ve genişletilmiş ekonomi stres testi |
+| P4 devam | Çeşitli kat topolojileri, takım harita işaretleri, gelişmiş gezinme ve boss çeşitliliği |
 | P5 | Üç karakter slotu, canlı özelleştirme, bağımsız dünya kayıtları ve migrasyon, uzunluk/zorluk/seed, offline ve online karakter akışı |
 | P6 | Abyss, 100 yuvalı ortak depo altyapısı, tüccar ve demirci, SP, ölüm/dirilme/seyirci ve ödül aktarımı, dallanan zincir |
 | P7 | Sınırlı çanta ve altı ekonomik kademe, sarflar, düşürme ve toplama, nadirlik ve eşya mekanikleri, benzersiz kimlikli atomik takas |
@@ -56,6 +60,6 @@ Ekonomik değerler, XP/SP kuralları, bütün ırk yetenekleri, sınıf ağacı,
 
 ## Bloke veya dış doğrulama bekleyen
 
-- Alpha.5 Android fiziksel cihaz performansı, ısınma ve uzun süreli davranışı. Kullanıcının P0/P1 Ultra saha referansı yaklaşık 35 FPS. Prototip bu ortamda Chromium yazılım render’ında ölçülür.
+- Alpha.6 Android fiziksel cihaz performansı, ısınma ve uzun süreli davranışı. Kullanıcının P0/P1 Ultra saha referansı yaklaşık 35 FPS. Prototip bu ortamda Chromium yazılım render’ında ölçülür.
 - Render HTTPS/WSS deploy’u ve kalıcı sunucu depolaması. Free Blueprint geçici modda kalır. Yetkili kalıcı depolama ve canlı dağıtım gerekir.
 - Offline ilerlemenin online ekonomiye güvenli aktarımı. Sunucu otoritesiyle ayrı online başlangıç önerisinin ötesindeki model sonraki tasarım çalışmasına bağlı.

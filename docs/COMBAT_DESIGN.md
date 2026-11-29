@@ -43,3 +43,9 @@ Kısmen uygulandı. Boss grupta %16/ek oyuncu can alır. Gelişmiş çok oyuncul
 **Uygulandı.** Üç kök aktifi, altı ırkın prototip aktifleri, mana, cast interruption ve sarf süresi ortak kuralda. Kıvılcım görüş hattı ister. Sarf kesilirse harcanmış kalır. Ağırlık hareket ve dodge’a yansır.
 
 **Kısmen uygulandı veya planlandı.** Yay/arbalet, tam fiziğe sahip mermiler, sınıfa özel büyü aileleri, kombo ve silah ustalığı sonraki aşamadır. Düşman bölgesel tepkisi ve gore ayarları korunur.
+
+## Alpha.6 savaş motoru
+
+Fiziksel mermi ve trap aktörleri oda başına 48 ile sınırlıdır. Önceki ve sonraki konumu birleştiren segment kapı, duvar, tavan ve hedef hacmini sınar. İnsan ve düşmanlar aynı 60 Hz simülasyonu kullanır. Dost ateşi kapalıdır. Kaynak ve bekleme otoritede tutulur ve hazırlık darbe ya da uygun dodge ile kesilebilir. Yaralanma, geçici efektler, mermiler ve kombo pencereleri kayda dahil edilir.
+
+Yakın vuruşlar yatay sweep ve temas yüksekliğini altı bölge hacmine bağlar. Mermi tam üç boyutlu hacmi kullanır. Silah, kalkan ve hareket bölgesel kayıptan etkilenir. Ruhban Şifa’sı bir kayıp uzvu yaralı seviyeye getirir. Abyss dönüşü yeni sağlıklı aktör oluşturur. İstemcide kan ayarı yalnızca görsel etkiyi değiştirir. Ayrılan bağımsız uzuv geometrisi, diriltme ve ayrıntılı yaralanma seviyeleri açık.

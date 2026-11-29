@@ -1,5 +1,6 @@
+import { RESIDENTS } from '../assets/camp-npcs.js'
 import { buy, buyPrice, sell, salePrice, smith, stock } from '../../shared/rpg/economy.js'
-import { advanceClass, learnSkill, SKILLS } from '../../shared/rpg/skills.js'
+import { advanceClass, learnSkill, SKILLS, skillsFor } from '../../shared/rpg/skills.js'
 import { routesFor, routePreview, type Route } from '../../shared/rpg/routes.js'
 import { localId } from '../persistence/local-id.js'
 import { CLASSES, ROOTS, classNode } from '../../shared/rpg/classes.js'
@@ -167,7 +168,7 @@ export class RpgPanel {
       const names = {strength:'Güç',dexterity:'Çeviklik',endurance:'Dayanıklılık',intelligence:'Zekâ',willpower:'İrade',perception:'Algı'}
       fields.innerHTML = '<p>' + self.sp + ' SP · Artış başına 1 SP</p>'
       for (const stat of STATS) this.appendAction(fields,names[stat] + ' · ' + self.stats[stat],'train','Geliştir',stat)
-      for (const skill of SKILLS.filter(skill => skill.root === self.root)) {
+      for (const skill of skillsFor(self)) {
         const note = skill.name + ' · ' + skill.text + ' · Sv. ' + skill.level + ' · ' + skill.sp + ' SP' +
           (skill.prerequisite ? ' · Ön koşul: ' + SKILLS.find(entry => entry.id === skill.prerequisite)?.name : '')
         if (!self.skills.includes(skill.id)) this.appendAction(fields, note, 'learn', 'Öğren', skill.id)
@@ -179,7 +180,9 @@ export class RpgPanel {
       }
       fields.insertAdjacentHTML('beforeend','<button data-rpg="classes">Sınıf ağacı</button>')
     } else if (self && this.view === 'merchant') {
+      const resident=RESIDENTS.find(npc=>npc.station==='merchant')!
       fields.innerHTML = '<p>' + self.gold + ' altın · Çanta ' + self.bag.length + '/' + bagCapacity(self.gear) + '</p>'
+      fields.insertAdjacentHTML('beforeend','<p class="resident-line">'+resident.name+' · '+resident.line+'</p>')
       const depth = Math.max(0,...this.save.worlds.map(world => world.depth))
       for (const id of stock(depth)) {
         const item = itemTemplate(id), price = buyPrice(id)
@@ -190,7 +193,9 @@ export class RpgPanel {
       for (const item of self.bag) if (salePrice(item.template)) this.appendAction(fields,
         template(item).name + ' · ' + salePrice(item.template) + ' altın','sell','Sat',item.id)
     } else if (self && this.view === 'smith') {
+      const resident=RESIDENTS.find(npc=>npc.station==='smith')!
       fields.innerHTML = '<p>' + self.gold + ' altın · Ekipman tamiri ve geliştirme</p>'
+      fields.insertAdjacentHTML('beforeend','<p class="resident-line">'+resident.name+' · '+resident.line+'</p>')
       for (const item of [...Object.values(self.gear),...self.bag]) {
         if (!['right','left','torso'].includes(template(item).slot ?? '')) continue
         const label = template(item).name + ' +' + (item.rank ?? 0)

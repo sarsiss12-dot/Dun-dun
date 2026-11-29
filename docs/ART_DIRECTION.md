@@ -22,3 +22,9 @@ Kısmen uygulandı. Altı yüz ve gövde profili, özgün deri, sivri kulak, di�
 **Uygulandı.** B/Grimdark varsayılanı, sıcak meşale ve soğuk ortam, düşük grafik eşiği ve özgün asset yaklaşımı korundu. Merdivenler kit taş geometrisi, çanta kapasitesi procedural çanta silüetiyle gösterilir.
 
 **Kısmen uygulandı veya planlandı.** Tam skinning, yeni rig profilleri, kat bazlı ışık ve stil çeşitleri sonraki fazdadır.
+
+## Alpha.6 görsel sınırlar
+
+Grimdark B, dahili üretim ve önceki meşale davranışı korunur. Kalça, göğüs, omuz ve baş yönüne ağırlıklı deforme olan kumaş ile yaka, mevcut eklem rig’inin üstünde çalışır. Yay ve arbalet ayrı geometri ve kısmi çift el pozuna sahiptir. Yeni miğfer, omuzluk, el/bacak/ayak ve pelerin parçaları anatomik socket’lere bağlanır. Kayıp uzuv kol veya bacak modelini gizler. Bütün anatomiyi tek sürekli rig ile deforme etme ve retarget halen açık.
+
+Abyss tüccarı, demirci, depo muhafızı, eğitim ustası ve büyü öğretmeni mevcut özgün rig’i kendi görünüm ve kıyafetleriyle kullanır. Yakınken oyuncuya dönüp nefes animasyonu sürdürürler. Eğitim ustası ile büyü öğretmeni aynı eğitim hizmetini paylaşır.

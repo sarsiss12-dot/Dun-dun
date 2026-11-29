@@ -1,4 +1,4 @@
-import { generateDungeon } from '../../shared/world/dungeon.js'
+import { generateDungeon, supportedDungeon } from '../../shared/world/dungeon.js'
 import { localId } from './local-id.js'
 import { blankSave, decodeSave, readArchive, MAX_SAVE_BYTES, type Save } from '../../shared/rpg/save.js'
 
@@ -38,8 +38,7 @@ export class RpgStore {
           const read = (value: unknown) => {
             const save = decodeSave(value)
             if (verify && save?.runs.some(run => {
-              const layout = generateDungeon(run.seed,run.options)
-              return layout.version !== run.generator || layout.checksum !== run.checksum
+              return !supportedDungeon(run.generator)||generateDungeon(run.seed,run.options,run.generator).checksum!==run.checksum
             })) return
             return save
           }

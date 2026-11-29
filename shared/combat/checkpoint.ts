@@ -1,13 +1,19 @@
+import { WEAPON_MASTERY } from '../rpg/mastery.js'
+import { PROJECTILE_DATA, PROJECTILE_LIMIT, type Projectile } from './projectiles.js'
+import { STATUS } from './status.js'
+import { abilityAt, CLASS_PASSIVES } from '../rpg/class-abilities.js'
 import { isRootKit } from '../characters/kit.js'
 import { RACES } from '../rpg/races.js'
 import { REGIONS } from '../characters/body.js'
 import { isConsumable, ITEMS } from '../rpg/items.js'
 import type { Vec2 } from '../world/lab.js'
-import type { Actor, Simulation } from './simulation.js'
+import { isRangedCast, type Actor, type Simulation } from './simulation.js'
 
 type SavedActor = Omit<Actor, 'targets'> & { targets: string[] }
 type Focus = [string, { id: string; until: number }]
 export interface SimCheckpoint {
+  projectiles?:Projectile[]
+  nextProjectile?:number
   tick: number
   random: number
   actors: SavedActor[]
@@ -42,6 +48,13 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
   const s = value as SimCheckpoint
   if (!integer(s.tick) || !integer(s.random, 0xffffffff) || !ids(s.broken) || !ids(s.open) || !ids(s.keys) ||
       !strings(s.escaped) || !focusList(s.threatened) || !focusList(s.focuses)) return false
+  if (s.nextProjectile !== undefined && !integer(s.nextProjectile)) return false
+  if (s.projectiles !== undefined && (!Array.isArray(s.projectiles) || s.projectiles.length>PROJECTILE_LIMIT ||
+    new Set(s.projectiles.map(shot=>shot?.id)).size!==s.projectiles.length || !s.projectiles.every(shot=>shot &&
+      integer(shot.id) && shot.id<=(s.nextProjectile??0) && typeof shot.human==='boolean' && strings([shot.owner]) &&
+      Object.hasOwn(PROJECTILE_DATA,shot.shot) && [shot.x,shot.y,shot.z,shot.vx,shot.vy,shot.vz,shot.damage,shot.posture].every(finite) &&
+      integer(shot.ttl,420) && (!shot.effect || STATUS.includes(shot.effect)) &&
+      (shot.duration===undefined || integer(shot.duration,720)) && (shot.power===undefined||finite(shot.power))))) return false
   if (s.gateRevision !== undefined && !integer(s.gateRevision)) return false
   if (s.lostSight !== undefined && (!Array.isArray(s.lostSight) || s.lostSight.length > 100 ||
     !s.lostSight.every(entry => Array.isArray(entry) && strings([entry[0]]) && point(entry[1]?.point) && integer(entry[1]?.until)))) return false
@@ -53,8 +66,25 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
   if (!s.actors.every(a => points.every(key => finite(a[key])) && timers.every(key => integer(a[key])) &&
       optional.every(key => a[key] === undefined || finite(a[key])) && finite(a.stride) && a.hp >= 0 && a.hp <= a.maxHp &&
       a.stamina >= -1 && actions.includes(a.action) && gaits.includes(a.gait) && isKit(a.kit) && isKit(a.swingKit) &&
+      (a.protection===undefined||a.protection&&Object.entries(a.protection).every(([region,value])=>REGIONS.some(key=>key===region)&&finite(value))) &&
+      (a.combo===undefined||integer(a.combo,3)) && (a.chainUntil===undefined||integer(a.chainUntil)) &&
+      (a.lastMove===undefined||['light','heavy','dodge'].includes(a.lastMove)) &&
+      (a.limbs===undefined||integer(a.limbs,15)) && (a.counterUntil===undefined||integer(a.counterUntil)) &&
+      (a.effects===undefined||a.effects&&typeof a.effects==='object'&&Object.entries(a.effects).every(([key,effect])=>
+        STATUS.some(status=>status===key)&&effect&&integer(effect.until)&&strings([effect.source])&&finite(effect.power))) &&
       typeof a.alert === 'boolean' && (!a.rpg || (Object.hasOwn(RACES,a.rpg.race) &&
         (a.rpg.technique === undefined || isRootKit(a.rpg.technique)) && finite(a.rpg.manaRate) && finite(a.rpg.spellPower) &&
+        (a.rpg.abilities===undefined||Array.isArray(a.rpg.abilities)&&a.rpg.abilities.length<=2&&a.rpg.abilities.every(id=>abilityAt(id))) &&
+        (a.rpg.passive===undefined||CLASS_PASSIVES.some(passive=>passive[1]===a.rpg?.passive)) &&
+        (a.rpg.pending===undefined||a.rpg.pending&&typeof a.rpg.pending.id==='string'&&(abilityAt(a.rpg.pending.id)||isRangedCast(a.rpg.pending.id))&&integer(a.rpg.pending.release,100)&&finite(a.rpg.pending.pitch)) &&
+        (a.rpg.abilityReady===undefined||a.rpg.abilityReady&&typeof a.rpg.abilityReady==='object'&&Object.entries(a.rpg.abilityReady).every(([id,timer])=>abilityAt(id)&&integer(timer))) &&
+        (a.rpg.elfUntil===undefined||integer(a.rpg.elfUntil)) && (a.rpg.curseReady===undefined||integer(a.rpg.curseReady)) &&
+        (a.rpg.repaired===undefined||typeof a.rpg.repaired==='boolean') &&
+        (a.rpg.weapon===undefined||WEAPON_MASTERY.includes(a.rpg.weapon)) &&
+        (a.rpg.mastery===undefined||a.rpg.mastery&&Object.entries(a.rpg.mastery).every(([weapon,points])=>WEAPON_MASTERY.some(key=>key===weapon)&&integer(points,750))) &&
+        (a.rpg.ammo===undefined||a.rpg.ammo&&Object.entries(a.rpg.ammo).every(([ammo,count])=>(ammo==='arrow'||ammo==='bolt')&&integer(count,30))) &&
+        (a.rpg.ranged===undefined||a.rpg.ranged==='bow'||a.rpg.ranged==='crossbow') &&
+        (a.rpg.loaded===undefined||typeof a.rpg.loaded==='boolean') && (a.rpg.archer===undefined||typeof a.rpg.archer==='boolean') &&
         integer(a.rpg.classCooldown,10000) && integer(a.rpg.raceCooldown,10000) && integer(a.rpg.souls,5) &&
         (a.rpg.consuming === undefined || isConsumable(a.rpg.consuming)) &&
         (a.rpg.poison === undefined || integer(a.rpg.poison,600)) && (a.rpg.curse === undefined || integer(a.rpg.curse,600)) &&

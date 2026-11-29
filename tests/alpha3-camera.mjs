@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { production, browser } from './browser-support.mjs'
 const app = await production(), chrome = await browser()
-const evidence = new URL('../reports/screenshots-alpha5/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha6/', import.meta.url)
 await mkdir(evidence, { recursive: true })
 const tests = []
 try {
@@ -42,14 +42,21 @@ try {
   await page.keyboard.press('v')
   await page.keyboard.press('v')
   await page.keyboard.press('v')
-  await wait(() => window.abyss.state().cameraBlend <= .01)
+  await page.waitForFunction(start=>window.abyss.state().player.z<start-.14,fps.player.z,{timeout:30_000})
   await page.keyboard.up('w')
+  await wait(() => window.abyss.state().cameraBlend <= .01)
   const moved = await page.evaluate(() => window.abyss.state())
   assert.ok(moved.player.z < fps.player.z - .1)
   const armed = await page.evaluate(() => window.abyss.state())
   await page.keyboard.press('v')
   await page.keyboard.press('f')
-  await wait(() => window.abyss.state().player.action === 'heavy')
+  try { await wait(() => window.abyss.state().player.action === 'heavy') }
+  catch (error) {
+    const current=await page.evaluate(()=>({state:window.abyss.state(),focus:document.activeElement?.outerHTML?.slice(0,190),
+      modal:[...document.querySelectorAll('dialog[open]')].map(dialog=>dialog.className)}))
+    console.error('Before committed strike',armed.player,'After',current.state.player,current.focus,current.modal)
+    throw error
+  }
   await page.keyboard.press('v')
   const action = await page.evaluate(() => window.abyss.state())
   assert.equal(action.player.attackYaw, armed.yaw)
@@ -65,5 +72,5 @@ try {
   assert.equal(await page.evaluate(() => window.abyss.state().lock), locked)
   tests.push('Dodge and lock-on remain available while the camera transitions')
   assert.deepEqual(errors, [])
-  await writeFile(new URL('../reports/alpha5-camera-tests.json', import.meta.url), JSON.stringify({tests, chromium: chrome.version()}, null, 2) + '\n')
+  await writeFile(new URL('../reports/alpha6-camera-tests.json', import.meta.url), JSON.stringify({tests, chromium: chrome.version()}, null, 2) + '\n')
 } finally { await chrome.close(); await app.stop() }

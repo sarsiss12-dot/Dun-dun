@@ -1,0 +1,16 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:combat-browser
+> node tests/alpha6-combat-browser.mjs
+
+[
+  'IndexedDB read + visible resume for a staged Alpha.5 version 3 graph with original checksum',
+  'TPS base draw and FPS quick-shot consume authorized physical arrows using the production UI',
+  'Production canvas WebM with uninterrupted FPS and TPS shots and a camera transition',
+  'independent Web Audio preferences persisted across reload',
+  'A staged checkpoint with an incoming authoritative bolt causes a visible lost arm and playing the cleric restores it'
+]
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

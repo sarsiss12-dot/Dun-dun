@@ -4,7 +4,7 @@ import { devices } from 'playwright-core'
 import { browser, production } from './browser-support.mjs'
 
 const app = await production(), chrome = await browser()
-const base = new URL('../reports/screenshots-alpha5/rpg/', import.meta.url)
+const base = new URL('../reports/screenshots-alpha6/rpg/', import.meta.url)
 await mkdir(base, { recursive:true })
 const notes = [], errors = []
 const page = await chrome.newPage({ ...devices['Pixel 7'], viewport: { width:844,height:390 }, deviceScaleFactor:1 })
@@ -66,6 +66,21 @@ try {
   await click(rpg('[data-rpg=load]'))
   await wait(() => window.abyss.state().mode === 'dungeon')
   assert.equal((await state()).player.hp,104)
+  await page.evaluate(()=>window.abyss.dungeonLocation('stacked-stair'))
+  const initialStep=(await state()).player.y
+  assert.ok(initialStep>1.3&&initialStep<3.2)
+  await shot('14-stacked-stair')
+  await page.keyboard.down('w')
+  await wait(()=>window.abyss.state().player.y>3.25)
+  await page.keyboard.up('w')
+  await page.evaluate(()=>window.abyss.dungeonLocation('upper-room'))
+  await wait(()=>window.abyss.state().player.y===5.4)
+  await shot('15-upper-floor-map')
+  await click('.map-floor')
+  assert.match(await page.locator('.map-floor').textContent(),/Kat · 1/)
+  await click('.map-floor')
+  assert.match(await page.locator('.map-floor').textContent(),/Otomatik/)
+  notes.push('generator 4 stacked room, stepped walking at height and interactive mini-map floor filter')
   await page.evaluate(() => window.abyss.dungeonLocation('ramp'))
   await shot('07-stairs')
   await page.keyboard.down('w')
@@ -155,6 +170,6 @@ try {
   await page.evaluate(() => window.abyss.view())
   await shot('14-low-torch-hall')
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha5-rpg-browser.json',import.meta.url),JSON.stringify({ chromium:chrome.version(), notes },null,2)+'\n')
+  await writeFile(new URL('../reports/alpha6-rpg-browser.json',import.meta.url),JSON.stringify({ chromium:chrome.version(), notes },null,2)+'\n')
   console.log(notes.join('\n'))
 } finally { await chrome.close(); await app.stop() }

@@ -11,7 +11,7 @@ import { Batch, mesh, paint, slab } from '../assets/geometry.js'
 import { materials } from '../assets/materials.js'
 import type { Quality } from './quality.js'
 
-interface Chunk extends Vec2 { group: T.Group; batch: Batch; dress?: T.Group }
+interface Chunk extends Vec2 { y:number; group: T.Group; batch: Batch; dress?: T.Group }
 interface Mechanism { entity: DungeonEntity; mesh: T.Object3D; lamp?: T.MeshBasicMaterial; spikes?: T.Group }
 
 export class DungeonView {
@@ -39,8 +39,8 @@ export class DungeonView {
     }
     this.random = seededRandom(dungeon.seed ^ 41671)
     for (const cell of dungeon.cells) {
-      const chunk = this.chunk(cell)
       const floor = dungeon.ground[cell.id]
+      const chunk = this.chunk(floor)
       const y = floor.y
       this.floor(chunk, floor, y + 4.51, 5)
       const dress = chunk.dress = new T.Group()
@@ -53,10 +53,9 @@ export class DungeonView {
       mesh(chunk.group, new T.CylinderGeometry(.06, .15, 1.91, 8), this.surface.iron, fire.position.x, y + .92, fire.position.z)
       this.sources.push(fire.position)
     }
-    this.group.add(torchSpill(this.sources, 2.65, 2.11))
     for (const [i, hall] of dungeon.corridors.entries()) {
-      const chunk = this.chunk(hall)
       const floor = dungeon.ground[dungeon.cells.length + i]
+      const chunk = this.chunk(floor)
       this.floor(chunk, floor, dungeon.ceilings[dungeon.cells.length + i].bottom!, 2)
       const link = dungeon.links[i], origin = dungeon.cells[link.from]
       const east = origin.x !== dungeon.cells[link.to].x
@@ -64,9 +63,20 @@ export class DungeonView {
         const pier = slab(.23, 2.74, .28, .026, this.random)
         chunk.batch.solid(pier, this.surface.trim, hall.x + (east ? 0 : sign * 1.47), 1.37 + floor.y, hall.z + (east ? sign * 1.47 : 0))
       }
+      if(link.stair) for(const fraction of [-.32,.32]){
+        const x=hall.x+(east?hall.width*fraction:1.03)
+        const z=hall.z+(east?1.03:hall.depth*fraction)
+        const y=heightOn(floor,x,z)
+        const fire=mesh(chunk.group,new T.IcosahedronGeometry(.125,0),this.ember,x,y+2.11,z)
+        fire.scale.y=1.9
+        mesh(chunk.group,new T.CylinderGeometry(.14,.056,.20,7),this.surface.iron,x,y+1.92,z)
+        mesh(chunk.group,new T.CylinderGeometry(.051,.106,1.94,7),this.surface.iron,x,y+.91,z)
+        this.sources.push(fire.position)
+      }
       const arch = new T.TorusGeometry(1.48, .13, 6, 16, Math.PI)
       chunk.batch.solid(paint(arch, .7), this.surface.trim, hall.x, 1.57 + floor.y, hall.z, 0, east ? Math.PI / 2 : 0)
     }
+    this.group.add(torchSpill(this.sources,2.65,2.11))
     for (const wall of dungeon.walls) this.masonry(this.nearest(wall), wall)
     for (const chunk of this.chunks) chunk.batch.build(chunk.group)
     for (const prop of dungeon.props) {
@@ -76,14 +86,16 @@ export class DungeonView {
     }
     for (const item of dungeon.entities) this.place(item)
   }
-  private chunk(point: Vec2): Chunk {
-    const chunk = { x: point.x, z: point.z, group: new T.Group(), batch: new Batch() }
+  private chunk(point: Ground): Chunk {
+    const chunk = { x: point.x, z: point.z, y:point.y, group: new T.Group(), batch: new Batch() }
     this.group.add(chunk.group)
     this.chunks.push(chunk)
     return chunk
   }
-  private nearest(point: Vec2) {
-    return this.chunks.reduce((a, b) => Math.hypot(a.x - point.x, a.z - point.z) < Math.hypot(b.x - point.x, b.z - point.z) ? a : b)
+  private nearest(point:Vec2&{y?:number;bottom?:number}) {
+    const height=point.y??point.bottom??0
+    const score=(chunk:Chunk)=>(chunk.x-point.x)**2+(chunk.z-point.z)**2+(chunk.y-height)**2
+    return this.chunks.reduce((a,b)=>score(a)<=score(b)?a:b)
   }
   private floor(chunk: Chunk, floor: Ground, ceiling: number, n: number) {
     const { width, depth, y, sx = 0, sz = 0 } = floor
@@ -227,7 +239,7 @@ export class DungeonView {
   update(sim: Simulation, camera: T.Vector3, time: number, dt: number, quality: Quality) {
     this.stain.visible = quality.blood > 0
     for (const chunk of this.chunks) {
-      chunk.group.visible = (chunk.x - camera.x) ** 2 + (chunk.z - camera.z) ** 2 <= 21 ** 2
+      chunk.group.visible = (chunk.x - camera.x) ** 2 + (chunk.z - camera.z) ** 2 + (chunk.y+1.5-camera.y)**2 <= 21 ** 2
       if (chunk.dress) chunk.dress.visible = quality.decor
     }
     for (const [id, object] of this.props) object.visible = !sim.broken.has(id)

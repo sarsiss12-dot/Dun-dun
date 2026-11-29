@@ -46,6 +46,9 @@ test('Spark costs mana at windup, hits once with line of sight, and preserves co
   assert.equal(actor.mana,actor.maxMana!-9)
   assert.equal(enemy.hp,enemy.maxHp)
   for(let i=0;i<16;i++) sim.step(still)
+  assert.equal(sim.projectiles.length,1)
+  assert.equal(enemy.hp,enemy.maxHp)
+  for(let i=0;i<14;i++) sim.step(still)
   assert.equal(enemy.hp,enemy.maxHp-19)
   const saved = sim.checkpoint()
   assert.ok(saved.actors[0].rpg!.classCooldown > 0)
@@ -61,7 +64,8 @@ test('Spark costs mana at windup, hits once with line of sight, and preserves co
   actor.action = 'idle'
   const hp = enemy.hp
   sim.step(new Map([[actor.id,{ x:0,z:0,facingYaw:0,technique:'class' }]]))
-  for(let i=0;i<16;i++) sim.step(still)
+  for(let i=0;i<45;i++) sim.step(still)
+  assert.equal(sim.projectiles.length,0)
   assert.equal(enemy.hp,hp)
 })
 

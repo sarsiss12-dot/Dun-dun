@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dungeonLab, generateDungeon, validateDungeon } from '../shared/world/dungeon.js'
+import { dungeonLab, generateDungeon, validateDungeon, roomAt } from '../shared/world/dungeon.js'
 import { Simulation } from '../shared/combat/simulation.js'
 import { clipSegment } from '../shared/world/collision.js'
 
-test('1000 seeds have stable topology, reachable exit, and spawn points outside walls', () => {
+test('2000 seeds have stable topology, reachable exit, and spawn points outside walls', () => {
   const checksums = new Set<string>()
-  for (let seed = 0; seed < 1000; seed++) {
+  for (let seed = 0; seed < 2000; seed++) {
     const world = generateDungeon(seed)
     assert.deepEqual(validateDungeon(world), [], 'seed ' + seed)
     assert.equal(world.checksum, generateDungeon(seed).checksum)
@@ -14,7 +14,7 @@ test('1000 seeds have stable topology, reachable exit, and spawn points outside 
       Math.abs(spawn.x - wall.x) < wall.width / 2 && Math.abs(spawn.z - wall.z) < wall.depth / 2), 'seed ' + seed)
     checksums.add(world.checksum)
   }
-  assert.equal(checksums.size, 1000)
+  assert.equal(checksums.size, 2000)
 })
 test('locked door blocks camera, key unlocks, shared chest emits a single drop', () => {
   const lab = dungeonLab(99)
@@ -50,4 +50,44 @@ test('an active spike pulse is authoritative and changes player health once', ()
   const player = sim.addPlayer('p', trap)
   for (let i = 0; i < 150; i++) sim.step(new Map())
   assert.equal(player.hp, player.maxHp - 23)
+})
+
+test('two-level rooms share XZ while preserving floor collision, stairs and cross-floor isolation', () => {
+  const lab=dungeonLab(31,{floors:2,length:'normal'})
+  const dungeon=lab.dungeon!
+  const stair=dungeon.ground.find(g=>g.steps===27)!
+  const sim=new Simulation(undefined,false,false,lab)
+  assert.ok(stair)
+  assert.deepEqual(validateDungeon(dungeon),[])
+  const lower=sim.addPlayer('lower',{x:0,z:0})
+  assert.equal(lower.y,0)
+  assert.equal(roomAt(dungeon,lower)?.floor,0)
+  const upper=sim.addPlayer('upper',{x:0,z:0,y:5.4})
+  assert.equal(upper.y,5.4)
+  assert.equal(roomAt(dungeon,upper)?.floor,1)
+  assert.ok(clipSegment({x:0,y:1.65,z:0},{x:0,y:6.9,z:0},sim.cameraSolids,.16)<1)
+  for(let i=0;i<52;i++)sim.step(new Map([[lower.id,{x:.75,z:0}]]))
+  assert.ok(lower.x>.9)
+  assert.equal(lower.y,0)
+  const climber=sim.addPlayer('climber',{x:-19.7,z:0})
+  assert.equal(climber.y,0)
+  for(let i=0;i<350;i++)sim.step(new Map([[climber.id,{x:1,z:0}]]))
+  assert.ok(climber.x>-4.8)
+  assert.equal(climber.y,5.4)
+  for(let i=0;i<350;i++)sim.step(new Map([[climber.id,{x:-1,z:0}]]))
+  assert.ok(climber.x<-18.8)
+  assert.ok(climber.y<.41)
+})
+
+test('version 3 keeps Alpha.5 graph checksums, version 4 generates 2k stacked maps in varied conditions',()=>{
+  assert.equal(generateDungeon(31,{floors:2,length:'normal',biome:'rot'},3).checksum,'23a3bcda')
+  assert.equal(generateDungeon(99,{},3).checksum,'65998fbd')
+  assert.equal(generateDungeon(874,{floors:2},3).checksum,'bc55dd3d')
+  const biomes=['ash','rot','ritual'] as const,lengths=['short','normal','long'] as const
+  for(let seed=0;seed<2000;seed++){
+    const d=generateDungeon(seed,{floors:2,length:lengths[seed%3],biome:biomes[Math.floor(seed/3)%3]})
+    assert.deepEqual(validateDungeon(d),[],'seed '+seed)
+    assert.ok(d.cells.some(cell=>cell.x===0&&cell.z===0&&cell.floor===1),'annex '+seed)
+    assert.equal(d.ground.filter(surface=>surface.steps===27).length,1,'stair '+seed)
+  }
 })

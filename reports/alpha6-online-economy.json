@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "server confirms distance, path, level, SP and no duplicate training",
+    "idempotent merchant purchase, bag capacity, smith upgrade, cross-character same-profile stash",
+    "two-sided trade, offer revision, reservation, idempotent replay and injected SQL rollback",
+    "verified ranged equipment and physical arrow share authoritative ammo and projectile data",
+    "real SIGTERM/restart, previous checkpoint fallback, same run and roster, no duplicate dropped item or spent supply",
+    "only one of two restored clients can take the same item"
+  ],
+  "runChecks": {
+    "members": 2,
+    "checksum": "ca73ce9f",
+    "restored": true
+  }
+}

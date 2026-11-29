@@ -1,0 +1,40 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.6 test:soak
+> node tests/alpha5-soak.mjs
+
+{
+  requestedSeconds: 1200,
+  completedResets: 16,
+  snapshotImpairment: 'application-level delta skips',
+  seconds: 1297.78588359,
+  ticksInLastEpoch: 2514,
+  reconnects: [
+    { ms: 98.48300000000017, rtt: 0, jitter: 0 },
+    { ms: 150.3545010000089, rtt: 50, jitter: 12 },
+    { ms: 212.92034900002182, rtt: 100, jitter: 25 },
+    { ms: 361.1296179999481, rtt: 200, jitter: 55 },
+    { ms: 613.0585979999742, rtt: 400, jitter: 80 },
+    { ms: 56.391447000030894, rtt: 0, jitter: 0 },
+    { ms: 153.27320100006182, rtt: 50, jitter: 12 },
+    { ms: 221.37826000002678, rtt: 100, jitter: 25 },
+    { ms: 500.90965499996673, rtt: 200, jitter: 55 },
+    { ms: 712.4874529999215, rtt: 400, jitter: 80 },
+    { ms: 109.1822590000229, rtt: 0, jitter: 0 },
+    { ms: 110.37681100005284, rtt: 50, jitter: 12 },
+    { ms: 194.93557700002566, rtt: 100, jitter: 25 },
+    { ms: 362.65624599996954, rtt: 200, jitter: 55 },
+    { ms: 622.5974119999446, rtt: 400, jitter: 80 }
+  ],
+  world: 'a4d25239',
+  clients: [
+    { snapshots: 25956, bytes: 34128512 },
+    { snapshots: 1066, bytes: 9052017 },
+    { snapshots: 593, bytes: 5944501 },
+    { snapshots: 205, bytes: 2592606 }
+  ]
+}
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

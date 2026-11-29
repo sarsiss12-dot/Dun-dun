@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "IndexedDB read + visible resume for a staged Alpha.5 version 3 graph with original checksum",
+    "TPS base draw and FPS quick-shot consume authorized physical arrows using the production UI",
+    "Production canvas WebM with uninterrupted FPS and TPS shots and a camera transition",
+    "independent Web Audio preferences persisted across reload",
+    "A staged checkpoint with an incoming authoritative bolt causes a visible lost arm and playing the cleric restores it"
+  ],
+  "fixture": "staged local archer, ammunition and old generator archive, capture freezes only visual evidence",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  }
+}

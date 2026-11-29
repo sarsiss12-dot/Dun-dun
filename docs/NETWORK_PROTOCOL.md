@@ -1,4 +1,4 @@
-# Ağ protokolü · V4 ve önceki sürümler
+# Ağ protokolü · V5 ve önceki sürümler
 
 Aynı origin üzerindeki `/ws` yolu kullanılır. HTTPS sayfası WSS seçer. Taşıma UTF-8 JSON, 60 Hz simülasyon ve 20 Hz tam snapshot kullanır. Oda başına dört oyuncu, süreç başına 32 oda ve 128 bağlantı sınırı vardır.
 
@@ -28,8 +28,16 @@ Kimlik. `welcome` oyuncu ID, oda kodu, token ve sunucunun UUID olarak ürettiği
 
 Kısmen uygulandı. `snapshotAck` kabul edilir. Kodlama tabanı WebSocket’te başarıyla sıraya konmuş son snapshot’tır. Yeniden eşitleme eksik taban ve periyodik tam snapshot ile yapılır. Oda bazında hata yakalanır. Uzatılmış RTT matrisi, dört fiziksel istemci, kalıcı hesap depolama, online ekipman, para transferi ve WAN soak bekliyor.
 
-## Protokol 4
+## Protokol 4 · Alpha.5
 
 **Uygulandı.** Eski sürüm reddedilir. İsteğe bağlı `characterId` ve ev sahibi `worldId` yalnızca doğrulanmış cookie ile yüklenir. `camp` aşaması, `route` önerisi, `camp-return`, mana alanları ve otoriter yetenek niyeti protokol 4’e eklendi. Alpha.4’ten gelen tam snapshot/delta/resync, input ACK ve reconnect korunur.
 
 **Kısmen uygulandı veya planlandı.** Çevrimiçi eşya transferi ve kalıcı aktif sefer protokole bağlı değildir. Sıralı WebSocket ve uygulama düzeyinde delta atlama farklı test koşullarıdır.
+
+## Protokol 5 · Alpha.6
+
+Hareket komutu sayısal ve ±0,85 radyan aralığında isteğe bağlı atış eğimi taşır. `primary` ve `secondary` yetenek niyetidir. Kaynak, hasar veya eşya miktarı komutlarda kabul edilmez. Snapshot mermileri ve anatomik kayıp maskesini taşır. Delta mermi dizisini ve temizlenince boş dizi taşır. Bağlantı ilk durumda tam snapshot alır.
+
+`inventory` özel envanter görünümü ister. `economy` komutu UUID işlem kimliği ve dar bir işlem şeması taşır. `trade` davet, kabul, teklif, iptal ve onaydan oluşur. Onay teklif revizyonuna bağlıdır. Sunucu istasyona uzaklık, kimlik, oda, aşama ve sahipliği yeniden denetler. Profil API’si kimliği doğrulanmış oyuncuya ait kurtarılabilir seferleri gösterir. Kat tanımı v3 veya v4 ile checksum üzerinden doğrulanır.
+
+Dört fiziksel cihaz ve gerçek WAN bekler. Simüle edilen RTT, jitter ve atlanan deltalara ait veri [ağ raporunda](../reports/ALPHA6-MULTIPLAYER.md).

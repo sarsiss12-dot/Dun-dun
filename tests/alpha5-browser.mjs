@@ -5,7 +5,7 @@ import { browser, production } from './browser-support.mjs'
 import { wire } from './coop-support.mjs'
 
 const app = await production(), chrome = await browser()
-const evidence = new URL('../reports/screenshots-alpha5/expedition/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha6/expedition/', import.meta.url)
 const output = { checks:[], viewport:{width:844,height:390}, driver:'ANGLE SwiftShader', evidenceMode:'Expedition navigation relocates to named set pieces. Interaction, checkpoint, settlement, drop and pickup are normal gameplay.' }
 await mkdir(evidence,{ recursive:true })
 const context = await chrome.newContext({ ...devices['Pixel 7'],viewport:output.viewport,deviceScaleFactor:1 })
@@ -101,10 +101,12 @@ try {
   await click(rpg('[data-rpg=close]'))
   await a.evaluate(()=>window.abyss.campLocation('training'))
   await a.keyboard.press('e')
-  await wait(()=>document.querySelectorAll('[data-rpg=learn]').length===2)
+  await wait(()=>Boolean(document.querySelector('dialog.rpg-dialog[open] [data-rpg=learn][data-id=arcane-spark]')))
+  const offered=await a.locator('dialog.rpg-dialog[open] [data-rpg=learn]').evaluateAll(buttons=>buttons.map(button=>button.dataset.id).sort())
+  assert.deepEqual(offered,['arcane-spark','curious-mind','farm-labor','street-sense'])
   await shot('10-class-techniques')
   await click(rpg('[data-rpg=close]'))
-  output.checks.push('Abyss return produces three ordered route choices, merchant stock and buy, smith services and two root techniques.')
+  output.checks.push('Abyss return produces three ordered route choices, merchant stock and buy, smith services, two root techniques and two cross-study choices.')
   await menu()
   await click('[data-page=multiplayer]')
   await a.locator('[name=shared-camp]').check()
@@ -130,7 +132,7 @@ try {
   assert.ok(peers.every(peer=>peer.latest.world.checksum===online.world.checksum))
   output.checks.push('Four clients in shared Abyss, ready gate, portal distance, movement into dungeon and matching authoritative graph.')
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha5-browser-expedition.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha6-browser-expedition.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
   console.log(JSON.stringify(output))
 } finally {
   for (const peer of peers) peer.socket.terminate()
