@@ -4,7 +4,7 @@ import { devices } from 'playwright-core'
 import { browser, production } from './browser-support.mjs'
 
 const app = await production(), chrome = await browser()
-const base = new URL('../reports/screenshots-alpha7/rpg/', import.meta.url)
+const base = new URL('../reports/screenshots-alpha9/rpg-regression/', import.meta.url)
 await mkdir(base, { recursive:true })
 const notes = [], errors = []
 const page = await chrome.newPage({ ...devices['Pixel 7'], viewport: { width:844,height:390 }, deviceScaleFactor:1 })
@@ -114,12 +114,13 @@ try {
   await wait(() => Boolean(document.querySelector('[data-rpg=buy]')))
   await click(rpg('[data-rpg=buy]'))
   await wait(() => document.querySelector('.rpg-fields').textContent.includes('9 altın'))
-  await click(rpg('[data-rpg=close]'))
+  await page.locator(rpg('[data-rpg=close]')).click()
   assert.equal((await state()).player.gold,9)
   await page.evaluate(() => window.abyss.campLocation('stash'))
+  await wait(() => !document.querySelector('dialog[open]') && document.querySelector('.loot-prompt')?.textContent.includes('Ortak depo'))
   await page.keyboard.press('e')
-  await wait(() => Boolean(document.querySelector('[data-rpg=deposit]')))
-  await click(rpg('[data-rpg=deposit][data-id]:last-of-type'))
+  await wait(() => Boolean(document.querySelector('dialog.rpg-dialog:modal [data-rpg=deposit]')))
+  await click(rpg('[aria-label=Çanta] [data-rpg=deposit]'))
   await wait(() => document.querySelector('.rpg-fields').textContent.includes('Depo 1/100'))
   await shot('15-shared-stash')
   await click(rpg('[data-rpg=withdraw]'))
@@ -177,6 +178,6 @@ try {
   await page.evaluate(() => window.abyss.view())
   await shot('14-low-torch-hall')
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha7-rpg-browser.json',import.meta.url),JSON.stringify({ chromium:chrome.version(), notes },null,2)+'\n')
+  await writeFile(new URL('../reports/alpha9-rpg-regression.json',import.meta.url),JSON.stringify({ chromium:chrome.version(), notes },null,2)+'\n')
   console.log(notes.join('\n'))
 } finally { await chrome.close(); await app.stop() }

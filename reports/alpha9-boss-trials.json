@@ -1,0 +1,135 @@
+{
+  "fixture": "Seed 31 room started through Room.start with full boss health; prepared level-15 party, tactical bots, 120 second cap.",
+  "trials": [
+    {
+      "seed": 31,
+      "biome": "ash",
+      "players": 1,
+      "checksum": "7f48dc87",
+      "cleared": true,
+      "seconds": 15.916666666666666,
+      "deaths": 0,
+      "boss": {
+        "role": "boss",
+        "startHp": 242,
+        "endHp": 0,
+        "phaseAt": 356,
+        "fallenAt": 954,
+        "minions": 0,
+        "patterns": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "seed": 31,
+      "biome": "ash",
+      "players": 4,
+      "checksum": "7f48dc87",
+      "cleared": true,
+      "seconds": 4.166666666666667,
+      "deaths": 0,
+      "boss": {
+        "role": "boss",
+        "startHp": 358,
+        "endHp": 0,
+        "phaseAt": 144,
+        "fallenAt": 249,
+        "minions": 0,
+        "patterns": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "seed": 31,
+      "biome": "rot",
+      "players": 1,
+      "checksum": "8d97e106",
+      "cleared": false,
+      "seconds": 11.816666666666666,
+      "deaths": 1,
+      "boss": {
+        "role": "rot-king",
+        "startHp": 284,
+        "endHp": 125,
+        "phaseAt": 516,
+        "minions": 2,
+        "patterns": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "seed": 31,
+      "biome": "rot",
+      "players": 4,
+      "checksum": "8d97e106",
+      "cleared": true,
+      "seconds": 6.083333333333333,
+      "deaths": 0,
+      "boss": {
+        "role": "rot-king",
+        "startHp": 420,
+        "endHp": 0,
+        "phaseAt": 169,
+        "fallenAt": 364,
+        "minions": 2,
+        "patterns": [
+          0,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "seed": 31,
+      "biome": "ritual",
+      "players": 1,
+      "checksum": "53f7b09b",
+      "cleared": true,
+      "seconds": 14.583333333333334,
+      "deaths": 0,
+      "boss": {
+        "role": "high-priest",
+        "startHp": 243,
+        "endHp": 0,
+        "phaseAt": 383,
+        "fallenAt": 874,
+        "minions": 0,
+        "patterns": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "seed": 31,
+      "biome": "ritual",
+      "players": 4,
+      "checksum": "53f7b09b",
+      "cleared": true,
+      "seconds": 6.383333333333334,
+      "deaths": 0,
+      "boss": {
+        "role": "high-priest",
+        "startHp": 360,
+        "endHp": 0,
+        "phaseAt": 212,
+        "fallenAt": 382,
+        "minions": 0,
+        "patterns": [
+          0,
+          2,
+          1
+        ]
+      }
+    }
+  ]
+}

@@ -51,3 +51,7 @@ Miktarlı ticaret, depo ve tüccar komutlarında pozitif sınırlandırılmış 
 ## Protokol 7 · Alpha.8
 
 Aktör delta listesine çağırma bağlantısı, düşman alarm durumu ve boss fazı eklendi. Maskeler 32 bit üstünde sayısal alan olarak işlenir. Çağrı `spawn` ve `remove` ile yayımlanır. İstemcide oda token’ı, cookie veya paket gövdesi yazılmadan bağlantı evreleri, RTT, snapshot yaşı, resync, tick, sürüm ve kip indirilebilir. V6 bağlantısı protokol uyarısı alır. Tek süreçli oda otoritesi korunur. [Üretim co-op testi](../reports/ALPHA8-MULTIPLAYER.md)
+
+## Alpha.9
+
+Alpha.9 protokol 7'yi sürdürür. NPC görsel ömrü snapshot'taki mevcut `action` ve `elapsed` alanlarını kullanır. Yerdeki eşya durumu `drops` üzerinden otoriter gelir. Yeni kamera, joystick ve görsel efektler ağdan model durumu taşımaz.

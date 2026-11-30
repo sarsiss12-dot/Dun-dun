@@ -1,0 +1,4316 @@
+{
+  "seeds": [
+    23,
+    91,
+    134
+  ],
+  "attempts": 12,
+  "tickLimit": 9000,
+  "method": "Real authoritative Room, portal input, graph-guided movement and combat, SQLite economy and terminal checkpoint. Bot timeout leaves route incomplete.",
+  "summary": [
+    {
+      "group": 1,
+      "runs": 21,
+      "completed": 19,
+      "cleared": 0,
+      "highestDepth": 0,
+      "retained": [
+        3,
+        3,
+        3,
+        21,
+        18,
+        37,
+        37,
+        8,
+        8,
+        8,
+        8,
+        17,
+        17,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "repairBlocked": 0
+    },
+    {
+      "group": 2,
+      "runs": 19,
+      "completed": 17,
+      "cleared": 1,
+      "highestDepth": 1,
+      "retained": [
+        24,
+        0,
+        10,
+        10,
+        23,
+        10,
+        37,
+        0,
+        100,
+        27,
+        0,
+        25,
+        8,
+        34,
+        17,
+        25,
+        8,
+        34,
+        8,
+        34,
+        0,
+        42,
+        0,
+        42,
+        0,
+        42,
+        0,
+        42,
+        0,
+        42,
+        0,
+        42,
+        8,
+        34
+      ],
+      "repairBlocked": 0
+    },
+    {
+      "group": 4,
+      "runs": 18,
+      "completed": 15,
+      "cleared": 14,
+      "highestDepth": 7,
+      "retained": [
+        84,
+        28,
+        0,
+        0,
+        64,
+        10,
+        51,
+        0,
+        80,
+        0,
+        47,
+        0,
+        108,
+        17,
+        55,
+        0,
+        109,
+        18,
+        0,
+        0,
+        60,
+        54,
+        0,
+        8,
+        61,
+        57,
+        0,
+        9,
+        59,
+        50,
+        21,
+        0,
+        67,
+        68,
+        38,
+        0,
+        142,
+        46,
+        7,
+        21,
+        44,
+        30,
+        51,
+        0,
+        118,
+        55,
+        0,
+        0,
+        112,
+        0,
+        0,
+        0,
+        44,
+        8,
+        0,
+        0,
+        118,
+        17,
+        17,
+        21
+      ],
+      "repairBlocked": 0
+    }
+  ],
+  "outcomes": [
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 0,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 27.933333333333334,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 242,
+          "max": 242
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 1,
+          "sp": 0,
+          "earned": 7,
+          "retained": 3,
+          "balance": 3,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 88,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 1,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 27.933333333333334,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 242,
+          "max": 242
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 1,
+          "sp": 0,
+          "earned": 7,
+          "retained": 3,
+          "balance": 6,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 76,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 2,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 27.933333333333334,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 242,
+          "max": 242
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 2,
+          "sp": 2,
+          "earned": 7,
+          "retained": 3,
+          "balance": 9,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 64,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 3,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 56.7,
+      "rooms": 8,
+      "pathProgress": [
+        21,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 242,
+          "max": 242
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 2,
+          "sp": 0,
+          "earned": 42,
+          "retained": 21,
+          "balance": 24,
+          "bag": 6,
+          "items": 5,
+          "lootByTier": [
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 79,
+          "dead": true,
+          "repair": 6,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 4,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "bot-timeout",
+      "seconds": 44.516666666666666,
+      "rooms": 2,
+      "pathProgress": [
+        2,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 242,
+          "max": 242
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 2,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 12,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 79,
+          "dead": false,
+          "repair": 0,
+          "supplies": 12,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 0,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 56.71666666666667,
+      "rooms": 9,
+      "pathProgress": [
+        23,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 281,
+          "max": 281
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 2,
+          "sp": 2,
+          "earned": 49,
+          "retained": 24,
+          "balance": 24,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 77,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 1,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 79,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 1,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 46.1,
+      "rooms": 8,
+      "pathProgress": [
+        21,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 281,
+          "max": 281
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 3,
+          "sp": 2,
+          "earned": 21,
+          "retained": 10,
+          "balance": 22,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 64,
+          "dead": true,
+          "repair": 0,
+          "supplies": 12,
+          "used": 1,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 1,
+          "sp": 0,
+          "earned": 21,
+          "retained": 10,
+          "balance": 10,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 65,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 2,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 103.21666666666667,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 30,
+          "max": 281
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 4,
+          "earned": 47,
+          "retained": 23,
+          "balance": 27,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 59,
+          "dead": true,
+          "repair": 6,
+          "supplies": 12,
+          "used": 1,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 2,
+          "sp": 2,
+          "earned": 21,
+          "retained": 10,
+          "balance": 14,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 54,
+          "dead": true,
+          "repair": 6,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 3,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "bot-timeout",
+      "seconds": 104.51666666666667,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 281
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 1,
+          "earned": 68,
+          "retained": 0,
+          "balance": 8,
+          "bag": 6,
+          "items": 5,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 100,
+          "dead": false,
+          "repair": 7,
+          "supplies": 12,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 2,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 6,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 100,
+          "dead": false,
+          "repair": 8,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 4,
+      "attempt": 0,
+      "depth": 1,
+      "after": 1,
+      "biome": "ash",
+      "checksum": "3c44ddba",
+      "profile": "guarded",
+      "result": "success",
+      "seconds": 70.13333333333334,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 358
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 2,
+          "sp": 2,
+          "earned": 84,
+          "retained": 84,
+          "balance": 84,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 77,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 3,
+          "sp": 4,
+          "earned": 28,
+          "retained": 28,
+          "balance": 28,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 78,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 2,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 75,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 2,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 74,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 4,
+      "attempt": 1,
+      "depth": 2,
+      "after": 2,
+      "biome": "frost",
+      "checksum": "0e32895b",
+      "profile": "guarded",
+      "result": "success",
+      "seconds": 59.53333333333333,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 358
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 2,
+          "sp": 0,
+          "earned": 64,
+          "retained": 64,
+          "balance": 136,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "rare"
+          ],
+          "durability": 65,
+          "dead": false,
+          "repair": 0,
+          "supplies": 12,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 4,
+          "sp": 4,
+          "earned": 10,
+          "retained": 10,
+          "balance": 26,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 64,
+          "dead": false,
+          "repair": 0,
+          "supplies": 12,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 3,
+          "sp": 2,
+          "earned": 51,
+          "retained": 51,
+          "balance": 51,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 60,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 3,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 62,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 4,
+      "attempt": 2,
+      "depth": 3,
+      "after": 3,
+      "biome": "rot",
+      "checksum": "3d1f2dc2",
+      "profile": "guarded",
+      "result": "success",
+      "seconds": 55.35,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 420
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 3,
+          "sp": 2,
+          "earned": 80,
+          "retained": 80,
+          "balance": 210,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "rare",
+            "uncommon"
+          ],
+          "durability": 90,
+          "dead": false,
+          "repair": 6,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 5,
+          "sp": 3,
+          "earned": 0,
+          "retained": 0,
+          "balance": 20,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 88,
+          "dead": false,
+          "repair": 6,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 4,
+          "earned": 47,
+          "retained": 47,
+          "balance": 79,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 90,
+          "dead": false,
+          "repair": 7,
+          "supplies": 12,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 3,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 50,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 4,
+      "attempt": 3,
+      "depth": 4,
+      "after": 4,
+      "biome": "ritual",
+      "checksum": "91308c22",
+      "profile": "guarded",
+      "result": "success",
+      "seconds": 64.96666666666667,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 0,
+          "max": 360
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 4,
+          "earned": 108,
+          "retained": 108,
+          "balance": 318,
+          "bag": 6,
+          "items": 5,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "rare",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 82,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 6,
+          "sp": 2,
+          "earned": 17,
+          "retained": 17,
+          "balance": 37,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 73,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 5,
+          "sp": 3,
+          "earned": 55,
+          "retained": 55,
+          "balance": 134,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 76,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 4,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 43,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 4,
+      "attempt": 4,
+      "depth": 5,
+      "after": 4,
+      "biome": "ash",
+      "checksum": "c7514047",
+      "profile": "guarded",
+      "result": "bot-timeout",
+      "seconds": 87.51666666666667,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 358
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 1,
+          "earned": 54,
+          "retained": 0,
+          "balance": 318,
+          "bag": 6,
+          "items": 5,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "rare",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 82,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 6,
+          "sp": 0,
+          "earned": 7,
+          "retained": 0,
+          "balance": 32,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 100,
+          "dead": false,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 5,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 134,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 76,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 1,
+          "earned": 7,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 43,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 0,
+      "depth": 1,
+      "after": 0,
+      "biome": "rot",
+      "checksum": "37d68f94",
+      "profile": "aggressive",
+      "result": "failed",
+      "seconds": 62.63333333333333,
+      "rooms": 8,
+      "pathProgress": [
+        16,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 284,
+          "max": 284
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 2,
+          "sp": 2,
+          "earned": 36,
+          "retained": 18,
+          "balance": 18,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 67,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 1,
+      "depth": 1,
+      "after": 0,
+      "biome": "rot",
+      "checksum": "37d68f94",
+      "profile": "aggressive",
+      "result": "failed",
+      "seconds": 105.95,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 127,
+          "max": 284
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 4,
+          "earned": 74,
+          "retained": 37,
+          "balance": 37,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 57,
+          "dead": true,
+          "repair": 6,
+          "supplies": 12,
+          "used": 2,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 2,
+      "depth": 1,
+      "after": 0,
+      "biome": "rot",
+      "checksum": "37d68f94",
+      "profile": "aggressive",
+      "result": "failed",
+      "seconds": 104.55,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 104,
+          "max": 284
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 5,
+          "sp": 3,
+          "earned": 74,
+          "retained": 37,
+          "balance": 54,
+          "bag": 6,
+          "items": 5,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 55,
+          "dead": true,
+          "repair": 8,
+          "supplies": 12,
+          "used": 2,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 3,
+      "depth": 1,
+      "after": 0,
+      "biome": "rot",
+      "checksum": "37d68f94",
+      "profile": "aggressive",
+      "result": "bot-timeout",
+      "seconds": 44.516666666666666,
+      "rooms": 2,
+      "pathProgress": [
+        2,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 284,
+          "max": 284
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 5,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 34,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary",
+            "uncommon",
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 100,
+          "dead": false,
+          "repair": 8,
+          "supplies": 12,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 2,
+      "attempt": 0,
+      "depth": 1,
+      "after": 0,
+      "biome": "rot",
+      "checksum": "37d68f94",
+      "profile": "aggressive",
+      "result": "failed",
+      "seconds": 74.51666666666667,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 104,
+          "max": 329
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 3,
+          "sp": 4,
+          "earned": 74,
+          "retained": 37,
+          "balance": 37,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 72,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 1,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 74,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 1,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 2,
+      "attempt": 1,
+      "depth": 1,
+      "after": 1,
+      "biome": "rot",
+      "checksum": "37d68f94",
+      "profile": "aggressive",
+      "result": "success",
+      "seconds": 74.43333333333334,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 329
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 4,
+          "earned": 100,
+          "retained": 100,
+          "balance": 120,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 75,
+          "dead": false,
+          "repair": 5,
+          "supplies": 12,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 3,
+          "sp": 4,
+          "earned": 27,
+          "retained": 27,
+          "balance": 27,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 49,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 2,
+      "attempt": 2,
+      "depth": 2,
+      "after": 1,
+      "biome": "ash",
+      "checksum": "dd3b8b0e",
+      "profile": "aggressive",
+      "result": "bot-timeout",
+      "seconds": 78.01666666666667,
+      "rooms": 6,
+      "pathProgress": [
+        17,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 281,
+          "max": 281
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 1,
+          "earned": 49,
+          "retained": 0,
+          "balance": 115,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 100,
+          "dead": false,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 3,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 6,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 100,
+          "dead": false,
+          "repair": 9,
+          "supplies": 12,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 4,
+      "attempt": 0,
+      "depth": 1,
+      "after": 1,
+      "biome": "rot",
+      "checksum": "37d68f94",
+      "profile": "aggressive",
+      "result": "success",
+      "seconds": 59.6,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 420
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 2,
+          "sp": 2,
+          "earned": 109,
+          "retained": 109,
+          "balance": 109,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 86,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 2,
+          "sp": 2,
+          "earned": 18,
+          "retained": 18,
+          "balance": 18,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 81,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 3,
+          "sp": 4,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 85,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 2,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 83,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 4,
+      "attempt": 1,
+      "depth": 2,
+      "after": 2,
+      "biome": "scarlet",
+      "checksum": "41c3f83e",
+      "profile": "aggressive",
+      "result": "success",
+      "seconds": 57.233333333333334,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        31
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 358
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 3,
+          "sp": 2,
+          "earned": 60,
+          "retained": 60,
+          "balance": 157,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 74,
+          "dead": false,
+          "repair": 0,
+          "supplies": 12,
+          "used": 1,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 4,
+          "earned": 54,
+          "retained": 54,
+          "balance": 72,
+          "bag": 6,
+          "items": 5,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 71,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 1,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 4,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 75,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 2,
+          "sp": 0,
+          "earned": 8,
+          "retained": 8,
+          "balance": 8,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 68,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 4,
+      "attempt": 2,
+      "depth": 3,
+      "after": 3,
+      "biome": "rot",
+      "checksum": "dd98e48c",
+      "profile": "aggressive",
+      "result": "success",
+      "seconds": 56.05,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 420
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 4,
+          "sp": 4,
+          "earned": 61,
+          "retained": 61,
+          "balance": 201,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "rare"
+          ],
+          "durability": 87,
+          "dead": false,
+          "repair": 5,
+          "supplies": 12,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 1,
+          "earned": 57,
+          "retained": 57,
+          "balance": 124,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 90,
+          "dead": false,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 1,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 65,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 3,
+          "sp": 2,
+          "earned": 9,
+          "retained": 9,
+          "balance": 11,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 86,
+          "dead": false,
+          "repair": 6,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 4,
+      "attempt": 3,
+      "depth": 4,
+      "after": 4,
+      "biome": "mine",
+      "checksum": "388dce12",
+      "profile": "aggressive",
+      "result": "success",
+      "seconds": 55.916666666666664,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 358
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 4,
+          "sp": 1,
+          "earned": 59,
+          "retained": 59,
+          "balance": 260,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "rare",
+            "rare"
+          ],
+          "durability": 75,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 5,
+          "sp": 3,
+          "earned": 50,
+          "retained": 50,
+          "balance": 174,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 78,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 5,
+          "sp": 3,
+          "earned": 21,
+          "retained": 21,
+          "balance": 21,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 53,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 4,
+          "sp": 4,
+          "earned": 0,
+          "retained": 0,
+          "balance": 11,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 72,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 4,
+      "attempt": 4,
+      "depth": 5,
+      "after": 5,
+      "biome": "ritual",
+      "checksum": "22475b8d",
+      "profile": "aggressive",
+      "result": "success",
+      "seconds": 59.733333333333334,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 0,
+          "max": 360
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 5,
+          "sp": 3,
+          "earned": 67,
+          "retained": 67,
+          "balance": 322,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "rare",
+            "rare",
+            "rare",
+            "ordinary"
+          ],
+          "durability": 87,
+          "dead": false,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 5,
+          "sp": 0,
+          "earned": 68,
+          "retained": 68,
+          "balance": 242,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 70,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 1,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 5,
+          "sp": 0,
+          "earned": 38,
+          "retained": 38,
+          "balance": 51,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 92,
+          "dead": false,
+          "repair": 8,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 5,
+          "sp": 3,
+          "earned": 0,
+          "retained": 0,
+          "balance": 6,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 88,
+          "dead": false,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 4,
+      "attempt": 5,
+      "depth": 6,
+      "after": 6,
+      "biome": "ritual",
+      "checksum": "0806f671",
+      "profile": "aggressive",
+      "result": "success",
+      "seconds": 78.45,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 0,
+          "max": 360
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 6,
+          "sp": 2,
+          "earned": 142,
+          "retained": 142,
+          "balance": 464,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "rare",
+            "rare",
+            "rare",
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 63,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 2,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 6,
+          "sp": 2,
+          "earned": 46,
+          "retained": 46,
+          "balance": 283,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 75,
+          "dead": false,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 6,
+          "sp": 2,
+          "earned": 7,
+          "retained": 7,
+          "balance": 58,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 72,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 6,
+          "sp": 2,
+          "earned": 21,
+          "retained": 21,
+          "balance": 27,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 65,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 4,
+      "attempt": 6,
+      "depth": 7,
+      "after": 7,
+      "biome": "frost",
+      "checksum": "5834bf5f",
+      "profile": "aggressive",
+      "result": "success",
+      "seconds": 53.96666666666667,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 358
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 7,
+          "sp": 2,
+          "earned": 44,
+          "retained": 44,
+          "balance": 501,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "rare",
+            "rare",
+            "rare",
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 90,
+          "dead": false,
+          "repair": 7,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 7,
+          "sp": 2,
+          "earned": 30,
+          "retained": 30,
+          "balance": 308,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 91,
+          "dead": false,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 6,
+          "sp": 0,
+          "earned": 51,
+          "retained": 51,
+          "balance": 104,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "uncommon",
+            "rare",
+            "epic",
+            "uncommon"
+          ],
+          "durability": 87,
+          "dead": false,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 6,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 21,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 89,
+          "dead": false,
+          "repair": 6,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 4,
+      "attempt": 7,
+      "depth": 8,
+      "after": 7,
+      "biome": "rot",
+      "checksum": "34727f03",
+      "profile": "aggressive",
+      "result": "bot-timeout",
+      "seconds": 92.51666666666667,
+      "rooms": 11,
+      "pathProgress": [
+        29,
+        32
+      ],
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 420
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 7,
+          "sp": 0,
+          "earned": 21,
+          "retained": 0,
+          "balance": 501,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "rare",
+            "rare",
+            "rare",
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 90,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 7,
+          "sp": 0,
+          "earned": 44,
+          "retained": 0,
+          "balance": 308,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "ordinary",
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 91,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 6,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 104,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "uncommon",
+            "rare",
+            "epic",
+            "uncommon"
+          ],
+          "durability": 87,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 6,
+          "sp": 0,
+          "earned": 9,
+          "retained": 0,
+          "balance": 21,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 89,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 0,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 25.5,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 2,
+          "sp": 2,
+          "earned": 17,
+          "retained": 8,
+          "balance": 8,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 92,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 1,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 35.8,
+      "rooms": 5,
+      "pathProgress": [
+        9,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 3,
+          "sp": 2,
+          "earned": 17,
+          "retained": 8,
+          "balance": 16,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 85,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 2,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 35.8,
+      "rooms": 5,
+      "pathProgress": [
+        9,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 3,
+          "sp": 2,
+          "earned": 17,
+          "retained": 8,
+          "balance": 24,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 78,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 3,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 35.8,
+      "rooms": 5,
+      "pathProgress": [
+        9,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 4,
+          "earned": 17,
+          "retained": 8,
+          "balance": 32,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 71,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 4,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 35.4,
+      "rooms": 5,
+      "pathProgress": [
+        9,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 1,
+          "earned": 34,
+          "retained": 17,
+          "balance": 44,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 88,
+          "dead": true,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 5,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 35.4,
+      "rooms": 5,
+      "pathProgress": [
+        9,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 5,
+          "sp": 3,
+          "earned": 34,
+          "retained": 17,
+          "balance": 61,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 76,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 6,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 19.466666666666665,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 5,
+          "sp": 0,
+          "earned": 17,
+          "retained": 8,
+          "balance": 69,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 71,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 7,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 19.466666666666665,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 5,
+          "sp": 0,
+          "earned": 17,
+          "retained": 8,
+          "balance": 72,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 95,
+          "dead": true,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 8,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 19.466666666666665,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 6,
+          "sp": 2,
+          "earned": 17,
+          "retained": 8,
+          "balance": 80,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 90,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 9,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 19.466666666666665,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 6,
+          "sp": 0,
+          "earned": 17,
+          "retained": 8,
+          "balance": 88,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 85,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 10,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 19.466666666666665,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 6,
+          "sp": 0,
+          "earned": 17,
+          "retained": 8,
+          "balance": 96,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 80,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 1,
+      "attempt": 11,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 19.466666666666665,
+      "rooms": 4,
+      "pathProgress": [
+        7,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 243,
+          "max": 243
+        }
+      ],
+      "players": [
+        {
+          "root": "student",
+          "level": 6,
+          "sp": 0,
+          "earned": 17,
+          "retained": 8,
+          "balance": 104,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 75,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 0,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 55.06666666666667,
+      "rooms": 7,
+      "pathProgress": [
+        14,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 2,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 91,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 2,
+          "sp": 2,
+          "earned": 51,
+          "retained": 25,
+          "balance": 25,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 86,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 1,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 65.26666666666667,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 3,
+          "sp": 2,
+          "earned": 17,
+          "retained": 8,
+          "balance": 8,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 73,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 3,
+          "sp": 2,
+          "earned": 68,
+          "retained": 34,
+          "balance": 59,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 71,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 2,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 66.31666666666666,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 4,
+          "sp": 4,
+          "earned": 34,
+          "retained": 17,
+          "balance": 20,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 81,
+          "dead": true,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 4,
+          "earned": 51,
+          "retained": 25,
+          "balance": 79,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 85,
+          "dead": true,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 3,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 60.86666666666667,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 5,
+          "sp": 3,
+          "earned": 17,
+          "retained": 8,
+          "balance": 28,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 63,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 1,
+          "earned": 68,
+          "retained": 34,
+          "balance": 113,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 66,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 4,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 68.2,
+      "rooms": 9,
+      "pathProgress": [
+        20,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 5,
+          "sp": 0,
+          "earned": 17,
+          "retained": 8,
+          "balance": 29,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 79,
+          "dead": true,
+          "repair": 7,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 5,
+          "sp": 3,
+          "earned": 68,
+          "retained": 34,
+          "balance": 141,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 75,
+          "dead": true,
+          "repair": 6,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 5,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 63.1,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 6,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 29,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 59,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 6,
+          "sp": 2,
+          "earned": 85,
+          "retained": 42,
+          "balance": 178,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 81,
+          "dead": true,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 6,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 63.1,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 6,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 22,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 80,
+          "dead": true,
+          "repair": 7,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 6,
+          "sp": 0,
+          "earned": 85,
+          "retained": 42,
+          "balance": 220,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 62,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 7,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 67.93333333333334,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 6,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 22,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 58,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 7,
+          "sp": 2,
+          "earned": 85,
+          "retained": 42,
+          "balance": 255,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 78,
+          "dead": true,
+          "repair": 7,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 8,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 60.85,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 7,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 15,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 82,
+          "dead": true,
+          "repair": 7,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 7,
+          "sp": 0,
+          "earned": 85,
+          "retained": 42,
+          "balance": 297,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 62,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 9,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 60.85,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 7,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 15,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 64,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 7,
+          "sp": 0,
+          "earned": 85,
+          "retained": 42,
+          "balance": 332,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 84,
+          "dead": true,
+          "repair": 7,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 10,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 60.85,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 8,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 9,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 82,
+          "dead": true,
+          "repair": 6,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 8,
+          "sp": 2,
+          "earned": 85,
+          "retained": 42,
+          "balance": 374,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 68,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 2,
+      "attempt": 11,
+      "depth": 1,
+      "after": 0,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 69.95,
+      "rooms": 9,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 282,
+          "max": 282
+        }
+      ],
+      "players": [
+        {
+          "root": "farmer",
+          "level": 8,
+          "sp": 2,
+          "earned": 17,
+          "retained": 8,
+          "balance": 17,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 69,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 8,
+          "sp": 2,
+          "earned": 68,
+          "retained": 34,
+          "balance": 402,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 83,
+          "dead": true,
+          "repair": 6,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 4,
+      "attempt": 0,
+      "depth": 1,
+      "after": 1,
+      "biome": "ritual",
+      "checksum": "d97c81e0",
+      "profile": "guarded",
+      "result": "success",
+      "seconds": 84.8,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 0,
+          "max": 360
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 3,
+          "sp": 4,
+          "earned": 118,
+          "retained": 118,
+          "balance": 118,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 84,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 3,
+          "sp": 4,
+          "earned": 55,
+          "retained": 55,
+          "balance": 55,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 89,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 1,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 3,
+          "sp": 4,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 81,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 1,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 87,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 4,
+      "attempt": 1,
+      "depth": 2,
+      "after": 2,
+      "biome": "ash",
+      "checksum": "014894f8",
+      "profile": "guarded",
+      "result": "success",
+      "seconds": 60.96666666666667,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 358
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 4,
+          "earned": 112,
+          "retained": 112,
+          "balance": 230,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 70,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 4,
+          "earned": 0,
+          "retained": 0,
+          "balance": 55,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 76,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 3,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 62,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 2,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 69,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 4,
+      "attempt": 2,
+      "depth": 3,
+      "after": 2,
+      "biome": "mine",
+      "checksum": "0b34f18d",
+      "profile": "guarded",
+      "result": "failed",
+      "seconds": 63.4,
+      "rooms": 10,
+      "pathProgress": [
+        26,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 358,
+          "max": 358
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 4,
+          "sp": 1,
+          "earned": 89,
+          "retained": 44,
+          "balance": 269,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "uncommon",
+            "rare",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 86,
+          "dead": true,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 4,
+          "sp": 1,
+          "earned": 17,
+          "retained": 8,
+          "balance": 63,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 60,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 4,
+          "sp": 4,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 42,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 3,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 0,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 50,
+          "dead": true,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 4,
+      "attempt": 3,
+      "depth": 3,
+      "after": 3,
+      "biome": "ritual",
+      "checksum": "84f3c40f",
+      "profile": "guarded",
+      "result": "success",
+      "seconds": 69.1,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 0,
+          "max": 360
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 5,
+          "sp": 3,
+          "earned": 118,
+          "retained": 118,
+          "balance": 387,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "uncommon",
+            "rare",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 73,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 5,
+          "sp": 3,
+          "earned": 17,
+          "retained": 17,
+          "balance": 73,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 88,
+          "dead": false,
+          "repair": 7,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 5,
+          "sp": 3,
+          "earned": 17,
+          "retained": 17,
+          "balance": 17,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 27,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 3,
+          "sp": 2,
+          "earned": 21,
+          "retained": 21,
+          "balance": 21,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 38,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    },
+    {
+      "seed": 134,
+      "size": 4,
+      "attempt": 4,
+      "depth": 4,
+      "after": 3,
+      "biome": "mine",
+      "checksum": "55640bc5",
+      "profile": "guarded",
+      "result": "bot-timeout",
+      "seconds": 63.516666666666666,
+      "rooms": 6,
+      "pathProgress": [
+        16,
+        32
+      ],
+      "boss": [
+        {
+          "role": "boss",
+          "health": 358,
+          "max": 358
+        }
+      ],
+      "players": [
+        {
+          "root": "drifter",
+          "level": 5,
+          "sp": 0,
+          "earned": 21,
+          "retained": 0,
+          "balance": 382,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "uncommon",
+            "rare",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 100,
+          "dead": false,
+          "repair": 5,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "student",
+          "level": 5,
+          "sp": 0,
+          "earned": 10,
+          "retained": 0,
+          "balance": 73,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "ordinary"
+          ],
+          "durability": 88,
+          "dead": false,
+          "repair": 0,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "farmer",
+          "level": 5,
+          "sp": 0,
+          "earned": 10,
+          "retained": 0,
+          "balance": 4,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 100,
+          "dead": false,
+          "repair": 13,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        },
+        {
+          "root": "drifter",
+          "level": 3,
+          "sp": 2,
+          "earned": 0,
+          "retained": 0,
+          "balance": 10,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 100,
+          "dead": false,
+          "repair": 11,
+          "supplies": 0,
+          "used": 0,
+          "jammed": false
+        }
+      ]
+    }
+  ]
+}

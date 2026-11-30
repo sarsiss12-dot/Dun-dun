@@ -31,3 +31,7 @@ Derinlik ve ganimet olayından deterministik beş nadirlik ve en çok üç özel
 ## Alpha.8 · Miktar ve karşılaşma ölçümü
 
 Yerel tüccar, depo ve sefer çantası miktar seçer. Uyumlu yığın tam çantada hedef kimliğini koruyarak birleşebilir. Aynı zemin eşyasına ilk geçerli etkileşim alındıktan sonra kalan oyuncular başka bir kopya alamaz. PostgreSQL ve SQLite aynı takas/makbuz sözleşmesini uygular. Üç seed ve 1/2/4 oyuncu ile derinlik 1–10 karşılaşmaları ölçüldü. Tam sefer gezintisi, mağaza belirsizliği ve seviyeye 30’a doğal ilerleme ayrıca ölçülmeli. [Denge sonuçları](../reports/ALPHA8-ECONOMY-BALANCE.md)
+
+## Alpha.9
+
+Alım, satış, depo, kuşanma ve takas eski işlem kurallarını sürdürür. Satış ve çantadan bırakma açık ikinci onay gerektirir. Stack ve boş yuva görünümü gerçek item ve kapasiteyi kullanır. Alfa 9 tam rota botu ortak Abyss portalından başlayıp gerçek Room ve SQLite sonuç işlemlerini ölçer. Bot sınırlamaları denge raporundadır.

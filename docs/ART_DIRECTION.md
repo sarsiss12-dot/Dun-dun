@@ -38,3 +38,7 @@ Koyu taş sahne sıcak yan ışık ve soğuk arka ışık kullanır. Donmuş Ge�
 ## Alpha.8 · Esnek kıyafet ve oda kimliği
 
 B / Painted Fantasy Grimdark ana gidiş yönü. Esnek kol, avuç, bacak, kalça, kumaş ayakkabı ve sürüngen kuyruğunda ortak iskeletle ağırlıklı deformasyon genişletildi. Sert zırh ve ekipman socket’leri korunur. Biyomların oda içi taş kütleleri, yan koridor tercihleri, özgün temaları ve Kızıl Uçurum’un korkuluklu geçidi görsel çeşitliliği artırır. [Karakter kanıtı](../reports/ALPHA8-CHARACTER-ART.md)
+
+## Alpha.9
+
+Taş/metal RPG günlüğünde çizimler prosedürel vektördür. Altı rota görseli ayrı mimari silüet kullanır. Cüce baş oranı, omuz ve el hacmi ile ork çene, boyun ve dişleri revize edildi. Mezarlık kökü ve Kül Mahzeni kırık lahitleri sahneye özgün iz ekler. Dungeon meşalesi ortak geometriyle daha dar, hareketli silüet kullanır.

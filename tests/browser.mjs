@@ -200,7 +200,8 @@ async function desktop() {
   await page.evaluate(() => window.abyss.freeze())
 
   await button(page, 'Yeniden başlat').click()
-  await button(page, 'Performans').click()
+  await button(page, 'Ayarlar').click()
+  await page.locator('.settings [data-action=perf]').click()
   await check(page, () => document.querySelector('.perf').textContent.includes('FPS'))
   await shot(page, '16-performans')
   const metrics = () => page.locator('#app').getAttribute('data-metrics').then(JSON.parse)
@@ -332,7 +333,7 @@ try {
   const [code, signal] = await server.stop()
   assert.deepEqual([code, signal], [0, null])
   result.test.push('Graceful SIGTERM shutdown')
-  if (!process.env.ABYSS_BROWSER_PART) await writeFile(new URL('../reports/measurements-alpha6.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  if (!process.env.ABYSS_BROWSER_PART) await writeFile(new URL('../reports/alpha9-browser-regression.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
   console.log(JSON.stringify(result, null, 2))
 } finally {
   if (engine) await engine.close()

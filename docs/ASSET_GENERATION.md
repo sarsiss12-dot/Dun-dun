@@ -39,3 +39,7 @@ Yeni biyom süsleri taş, ray, ahşap tahkimat, buz ve kristal geometrisini oda 
 ## Alpha.8 · Ortak kemik ağırlıkları
 
 Kumaş geometrileri aynı shared Skeleton’a bind edilir. Ağırlıklar omuz, dirsek, bilek, kalça, diz ve ayak bileği çevresinde bantlar halinde karışır. Sürüngen kuyruğu iki yeni yön eklemi kullanır. Eldiven/ayakkabı ve sert zırh bileşenleri ayrı ekipman bağlantılarındadır. Eski rijit uzuv ve eklem köprüsü geliştirme fallback’i korunur. Biyom köprüsü ve taş engelleri prosedürel geometridir. [Karakter kanıtı](../reports/ALPHA8-CHARACTER-ART.md)
+
+## Alpha.9
+
+Alpha.9 ikon ve rota çizgileri kod tabanlı SVG ile oluşturulur. Hazır oyun görseli veya ikon paketi eklenmedi. Sahnedeki ganimet ve bırakılan kılıçlar paylaşılan instance gruplarını kullanır. Meşale şekli düşük çözünürlüklü ortak lathe geometrisidir.

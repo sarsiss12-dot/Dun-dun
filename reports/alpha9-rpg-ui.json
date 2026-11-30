@@ -1,0 +1,28 @@
+{
+  "fixture": "Prepared local IndexedDB character and worlds. All navigation and training use normal production UI.",
+  "viewports": [
+    [
+      740,
+      360
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      915,
+      412
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "checks": [
+    "inventory has real bag capacity, equipped slots, rarity, affix, stack and durability",
+    "all 66 nodes, locked advance outside Abyss, no SP spent by inspecting node",
+    "six real biome route cards with generated route options and range labels",
+    "SP spends once under double click; 100-slot shared inventory remains accessible and transfer commits"
+  ],
+  "issues": []
+}
