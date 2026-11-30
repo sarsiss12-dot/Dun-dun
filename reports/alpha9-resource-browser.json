@@ -1,0 +1,57 @@
+{
+  "cycles": 20,
+  "releasedPreviewContexts": 40,
+  "samples": [
+    {
+      "cycle": 0,
+      "heapBytes": 4642780,
+      "documents": 1,
+      "nodes": 1824,
+      "jsEventListeners": 92,
+      "canvases": 2,
+      "geometries": 0,
+      "textures": 0
+    },
+    {
+      "cycle": 5,
+      "heapBytes": 9952884,
+      "documents": 2,
+      "nodes": 2171,
+      "jsEventListeners": 105,
+      "canvases": 2,
+      "geometries": 163,
+      "textures": 19
+    },
+    {
+      "cycle": 10,
+      "heapBytes": 10212464,
+      "documents": 2,
+      "nodes": 2510,
+      "jsEventListeners": 105,
+      "canvases": 2,
+      "geometries": 163,
+      "textures": 19
+    },
+    {
+      "cycle": 15,
+      "heapBytes": 10404292,
+      "documents": 2,
+      "nodes": 2171,
+      "jsEventListeners": 105,
+      "canvases": 2,
+      "geometries": 163,
+      "textures": 19
+    },
+    {
+      "cycle": 20,
+      "heapBytes": 10498632,
+      "documents": 2,
+      "nodes": 2171,
+      "jsEventListeners": 105,
+      "canvases": 2,
+      "geometries": 163,
+      "textures": 19
+    }
+  ],
+  "method": "Production Chromium, prepared local save, six Creator races, alternating real equipment. CDP GC after every five closed panels. GPU memory excluded."
+}

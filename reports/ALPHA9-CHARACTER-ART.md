@@ -18,3 +18,5 @@ Creator yerel ve çevrimiçi akışta eş ölçek ve yalnız önizlemede silah g
 Üretim Chromium'unda iki sürüm için altı ırkın ön, arka ve yüz kadrajı çekildi. Node üzerinde gerçek Three.js rig ile 40 aktör ve 260 örnekte idle kemik güncellemesi medyan 0,310 ms, p95 1,119 ms. Doku Canvas invokasyonları hafif taklitle geçildi. Ölçüm GPU çizimini kapsamaz. [36 karşılaştırma görüntüsü](screenshots-alpha9/) · [Creator videosu](alpha9-creator-idle.webm) · [Rig ölçümü](alpha9-rig-measure.json)
 
 Tam esnek kıyafet ve retarget kombinasyonları, bütün ırk ve silahlarda FPS clipping, ırksal bacak merdiven IK'si ve mevcut karakterin kozmetik düzenlemesi açık. Cüce boyu önceki basık silüeti iyileştirmek için öneri aralığının biraz üzerinde seçildi.
+
+Üretim tarayıcısında altı ırkı döndüren 20 Creator/ekipman turu, ana el silahını değiştirirken 40 önizleme WebGL bağlamını kapattı. [Kaynak yaşam döngüsü](alpha9-resource-browser.json)

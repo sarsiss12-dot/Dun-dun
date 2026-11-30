@@ -56,4 +56,8 @@ Node 22.22.0, seed 31, jeneratör 5, ölçüm başına 1.200 tick ve 20 Hz snaps
 - Bir iskeletin üretim sahnesinde görsel temizliğinden sonra renderer geometri sayısı 313 → 293 oldu. Gerçek ganimet aynı kimlikle yerde kaldı ve etkileşimle alınabildi. [Ölüm ve ganimet](alpha9-death-loot.json)
 - On dungeon kurulum ve kapanış çevrimi ile altı biyomun Chromium açılışı ölçüldü. Dört ağ istemcili 30:38 koşusu ayrı gerçekleştirildi. [Sahne sayacı](alpha9-dungeon-tests.json) · [Biyomlar](alpha9-world-browser.json) · [Ağ koşusu](alpha9-soak-final.json)
 
+Genel üretim regresyonunda Kül Mahzeni yeniden başlatma döngüleri 66,9 saniye sürdü. Geometri/doku sayısı başta ve sonda 215/20, istemci kapatılınca 0/0 oldu. [Tarayıcı döngüsü ve sayaçlar](alpha9-browser-regression.json)
+
+Altı ırkı döndüren 20 Creator/ekipman turu 40 önizleme WebGL bağlamının kapanmasını doğruladı. Kapanışta iki tuval kaldı. Beşinci turdan yirminciye renderer 163 geometri ve 19 doku, JS dinleyici sayısı 105 olarak kaldı. GC sonrası JS heap 9,95 → 10,50 MB ölçüldü. Bu kısa gözlemde fiziksel GPU belleği örneklenmedi. [Önizleme yaşam döngüsü](alpha9-resource-browser.json)
+
 Saatlik heap, ses ve GPU zamanlayıcı ölçümü, yoğun mermi/savaş ve 80 görünür ceset matrisi açık. Fiziksel iki Android cihazda ısınma, PWA ve grafik profili kıyası gerekir. [Saha akışı](ALPHA9-FIELD-TEST.md)

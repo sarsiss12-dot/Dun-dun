@@ -32,7 +32,7 @@
 | 17 | Kısmi | Yere yerleşme, dekoratif silah, 17,5 sn model temizliği, aynı bağımsız ganimet. Çok katlı 80 ceset ve tüm tipler açık. |
 | 18 | Kısmi | Özgün meşale formu ve malzeme/dekor revizyonu, altı biyom, 8.000 graph ve 10 sahne. Yeni fiziksel yapı ve uçurum görevleri açık. |
 | 19 | Kısmi | 20 tam ekran çevrimi, normal/hit test, üç yatay boyut, portre, PWA manifest ve fullscreen online istasyon. Fiziksel standalone açık. |
-| 20 | Kısmi | 48 eş koşullu sunucu örneği, 40 rig CPU örneği ve Chromium yazılım render'ı. Termal, saatlik bellek ve ayrı GPU profili açık. |
+| 20 | Kısmi | 48 eş koşullu sunucu örneği, 40 rig CPU örneği, Chromium yazılım render'ı ve 40 WebGL önizleme kapatması. Termal, saatlik bellek ve ayrı GPU profili açık. |
 | 21 | Kısmi / bloke | PostgreSQL 17.12 ve SQLite gerçek rollback/restart, TLS ve oturum regresyonu geçti. Yetkili üretim depolaması ve dağıtık oda sahipliği açık. |
 | 22 | Kısmi | 58 gerçek rota denemesi ve 51 terminal sonuç, derinlik 7'ye kadar. Hiçbir solo bot sefere başarıyla son veremedi, derinlik 10, seviye 30 ve gerçek oyuncu dengesi açık. |
 | 23 | Kısmi | Üç boss, çağırma ve diriltme regresyonu ile 141+6 yetenek korundu. Yeni grup taktikleri, summon bekletme ve NPC diyalogları başlamadı. |
@@ -60,7 +60,7 @@ Yeni profilde Hibrit joystick kenardan tekrar dokunmaya izin verir. Önceki terc
 
 ## Doğrulama ve çalışma sınırı
 
-Alpha.8 tabanında 222/222, Alpha.9 son kodda 229/229 birim testi ve üretim derlemesi geçti. Dört protokol istemcili 30:38 koşusu 24 oda sıfırlaması ve 23 yeniden bağlantı tamamladı. Ayrı SQLite koşusunda dört doğrulanmış gezgin süreç kaybından sonra aynı sefere döndü. Fiziksel Android veya WAN ölçülmedi. [Test logları](alpha9-logs/) · [Multiplayer](ALPHA9-MULTIPLAYER.md) · [Performans](ALPHA9-PERFORMANCE.md) · [Saha adımları](ALPHA9-FIELD-TEST.md)
+Alpha.8 tabanında 222/222, Alpha.9 son kodda 229/229 birim testi ve üretim derlemesi geçti. Genel `test:browser` (12 kontrol grubu) ve `test:rpg` de geçti. Dört protokol istemcili 30:38 koşusu 24 oda sıfırlaması ve 23 yeniden bağlantı tamamladı. Ayrı SQLite koşusunda dört doğrulanmış gezgin süreç kaybından sonra aynı sefere döndü. Fiziksel Android veya WAN ölçülmedi. [Test logları](alpha9-logs/) · [Tarayıcı](alpha9-browser-regression.json) · [RPG](alpha9-rpg-regression.json) · [Multiplayer](ALPHA9-MULTIPLAYER.md) · [Performans](ALPHA9-PERFORMANCE.md) · [Saha adımları](ALPHA9-FIELD-TEST.md)
 
 Bir sonraki doğrulama önceliği iki fiziksel cihazda Hibrit, tam ekran, yön değişimi ve yeniden bağlantı. Sonrasında tam 10 derinlikte insan/oyuncu dengesi, 80 ceset/GPU, anatomik giyim matrisi ve üretim PostgreSQL erişimi gelir. [Kalıcı görev defteri](../docs/TASK_LEDGER.md)
 
