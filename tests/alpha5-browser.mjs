@@ -5,7 +5,7 @@ import { browser, production } from './browser-support.mjs'
 import { wire } from './coop-support.mjs'
 
 const app = await production(), chrome = await browser()
-const evidence = new URL('../reports/screenshots-alpha7/expedition/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha8/expedition/', import.meta.url)
 const output = { checks:[], viewport:{width:844,height:390}, driver:'ANGLE SwiftShader', evidenceMode:'Expedition navigation relocates to named set pieces. Interaction, checkpoint, settlement, drop and pickup are normal gameplay.' }
 await mkdir(evidence,{ recursive:true })
 const context = await chrome.newContext({ ...devices['Pixel 7'],viewport:output.viewport,deviceScaleFactor:1 })
@@ -132,7 +132,7 @@ try {
   assert.ok(peers.every(peer=>peer.latest.world.checksum===online.world.checksum))
   output.checks.push('Four clients in shared Abyss, ready gate, portal distance, movement into dungeon and matching authoritative graph.')
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha7-browser-expedition.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha8-browser-expedition.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
   console.log(JSON.stringify(output))
 } finally {
   for (const peer of peers) peer.socket.terminate()

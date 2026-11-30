@@ -20,7 +20,7 @@ Render Free bağlı kalıcı dosya sistemi olmadan `temporary` modunda çalış�
 
 ## Planlandı
 
-Birden fazla süreç için paylaşılan işlemsel adaptör, PostgreSQL, güvenli kurtarma anahtarı rotasyonu ve SQL yedekleme/geri yükleme otomasyonu.
+Birden fazla web süreci için dağıtık canlı oda sahipliği, güvenli kurtarma anahtarı rotasyonu ve yedek otomasyonu.
 
 Sefer sonucu karakter kazanımlarını, kalan sarfı, eşya konumlarını, dünya sonucunu ve idempotency anahtarını aynı SQL işleminde yazdırır. Yenilgide yeni altın aşağı yuvarlanmış yarıya düşer. Tutarlı çalışma için tek süreç kullanılır. Aktif sefer 15 saniyelik sahiplik kirası ve revision ile korunur. SQL gecikmesi simülasyon adımlarından ayrı kalır. Kaynak ve kurtarma testleri [Alpha.6 kayıt raporunda](../reports/ALPHA6-PERSISTENCE.md).
 
@@ -28,4 +28,17 @@ Sefer sonucu karakter kazanımlarını, kalan sarfı, eşya konumlarını, düny
 
 Normal hareket checkpoint’i rutin aralıkla alınır. Envanter hassas sefer olaylarından doğan görünüm, journal yazısı geri dönene kadar yayımlanmaz. Mühimmat, eşya bırakma, sarf, oda geçişi, kapı, XP ve sonuç olayları aynı authoritative oturum revizyonunda kalır. Sert süreç kapanışında 15 saniyelik lease doğal olarak sona erer. Kalıcı dosyalı SQLite tek web süreci için doğrulandı. Yerel arşiv 2 ve SQLite 3, eksik yığın ve rütbe alanlarını eski varsayılan olarak okur.
 
-Yetkili bir PostgreSQL deposu bu ortamda doğrulanmadı. PostgreSQL adaptörü de geliştirme kapsamı olarak açık kaldı.
+Alpha.7 için gerçek PostgreSQL adaptörü bu aşamada açıktı. Alpha.8 doğrulaması aşağıda.
+
+## Alpha.8 · PostgreSQL
+
+Gerçek `pg` istemcisi SQL worker dışında simülasyona bağlanmaz. SQLite şema 3 aynı desteklenen biçimde kalır. PostgreSQL `abyss_schema` sürümü 1. İşlem katmanı iki adaptör için ortaktır. PostgreSQL, benzersiz profil yuvası, öğe konumu, işlem/ödül makbuzu, aktif dünya/oda ve roster kısıtlarını uyguluyor. Parametreli SQL, revizyon, atomik sonuç aktarımı ve 15 saniyelik sahiplik çiti ortak kuralları izler.
+
+PostgreSQL işlemleri bir bağlantıda READ COMMITTED ve transaction advisory lock ile sıralanır. Kilit 2,5 s, SQL 4 s, istemci sorgusu 5 s, bağlantı elde etme 3 s ile sınırlandırılır. Başarısız sorgu transaction’ı geri alır. Belirsiz commit sonucunda aynı istek kimliğiyle çağıran taraf güvenle sorgulayabilir veya tekrar deneyebilir. Worker başlangıcında uyuşmayan şema/bağlantı `unavailable` döndürür. Başlatılmış havuzun kesinti sonrası erişimi yeniden denenir. Ana tick SQL beklemez. Ayrı veritabanı worker’larıyla aynı işlem makbuzu sınandı. Oda ve takas koordinasyonu için tek Node web süreci desteklenir.
+
+### Kurulum ve kurtarma
+
+- Yetkili özel PostgreSQL veritabanında uygulama için ayrı rol ve şema kullan. İlk açılış rolün şemasında migration işlemi yapar. Bağlantı satırı Render veya işletim sistemi secret ayarında `DATABASE_URL` olarak saklanır. Dev SQLite için `ABYSS_DB_PATH` kullan. Free geçici modda ikisini de boş bırak.
+- Production’da sağlayıcının CA zincirini doğrula ve bağlantıyı `sslmode=verify-full` ile kur. `sslmode=disable` yalnızca yerel loopback kontrat testine ayrılır. Ortama iki adaptör birden tanımlanırsa sunucu açılışı reddedilir.
+- Yedek için sağlayıcı snapshot’ı veya `pg_dump --format=custom --dbname=service=abyss --file=abyss.dump` kullan. `pg_service.conf` ve parola dosyasını çalışma ağacı dışında sakla. Geri yüklemeyi ayrı veritabanında `pg_restore --dbname=service=abyss_restore abyss.dump` ile dene. Web sürecini durdurduktan sonra bağlantıyı doğrulanmış veriye geçir. SQLite taşımada WAL’ı da kapsayan `sqlite3 .backup` al ve restore testini ayrı dosyada çalıştır. İki depolama motoru arasında canlı veri dönüştürücü henüz yok.
+- Yerel test `ABYSS_TEST_DATABASE_URL` sağlandığında ayrılmış test veritabanında rastgele şema açıp sonunda siler. Gerçek PostgreSQL 17.12 üzerinde test edilir. Production ilk bağlantısı, TLS trafiği, limitler ve geri yükleme saha doğrulaması açık. [Kalıcılık sonuçları](../reports/ALPHA8-PERSISTENCE.md)

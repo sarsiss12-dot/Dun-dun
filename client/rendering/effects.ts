@@ -5,7 +5,7 @@ import { seededRandom } from '../../shared/world/random.js'
 import { bloodTexture } from '../assets/grime.js'
 import type { Quality } from './quality.js'
 
-const palette = { regenerate:0xbd7eae,revive:0xceba82, spell: 0x8261cb, swing: 0xf9d48f, blood: 0x711a2a, bone: 0xe9ce9e, block: 0xfec47e, parry: 0xacddff, break: 0xc48564, loot: 0xffd378, step: 0x7e756c, death: 0xc2a79a }
+const palette = { 'boss-phase':0xb87762,summon:0x859ba7,regenerate:0xbd7eae,revive:0xceba82, spell: 0x8261cb, swing: 0xf9d48f, blood: 0x711a2a, bone: 0xe9ce9e, block: 0xfec47e, parry: 0xacddff, break: 0xc48564, loot: 0xffd378, step: 0x7e756c, death: 0xc2a79a }
 const MAX_PARTICLES = 128
 const MAX_DECALS = 36
 const MAX_LIMBS = 6

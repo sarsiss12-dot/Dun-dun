@@ -35,6 +35,7 @@ export function configureCharacter(actor: Actor, character: Character) {
   const elite=ADVANCED.find(spec=>branchAllows(character.classId,spec.branch)&&character.skills.includes(spec.gift))?.gift
   const slots = activeSlots(character)
   actor.rpg = { race: character.race, technique: character.skills.includes(ROOT_TECHNIQUE[character.root]) ? character.root : undefined,
+    techniqueRank:skillRank(character,ROOT_TECHNIQUE[character.root])||undefined,
     manaRate: stats.manaRegen, spellPower: stats.magicDamage,
     abilities: slots,
     ranks:Object.fromEntries(slots.flatMap(id=>id&&abilityAt(id)?[[id,skillRank(character,id)]]:[])), gift,elite,

@@ -45,12 +45,15 @@ function actors(ability?:Ability) {
     assert.ok(learnSkill(character,passive,true))
     assert.ok(learnSkill(character,ability.id,true))
     assert.equal(learnSkill(character,ability.id,true),false)
-    if(ability.weapon==='sword') character.gear.right={id:'sword',template:'sword',durability:100}
+    if(ability.weapon==='unarmed') delete character.gear.right
+    else if(ability.weapon) character.gear.right={id:'weapon',template:ability.weapon,durability:100}
+    if(ability.ammoCost)character.bag[0].quantity=ability.ammoCost
     if(spec)assert.ok(bindSkill(character,'1:'+ability.id,true))
     configureCharacter(player,character)
+    if(ability.leech)player.hp=50
     assert.equal(rank===30?player.rpg?.elite:spec?player.rpg?.gift:player.rpg?.passive,passive)
     if(ability.shot==='bolt')player.rpg!.loaded=true
-    if(ability.restoreStamina) player.stamina=21
+    if(ability.restoreStamina) { player.stamina=Math.max(21,(ability.stamina??0)+8); player.regen=2 }
     player.rpg!.souls=2
     player.counterUntil=40
   }
@@ -63,15 +66,21 @@ for(const ability of ABILITIES) test(ability.title+' consumes resources, respect
   const pool=player.mana!
   input(sim,{technique:ability.slot===1?'primary':'secondary'})
   assert.equal(player.action,'cast')
-  if(ability.restoreStamina)assert.ok(player.stamina>=initial&&player.stamina<initial+1)
+  if(ability.restoreStamina&&!ability.stamina)assert.ok(player.stamina>=initial&&player.stamina<initial+1)
   else assert.equal(player.stamina,initial-(ability.stamina??0))
   assert.equal(player.mana,pool-Math.ceil((ability.mana??0)*(player.rpg?.gift==='runes'?.8:1)))
   if(ability.shot) assert.equal(enemy.hp,enemy.maxHp)
   wait(sim,ability.windup+(ability.kind==='shot'?27:3))
+  if(ability.kind==='summon') assert.ok(sim.actors.some(actor=>actor.summon?.owner===player.id&&actor.summon.kind===ability.summon))
   if(ability.kind==='heal') assert.ok(ally.hp>40)
   if(ability.kind==='protect') assert.ok(strength(ally,'guard',sim.tick)>0)
   if(ability.kind==='self'&&ability.effect) assert.ok(strength(player,ability.effect,sim.tick)>0)
-  if(ability.restoreStamina) assert.ok(player.stamina>=initial+ability.restoreStamina)
+  if(ability.restoreStamina) assert.ok(player.stamina>=initial-(ability.stamina??0)+ability.restoreStamina)
+  if(ability.kind==='support') assert.ok(strength(ally,'rage',sim.tick)>0)
+  if(ability.selfEffect) assert.ok(strength(player,ability.selfEffect,sim.tick)>0)
+  if(ability.leech) assert.ok(player.hp>50)
+  if(ability.extraEffect&&ability.damage)assert.ok(strength(enemy,ability.extraEffect,sim.tick)>0)
+  if(ability.ammoCost)assert.equal(player.rpg?.ammo?.arrow,0)
   if(ability.kind==='mark') assert.ok(strength(enemy,ability.effect!,sim.tick)>0)
   if(ability.damage) assert.ok(enemy.hp<enemy.maxHp)
   if(ability.damage&&ability.effect) assert.ok(strength(enemy,ability.effect,sim.tick)>0)

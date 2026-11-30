@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { DatabaseSync } from 'node:sqlite'
+import type { SqlConnection } from './sql-connection.js'
 import { bagCapacity, equipItem, moveStack, storeStack, takeStack, unequipItem, type Item } from '../../shared/rpg/items.js'
 import { buy, sell, smith, stock } from '../../shared/rpg/economy.js'
 import { levelForXp, STATS, type Stats } from '../../shared/rpg/progression.js'
@@ -13,39 +13,36 @@ const LEASE = 15_000
 const money = (value:number) => Number.isSafeInteger(value) && value>=0 && value<=100_000_000
 type Durable = Pick<DatabaseOperations,'activeExpeditions'|'checkpoint'|'releaseExpedition'|'recover'|'inventory'|'economy'|'exchange'>
 
-export function durableOperations(db:DatabaseSync, transaction:<T>(run:()=>T)=>T, profileFor:(session:string)=>string|undefined):Durable {
-  const load = (id:string):StoredCharacter => {
-    const row=db.prepare('SELECT body,revision FROM characters WHERE id=?').get(id)
+export function durableOperations(db:SqlConnection, profileFor:(session:string)=>Promise<string|undefined>):Durable {
+  const load = async (id:string):Promise<StoredCharacter> => {
+    const row=await db.get('SELECT body,revision FROM characters WHERE id=?', id)
     if(!row) throw new Error('Gezgin bulunamadı.')
     return {character:JSON.parse(row.body as string) as Character,revision:Number(row.revision)}
   }
-  const readWorld = (id:string):StoredWorld => {
-    const row=db.prepare('SELECT body,revision FROM worlds WHERE id=?').get(id)
+  const readWorld = async (id:string):Promise<StoredWorld> => {
+    const row=await db.get('SELECT body,revision FROM worlds WHERE id=?', id)
     if(!row) throw new Error('Dünya bulunamadı.')
     return {world:JSON.parse(row.body as string) as World,revision:Number(row.revision)}
   }
-  const stashFor=(profile:string):Item[] => JSON.parse(String(db.prepare('SELECT body FROM stashes WHERE profile=?').get(profile)?.body??'[]'))
-  const isInExpedition=(id:string)=>Boolean(db.prepare('SELECT 1 FROM expedition_players WHERE character=?').get(id))
-  function storeCharacters(states:StoredCharacter[], stash?:{profile:string; items:Item[]}) {
-    const list=db.prepare('DELETE FROM item_locations WHERE character=?')
-    for(const {character} of states) list.run(character.id)
-    if(stash) db.prepare('DELETE FROM item_locations WHERE profile=?').run(stash.profile)
-    const own=db.prepare('INSERT INTO item_locations VALUES(?,?,?)')
+  const stashFor=async (profile:string):Promise<Item[]> => JSON.parse(String((await db.get('SELECT body FROM stashes WHERE profile=?', profile))?.body??'[]'))
+  const isInExpedition=async (id:string)=>Boolean(await db.get('SELECT 1 FROM expedition_players WHERE character=?', id))
+  async function storeCharacters(states:StoredCharacter[], stash?:{profile:string; items:Item[]}) {
+    for(const {character} of states) await db.run('DELETE FROM item_locations WHERE character=?',character.id)
+    if(stash) await db.run('DELETE FROM item_locations WHERE profile=?', stash.profile)
     for(const {character,revision} of states){
-      for(const item of [...character.bag,...Object.values(character.gear)]) own.run(item.id,character.id,null)
+      for(const item of [...character.bag,...Object.values(character.gear)]) await db.run('INSERT INTO item_locations VALUES(?,?,?)',item.id,character.id,null)
       character.updated=Date.now()
-      if(db.prepare('UPDATE characters SET body=?,revision=revision+1 WHERE id=? AND revision=?')
-        .run(JSON.stringify(character),character.id,revision).changes!==1) throw new Error('Gezgin değişti.')
+      if((await db.run('UPDATE characters SET body=?,revision=revision+1 WHERE id=? AND revision=?', JSON.stringify(character),character.id,revision)).changes!==1) throw new Error('Gezgin değişti.')
     }
     if(stash){
-      for(const item of stash.items) own.run(item.id,null,stash.profile)
-      db.prepare('INSERT INTO stashes VALUES(?,?) ON CONFLICT(profile) DO UPDATE SET body=excluded.body')
-        .run(stash.profile,JSON.stringify(stash.items))
+      for(const item of stash.items) await db.run('INSERT INTO item_locations VALUES(?,?,?)',item.id,null,stash.profile)
+      await db.run('INSERT INTO stashes VALUES(?,?) ON CONFLICT(profile) DO UPDATE SET body=excluded.body', stash.profile,JSON.stringify(stash.items))
     }
   }
-  function finish(saved:ExpeditionState){
-    const records = saved.members.map(member=>{
-      const state=load(member.character), character=state.character
+  async function finish(saved:ExpeditionState){
+    const records:StoredCharacter[] = []
+    for(const member of saved.members){
+      const state=await load(member.character), character=state.character
       const actor=saved.state.actors.find(actor=>actor.id===member.actor)!
       if(member.bag.length>bagCapacity(character.gear) || !money(actor.gold) || !money(member.gainedXp)) throw new Error('Geçersiz sonuç.')
       const before=levelForXp(character.xp)
@@ -55,23 +52,22 @@ export function durableOperations(db:DatabaseSync, transaction:<T>(run:()=>T)=>T
       character.bag=member.bag
       if(actor.rpg?.mastery) character.mastery=actor.rpg.mastery
       if(character.gear.right) character.gear.right.durability=Math.max(0,character.gear.right.durability-member.wear)
-      return state
-    })
-    storeCharacters(records)
+      records.push(state)
+    }
+    await storeCharacters(records)
     if(saved.result==='success'){
-      const {world,revision}=readWorld(saved.world)
+      const {world,revision}=await readWorld(saved.world)
       if(world.depth!==saved.depth) throw new Error('Derinlik daha önce kapatıldı.')
-      db.prepare('INSERT INTO cleared_runs VALUES(?,?,?)').run(saved.world,saved.id,saved.depth)
+      await db.run('INSERT INTO cleared_runs VALUES(?,?,?)', saved.world,saved.id,saved.depth)
       world.depth++
       world.wins++
-      if(db.prepare('UPDATE worlds SET body=?,revision=revision+1 WHERE id=? AND revision=?')
-        .run(JSON.stringify(world),world.id,revision).changes!==1) throw new Error('Dünya değişti.')
+      if((await db.run('UPDATE worlds SET body=?,revision=revision+1 WHERE id=? AND revision=?', JSON.stringify(world),world.id,revision)).changes!==1) throw new Error('Dünya değişti.')
     }
-    db.prepare('DELETE FROM expedition_players WHERE expedition=?').run(saved.id)
+    await db.run('DELETE FROM expedition_players WHERE expedition=?', saved.id)
   }
-  const inventory=(id:string,depth:number)=>{
-    const {character,revision}=load(id)
-    return {character,revision,stash:stashFor(character.profileId),stock:stock(depth)}
+  const inventory=async (id:string,depth:number)=>{
+    const {character,revision}=await load(id)
+    return {character,revision,stash:await stashFor(character.profileId),stock:stock(depth)}
   }
   function apply(character:Character, stash:Item[], depth:number, operation:Operation) {
     switch(operation.kind){
@@ -99,65 +95,63 @@ export function durableOperations(db:DatabaseSync, transaction:<T>(run:()=>T)=>T
     }
   }
   return {
-    activeExpeditions: session=>{
-      const profile=profileFor(session)
+    activeExpeditions: async session=>{
+      const profile=await profileFor(session)
       if(!profile) return []
-      return db.prepare(`SELECT e.id,e.world,e.room,p.character FROM expedition_players p
-        JOIN characters c ON p.character=c.id JOIN expeditions e ON p.expedition=e.id WHERE c.profile=? AND e.active=1`).all(profile) as unknown as ExpeditionRef[]
+      return await db.all(`SELECT e.id,e.world,e.room,p.character FROM expedition_players p
+        JOIN characters c ON p.character=c.id JOIN expeditions e ON p.expedition=e.id WHERE c.profile=? AND e.active=1`, profile) as unknown as ExpeditionRef[]
     },
-    checkpoint:(owner,revision,saved)=>transaction(()=>{
+    checkpoint:async (owner,revision,saved)=>{
       const body=JSON.stringify(saved), now=Date.now()
       if(body.length>524_288) throw new Error('Sefer kaydı sınırı.')
-      const row=db.prepare('SELECT owner, revision, active, until FROM expeditions WHERE id=?').get(saved.id)
+      const row=await db.get('SELECT owner, revision, active, until FROM expeditions WHERE id=?', saved.id)
       if(!row){
-        if(revision!==0 || saved.result!=='active'||readWorld(saved.world).world.depth!==saved.depth) throw new Error('Sefer tabanı değişti.')
-        db.prepare('INSERT INTO expeditions VALUES(?,?,?,?,?,?,1,?,NULL)')
-          .run(saved.id,saved.room,saved.world,1,owner,now+LEASE,body)
-        const bind=db.prepare('INSERT INTO expedition_players VALUES(?,?)')
-        for(const member of saved.members) bind.run(member.character,saved.id)
+        if(revision!==0 || saved.result!=='active'||(await readWorld(saved.world)).world.depth!==saved.depth) throw new Error('Sefer tabanı değişti.')
+        await db.run('INSERT INTO expeditions VALUES(?,?,?,?,?,?,1,?,NULL)', saved.id,saved.room,saved.world,1,owner,now+LEASE,body)
+        for(const member of saved.members) await db.run('INSERT INTO expedition_players VALUES(?,?)',member.character,saved.id)
         return 1
       }
       if(row.owner!==owner || row.revision!==revision || row.active!==1 || Number(row.until)<now) throw new Error('Sefer sahipliği değişti.')
       const running=saved.result==='active'
-      if(!running) finish(saved)
-      db.prepare('UPDATE expeditions SET revision=revision+1,until=?,active=?,previous=current,current=? WHERE id=?')
-        .run(now+LEASE,Number(running),body,saved.id)
+      if(!running) await finish(saved)
+      await db.run('UPDATE expeditions SET revision=revision+1,until=?,active=?,previous=current,current=? WHERE id=?', now+LEASE,Number(running),body,saved.id)
       return revision+1
-    }),
-    releaseExpedition:(owner,id)=>{db.prepare('UPDATE expeditions SET until=0 WHERE id=? AND owner=?').run(id,owner)},
-    recover:(owner,room,character)=>transaction(()=>{
-      const row=db.prepare(`SELECT e.* FROM expeditions e JOIN expedition_players p ON e.id=p.expedition
-        WHERE e.room=? AND p.character=? AND e.active=1`).get(room,character)
+    },
+    releaseExpedition:async (owner,id)=>{await db.run('UPDATE expeditions SET until=0 WHERE id=? AND owner=?', id,owner)},
+    recover:async (owner,room,character)=>{
+      const row=await db.get(`SELECT e.* FROM expeditions e JOIN expedition_players p ON e.id=p.expedition
+        WHERE e.room=? AND p.character=? AND e.active=1`, room,character)
       if(!row || (row.owner!==owner && Number(row.until)>Date.now())) return
       const saved=decodeExpedition(row.current as string)??decodeExpedition(row.previous as string|null)
       if(!saved || saved.id!==row.id || saved.world!==row.world || saved.room!==room || saved.result!=='active') return
-      const world=readWorld(saved.world)
-      const characters=saved.members.map(member=>load(member.character))
+      const world=await readWorld(saved.world)
+      const characters:StoredCharacter[]=[]
+      for(const member of saved.members) characters.push(await load(member.character))
       if(world.world.depth!==saved.depth || characters.some((value,i)=>value.character.profileId!==saved.members[i].profile)) return
-      const roster=db.prepare('SELECT character FROM expedition_players WHERE expedition=?').all(saved.id)
+      const roster=await db.all('SELECT character FROM expedition_players WHERE expedition=?', saved.id)
       if(roster.length!==saved.members.length || roster.some(row=>!saved.members.some(member=>member.character===row.character))) return
-      db.prepare('UPDATE expeditions SET owner=?,until=?,revision=revision+1 WHERE id=?').run(owner,Date.now()+LEASE,saved.id)
+      await db.run('UPDATE expeditions SET owner=?,until=?,revision=revision+1 WHERE id=?', owner,Date.now()+LEASE,saved.id)
       return {revision:Number(row.revision)+1,saved,world,characters}
-    }),
+    },
     inventory,
-    economy:(id,depth,request,operation)=>transaction(()=>{
-      if(isInExpedition(id)) return
+    economy:async (id,depth,request,operation)=>{
+      if(await isInExpedition(id)) return
       const fingerprint=JSON.stringify(operation)
-      const done=db.prepare('SELECT actor,fingerprint FROM economy_events WHERE id=?').get(request)
+      const done=await db.get('SELECT actor,fingerprint FROM economy_events WHERE id=?', request)
       if(done) return done.actor===id && done.fingerprint===fingerprint ? inventory(id,depth) : undefined
-      const state=load(id), profile=state.character.profileId, stash=stashFor(profile)
+      const state=await load(id), profile=state.character.profileId, stash=await stashFor(profile)
       if(!apply(state.character,stash,depth,operation)) return
-      db.prepare('INSERT INTO economy_events VALUES(?,?,?)').run(request,id,fingerprint)
+      await db.run('INSERT INTO economy_events VALUES(?,?,?)', request,id,fingerprint)
       const stashChange=operation.kind==='deposit'||operation.kind==='withdraw'
-      storeCharacters([state],stashChange ? {profile,items:stash}:undefined)
+      await storeCharacters([state],stashChange ? {profile,items:stash}:undefined)
       return inventory(id,depth)
-    }),
-    exchange:(id,a,b,one,two)=>transaction(()=>{
-      if(a===b || !money(one.gold) || !money(two.gold) || isInExpedition(a) || isInExpedition(b)) return false
+    },
+    exchange:async (id,a,b,one,two)=>{
+      if(a===b || !money(one.gold) || !money(two.gold) || await isInExpedition(a) || await isInExpedition(b)) return false
       const fingerprint=JSON.stringify({b,one,two})
-      const done=db.prepare('SELECT actor,fingerprint FROM economy_events WHERE id=?').get(id)
+      const done=await db.get('SELECT actor,fingerprint FROM economy_events WHERE id=?', id)
       if(done) return done.actor===a && done.fingerprint===fingerprint
-      const first=load(a),second=load(b)
+      const first=await load(a),second=await load(b)
       const left=first.character,right=second.character
       if(left.gold<one.gold||right.gold<two.gold||(!one.gold&&!two.gold&&!one.items.length&&!two.items.length)) return false
       const leftBag=left.bag.slice(), rightBag=right.bag.slice()
@@ -179,9 +173,9 @@ export function durableOperations(db:DatabaseSync, transaction:<T>(run:()=>T)=>T
       right.bag=rightBag
       left.gold=leftGold
       right.gold=rightGold
-      db.prepare('INSERT INTO economy_events VALUES(?,?,?)').run(id,a,fingerprint)
-      storeCharacters([first,second])
+      await db.run('INSERT INTO economy_events VALUES(?,?,?)', id,a,fingerprint)
+      await storeCharacters([first,second])
       return true
-    })
+    }
   }
 }

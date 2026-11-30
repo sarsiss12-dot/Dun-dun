@@ -1,0 +1,12 @@
+{
+  "clients": 4,
+  "driver": "sqlite",
+  "generator": 6,
+  "checksum": "8c628a53",
+  "scope": "Verified fixture seeded through repository, shared simulation and production WebSocket, temporary expedition",
+  "checks": [
+    "saved path and passive learned or rejected by real repository rules",
+    "owner summon replicated through all four peer snapshots",
+    "guest and owner resume receive the same authoritative companion actor ID and graph"
+  ]
+}

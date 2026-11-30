@@ -1,14 +1,21 @@
+import type { Region } from '../characters/body.js'
+import type { SummonKind } from '../combat/summons.js'
 import { ADVANCED } from './advanced-abilities.js'
 import type { MasteryKey } from './mastery.js'
 import { SPECIALIZATIONS } from './specializations.js'
 import type { Status } from '../combat/status.js'
 
-type AbilityKind = 'strike'|'shot'|'heal'|'protect'|'self'|'mark'|'snare'
+type AbilityKind = 'strike'|'shot'|'heal'|'protect'|'self'|'mark'|'snare'|'summon'|'support'
 export type Shot='spark'|'fire'|'ice'|'soul'|'arrow'|'bolt'|'snare'
 export type Passive='armor'|'anger'|'flow'|'opportunist'|'aim'|'tracking'|'discipline'|'faith'|'harvest'
 export interface Ability {
   id:string; branch:string; title:string; description:string; slot:1|2; kind:AbilityKind
   windup:number; cooldown:number; stamina?:number; mana?:number; reach:number; damage?:number; posture?:number
+  arc?:number; push?:number; dash?:number; execute?:number; leech?:number; region?:Region
+  ammoCost?:number; speedScale?:number; cleanse?:Status[]
+  extraEffect?:Status; extraPower?:number; extraDuration?:number
+  selfEffect?:Status; selfPower?:number; selfDuration?:number
+  summon?:SummonKind; summonCount?:number
   health?:number; weapon?:MasteryKey; spread?:number; regenerate?:boolean; restoreStamina?:number; effect?:Status; duration?:number; power?:number; shot?:Shot; shield?:boolean; counter?:boolean; souls?:number; area?:boolean
 }
 export const CLASS_PASSIVES = [
@@ -53,7 +60,7 @@ export const classPassive=(branch:string)=>CLASS_PASSIVES.find(entry=>entry[0]==
 export function rankedAbility(ability:Ability, rawRank=1):Ability {
   const rank=Math.min(3,Math.max(1,rawRank))-1
   if(!rank)return ability
-  return {...ability, windup:Math.max(4,ability.windup-rank*2), cooldown:Math.round(ability.cooldown*(1-rank*.08)),
+  return {...ability, restoreStamina:ability.restoreStamina===undefined?undefined:Math.round(ability.restoreStamina*(1+rank*.1)), windup:Math.max(4,ability.windup-rank*2), cooldown:Math.round(ability.cooldown*(1-rank*.08)),
     damage:ability.damage===undefined?undefined:Math.round(ability.damage*(1+rank*.13)),
     power:ability.power===undefined?undefined:ability.power*(1+rank*.11),
     duration:ability.duration===undefined?undefined:Math.round(ability.duration*(1+rank*.09))}

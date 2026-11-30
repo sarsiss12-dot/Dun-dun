@@ -39,3 +39,7 @@ Oda mermileri 48 ile sınırlıdır ve istemcide paylaşılan tek çizim nesnesi
 ## Alpha.7 kapsamı
 
 Dört oyuncu ve 10/20/40 düşman için aynı 1.200 tick komutu ve seed 31 kıyaslandı. Yazılım raster sonuçları fiziksel Android GPU sonucu olarak yorumlanmaz. Menü ve modallar arka plan FPS limitine sahiptir. Karakter önizlemesi yaklaşık 20 Hz, uzaktaki aktörler seyrek poz güncellemesi kullanır. Ayrılan uzuv havuzu altı görsel parçayla sınırlı. Özgün dokular ve birleşik geometriler kullanılır. [Ölçüm dosyaları](../reports/ALPHA7-PERFORMANCE.md)
+
+## Alpha.8 · Ölçüm koşulları
+
+Eş koşullu Alpha.7 ve Alpha.8 karşılaştırması dört oyuncu, seed 31, jeneratör 5, 1.200 tick, 20 Hz ve 10/20/40/80 düşman senaryolarını kapsar. Chromium SwiftShader ile 844×390, dört profil ve FPS/TPS ayrıca ölçülür. Sahne başlangıcında tarayıcı WebGL ve sahne hazırlığı ayrı zamanlanır. Fiziksel Android ölçümü gerekir. [Ham ve özet ölçümler](../reports/ALPHA8-PERFORMANCE.md)

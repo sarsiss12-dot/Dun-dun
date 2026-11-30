@@ -1,3 +1,4 @@
+import { party } from '../../shared/combat/summons.js'
 import * as T from 'three'
 import type { Actor } from '../../shared/combat/simulation.js'
 import { angleDelta } from '../../shared/combat/rules.js'
@@ -29,7 +30,7 @@ export class ShoulderCamera {
     this.pitch = T.MathUtils.clamp(this.pitch + dy * .0035 * sensitivity * (this.settings.invertY ? -1 : 1), -.96, 1.08)
   }
   cycle(player: Actor, actors: Actor[]) {
-    const targets = actors.filter(a => a.kind !== 'human' && a.hp > 0 && Math.hypot(a.x - player.x, a.z - player.z) < 18)
+    const targets = actors.filter(a => !party(a) && a.hp > 0 && Math.hypot(a.x - player.x, a.z - player.z) < 18)
       .sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))
     if (!this.locked) this.locked = targets[0]?.id
     else this.locked = targets[targets.findIndex(t => t.id === this.locked) + 1]?.id

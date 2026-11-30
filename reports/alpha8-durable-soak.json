@@ -1,0 +1,78 @@
+{
+  "driver": "sqlite",
+  "version": "sqlite",
+  "checks": [
+    "four verified profiles in online Abyss and idempotent merchant receipt shared with database",
+    "SIGKILL and natural lease recovery keep four owners, companion, seed and ground stack",
+    "active durable journal stayed on the same run and checksum during network impairment"
+  ],
+  "reconnects": [
+    {
+      "rtt": 50,
+      "jitter": 12,
+      "elapsed": 99
+    },
+    {
+      "rtt": 100,
+      "jitter": 25,
+      "elapsed": 183
+    },
+    {
+      "rtt": 200,
+      "jitter": 55,
+      "elapsed": 379
+    },
+    {
+      "rtt": 400,
+      "jitter": 80,
+      "elapsed": 651
+    },
+    {
+      "rtt": 50,
+      "jitter": 12,
+      "elapsed": 125
+    },
+    {
+      "rtt": 100,
+      "jitter": 25,
+      "elapsed": 204
+    },
+    {
+      "rtt": 200,
+      "jitter": 55,
+      "elapsed": 410
+    },
+    {
+      "rtt": 400,
+      "jitter": 80,
+      "elapsed": 651
+    },
+    {
+      "rtt": 50,
+      "jitter": 12,
+      "elapsed": 139
+    },
+    {
+      "rtt": 100,
+      "jitter": 25,
+      "elapsed": 282
+    },
+    {
+      "rtt": 200,
+      "jitter": 55,
+      "elapsed": 331
+    },
+    {
+      "rtt": 400,
+      "jitter": 80,
+      "elapsed": 608
+    }
+  ],
+  "restart": true,
+  "seconds": 360.158558676,
+  "checksum": "8d97e106",
+  "clients": 4,
+  "tickMedian": 0.1075959999980114,
+  "tickP95": 0.26579500001389533,
+  "runtimeCommit": "0b6aeada7433821f88155092c9b8f05608fa6a2d"
+}

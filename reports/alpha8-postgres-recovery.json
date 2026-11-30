@@ -1,0 +1,9 @@
+{
+  "version": "17.12",
+  "lockWaitMs": 2504.9,
+  "checks": [
+    "advisory lock times out with no ledger entry, later identical request commits once",
+    "registered test-only SQL connection was terminated, health recovers and prior transaction survives",
+    "incompatible schema fails closed without resetting existing rows"
+  ]
+}

@@ -46,3 +46,17 @@ export function shirtWeights(x:number,y:number):readonly Influence[] {
   const chest=(1-waist-shoulder-hip)*T.MathUtils.smoothstep(y,.19,.49)
   return [[0,waist],[1,1-waist-shoulder-hip-chest],[2,chest],[shoulder>hip?(x<0?3:4):(x<0?5:6),shoulder+hip]]
 }
+
+/** Adjacent bones overlap in a transition band around each joint of one continuous garment. */
+export function jointBands(axis:number, joints:readonly [center:number, halfWidth:number][]):readonly Influence[] {
+  let before=1
+  const result:Influence[]=[]
+  for(const [i,[center,halfWidth]] of joints.entries()){
+    const after=1-T.MathUtils.smoothstep(axis,center-halfWidth,center+halfWidth)
+    const weight=before-after
+    if(weight>0)result.push([i,weight])
+    before=after
+  }
+  if(before>0)result.push([joints.length,before])
+  return result
+}

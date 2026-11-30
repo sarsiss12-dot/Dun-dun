@@ -273,3 +273,9 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 }
 
 .exploration-sense{position:absolute;bottom:max(17%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:55%;padding:4px 9px;background:#171820c9;color:#e3c798;font-size:.69rem;text-align:center;border:1px solid var(--line);pointer-events:none}
+
+.quick-techniques{position:relative}
+.skill-actions:not([hidden]){position:absolute;left:0;top:calc(100% + 4px);display:flex;flex-wrap:wrap;gap:4px;background:#10151def;border:1px solid var(--line);padding:.3rem;max-width:min(245px,40vw);min-width:130px;z-index:2}
+.skill-actions [data-timer]:not([data-timer=""])::after{content:attr(data-timer);display:block;color:#dba884;font-size:.61rem}
+.rpg-slot .item-quantity{max-width:115px;margin:0 .3rem;width:auto}
+.perf .download-diagnostics{width:100%;margin-top:5px;padding:5px 3px;min-height:27px}

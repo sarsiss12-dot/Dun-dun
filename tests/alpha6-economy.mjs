@@ -4,22 +4,22 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { setTimeout as delay } from 'node:timers/promises'
-import { DatabaseSync } from 'node:sqlite'
-import { Database } from '../dist/server/server/persistence/database.js'
+import { durableFixture } from './durable-fixture.mjs'
 import { production } from './browser-support.mjs'
 import { wire, until } from './coop-support.mjs'
 
 const dir=await mkdtemp(join(tmpdir(),'abyss-alpha6-')),path=join(dir,'journal.db')
+const fixture=await durableFixture(path)
 const peers=[],checks=[]
 const crash=process.env.ABYSS_TEST_CRASH==='1'
-let app,worker
+let app,worker,secondWorker
 async function start(){
-  app=await production(process.cwd(),{ABYSS_DB_PATH:path})
+  app=await production(process.cwd(),fixture.environment)
   for(let attempt=0;attempt<100;attempt++){
     if((await (await fetch(app.url+'/health')).json()).persistence==='ready')return
     await delay(20)
   }
-  throw Error('SQLite unavailable')
+  throw Error(fixture.driver+' unavailable')
 }
 async function api(endpoint,method='GET',cookie,data){
   const response=await fetch(app.url+'/api/'+endpoint,{method,
@@ -73,7 +73,7 @@ try{
   const owner=await profile('Ayla'), companion=await profile('Bora','drifter'), outsider=await profile('Cem')
   const sibling=(await api('characters','POST',owner.cookie,{name:'Ada',race:'human',root:'student'})).body.character
   const world=(await api('worlds','POST',owner.cookie,{name:'Abyss Journal',seed:31})).body.world
-  worker=new Database(path)
+  worker=fixture.repository()
   await worker.ready
   // The suite uses known starting XP and gold, credited through the actual internal repository.
   await worker.call('award',owner.id,'fixture:ready',1200,1200)
@@ -137,15 +137,29 @@ try{
   assert.equal(borrowed.gold,115)
   assert.ok(await worker.call('exchange',tradeId,owner.id,companion.id,{gold:20,items:[ids.buckler]},{gold:5,items:[]}))
   assert.equal((await worker.call('inventory',companion.id,0)).character.gold,115)
-  const control=new DatabaseSync(path)
+  const removeTrigger=await fixture.rejectCharacterUpdate(companion.id)
+  const priorOwner=(await worker.call('inventory',owner.id,0)).character.gold
+  const rolledBackRequest=randomUUID()
+  const requestArgs=[rolledBackRequest,owner.id,companion.id,{gold:1,items:[]},{gold:2,items:[]}]
   try{
-    control.exec(`CREATE TRIGGER trade_fixture BEFORE UPDATE ON characters WHEN OLD.id='${companion.id}'
-      BEGIN SELECT RAISE(ABORT, 'test rollback'); END;`)
-    await assert.rejects(worker.call('exchange',randomUUID(),owner.id,companion.id,{gold:1,items:[]},{gold:2,items:[]}))
+    await assert.rejects(worker.call('exchange',...requestArgs))
     assert.equal((await worker.call('inventory',companion.id,0)).character.gold,115)
-    control.exec('DROP TRIGGER trade_fixture')
-  }finally{control.close()}
+    assert.equal((await worker.call('inventory',owner.id,0)).character.gold,priorOwner)
+    assert.deepEqual(await fixture.query('SELECT id FROM economy_events WHERE id=?',[rolledBackRequest]),[])
+  }finally{await removeTrigger()}
   checks.push('two-sided trade, offer revision, reservation, idempotent replay and injected SQL rollback')
+  secondWorker=fixture.repository()
+  await secondWorker.ready
+  const raceRequest=randomUUID()
+  const beforeRace=(await worker.call('inventory',owner.id,0)).character.gold
+  const sameOffer=[raceRequest,owner.id,companion.id,{gold:1,items:[]},{gold:0,items:[]}]
+  assert.deepEqual(await Promise.all([worker.call('exchange',...sameOffer),secondWorker.call('exchange',...sameOffer)]),[true,true])
+  assert.equal((await worker.call('inventory',owner.id,0)).character.gold,beforeRace-1)
+  assert.equal((await worker.call('inventory',companion.id,0)).character.gold,116)
+  assert.deepEqual((await fixture.query('SELECT id FROM economy_events WHERE id=?',[raceRequest])).map(row=>row.id),[raceRequest])
+  const duplicateLocations=await fixture.query('SELECT item FROM item_locations GROUP BY item HAVING COUNT(*)>1')
+  assert.deepEqual(duplicateLocations,[])
+  checks.push('two independent database workers replay one transaction with a single receipt and item location')
 
   await worker.call('award',companion.id,'fixture:ammunition',0,95)
   await go(b,2.65,4.2)
@@ -180,7 +194,8 @@ try{
   a.send({type:'ready',ready:true});b.send({type:'ready',ready:true})
   await until(()=>a.latest.members.every(member=>member.ready),'ready')
   a.send({type:'start'})
-  await until(()=>a.latest?.stage==='playing'&&a.latest.durable,'durable start')
+  await until(()=>a.latest?.stage==='playing'&&a.latest.durable&&b.latest?.stage==='playing'&&
+    b.latest.epoch===a.latest.epoch&&b.latest.runId===a.latest.runId,'durable start acknowledged by both clients')
   const run=a.latest.runId
   b.command({attack:'light',facingYaw:Math.PI})
   await until(()=>a.latest.projectiles?.some(projectile=>projectile.shot==='arrow'),'physical arrow broadcasts to a different client')
@@ -196,18 +211,13 @@ try{
   if(crash){
     // The last accepted write has already returned to the peer. Do not wait for a soft shutdown checkpoint.
     assert.deepEqual(await app.stop('SIGKILL'),[null,'SIGKILL'])
-    const lease=new DatabaseSync(path,{readOnly:true})
-    try{
-      const {until:expires}=lease.prepare('SELECT until FROM expeditions WHERE id=?').get(run)
-      await delay(Math.max(0,expires-Date.now()+70))
-    }finally{lease.close()}
+    const [{until:expires}]=await fixture.query('SELECT until FROM expeditions WHERE id=?',[run])
+    await delay(Math.max(0,Number(expires)-Date.now()+70))
   }else{
     await delay(2400)
     assert.deepEqual(await app.stop(),[0,null])
   }
-  const disk=new DatabaseSync(path)
-  try{if(!crash)disk.prepare('UPDATE expeditions SET current=? WHERE id=?').run('{}',run)}
-  finally{disk.close()}
+  if(!crash) await fixture.query('UPDATE expeditions SET current=? WHERE id=?',['{}',run])
   await start()
   assert.equal((await open(outsider,{room:code})).error,'room')
   const restored=await open(owner,{room:code})
@@ -234,11 +244,13 @@ try{
   const right=(await inspect(friend,'expedition')).character.bag.some(item=>item.id===ids.buckler)
   assert.equal(Number(left)+Number(right),1)
   checks.push('only one of two restored clients can take the same item')
-  await writeFile(new URL('../reports/alpha7-economy-'+(crash?'sigkill':'sigterm')+'.json',import.meta.url),JSON.stringify({checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha8-economy-'+(crash?'sigkill':'sigterm')+'.json',import.meta.url),JSON.stringify({driver:fixture.driver,version:fixture.version,checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
   console.log(checks)
 }finally{
   for(const peer of peers)peer.socket.terminate()
   await worker?.close()
+  await secondWorker?.close()
   await app?.stop()
+  await fixture.cleanup()
   await rm(dir,{recursive:true,force:true})
 }

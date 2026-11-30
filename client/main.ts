@@ -1,3 +1,5 @@
+import { chosenQuantity, quantitySelect } from './ui/quantity.js'
+import { party, rewardable } from '../shared/combat/summons.js'
 import { explorationHint } from '../shared/world/senses.js'
 import { rollQuality } from '../shared/rpg/loot-quality.js'
 import { racialHint } from '../shared/combat/perception.js'
@@ -14,11 +16,11 @@ import { RpgPanel } from './ui/rpg-panel.js'
 import { RpgStore } from './persistence/rpg-store.js'
 import { blankSave, finishSavedRun, writeRun, type ActiveRun, type Character, type World, type Outcome } from '../shared/rpg/save.js'
 import { levelForXp, statsFor, XP_CLEAR, XP_KILL } from '../shared/rpg/progression.js'
-import { bagCapacity, isConsumable, itemName, itemUnits, quantity, takeStack, template, type Item } from '../shared/rpg/items.js'
+import { bagCapacity, isConsumable, itemName, itemTemplate, itemUnits, quantity, storeStack, takeStack, template, type Item } from '../shared/rpg/items.js'
 import type { DungeonOptions } from '../shared/world/dungeon-options.js'
 import { dungeonLab, roomAt, DUNGEON_VERSION, supportedDungeon } from '../shared/world/dungeon.js'
 import './ui/style.css'
-import { Simulation, createActor, type Actor } from '../shared/combat/simulation.js'
+import { Simulation, createActor, type Actor, type ItemDrop } from '../shared/combat/simulation.js'
 import { moveBody } from '../shared/world/collision.js'
 import type { CombatEvent } from '../shared/combat/simulation.js'
 import type { Snapshot } from '../shared/protocol/messages.js'
@@ -29,12 +31,14 @@ import type { Outfit } from './assets/starting-kit.js'
 import { LabAudio } from './audio/lab-audio.js'
 import { Controls } from './input/controls.js'
 import { Connection } from './networking/connection.js'
+import { VERSION } from '../shared/configuration/version.js'
 import { defaults, loadPreferences, savePreferences, type Preferences } from './persistence/preferences.js'
 import { LabScene, type View } from './rendering/scene.js'
 import { Shell } from './ui/shell.js'
 import { tr } from './ui/tr.js'
 
 async function main() {
+  performance.mark('abyss:start')
   const root = document.getElementById('app')!
   const portrait = matchMedia('(pointer:coarse) and (orientation:portrait)')
   const params = new URLSearchParams(location.search)
@@ -45,6 +49,7 @@ async function main() {
   const store = new RpgStore()
   let save = blankSave(localId()), storageError = false
   try { save = await store.open(persist) } catch { storageError = true }
+  performance.mark('abyss:storage-ready')
   let panel: RpgPanel | undefined
   let run: { id: string; owner: string; character: Character; world: World; xp: number; claimed: Set<string>; loot: Item[]; spent: Set<string>; wear: number; finished: boolean } | undefined
   let loadingRun = false
@@ -278,27 +283,42 @@ async function main() {
       const row = document.createElement('div')
       row.className = 'rpg-slot'
       row.textContent = itemName(item)
-      for (const action of [...(isConsumable(item.template)?['use']:[]), ...(quantity(item)>1?['drop-one']:[]), 'drop']) {
+      if(quantity(item)>1)row.append(quantitySelect(quantity(item),quantity(item)))
+      for (const action of [...(isConsumable(item.template)?['use']:[]), 'drop']) {
         const button = document.createElement('button')
         button.dataset.bag = action
         button.dataset.id = item.id
-        button.textContent = action === 'use' ? 'Kullan' : action === 'drop-one' ? 'Bir tane bırak' : 'Yere bırak'
+        button.textContent = action === 'use' ? 'Kullan' : 'Yere bırak'
         row.append(button)
       }
       bagDialog.append(row)
     }
     if (!bagDialog.open) bagDialog.showModal()
   }
+  function replaceRunItems(bag:readonly Item[]) {
+    if(!run)return
+    const prior=new Map(run.character.bag.map(item=>[item.id,item]))
+    const present=new Map(bag.map(item=>[item.id,item]))
+    for(const item of prior.values())if(present.get(item.id)!==item)run.spent.add(item.id)
+    run.loot=bag.filter(item=>!prior.has(item.id)||run!.spent.has(item.id))
+    player.bagSpace=bagCapacity(run.character.gear)-bag.length
+    syncAmmo()
+  }
+  function pickupRunItem(actor:Actor, drop:ItemDrop) {
+    if(!run||actor!==player||!drop.item)return false
+    const instance=drop.instance??rollQuality({id:run.id+':'+drop.id,template:drop.item,durability:100},
+      simulation.lab.seed,drop.id,run.world.depth)
+    const bag=runItems()
+    if(!storeStack(bag,instance,bagCapacity(run.character.gear)))return false
+    replaceRunItems(bag)
+    return true
+  }
   function removeRunItem(item: Item, units?: number) {
     if (!run) return
     const bag = runItems()
-    const previousSlots = bag.length
     const moved = takeStack(bag,item.id,units,localId())
     if (!moved) return
-    if (run.character.bag.some(entry => entry.id === item.id)) run.spent.add(item.id)
-    run.loot = bag.filter(entry => !run!.character.bag.some(start => start.id === entry.id) || run!.spent.has(entry.id))
-    player.bagSpace = (player.bagSpace ?? 0) + previousSlots - bag.length
-    syncAmmo()
+    replaceRunItems(bag)
     return moved
   }
   function syncAmmo() {
@@ -323,7 +343,7 @@ async function main() {
       let id = 4000
       while (simulation.drops.some(drop => drop.id === id)) id++
       if (simulation.drops.length >= 250) return
-      const instance = removeRunItem(item,type==='drop-one'?1:undefined)
+      const instance = removeRunItem(item,chosenQuantity(button))
       if (!instance) return
       simulation.drops.push({ id,x:player.x,y:player.y,z:player.z,amount:0,item:item.template,instance })
     }
@@ -408,6 +428,7 @@ async function main() {
       bloodTick = simulation.tick
       if (prefs.vibration) navigator.vibrate?.(25)
     }
+    if(event.type==='boss-phase'&&Math.hypot(event.x-player.x,event.z-player.z)<17)shell.message('Muhafız yeni bir saldırı düzenine geçti.',true)
     if(event.type==='revive'&&(event.source===player.id||event.target===player.id)) shell.message('Bir gezgin ayağa kaldırıldı.',true)
     if(event.type==='regenerate'&&event.target===player.id) shell.message('Yaralı uzuv yeniden oluştu.',true)
     if(event.type==='forceDoor'&&event.source===player.id) shell.message('Kaba Kuvvet · Geçit açıldı.',true)
@@ -415,15 +436,11 @@ async function main() {
       if (run && !run.finished) {
         if (event.type === 'death' && event.target && !run.claimed.has(event.target)) {
           run.claimed.add(event.target)
-          const kind = simulation.actors.find(actor => actor.id === event.target)?.kind
-          const role = simulation.actors.find(actor => actor.id === event.target)?.role
-          if (kind && kind !== 'human') run.xp += role ? ENEMIES[role].xp : XP_KILL[kind]
+          const target = simulation.actors.find(actor => actor.id === event.target)
+          if (target && rewardable(target) && target.kind !== 'human') run.xp += target.role ? ENEMIES[target.role].xp : XP_KILL[target.kind]
         }
         if (event.type === 'item' && event.item && event.lootId !== undefined) {
-          const item = event.instance ?? rollQuality({id:run.id + ':' + event.lootId,template:event.item,durability:100},
-            simulation.lab.seed,event.lootId,run.world.depth)
-          run.loot.push(item)
-          shell.message(template(item).name + ' · Çantaya alındı', true)
+          shell.message(itemTemplate(event.item).name + ' · Çantaya alındı', true)
         }
         if(event.type==='item') syncAmmo()
         if(event.type==='ammo'){
@@ -528,6 +545,7 @@ async function main() {
   root.append(bagDialog)
   onlineEconomy=new OnlineEconomy(root,packet=>connection?.send(packet)??false,releaseInput,text=>shell.message(text,true))
   shell.scene('menu')
+  performance.mark('abyss:shell-ready')
   try { scene = new LabScene(shell.host, simulation, prefs.quality) }
   catch (error) {
     root.querySelector<HTMLElement>('.menu p')!.textContent = tr.webgl
@@ -535,6 +553,7 @@ async function main() {
     console.error(error)
     return
   }
+  performance.mark('abyss:scene-ready')
   panel = new RpgPanel(root, save, store, next => {
     save = next
     if (mode === 'abyss') {
@@ -615,7 +634,7 @@ async function main() {
           }
         }
       } else {
-        simulation.step(new Map([[player.id, command]]))
+        simulation.step(new Map([[player.id, command]]),run?pickupRunItem:undefined)
         for (const event of simulation.events) playEvent(event)
         if (player.hp <= 0) finishRun(false)
         if (run && !run.finished) {
@@ -649,9 +668,10 @@ async function main() {
       const station = campNearby()
       if (mode !== 'menu') shell.hudFrame(player,
         mode === 'abyss' || roomState?.stage==='camp' ? Boolean(station) : simulation.nearbyInteraction(player),
-        mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => a.kind !== 'human') && simulation.actors.filter(a => a.kind !== 'human').every(a => a.hp <= 0), station?.label)
+        mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => !party(a)) && simulation.actors.filter(a => !party(a)).every(a => a.hp <= 0), station?.label)
       if(now-lastSense>=210){
         lastSense=now
+        shell.showSkillReadiness(player,roomState?.tick??simulation.tick,roomState?.members.find(member=>member.id===player.id)?.activeSkills)
         const member=roomState?.members.find(entry=>entry.id===player.id)
         const race=mode==='online'?member?.avatar?.race:player.rpg?.race
         const tracker=mode==='online'?Boolean(member?.skills?.some(skill=>skill==='tracking'||skill==='mechanisms')):
@@ -661,7 +681,7 @@ async function main() {
       if (simulation.lab.dungeon) shell.map.reveal(simulation.open)
       shell.map.move(spectator ?? player, mode==='online'?simulation.actors.filter(actor=>actor.kind==='human'&&actor!==player&&actor!==spectator&&actor.hp>0):[])
       if (capture && freezeOn) {
-        const fighting = simulation.actors.some(a => a.kind !== 'human' && a.hp > 0 && Math.hypot(a.x - player.x, a.z - player.z) < 2.35)
+        const fighting = simulation.actors.some(a => !party(a) && a.hp > 0 && Math.hypot(a.x - player.x, a.z - player.z) < 2.35)
         if ((freezeOn === 'fight' && fighting && player.action === 'heavy' && player.elapsed >= 14 && player.elapsed <= 40) ||
           (freezeOn === 'dodge' && player.action === 'dodge' && player.elapsed >= 8) ||
           (freezeOn === 'blood' && simulation.tick - bloodTick < 12 && scene.effects.active > 0) ||
@@ -680,7 +700,7 @@ async function main() {
       if(hint&&hint!==lastRacialHint)shell.message(hint)
       lastRacialHint=hint
       const inCamp=mode==='abyss'||mode==='online'&&roomState?.stage==='camp'
-      const threats=simulation.actors.some(actor=>actor.kind!=='human'&&actor.alert&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<12)
+      const threats=simulation.actors.some(actor=>!party(actor)&&actor.alert&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<12)
       const completed=roomState?.result==='success'||Boolean(run?.finished&&player.hp>0)
       audio.scene(mode==='menu'||mode==='lobby'?'menu':inCamp?'camp':completed?'success':player.hp<=0?'failure':
         simulation.actors.some(actor=>bossRole(actor.role)&&actor.hp>0&&Math.hypot(actor.x-player.x,actor.z-player.z)<7)?'boss':threats?'combat':'explore')
@@ -697,9 +717,21 @@ async function main() {
         const stats = connection.stats
         Object.assign(metrics, { 'RTT / jitter': stats.rtt.toFixed(0) + ' / ' + stats.jitter.toFixed(0) + ' ms',
           'Ağ G / Ç': stats.incoming + ' / ' + stats.outgoing + ' B', 'Snapshot / input': stats.snapshots + ' / ' + stats.inputs,
-          'Sunucu tick': (roomState?.tickMs ?? 0).toFixed(2) + ' ms', 'Düzeltme': stats.corrections + ' / ' + stats.correction.toFixed(2) + ' m' })
+          'Sunucu tick': (roomState?.tickMs ?? 0).toFixed(2) + ' ms', 'Düzeltme': stats.corrections + ' / ' + stats.correction.toFixed(2) + ' m',
+          'Snapshot yaşı': (connection.diagnostics.snapshotAge ?? '—') + ' ms',
+          'Yeniden bağlantı / eşitleme': connection.diagnostics.reconnects + ' / ' + connection.diagnostics.resyncs })
       }
-      shell.metrics(metrics)
+      shell.metrics(metrics, connection ? () => {
+        if (!connection) return
+        const diagnostic = { version: VERSION, persistence: roomState?.durable ? 'verified-room' : 'temporary-room',
+          serverTick: roomState?.tick, serverTickMs: roomState?.tickMs, stats: { ...connection.stats }, ...connection.diagnostics.export() }
+        const url = URL.createObjectURL(new Blob([JSON.stringify(diagnostic, null, 2)], { type: 'application/json' }))
+        const link = document.createElement('a')
+        link.href = url
+        link.download = 'abyss-network-' + VERSION + '.json'
+        link.click()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      } : undefined)
       if (capture) root.dataset.metrics = JSON.stringify(metrics)
       lastMetric = now; measuredFrames = simMs = 0
     }
@@ -778,6 +810,7 @@ async function main() {
       }
     } })
   }
+  performance.mark('abyss:interactive')
   raf = requestAnimationFrame(frame)
   window.addEventListener('pagehide', e => {
     checkpoint()

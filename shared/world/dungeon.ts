@@ -1,18 +1,20 @@
+import { BIOME_PATTERNS } from './biome-pattern.js'
 import { stairTreads, support, type Ground } from './ground.js'
 import { dungeonOptions, type DungeonOptions } from './dungeon-options.js'
 import { seededRandom } from './random.js'
 import type { Lab, Prop, Solid, Vec2 } from './lab.js'
 
-export const DUNGEON_VERSION = 5
+export const DUNGEON_VERSION = 6
+export const BIOME_DUNGEON_VERSION = 5
 export const STACKED_DUNGEON_VERSION = 4
 export const LEGACY_DUNGEON_VERSION = 3
-export const supportedDungeon = (value:unknown) => value===DUNGEON_VERSION || value===STACKED_DUNGEON_VERSION || value===LEGACY_DUNGEON_VERSION
+export const supportedDungeon = (value:unknown) => value===DUNGEON_VERSION || value===BIOME_DUNGEON_VERSION || value===STACKED_DUNGEON_VERSION || value===LEGACY_DUNGEON_VERSION
 const SPACING = 12
 const HALF = 4.8
 const PASSAGE = 2.8
 export type RoomKind = 'start' | 'combat' | 'corridor' | 'treasure' | 'trap' | 'junction' | 'secret' | 'elite' | 'exit' | 'boss'
 export interface Cell extends Vec2 { id: number; kind: RoomKind; floor?: number; elevation?:number }
-export interface Link { from: number; to: number; lock?: number; secret?: boolean; stair?:true }
+export interface Link { from: number; to: number; lock?: number; secret?: boolean; stair?:true; bridge?:true }
 export interface DungeonEntity extends Vec2 { id: number; room: number; kind: 'door' | 'key' | 'chest' | 'trap' | 'exit' | 'secretWall'; lock?: number; solid?: Solid; y?: number; hazard?: Hazard }
 export type Hazard = 'spikes' | 'darts' | 'curse' | 'frost' | 'falling' | 'scorch'
 export interface Dungeon {
@@ -71,24 +73,27 @@ export function validateDungeon(graph: Graph): string[] {
   return errors
 }
 const annexSlots=[[0,12],[-12,12],[-24,12],[-24,0],[-12,0]] as const
-function topology(random: () => number, options: DungeonOptions, stacked:boolean, expanded:boolean): Graph {
+function topology(random: () => number, options: DungeonOptions, stacked:boolean, expanded:boolean, differentiated:boolean): Graph {
   const cells: Cell[] = [{ id: 0, x: 0, z: 0, kind: 'start' }], links: Link[] = [], entities: DungeonEntity[] = []
   const push = (from: Cell, x: number, z: number, kind: RoomKind, lock?: number) => {
     const next:Cell = { id: cells.length, x, z, kind }
     cells.push(next); links.push({ from: from.id, to: next.id, lock, secret: kind === 'secret' || undefined })
     return next
   }
+  const motif=differentiated?BIOME_PATTERNS[options.biome]:undefined
   const spine: RoomKind[] = ['combat', 'junction']
   const length = options.length === 'short' ? 0 : options.length === 'normal' ? 5 : 12
   for (let i = 0; i < length; i++) spine.push(i % 3 === 2 ? 'junction' : 'combat')
   spine.push('elite')
   if (options.length !== 'short') spine.push('boss')
   spine.push('exit')
-  for (const kind of spine) {
+  for (const [index,kind] of spine.entries()) {
     const last = cells.at(-1)!
-    const [dx, dz] = DIRECTIONS[Math.floor(random() * 2)]
+    const odds=motif?.eastOdds[index%motif.eastOdds.length]??.5
+    const [dx, dz] = DIRECTIONS[random()<odds?0:1]
     push(last, last.x + dx * SPACING, last.z + dz * SPACING, kind)
   }
+  if(differentiated&&options.biome==='scarlet')links[1].bridge=true
   const branches: RoomKind[] = ['treasure']
   if (options.traps !== 0) branches.push('trap')
   if (options.secrets) branches.push('secret')
@@ -99,7 +104,9 @@ function topology(random: () => number, options: DungeonOptions, stacked:boolean
       origin, x: origin.x + dx * SPACING, z: origin.z + dz * SPACING
     }))).filter(p => !cells.some(cell => cell.x === p.x && cell.z === p.z) && (!stacked || !annexSlots.some(([x,z])=>p.x===x&&p.z===z)))
     if (!candidates.length) break
-    const p = candidates[Math.floor(random() * candidates.length)]
+    const favored=motif ? candidates.filter(candidate=>(motif.branchRooms as readonly RoomKind[]).includes(candidate.origin.kind)) : []
+    const valid=favored.length?favored:candidates
+    const p = valid[Math.floor(random() * valid.length)]
     const branch = push(p.origin, p.x, p.z, kind, kind === 'treasure' ? 1 : undefined)
     const hazard: Hazard = options.biome==='frost'?'frost':options.biome==='mine'?'falling':options.biome==='scarlet'?'scorch':
       j >= 3 ? 'darts' : options.biome === 'ritual' ? 'curse' : options.biome === 'rot' ? 'darts' : 'spikes'
@@ -134,11 +141,11 @@ function topology(random: () => number, options: DungeonOptions, stacked:boolean
 export function generateDungeon(seed: number, settings?:Partial<DungeonOptions>,version=DUNGEON_VERSION): Dungeon {
   const number = seed >>> 0
   const options = dungeonOptions(settings)
-  if(version<DUNGEON_VERSION&&!['ash','rot','ritual'].includes(options.biome))options.biome='ash'
+  if(version<BIOME_DUNGEON_VERSION&&!['ash','rot','ritual'].includes(options.biome))options.biome='ash'
   const stacked = version>=STACKED_DUNGEON_VERSION && options.floors===2
-  let graph = topology(seededRandom(number), options,stacked,version>=DUNGEON_VERSION)
-  for (let attempt = 1; attempt <= 3 && validateDungeon(graph).length; attempt++) graph = topology(seededRandom(number ^ (attempt * 127)), options,stacked,version>=DUNGEON_VERSION)
-  if (validateDungeon(graph).length) graph = topology(seededRandom(17), options,stacked,version>=DUNGEON_VERSION)
+  let graph = topology(seededRandom(number), options,stacked,version>=BIOME_DUNGEON_VERSION,version>=DUNGEON_VERSION)
+  for (let attempt = 1; attempt <= 3 && validateDungeon(graph).length; attempt++) graph = topology(seededRandom(number ^ (attempt * 127)), options,stacked,version>=BIOME_DUNGEON_VERSION,version>=DUNGEON_VERSION)
+  if (validateDungeon(graph).length) graph = topology(seededRandom(17), options,stacked,version>=BIOME_DUNGEON_VERSION,version>=DUNGEON_VERSION)
   const { cells, links, entities } = graph
   const random = seededRandom(number ^ 0x1197af)
   const corridors: Solid[] = [], walls: Solid[] = [], ceilings: Solid[] = [], props: Prop[] = [], enemies: Dungeon['enemies'] = []
@@ -166,6 +173,9 @@ export function generateDungeon(seed: number, settings?:Partial<DungeonOptions>,
         walls.push({ x: cell.x + dx * HALF + dz * offset, z: cell.z + dz * HALF + dx * offset, bottom: y - .12, height: y + 4.5,
           width: dx ? .38 : length + .26, depth: dz ? .38 : length + .26 })
       }
+    }
+    if(version>=DUNGEON_VERSION&&['combat','junction','elite','trap'].includes(cell.kind)){
+      for(const pier of BIOME_PATTERNS[options.biome].piers)walls.push({...pier,x:cell.x+pier.x,z:cell.z+pier.z,bottom:y,height:y+pier.height})
     }
     if (cell.kind === 'combat' || cell.kind === 'elite') {
       const prior = cell.kind === 'elite' && options.length !== 'short' ? 'brute' :
@@ -195,8 +205,8 @@ export function generateDungeon(seed: number, settings?:Partial<DungeonOptions>,
     ceilings.push({ ...hall, bottom: Math.max(ya,yb) + 3.05, height: Math.max(ya,yb) + 3.55 })
     for (const side of [-1, 1]) walls.push({ ...center,
       x: center.x + (byX ? 0 : side * PASSAGE / 2), z: center.z + (byX ? side * PASSAGE / 2 : 0),
-      width: byX ? length : .31, depth: byX ? .31 : length, bottom: Math.min(ya,yb) - .12, height: Math.max(ya,yb) + 3.18 })
-    if (link.secret || link.lock !== undefined || !link.stair && index % 3 === 1) entities.push({ ...center, id: 100 + index, room: link.from, kind: link.secret ? 'secretWall' : 'door', lock: link.lock, y: mid,
+      width: byX ? length : .31, depth: byX ? .31 : length, bottom: Math.min(ya,yb) - .12, height: Math.max(ya,yb) + (link.bridge ? .92 : 3.18) })
+    if (link.secret || link.lock !== undefined || !link.stair && !link.bridge && index % 3 === 1) entities.push({ ...center, id: 100 + index, room: link.from, kind: link.secret ? 'secretWall' : 'door', lock: link.lock, y: mid,
       solid: { ...center, width: byX ? (link.secret ? .36 : .19) : PASSAGE, depth: byX ? PASSAGE : (link.secret ? .36 : .19), bottom: Math.min(ya,yb), height: mid + 3.05 } })
   }
   for (const e of entities) e.y ??= stacked?cellHeight(cells[e.room]):support(ground,e.x,e.z)??0

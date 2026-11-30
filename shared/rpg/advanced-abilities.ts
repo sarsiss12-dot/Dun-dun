@@ -1,9 +1,11 @@
+import { NEW_PATHS, type CombatPerk } from './advanced-paths.js'
 import type { Ability } from './class-abilities.js'
 
-export type EliteGift = 'sentinel' | 'blade-flow' | 'toxic' | 'bolt-drill' | 'fire-keeper' | 'soul-surgeon'
+export type EliteGift = 'sentinel' | 'blade-flow' | 'toxic' | 'bolt-drill' | 'fire-keeper' | 'soul-surgeon' | typeof NEW_PATHS[number]['gift']
 type Advanced = {
   branch:string
   gift:EliteGift
+  perk?:CombatPerk
   title:string
   text:string
   active:Omit<Ability,'branch'|'slot'>
@@ -34,5 +36,6 @@ export const ADVANCED: readonly Advanced[] = [
     text:'Takım arkadaşını canlandırma süresi ve mana bedeli azalır.',
     active:{ id:'reattach',title:'Onarma Ayini',description:'Yakındaki en yaralı gezgini iyileştirir ve bir uzvunu geri getirir.',
       kind:'heal',windup:51,cooldown:760,mana:31,reach:7,power:39,regenerate:true } },
+  ...NEW_PATHS
 ]
 export const ELITE_BY_ID=new Map(ADVANCED.map(entry=>[entry.gift,entry]))

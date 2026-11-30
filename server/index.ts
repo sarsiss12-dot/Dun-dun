@@ -10,8 +10,10 @@ import { profileApi } from './persistence/profile-api.js'
 import { sockets } from './networking/socket.js'
 
 const persistentPath = process.env.ABYSS_DB_PATH
+const postgresUrl = process.env.DATABASE_URL
+if (postgresUrl && persistentPath) throw new Error('Yalnızca bir kalıcı depolama yapılandırın.')
 if (persistentPath && !isAbsolute(persistentPath)) throw new Error('ABYSS_DB_PATH mutlak bir yol olmalı.')
-const database = persistentPath ? new Database(persistentPath) : undefined
+const database = postgresUrl ? new Database(postgresUrl, 'postgres') : persistentPath ? new Database(persistentPath) : undefined
 void database?.ready.catch(() => console.error('Kalıcı depolama kullanılamıyor.'))
 const assets = fileURLToPath(new URL('../../client/', import.meta.url))
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',

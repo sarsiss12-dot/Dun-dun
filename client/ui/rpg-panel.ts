@@ -1,7 +1,7 @@
-import { abilityAt } from '../../shared/rpg/class-abilities.js'
+import { chosenQuantity, quantitySelect } from './quantity.js'
 import { RESIDENTS } from '../assets/camp-npcs.js'
 import { buy, buyPrice, sell, salePrice, smith, stock } from '../../shared/rpg/economy.js'
-import { activeSlots, canSlot, advanceClass, bindSkill, learnSkill, rankPrice, skillRank, SKILLS, skillsFor, upgradeSkill } from '../../shared/rpg/skills.js'
+import { activeSlots, canSlot, advanceClass, bindSkill, learnSkill, rankableSkill, rankPrice, skillRank, SKILLS, skillsFor, upgradeSkill } from '../../shared/rpg/skills.js'
 import { BIOME_NAMES, routesFor, routePreview, type Route } from '../../shared/rpg/routes.js'
 import { localId } from '../persistence/local-id.js'
 import { CLASSES, ROOTS, classNode } from '../../shared/rpg/classes.js'
@@ -13,7 +13,7 @@ import type { RootKit } from '../../shared/characters/kit.js'
 import { DUNGEON_VERSION } from '../../shared/world/dungeon.js'
 import { dungeonOptions } from '../../shared/world/dungeon-options.js'
 import type { RpgStore } from '../persistence/rpg-store.js'
-import { creationControls, shiftCreationControl, syncCreationControls } from './creation-controls.js'
+import { creationControls, shiftCreationControl, syncCreationControls, creationNotes, readCreation } from './creation-controls.js'
 import { CharacterPreview } from './character-preview.js'
 
 const field = (name: string, label: string, options: [string | number, string][]) =>
@@ -166,8 +166,7 @@ export class RpgPanel {
       fields.innerHTML = '<p>Depo ' + this.save.stash.length + '/100 · Çanta ' + self.bag.length + '/' + bagCapacity(self.gear) + '</p>'
       for (const [items, action, title] of [[self.bag, 'deposit', 'Depola'], [this.save.stash, 'withdraw', 'Çantaya al']] as const) {
         for (const item of items) {
-          this.appendAction(fields,itemName(item),action,title,item.id)
-          if(quantity(item)>1)this.appendAction(fields,itemName(item),action+'-one',title+' · bir adet',item.id)
+          this.appendAction(fields,itemName(item),action,title,item.id,quantity(item),quantity(item))
         }
       }
     } else if (self && (this.view === 'training'||this.view==='teacher')) {
@@ -187,7 +186,7 @@ export class RpgPanel {
         if (!self.skills.includes(skill.id)) this.appendAction(fields, note, 'learn', 'Öğren', skill.id)
         else {
           const line = document.createElement('p')
-          const ability=abilityAt(skill.id), rank=skillRank(self,skill.id)
+          const ability=rankableSkill(skill.id), rank=skillRank(self,skill.id)
           line.textContent = skill.name + ' · Öğrenildi' + (ability?' · Rütbe '+rank+'/3':'')
           fields.append(line)
           if(canSlot(self,skill.id)){
@@ -206,12 +205,11 @@ export class RpgPanel {
       for (const id of stock(depth)) {
         const item = itemTemplate(id), price = buyPrice(id)
         if (price) this.appendAction(fields,item.name + (item.capacity ? ' · ' + item.capacity + ' yuva' : '') +
-          ' · ' + price + ' altın','buy','Satın al',id)
-        if (price && item.stack>1) this.appendAction(fields,item.name+' ×'+item.stack+' · '+price*item.stack+' altın','buy-stack','Tam deste al',id)
+          ' · ' + price + ' altın/adet','buy','Satın al',id,item.stack,1,price)
         if (!price) fields.insertAdjacentHTML('beforeend','<p>Başlangıç çantası · 6 yuva · ücretsiz</p>')
       }
       for (const item of self.bag) if (salePrice(item.template)) this.appendAction(fields,
-        itemName(item) + ' · ' + salePrice(item.template)*quantity(item) + ' altın','sell','Sat',item.id)
+        itemName(item) + ' · ' + salePrice(item.template) + ' altın/adet','sell','Sat',item.id,quantity(item),quantity(item),salePrice(item.template))
     } else if (self && this.view === 'smith') {
       const resident=RESIDENTS.find(npc=>npc.station==='smith')!
       fields.innerHTML = '<p>' + self.gold + ' altın · Ekipman tamiri ve geliştirme</p>'
@@ -270,31 +268,22 @@ export class RpgPanel {
     else if (this.view !== 'create') this.dialog.querySelector('.rpg-preview')?.setAttribute('hidden','')
   }
 
-  private appendAction(container: HTMLElement, label: string, action: string, title: string, id: string) {
+  private appendAction(container: HTMLElement, label: string, action: string, title: string, id: string, stack=1, initial=1, price?:number) {
     const row = document.createElement('div'), button = document.createElement('button')
     row.className = 'rpg-slot'; row.textContent = label
     button.dataset.rpg = action; button.dataset.id = id; button.textContent = title
+    if(stack>1)row.append(quantitySelect(stack,initial,price))
     row.append(button); container.append(row)
   }
   private draft(): Character {
-    const data = new FormData(this.dialog.querySelector('form')!)
-    const name = data.get('name')
-    const look = Object.fromEntries(Object.keys(DEFAULT_LOOK).map(key => [key, Number(data.get(key) ?? DEFAULT_LOOK[key as keyof Appearance])])) as unknown as Appearance
-    if (data.get('race') === 'elf' || data.get('race') === 'reptile') look.beard = 0
-    if (data.get('race') === 'reptile') look.hair = 0
-    return newCharacter('preview', this.save.profileId, validName(name) ? name : 'Gezgin', data.get('race') as Race, data.get('root') as RootKit, look)
+    return readCreation(this.dialog.querySelector('form')!,this.save.profileId)!
   }
   private schedulePreview() {
     cancelAnimationFrame(this.previewFrame)
     this.previewFrame = requestAnimationFrame(() => {
       syncCreationControls(this.dialog)
-      const c = this.draft(), race = RACES[c.race]
-      const stats = statsFor(c.stats,c.race,c.gear)
-      const list = this.dialog.querySelector('.race-notes')!
-      list.innerHTML = '<h3>'+race.name+'</h3><dl><dt>Pasif</dt><dd>'+race.passives.map(([,name]) => name).join(' · ') +
-        '</dd><dt>Aktif</dt><dd>'+race.active[1]+'</dd><dt>Zayıflık</dt><dd>'+race.weakness+'</dd><dt>'+ROOTS[c.root]+
-        '</dt><dd>'+template(c.gear.right!).name+' · '+template(c.gear.torso!).name+'</dd><dt>Başlangıç değerleri</dt><dd>'+
-        stats.hp+' can · '+stats.stamina+' stamina · '+stats.mana+' mana</dd></dl>'
+      const c=this.draft()
+      creationNotes(this.dialog.querySelector('.race-notes')!,c)
       this.showPreview(c)
     })
   }
@@ -309,15 +298,16 @@ export class RpgPanel {
     const action = button.dataset.rpg
     if (!action) return
     const self = this.selected
+    const amount=chosenQuantity(button)
     const index = Number(button.dataset.index), id = button.dataset.id
     if (self && this.save.runs.some(run => run.character === self.id) &&
-        ['deposit','deposit-one','withdraw','withdraw-one','train','learn','advance','rank','bind','buy','buy-stack','sell','repair','upgrade','equip','unequip'].includes(action)) {
+        ['deposit','withdraw','train','learn','advance','rank','bind','buy','sell','repair','upgrade','equip','unequip'].includes(action)) {
       this.message('Bu gezginin seferi açık. Ekipmanı ve gelişimi Abyss’e dönüşte değiştir.')
       return
     }
     if (action === 'camp' && self) { this.dialog.close(); this.camp(self) }
-    if (action === 'deposit' || action === 'withdraw' || action === 'deposit-one' || action === 'withdraw-one') await this.change(save => {
-      if (!self || !id || !transferStash(save,self.id,id,action.startsWith('deposit'),action.endsWith('-one')?1:undefined,localId())) throw new Error('Aktarım tamamlanamadı. Kapasiteyi kontrol et.')
+    if (action === 'deposit' || action === 'withdraw') await this.change(save => {
+      if (!self || !id || !transferStash(save,self.id,id,action==='deposit',amount,localId())) throw new Error('Aktarım tamamlanamadı. Kapasiteyi kontrol et.')
     }, '', true)
     if (action === 'class-confirm' && id && self && this.inAbyss()) {
       const node = classNode(id)
@@ -340,12 +330,12 @@ export class RpgPanel {
       if (!this.inAbyss() || !c || c.sp < 1 || c.stats[stat] >= 99) throw new Error('Yeterli SP veya istatistik alanı yok.')
       c.stats[stat]++; c.sp--
     }, '', true)
-    if (id && ['buy','buy-stack','sell','repair','upgrade'].includes(action)) await this.change(save => {
+    if (id && ['buy','sell','repair','upgrade'].includes(action)) await this.change(save => {
       const c = save.slots.find(c => c?.id === self?.id)
       if (!c || !this.inAbyss()) throw new Error('Bu işlem Abyss’te yapılır.')
       const depth = Math.max(0,...save.worlds.map(world => world.depth))
-      const applied = action === 'buy' || action === 'buy-stack' ? Object.hasOwn(ITEMS,id) && buy(c,id as ItemKey,localId(),depth,action==='buy-stack'?itemTemplate(id as ItemKey).stack:1) :
-        action === 'sell' ? sell(c,id) : smith(c,id,action === 'repair' ? 'repair' : 'upgrade')
+      const applied = action === 'buy' ? Object.hasOwn(ITEMS,id) && buy(c,id as ItemKey,localId(),depth,amount??1) :
+        action === 'sell' ? sell(c,id,amount) : smith(c,id,action === 'repair' ? 'repair' : 'upgrade')
       if (!applied) throw new Error('Altın, stok, dayanıklılık veya çanta alanı yetersiz.')
     }, 'İşlem kaydedildi.', true)
     if (action === 'close') this.dialog.close()

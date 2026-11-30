@@ -4,7 +4,6 @@ import { validCheckpoint, type SimCheckpoint } from '../combat/checkpoint.js'
 import { isRootKit, type RootKit } from '../characters/kit.js'
 import { dungeonOptions, type DungeonOptions } from '../world/dungeon-options.js'
 import { canSlot } from './skills.js'
-import { abilityAt, branchAllows } from './class-abilities.js'
 import { classNode } from './classes.js'
 import { bagCapacity, GEAR_SLOTS, ITEMS, STARTER_WEAPON, moveStack, template, validQuantity, type Gear, type Item } from './items.js'
 import { BASE_STATS, levelForXp, STATS, type Stats } from './progression.js'
@@ -79,8 +78,7 @@ function decodeCharacter(value: unknown, profileId: string): Character | null {
   const classId = typeof c.classId === 'string' && classNode(c.classId)?.root === c.root ? c.classId : c.root
   const stats = Object.fromEntries(STATS.map(key => [key, integer(record(c.stats)[key], 99, 5)])) as Stats
   const skills = Array.isArray(c.skills) ? c.skills.filter(validId).slice(0,100) : []
-  const eligible = (id:unknown):id is string => typeof id==='string' && skills.includes(id) &&
-    Boolean(abilityAt(id) && branchAllows(classId,abilityAt(id)!.branch))
+  const eligible = (id:unknown):id is string => typeof id==='string' && canSlot({root:c.root as RootKit,classId,skills},id)
   const skillRanks = Object.fromEntries(Object.entries(record(c.skillRanks)).filter(([id,value])=>eligible(id)&&(value===2||value===3))) as Record<string,number>
   const activeSkills = Array.isArray(c.activeSkills)&&c.activeSkills.length===2 ? c.activeSkills.map(id=>typeof id==='string'&&canSlot({root:c.root as RootKit,classId,skills},id)?id:null) : undefined
   if(activeSkills?.[0]&&activeSkills[0]===activeSkills[1])activeSkills[1]=null

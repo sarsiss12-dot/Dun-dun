@@ -1,0 +1,18 @@
+
+added 44 packages in 6s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+dun-and-dun-abyss@0.1.0-alpha.8 /tmp/alpha8/clean-install
+├── @types/node@22.20.7
+├── @types/pg@8.23.1
+├── @types/three@0.180.0
+├── @types/ws@8.18.2
+├── pg@8.23.1
+├── playwright-core@1.65.1
+├── three@0.180.0
+├── tsx@4.23.15
+├── typescript@5.9.3
+├── vite@7.3.8
+└── ws@8.23.1

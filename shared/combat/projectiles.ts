@@ -5,6 +5,7 @@ import type { Vec3 } from '../world/lab.js'
 export interface Projectile extends Vec3 {
   id:number; owner:string; human:boolean; shot:Shot; vx:number; vy:number; vz:number; ttl:number; damage:number; posture:number
   effect?:Status; duration?:number; power?:number
+  extraEffect?:Status; extraDuration?:number; extraPower?:number
 }
 export const PROJECTILE_LIMIT=48
 export const PROJECTILE_DATA:Record<Shot,{speed:number; gravity:number; radius:number}> = {

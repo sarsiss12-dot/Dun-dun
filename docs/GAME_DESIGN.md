@@ -132,3 +132,7 @@ Kayıtlı çevrimiçi sefer ve ekonomi kabul edilen tasarımın SQLite uygulamas
 Birinci şahıs nefes salınımı cihaz tercihidir. Altı ırk ve 3/9/18/36 sınıf ağacı korunur. Aktif yetenekler Z/X yuvasına taşınabilir. Irk aktifi B’dedir, kök G kısayolu çalışmaya devam eder. Eğitim 5/15/30 sınıf eşiklerini korur. Aktif rütbeleri 1/2/3’tür. Altı ileri dal yetenekli, kalan 30 veri ağacında açık tasarım kalemidir. Alışkanlıklar ve iki elli pozlar simülasyon sonuçlarının yanında ayrı görsel katmanda çalışır.
 
 Abyss’te yeni öğretmen istasyonu var. Savaşta yakındaki gezgini mana karşılığında ayağa kaldırma kısa, kesilebilen bir eylemdir. Tüm takım ölürse sefer başarısızdır. Eski altın ve başarısız seferin %50 yeni altın kuralı korunur. Nadir uzuv onarma parşömeni bir kayıp uzvu yaralı durumda döndürür. Gore seviyesi görsel sunumu kontrol eder. Yeni biyomlar Donmuş Yeraltı Geçitleri, Terk Edilmiş Madenler ve Kızıl Uçurum’dur.
+
+## Alpha.8 oynanış ekleri
+
+Mevcut 66 sınıf düğümünün 36 ileri dalında etkin çiftler var. Mızrakla itme, tam çevre duruş baskısı, alan komut desteği, takım arındırması, fiziksel üç ok, çift etki rünü ve sınırlı yoldaşlar işlendi. Saldırı ve koruma pasifleri koşullu ve beklemeli. Altı biyom ayrı oda motifleri kullanır. Kızıl Uçurum korkuluklu geçitle ayrılır. Mezar Muhafızı tempo değiştirir, Çürümenin Efendisi sınırlı düşman çağırır, Başrahip uygun zeminde geri adım atar. Uzun denge ve saha kontrolleri devam eder. [Alpha.8 raporu](../reports/ALPHA8-SUMMARY.md)

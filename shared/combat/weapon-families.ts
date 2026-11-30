@@ -20,3 +20,33 @@ export const FAMILIES = {
 export type SpecialtyWeapon=Exclude<keyof typeof FAMILIES,'unarmed'>
 export const isSpecialtyWeapon=(key:string|undefined):key is SpecialtyWeapon => Boolean(key&&key!=='unarmed'&&Object.hasOwn(FAMILIES,key))
 export const isTwoHanded=(key:string|undefined)=>key==='greatsword'||key==='greataxe'||key==='spear'||key==='warstaff'||key==='runestaff'
+
+interface WeaponTechnique {
+  pose:'slash'|'thrust'|'hook'|'crush'|'sweep'|'hand'
+  follow:Partial<WeaponRule>
+  window:number
+}
+const TECHNIQUES:Partial<Record<MasteryKey,WeaponTechnique>> = {
+  sword:{pose:'slash',follow:{windup:12,recovery:21,arc:.92},window:24},
+  longsword:{pose:'slash',follow:{windup:13,reach:2.04,recovery:23,arc:.86},window:25},
+  greatsword:{pose:'sweep',follow:{windup:28,reach:2.22,posture:46,targets:4,recovery:37},window:33},
+  dagger:{pose:'thrust',follow:{windup:7,active:7,recovery:13,reach:1.11,arc:.46,targets:1},window:15},
+  axe:{pose:'hook',follow:{windup:19,active:12,recovery:25,arc:1.18,posture:41},window:25},
+  greataxe:{pose:'sweep',follow:{windup:30,active:15,posture:57,reach:2.02,recovery:41},window:35},
+  mace:{pose:'crush',follow:{windup:17,posture:54,recovery:26,targets:1},window:24},
+  hammer:{pose:'crush',follow:{windup:26,posture:68,recovery:34,arc:.62,targets:1},window:30},
+  spear:{pose:'thrust',follow:{windup:11,active:8,arc:.36,reach:2.28,targets:1},window:20},
+  pitchfork:{pose:'thrust',follow:{windup:14,active:9,arc:.57,reach:2.06,targets:1},window:21},
+  warstaff:{pose:'sweep',follow:{windup:13,active:10,arc:1.34,recovery:23,targets:3},window:25},
+  staff:{pose:'hook',follow:{windup:13,posture:31,recovery:21,reach:1.79,targets:2},window:23},
+  runestaff:{pose:'sweep',follow:{windup:15,arc:1.24,posture:39,recovery:23},window:23},
+  unarmed:{pose:'hand',follow:{windup:8,active:6,reach:.93,recovery:11,targets:1},window:18}
+}
+export const weaponTechnique=(weapon:MasteryKey)=>TECHNIQUES[weapon]
+export function comboRule(base:WeaponRule, weapon:MasteryKey, chain:number, attack:'light'|'heavy') {
+  const technique=TECHNIQUES[weapon]
+  if(!chain||!technique)return base
+  if(attack==='light')return {...base,...technique.follow}
+  return {...base,windup:Math.max(9,base.windup-(technique.pose==='thrust'?5:2)),
+    recovery:base.recovery+(technique.pose==='sweep'?3:0),posture:base.posture+(technique.pose==='crush'?7:3)}
+}

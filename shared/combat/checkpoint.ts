@@ -1,3 +1,4 @@
+import { PARTY_OWNER_LIMIT, SUMMON_LIMIT, SUMMONS } from './summons.js'
 import { validQuality } from '../rpg/loot-quality.js'
 import { WEAPON_MASTERY } from '../rpg/mastery.js'
 import { PROJECTILE_DATA, PROJECTILE_LIMIT, type Projectile } from './projectiles.js'
@@ -20,6 +21,7 @@ type Focus = [string, { id: string; until: number }]
 export interface SimCheckpoint {
   projectiles?:Projectile[]
   nextProjectile?:number
+  nextSummon?:number
   tick: number
   random: number
   actors: SavedActor[]
@@ -44,7 +46,7 @@ const optional = ['bagSpace','maxStamina','staminaRate','damageScale','defense',
 const actions = ['idle','light','heavy','enemy','dodge','block','parry','hit','stagger','cast','consume','dead']
 const gaits = ['idle','walk','run','sprint','combat','strafe']
 const isKit = (value: unknown) => value === 'armor' || isRootKit(value)
-const focusList = (list: unknown) => Array.isArray(list) && list.length <= 100 && list.every(entry =>
+const focusList = (list: unknown) => Array.isArray(list) && list.length <= 100+SUMMON_LIMIT && list.every(entry =>
   Array.isArray(entry) && entry.length === 2 && strings([entry[0], entry[1]?.id]) && integer(entry[1]?.until))
 
 const point = (value: Vec2 | undefined) => value && finite(value.x) && finite(value.z)
@@ -54,25 +56,42 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
   const s = value as SimCheckpoint
   if (!integer(s.tick) || !integer(s.random, 0xffffffff) || !ids(s.broken) || !ids(s.open) || !ids(s.keys) ||
       !strings(s.escaped) || !focusList(s.threatened) || !focusList(s.focuses)) return false
+  if (s.nextSummon !== undefined && !integer(s.nextSummon)) return false
   if (s.nextProjectile !== undefined && !integer(s.nextProjectile)) return false
   if (s.projectiles !== undefined && (!Array.isArray(s.projectiles) || s.projectiles.length>PROJECTILE_LIMIT ||
     new Set(s.projectiles.map(shot=>shot?.id)).size!==s.projectiles.length || !s.projectiles.every(shot=>shot &&
       integer(shot.id) && shot.id<=(s.nextProjectile??0) && typeof shot.human==='boolean' && strings([shot.owner]) &&
       Object.hasOwn(PROJECTILE_DATA,shot.shot) && [shot.x,shot.y,shot.z,shot.vx,shot.vy,shot.vz,shot.damage,shot.posture].every(finite) &&
       integer(shot.ttl,420) && (!shot.effect || STATUS.includes(shot.effect)) &&
-      (shot.duration===undefined || integer(shot.duration,720)) && (shot.power===undefined||finite(shot.power))))) return false
+      (shot.duration===undefined || integer(shot.duration,720)) && (shot.power===undefined||finite(shot.power)) &&
+      (shot.extraEffect===undefined||STATUS.includes(shot.extraEffect))&&(shot.extraDuration===undefined||integer(shot.extraDuration,720))&&
+      (shot.extraPower===undefined||finite(shot.extraPower))))) return false
   if (s.gateRevision !== undefined && !integer(s.gateRevision)) return false
-  if (s.lostSight !== undefined && (!Array.isArray(s.lostSight) || s.lostSight.length > 100 ||
+  if (s.lostSight !== undefined && (!Array.isArray(s.lostSight) || s.lostSight.length > 100+SUMMON_LIMIT ||
     !s.lostSight.every(entry => Array.isArray(entry) && strings([entry[0]]) && point(entry[1]?.point) && integer(entry[1]?.until)))) return false
-  if (s.pursuit !== undefined && (!Array.isArray(s.pursuit) || s.pursuit.length > 100 ||
+  if (s.pursuit !== undefined && (!Array.isArray(s.pursuit) || s.pursuit.length > 100+SUMMON_LIMIT ||
     !s.pursuit.every(entry => Array.isArray(entry) && strings([entry[0]]) && integer(entry[1]?.until) &&
       integer(entry[1]?.gates) && (!entry[1].point || point(entry[1].point))))) return false
-  if (!Array.isArray(s.actors) || s.actors.length < 1 || s.actors.length > 100 ||
-      !strings(s.actors.map(a => a?.id)) || new Set(s.actors.map(a => a.id)).size !== s.actors.length) return false
+  if (!Array.isArray(s.actors) || s.actors.length < 1 || s.actors.length > 100+SUMMON_LIMIT ||
+      !strings(s.actors.map(a => a?.id),100+SUMMON_LIMIT) || new Set(s.actors.map(a => a.id)).size !== s.actors.length) return false
+  const actors=new Map(s.actors.map(actor=>[actor.id,actor]))
+  const spawned=s.actors.filter(actor=>actor.summon)
+  if (spawned.length>SUMMON_LIMIT || s.actors.some(actor=>actor.id.startsWith('summon-')!==Boolean(actor.summon))) return false
+  for (const actor of spawned) {
+    const link=actor.summon!, owner=actors.get(link.owner)
+    if (!owner||owner.summon||!Object.hasOwn(SUMMONS,link.kind)) return false
+    const profile=SUMMONS[link.kind], serial=Number(actor.id.slice(7))
+    if (actor.kind!=='guard'||actor.role!==profile.role||actor.maxHp!==profile.hp||
+      (profile.side==='party')!==(owner.kind==='human')||!integer(serial,s.nextSummon??0)||serial===0||actor.id!=='summon-'+serial||
+      !integer(link.expires)||link.expires<=s.tick||link.expires>s.tick+profile.lifetime||
+      spawned.filter(other=>other.summon!.owner===owner.id).length>PARTY_OWNER_LIMIT||
+      spawned.filter(other=>other.summon!.owner===owner.id&&other.summon!.kind===link.kind).length>profile.limit) return false
+  }
   if (!s.actors.every(a => points.every(key => finite(a[key])) && timers.every(key => integer(a[key])) &&
       (a.weaponFamily===undefined||Object.hasOwn(FAMILIES,a.weaponFamily)) && (a.role===undefined||Object.hasOwn(ENEMIES,a.role)) && optional.every(key => a[key] === undefined || finite(a[key])) && finite(a.stride) && a.hp >= 0 && a.hp <= a.maxHp &&
       a.stamina >= -1 && actions.includes(a.action) && gaits.includes(a.gait) && isKit(a.kit) && isKit(a.swingKit) &&
       (a.protection===undefined||a.protection&&Object.entries(a.protection).every(([region,value])=>REGIONS.some(key=>key===region)&&finite(value))) &&
+      (a.phase===undefined||a.phase===2) && (a.phaseActionAt===undefined||integer(a.phaseActionAt)) &&
       (a.drawTicks===undefined||integer(a.drawTicks,55)&&a.action==='cast'&&a.rpg?.ranged==='bow') &&
       (a.combo===undefined||integer(a.combo,3)) && (a.chainUntil===undefined||integer(a.chainUntil)) &&
       (a.lastMove===undefined||['light','heavy','dodge'].includes(a.lastMove)) &&
@@ -83,7 +102,8 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
         (a.rpg.technique === undefined || isRootKit(a.rpg.technique)) && finite(a.rpg.manaRate) && finite(a.rpg.spellPower) &&
         (a.rpg.abilities===undefined||Array.isArray(a.rpg.abilities)&&a.rpg.abilities.length<=2&&a.rpg.abilities.every(id=>id===null||abilityAt(id)||Object.values(ROOT_TECHNIQUE).some(skill=>skill===id))) &&
         (a.rpg.ranks===undefined||a.rpg.ranks&&Object.entries(a.rpg.ranks).length<=2&&Object.entries(a.rpg.ranks).every(([id,rank])=>abilityAt(id)&&integer(rank,3)&&rank>=1)) &&
-        (a.rpg.elite===undefined||ELITE_BY_ID.has(a.rpg.elite)) &&
+        (a.rpg.elite===undefined||ELITE_BY_ID.has(a.rpg.elite)) && (a.rpg.perkReady===undefined||integer(a.rpg.perkReady)) &&
+        (a.rpg.techniqueRank===undefined||integer(a.rpg.techniqueRank,3)&&a.rpg.techniqueRank>=1) &&
         (a.rpg.gift===undefined||GIFT_BY_ID.has(a.rpg.gift)) &&
         (a.rpg.passive===undefined||CLASS_PASSIVES.some(passive=>passive[1]===a.rpg?.passive)) &&
         (a.rpg.pending===undefined||a.rpg.pending&&typeof a.rpg.pending.id==='string'&&(abilityAt(a.rpg.pending.id)||isRangedCast(a.rpg.pending.id))&&integer(a.rpg.pending.release,100)&&finite(a.rpg.pending.pitch)) &&

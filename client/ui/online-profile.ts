@@ -1,10 +1,8 @@
-import { ROOTS } from '../../shared/rpg/classes.js'
-import { RACES, RACE_IDS } from '../../shared/rpg/races.js'
+import { openOnlineCreator } from './online-creator.js'
 import { levelForXp } from '../../shared/rpg/progression.js'
 import type { Character, World } from '../../shared/rpg/save.js'
 
 type Profiles = { characters: { character: Character; revision: number }[]; worlds: {world:World; revision:number}[]; expeditions:{room:string; character:string}[] }
-const options = (values: readonly [string, string][]) => values.map(([id,label]) => '<option value="' + id + '">' + label + '</option>').join('')
 
 export async function loadOnlineProfile(panel: HTMLElement, resume:(room:string,character:string)=>void) {
   const status = panel.querySelector('output')!
@@ -32,10 +30,7 @@ export async function loadOnlineProfile(panel: HTMLElement, resume:(room:string,
       return
     }
     fields.innerHTML = '<label>Bu odada kullanılacak gezgin <select name="online-character"><option value="">Geçici misafir</option></select></label>' +
-      (records.characters.length < 3 ? '<label>Yeni gezgin adı <input name="online-name" maxlength="24" autocomplete="off"></label>' +
-        '<label>Irk <select name="online-race">' + options(RACE_IDS.map(id => [id,RACES[id].name])) + '</select></label>' +
-        '<label>Kök meslek <select name="online-root">' + options(Object.entries(ROOTS)) + '</select></label>' +
-        '<button type="button" data-profile="character">Çevrimiçi gezgini oluştur</button>' : '') +
+      (records.characters.length < 3 ? '<button type="button" data-profile="character">Çevrimiçi gezgin oluştur</button>' : '') +
       '<label>Ev sahibi dünyası <select name="online-world"><option value="">Geçici dünya</option></select></label>' +
       '<label>Yeni dünya adı <input name="online-world-name" maxlength="24" autocomplete="off"></label>' +
       '<button type="button" data-profile="world">Çevrimiçi dünya oluştur</button>' +
@@ -70,6 +65,16 @@ export async function loadOnlineProfile(panel: HTMLElement, resume:(room:string,
     const action = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-profile]')?.dataset.profile
     if (!action || busy) return
     const value = (name: string) => details.querySelector<HTMLInputElement | HTMLSelectElement>('[name="' + name + '"]')?.value
+    if(action==='character'){
+      openOnlineCreator(panel,async draft=>{
+        const created=await request<{character:Character}>('characters','POST',draft)
+        selection=created.character.id
+        worldSelection=value('online-world')??worldSelection
+        setStatus('Başlangıç gezgini oluşturuldu.')
+        await show()
+      })
+      return
+    }
     busy = true
     selection = value('online-character') ?? selection
     worldSelection = value('online-world') ?? worldSelection
@@ -93,11 +98,6 @@ export async function loadOnlineProfile(panel: HTMLElement, resume:(room:string,
         const created = await request<{world:World}>('worlds','POST',{name:value('online-world-name')})
         worldSelection = created.world.id
         setStatus('Dünya oluşturuldu. Oda açarken kendi gezginini seç.')
-      } else {
-        const created = await request<{ character: Character }>('characters', 'POST',
-          { name: value('online-name'), root: value('online-root'), race: value('online-race') })
-        selection = created.character.id
-        setStatus('Başlangıç gezgini oluşturuldu.')
       }
       await show()
     } catch (error) { setStatus(error instanceof Error ? error.message : 'İşlem tamamlanamadı.') }

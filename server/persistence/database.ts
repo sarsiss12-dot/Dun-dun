@@ -28,7 +28,7 @@ type Operations = {
   exchange: { args:[id:string, a:string, b:string, one:Offer, two:Offer]; result:boolean }
   award: { args: [character: string, event: string, xp: number, gold: number]; result: boolean }
 }
-export type DatabaseOperations = { [K in keyof Operations]: (...args: Operations[K]['args']) => Operations[K]['result'] }
+export type DatabaseOperations = { [K in keyof Operations]: (...args: Operations[K]['args']) => Promise<Operations[K]['result']> }
 export type DatabaseRequest = { id: number; op: keyof Operations; args: unknown[] }
 
 export class Database {
@@ -37,20 +37,23 @@ export class Database {
   private serial = 0
   private closed = false
   private initialized = false
-  get available() { return this.initialized && !this.closed }
+  private healthy = false
+  get available() { return this.initialized && this.healthy && !this.closed }
   readonly ready: Promise<void>
 
-  constructor(path: string) {
-    this.worker = new Worker(new URL('./sqlite-worker.js', import.meta.url), { workerData: path })
+  constructor(path: string, driver: 'sqlite' | 'postgres' = 'sqlite') {
+    const entry = driver === 'postgres' ? './postgres-worker.js' : './sqlite-worker.js'
+    this.worker = new Worker(new URL(entry, import.meta.url), { workerData: path })
     this.ready = new Promise((resolve, reject) => {
       this.worker.once('message', reply => {
-        if (reply.ready) { this.initialized = true; resolve() }
+        if (reply.ready) { this.initialized = this.healthy = true; resolve() }
         else reject(new Error('Veritabanı başlatılamadı.'))
       })
       this.worker.once('error', reject)
       this.worker.once('exit', () => reject(new Error('Veritabanı kapandı.')))
     })
     this.worker.on('message', reply => {
+      if (typeof reply.available === 'boolean') this.healthy = reply.available
       const request = this.pending.get(reply.id)
       if (!request) return
       this.pending.delete(reply.id)
