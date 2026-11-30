@@ -17,6 +17,8 @@ export class CharacterPreview {
   private frame = 0
   private last = 0
   private height = 1.75
+  private fixedScale = false
+  private hideWeapon = false
   private framing: 'full' | 'face' | 'torso' = 'full'
   private yaw = .26
   private scale = 1
@@ -24,7 +26,7 @@ export class CharacterPreview {
   private readonly input = new AbortController()
 
   constructor(private host: HTMLElement) {
-    this.renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
+    this.renderer = new T.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches,alpha:true,powerPreference:'low-power'})
     this.renderer.setPixelRatio(Math.min(1.2, devicePixelRatio))
     this.renderer.setClearAlpha(0)
     this.renderer.toneMapping = T.ACESFilmicToneMapping
@@ -78,7 +80,7 @@ export class CharacterPreview {
     canvas.addEventListener('lostpointercapture', () => { this.pointer = undefined }, { signal })
     const tick = (now: number) => {
       this.frame = requestAnimationFrame(tick)
-      if (document.hidden || now - this.last < 48 || !this.actor || !this.animator) return
+      if (document.hidden || now - this.last < 64 || !this.actor || !this.animator) return
       const dt = this.last ? Math.min((now-this.last)/1000, .15) : .05
       this.last = now
       this.animator.update(this.actor, dt)
@@ -104,12 +106,16 @@ export class CharacterPreview {
   zoom(delta: number) { this.scale = T.MathUtils.clamp(this.scale + delta*.34, .72, 1.62); this.draw() }
   reset() { this.yaw = .26; this.scale = 1; this.framing = 'full'; this.draw() }
   frameOn(pose: 'full' | 'face' | 'torso') { this.framing = pose; this.scale = 1; this.draw() }
+  toggleScale() { this.fixedScale=!this.fixedScale;this.draw();return this.fixedScale }
+  toggleWeapon() { this.hideWeapon=!this.hideWeapon;this.draw();return this.hideWeapon }
   rotate(delta: number) { this.yaw += delta; this.draw() }
   private draw() {
     if (!this.host.clientWidth || !this.host.clientHeight) return
     if (this.model) this.model.rotation.y = this.yaw
-    const focus = this.height * (this.framing === 'face' ? .933 : this.framing === 'torso' ? .72 : .54)
-    const extent = this.height * (this.framing === 'face' ? .63 : this.framing === 'torso' ? 1.03 : 2.24)
+    if(this.animator)this.animator.rig.blade.root.visible=!this.hideWeapon&&this.framing==='full'
+    const frameHeight=this.framing==='full'&&this.fixedScale?1.89:this.height
+    const focus = frameHeight * (this.framing === 'face' ? .933 : this.framing === 'torso' ? .72 : .54)
+    const extent = frameHeight * (this.framing === 'face' ? .63 : this.framing === 'torso' ? 1.03 : 2.24)
     const distance = extent * this.scale * (this.camera.aspect < .62 ? .62 / this.camera.aspect : 1)
     this.camera.position.set(0, focus + distance * .046, distance)
     this.camera.lookAt(0, focus, 0)

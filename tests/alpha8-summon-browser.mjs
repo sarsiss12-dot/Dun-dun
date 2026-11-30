@@ -11,7 +11,7 @@ import { xpForLevel } from '../dist/server/shared/rpg/progression.js'
 import { bindSkill, learnSkill, skillsFor } from '../dist/server/shared/rpg/skills.js'
 
 const app=await production(), chrome=await browser()
-const out=new URL('../reports/screenshots-alpha8/summons/',import.meta.url)
+const out=new URL('../reports/screenshots-alpha9/summons/',import.meta.url)
 await mkdir(out,{recursive:true})
 const page=await chrome.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1})
 const attempts=[]
@@ -90,13 +90,13 @@ try {
     if(index===3){
       await page.keyboard.down('w');await page.waitForTimeout(1900);await page.keyboard.up('w')
       const video=await page.evaluate(()=>{window.abyssStop();return window.abyssVideo})
-      await writeFile(new URL('../reports/alpha8-summon-hound.webm',import.meta.url),Buffer.from(video.split(',')[1],'base64'))
+      await writeFile(new URL('../reports/alpha9-summon-hound.webm',import.meta.url),Buffer.from(video.split(',')[1],'base64'))
     }
     attempts.push({ability:id,spawned:live.actors.filter(actor=>actor.id.startsWith('summon-')).length,health:live.player.hp,checksum:live.world.checksum})
     await click('.hud [data-action=menu]')
   }
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha8-summon-browser.json',import.meta.url),JSON.stringify({attempts,
+  await writeFile(new URL('../reports/alpha9-summon-browser.json',import.meta.url),JSON.stringify({attempts,
     fixture:'Level 34 and five available souls seeded in IndexedDB checkpoint. Opened via normal resume UI and used the equipped ability.',viewport:page.viewportSize()},null,2)+'\n')
   console.log(attempts)
 }finally{await chrome.close();await app.stop()}

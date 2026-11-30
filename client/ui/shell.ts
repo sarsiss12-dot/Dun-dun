@@ -1,4 +1,7 @@
+import { levelForXp, xpForLevel } from '../../shared/rpg/progression.js'
 import { BIOME_NAMES } from '../../shared/rpg/routes.js'
+import { glyphSvg } from './icons.js'
+import { routeCard } from './route-card.js'
 import { SKILLS } from '../../shared/rpg/skills.js'
 import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import type { Technique } from '../../shared/combat/simulation.js'
@@ -98,14 +101,14 @@ export class Shell {
       <section class="hud" hidden>
         <div class="hud-top">
           <div class="vitals-stack"><div class="vitals"><div class="hud-place"><i class="diamond"></i>${tr.vault}</div>
-            <div class="meter hp" title="${tr.health}"><i></i></div>
-            <div class="meter stamina" title="${tr.stamina}"><i></i></div>
-            <div class="meter mana" title="Mana" hidden><i></i></div>
-            <div class="gold"><i class="diamond"></i><span>0</span> ${tr.gold}</div><small class="rpg-progress" hidden></small>
-            <div class="quick-techniques" hidden><button data-action="skill-palette" aria-expanded="false" aria-controls="skill-actions">Yetenekler</button><button data-action="combat-bag" title="Sefer çantası · H">Çanta</button>
+            <div class="resource-line">${glyphSvg('hp')}<div class="meter hp" title="${tr.health}"><i></i></div></div>
+            <div class="resource-line">${glyphSvg('stamina')}<div class="meter stamina" title="${tr.stamina}"><i></i></div></div>
+            <div class="resource-line">${glyphSvg('mana')}<div class="meter mana" title="Mana" hidden><i></i></div></div>
+            <div class="gold">${glyphSvg('gold')}<span>0</span> ${tr.gold}</div><small class="rpg-progress" hidden></small><div class="xp-meter" hidden><i></i></div>
+            <div class="quick-techniques" hidden><button data-action="skill-palette" aria-expanded="false" aria-controls="skill-actions">Yetenekler</button><button data-action="combat-bag" title="Sefer çantası · H">${glyphSvg('pack')}Çanta</button>
               <div id="skill-actions" class="skill-actions" hidden><button data-action="skill-race" title="Irk yeteneği · B">Irk</button><button data-action="skill-class" title="Kök tekniği · G">Teknik</button><button data-action="skill-primary" hidden>I</button><button data-action="skill-secondary" hidden>II</button></div></div>
           </div><canvas class="dungeon-map" hidden width="176" height="126" aria-label="Dungeon rota haritası"></canvas><button class="map-floor" data-action="map-floor" aria-label="Harita katını değiştir" hidden></button></div>
-          <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="perf">${tr.perf}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-action="camp-return" class="camp-return" hidden>Abyss’e dön</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
+          <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-action="camp-return" class="camp-return" hidden>Abyss’e dön</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
         </div>
         <div class="lab-tools">
           <button data-action="restart">${tr.restart}</button>
@@ -138,24 +141,25 @@ export class Shell {
           ${select('cameraKey', 'Kamera kısayolu', CAMERA_KEYS.map(key => [key, key.slice(3)]))}
           ${select('fpsFov', 'FPS görüş açısı', [[60,'60°'],[70,'70°'],[80,'80°'],[90,'90°']])}
           ${select('tpsFov', 'TPS görüş açısı', [[50,'50°'],[57,'57°'],[65,'65°'],[75,'75°']])}
-          ${select('shoulderOffset', 'Omuz ofseti', [[-.53,'Sol'],[0,'Orta'],[.53,'Sağ']])}
+          ${select('shoulderOffset', 'Omuz ofseti', [[-.53,'Sol geniş'],[-.43,'Sol'],[0,'Orta'],[.43,'Sağ'],[.53,'Sağ geniş']])}
           ${select('fpsSensitivity', 'FPS hassasiyeti', [[.62,'Yavaş'],[1,'Normal'],[1.45,'Hızlı']])}
           ${select('invertX', 'X eksenini ters çevir', [[false,'Kapalı'],[true,'Açık']])}
           ${select('invertY', 'Y eksenini ters çevir', [[false,'Kapalı'],[true,'Açık']])}
           ${select('shakeIntensity', 'Kamera sarsıntısı yoğunluğu', [[0,'Kapalı'],[.5,'Az'],[1,'Normal']])}
           ${select('headBob', 'FPS adım salınımı', [[0,'Kapalı'],[.45,'Az'],[1,'Normal']])}
+          ${select('motion', 'Hareketli kamera ve görüş açısı', [[0,'Kapalı'],[.35,'Az'],[.7,'Normal']])}
           ${select('fpsSway', 'FPS nefes salınımı', [[0,'Kapalı'],[.35,'Az'],[1,'Normal']])}
           ${select('smoothing', 'Kamera yumuşatma', [[.55,'Hızlı'],[1,'Normal'],[1.65,'Yumuşak']])}
           ${select('separateHud', 'Kamera başına HUD', [[false,'Ortak'],[true,'Ayrı']])}
           ${select('adaptiveResolution', 'Dinamik çözünürlük', [[false,'Kapalı'],[true,'Açık']])}
-          ${select('cameraDistance', tr.options.cameraDistance, [[2.6, tr.values.near], [3.45, tr.values.normal], [4.6, tr.values.far]])}
+          ${select('cameraDistance', tr.options.cameraDistance, [[2.6, tr.values.near], [3.1, tr.values.normal], [3.45, 'Geniş'], [4.6, tr.values.far]])}
           ${select('sensitivity', tr.options.sensitivity, [[.62, tr.values.slow], [1, tr.values.normal], [1.45, tr.values.fast]])}
           ${select('brightness', tr.brightness, [[.95, '76%'], [1.1, '88%'], [1.25, '100%'], [1.5, '120%'], [1.75, '140%']])}
           ${select('vibration', tr.vibration, [[false, tr.values.off], [true, tr.values.on]])}
           ${select('sound', tr.options.sound, [[false, tr.values.off], [true, tr.values.on]])}
           ${[['masterVolume','Genel ses'],['musicVolume','Müzik'],['ambientVolume','Ambiyans'],['effectsVolume','Savaş ve dünya'],['uiVolume','Arayüz']].map(([id,label])=>select(id,label,[[0,'Kapalı'],[.25,'25%'],[.5,'50%'],[.75,'75%'],[1,'100%']])).join('')}
         </div>
-        <footer class="settings-footer"><button data-action="hud-edit">${tr.hud.edit}</button><button data-action="fullscreen">Tam ekran</button></footer>
+        <footer class="settings-footer"><button data-action="perf">${tr.perf}</button><button data-action="hud-edit">${tr.hud.edit}</button><button data-action="fullscreen">Tam ekran</button></footer>
       </dialog>
       <output class="platform-status" aria-live="polite" hidden></output>
       <dialog class="hud-editor-dialog"></dialog>
@@ -216,7 +220,7 @@ export class Shell {
         this.inspect(!this.inspecting)
         this.actions.inspect(this.inspecting)
       }
-      if (action === 'perf') this.perf.hidden = !this.perf.hidden
+      if (action === 'perf') { this.perf.hidden = !this.perf.hidden; this.settings.close() }
       if (style) this.change('style', style)
       if (close !== undefined) button.closest('dialog')?.close()
       if (action === 'connect' || action === 'create-room') {
@@ -307,7 +311,7 @@ export class Shell {
     else if (key === 'cameraKey') next.cameraKey = raw
     else if (key === 'sound' || key === 'vibration' || key === 'invertX' || key === 'invertY' || key === 'adaptiveResolution' || key === 'separateHud') next[key] = raw === 'true'
     else if(key==='masterVolume'||key==='musicVolume'||key==='ambientVolume'||key==='effectsVolume'||key==='uiVolume') next[key]=Number(raw)
-    else if (key === 'cameraDistance' || key === 'sensitivity' || key === 'brightness' || key === 'fpsFov' || key === 'tpsFov' || key === 'shoulderOffset' || key === 'fpsSensitivity' || key === 'shakeIntensity' || key === 'headBob' || key === 'fpsSway' || key === 'smoothing') next[key] = Number(raw)
+    else if (key === 'cameraDistance' || key === 'sensitivity' || key === 'brightness' || key === 'fpsFov' || key === 'tpsFov' || key === 'shoulderOffset' || key === 'fpsSensitivity' || key === 'shakeIntensity' || key === 'headBob' || key === 'fpsSway' || key === 'motion' || key === 'smoothing') next[key] = Number(raw)
     else Object.assign(next.quality, { [key]: raw === 'true' ? true : raw === 'false' ? false : Number(raw) })
     this.sync(next)
     this.actions.settings(next)
@@ -368,14 +372,20 @@ export class Shell {
       routes.dataset.signature = routeSignature
       const map = document.createElement('p')
       const selected = packet.camp.options[packet.camp.selected]
-      map.textContent = 'Derinlik ' + (packet.camp.depth+1) + ' · ' + selected.title + ' · ' + selected.preview
+      map.className='route-depth'
+      map.textContent = 'Derinlik ' + (packet.camp.depth+1)
       routes.replaceChildren(map)
-      if (packet.host === self && packet.camp.options.length > 1) for (const [i,route] of packet.camp.options.entries()) {
+      for (const [i,route] of packet.camp.options.entries()) {
+        if(packet.host!==self&&route!==selected)continue
+        const biome=(Object.keys(BIOME_NAMES) as Array<keyof typeof BIOME_NAMES>).find(key=>
+          route.title===BIOME_NAMES[key]||route.title.startsWith(BIOME_NAMES[key]+' · '))??'ash'
+        const [rooms,difficulty,floors,risk,reward,...rest]=route.preview.split(' · ')
         const button = document.createElement('button')
-        button.textContent = route.title
+        button.textContent = packet.camp.selected === i ? 'Seçili rota' : 'Rotayı öner'
         button.dataset.action = 'select-route'; button.dataset.index = String(i)
-        button.disabled = packet.camp.selected === i
-        routes.append(button)
+        button.disabled = packet.host!==self||packet.camp.selected===i
+        routes.append(routeCard(biome,[rooms,difficulty,floors].filter(Boolean).join(' · '),
+          risk??'', [reward,...rest].filter(Boolean).join(' · '),button))
       }
     }
     const reset = this.hud.querySelector<HTMLButtonElement>('.room-reset')!
@@ -450,10 +460,21 @@ export class Shell {
     this.dead.querySelector<HTMLButtonElement>('[data-action=spectate]')!.hidden = !name
     this.dead.querySelector<HTMLButtonElement>('[data-action=restart]')!.hidden = online
   }
-  progress(text = '') {
+  progress(text = '', xp?:number) {
     const el = this.root.querySelector<HTMLElement>('.rpg-progress')!
+    if (el.textContent===text&&el.dataset.xp===String(xp))return
     el.hidden = !text
-    if (el.textContent !== text) el.textContent = text
+    el.textContent = text
+    el.dataset.xp=String(xp)
+    const meter=this.hud.querySelector<HTMLElement>('.xp-meter')!
+    meter.hidden=xp===undefined
+    if(xp!==undefined){
+      const level=levelForXp(xp)
+      const threshold=xpForLevel(level)
+      const next=xpForLevel(level+1)
+      meter.title='Deneyim · '+xp+' / '+next
+      meter.style.setProperty('--xp',String(Math.min(1,(xp-threshold)/(next-threshold))))
+    }
   }
   private skillPalette(open:boolean) {
     this.skillsOpen=open
@@ -483,10 +504,14 @@ export class Shell {
       const id=skills[index-1]
       const label=id?(abilityAt(id)?.title??SKILLS.find(skill=>skill.id===id)?.name):undefined
       button.hidden=!label
-      if(label) { button.title=label+' · '+key; button.setAttribute('aria-label',label) }
+      if(label) {
+        button.title=label+' · '+key
+        button.setAttribute('aria-label',label)
+        if(button.dataset.skill!==id){button.dataset.skill=id??'';button.innerHTML=glyphSvg(id??'learn')+'<small>'+key+'</small>'}
+      }
     }
   }
-  hudFrame(player: Actor, nearDrop: boolean, victory: boolean, interaction?: string) {
+  hudFrame(player: Actor, nearDrop: boolean, victory: boolean, interaction?: string, art?:string) {
     if (player.hp !== this.currentHp) {
       this.barHp.style.transform = 'scaleX(' + player.hp / player.maxHp + ')'
       this.barHp.parentElement!.setAttribute('aria-label', tr.health + ' ' + player.hp)
@@ -506,7 +531,12 @@ export class Shell {
     this.dead.hidden = player.hp > 0
     this.hud.classList.toggle('has-interaction', nearDrop && player.hp > 0)
     const loot = nearDrop ? 'E · ' + (interaction ?? 'Etkileşim') : ''
-    if (this.prompt.textContent !== loot) this.prompt.textContent = loot
+    if(this.prompt.dataset.label!==loot||this.prompt.dataset.art!==(art??'')){
+      this.prompt.dataset.label=loot
+      this.prompt.dataset.art=art??''
+      this.prompt.innerHTML=nearDrop&&art?glyphSvg(art):''
+      this.prompt.append(loot)
+    }
     if (this.prevGold !== player.gold) { this.gold.textContent = String(player.gold); this.prevGold = player.gold }
     if (victory && !this.victoryShown) { this.victoryShown = true; this.message(tr.victory + ' · ' + tr.victoryText) }
   }

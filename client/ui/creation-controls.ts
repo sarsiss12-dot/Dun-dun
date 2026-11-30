@@ -4,6 +4,7 @@ import { statsFor } from '../../shared/rpg/progression.js'
 import { newCharacter, validName, type Character } from '../../shared/rpg/save.js'
 import { appearance, DEFAULT_LOOK, RACES, RACE_IDS, type Race, type Appearance } from '../../shared/rpg/races.js'
 import { ROOTS } from '../../shared/rpg/classes.js'
+import { glyphSvg } from './icons.js'
 
 const groups = {
   race: ['Irk', Object.entries(RACES).map(([id,race]) => [id,race.name])],
@@ -30,6 +31,14 @@ export function creationControls() {
 export function syncCreationControls(dialog: HTMLDialogElement) {
   const race = dialog.querySelector<HTMLSelectElement>('[name=race]')?.value
   if (!RACE_IDS.some(id => id === race)) return
+  for (const name of ['race','root']){
+    const control=dialog.querySelector<HTMLSelectElement>('[name='+name+']')
+    const label=control?.closest('.creator-choice')?.querySelector('span')
+    if(!control||!label||label.dataset.icon===control.value)continue
+    label.querySelector('svg')?.remove()
+    label.insertAdjacentHTML('afterbegin',glyphSvg(control.value))
+    label.dataset.icon=control.value
+  }
   for (const key of ['hair','hairColor','beard']) {
     const select = dialog.querySelector<HTMLSelectElement>('[name='+key+']')!
     const hidden = race === 'reptile' || (race === 'elf' && key === 'beard')

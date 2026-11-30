@@ -52,7 +52,14 @@ try {
   await click(rpg('[data-rpg=select][data-index="0"]'))
   await shot('04-slots')
   await click(rpg('[data-rpg=classes]'))
-  assert.equal(await page.locator(rpg('.rpg-fields details p')).count(),63)
+  const inspected=new Set()
+  for(const root of ['farmer','drifter','student']){
+    await click(rpg('.tree-roots [data-root='+root+']'))
+    const nodes=await page.locator(rpg('.tree-node')).evaluateAll(buttons=>buttons.map(node=>node.dataset.node))
+    assert.equal(nodes.length,22)
+    nodes.forEach(node=>inspected.add(node))
+  }
+  assert.equal(inspected.size,66)
   await shot('05-class-tree')
   await click(rpg('[data-rpg=slots]'))
   await click(rpg('[data-rpg=worlds]'))

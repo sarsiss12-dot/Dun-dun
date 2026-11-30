@@ -5,12 +5,12 @@ import { devices } from 'playwright-core'
 import { browser, production } from './browser-support.mjs'
 
 const baseline = process.env.ABYSS_BASELINE_DIR
-if (!baseline) throw new Error('Set ABYSS_BASELINE_DIR to the built Alpha.7 checkout.')
+if (!baseline) throw new Error('Set ABYSS_BASELINE_DIR to the built Alpha.8 checkout.')
 const engine = await browser()
 const viewport = { width: 844, height: 390 }
 const sampleMs = Math.min(60_000,Math.max(9_000,Number(process.env.ABYSS_PERF_SAMPLE_MS)||9_000))
 const lowOnly = process.env.ABYSS_PERF_LOW_ONLY==='1'
-const evidence = new URL(lowOnly?'../reports/performance-alpha8-low.json':'../reports/performance-alpha8.json', import.meta.url)
+const evidence = new URL(lowOnly?'../reports/performance-alpha9-low.json':'../reports/performance-alpha9.json', import.meta.url)
 const result = { browser: engine.version(), driver: 'ANGLE SwiftShader', viewport, deviceScaleFactor: 1,
   sampleMs, scene: 'Kül Mahzeni, frozen field state, same spawn, Painted Fantasy Grimdark B', samples: [] }
 
@@ -61,7 +61,7 @@ async function scenario(server, version, profile, camera) {
 }
 
 try {
-  for (const [version, directory] of [['0.1.0-alpha.7', resolve(baseline)], ['0.1.0-alpha.8', process.cwd()]]) {
+  for (const [version, directory] of [['0.1.0-alpha.8', resolve(baseline)], ['0.1.0-alpha.9', process.cwd()]]) {
     const server = await production(directory)
     try {
       assert.equal((await (await fetch(server.url + '/health')).json()).version, version)

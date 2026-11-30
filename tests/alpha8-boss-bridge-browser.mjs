@@ -9,7 +9,7 @@ import { Simulation } from '../dist/server/shared/combat/simulation.js'
 
 const app=await production(), chrome=await browser()
 const page=await chrome.newPage({viewport:{width:844,height:390},deviceScaleFactor:1})
-const directory=new URL('../reports/screenshots-alpha8/',import.meta.url)
+const directory=new URL('../reports/screenshots-alpha9/',import.meta.url)
 const wait=(fn,arg)=>page.waitForFunction(fn,arg,{timeout:60_000})
 const errors=[]
 page.on('pageerror',error=>errors.push(error.message))
@@ -95,10 +95,10 @@ try{
   const video=await page.evaluate(()=>window.abyssEnd())
   const clip=Buffer.from(video.split(',')[1],'base64')
   assert.ok(clip.length>24_000,'multiple rendered frames in the boss clip')
-  await writeFile(new URL('../reports/alpha8-rot-king.webm',import.meta.url),clip)
+  await writeFile(new URL('../reports/alpha9-rot-king.webm',import.meta.url),clip)
   assert.deepEqual(errors,[])
   const result={bridge,boss,checks:['restored player stays on real rift bridge at floor height in FPS','two hostile minions appear through shared simulation'],
     fixture:'Seed 31 checkpoint prepositions player on bridge and lowers Rot King to 48% HP. Gameplay inputs from production build.'}
-  await writeFile(new URL('../reports/alpha8-boss-bridge.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha9-boss-bridge.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
   console.log(result)
 }finally{await chrome.close();await app.stop()}

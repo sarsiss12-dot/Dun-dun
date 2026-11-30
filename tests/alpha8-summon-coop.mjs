@@ -61,7 +61,7 @@ try{
   await until(()=>returned.latest?.peers.some(peer=>peer.id===hound.id),'summon survives owning player reconnect')
   const summary={clients:4,driver:fixture.driver,generator:a.latest.world.generator,checksum:a.latest.world.checksum,scope:'Verified fixture seeded through repository, shared simulation and production WebSocket, temporary expedition',
     checks:['saved path and passive learned or rejected by real repository rules','owner summon replicated through all four peer snapshots','guest and owner resume receive the same authoritative companion actor ID and graph']}
-  await writeFile(new URL('../reports/alpha8-summon-coop.json',import.meta.url),JSON.stringify(summary,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha9-summon-coop.json',import.meta.url),JSON.stringify(summary,null,2)+'\n')
   console.log(summary)
 }finally{
   for(const p of peers)p.socket.terminate()

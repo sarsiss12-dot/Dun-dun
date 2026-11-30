@@ -244,7 +244,7 @@ try{
   const right=(await inspect(friend,'expedition')).character.bag.some(item=>item.id===ids.buckler)
   assert.equal(Number(left)+Number(right),1)
   checks.push('only one of two restored clients can take the same item')
-  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha8-economy-'+(crash?'sigkill':'sigterm')+'.json',import.meta.url),JSON.stringify({driver:fixture.driver,version:fixture.version,checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha9-economy-'+(crash?'sigkill':'sigterm')+'.json',import.meta.url),JSON.stringify({driver:fixture.driver,version:fixture.version,checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
   console.log(checks)
 }finally{
   for(const peer of peers)peer.socket.terminate()

@@ -66,7 +66,7 @@ try {
   assert.equal(packets[0]?.type,'welcome')
   assert.equal(packets[1]?.type,'snapshot')
   const result={httpsHealth:200,secureCookie:true,httpsAuthenticatedProfile:200,wssJoin:true,protocol:PROTOCOL}
-  await writeFile(new URL('../reports/alpha8-local-tls.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha9-local-tls.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
   console.log(result)
 } finally {
   client?.terminate()

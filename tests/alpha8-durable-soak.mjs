@@ -140,7 +140,7 @@ try{
   report.tickMedian=sample.slice().sort((a,b)=>a-b)[Math.floor(sample.length*.5)]
   report.tickP95=sample.slice().sort((a,b)=>a-b)[Math.floor(sample.length*.95)]
   report.checks.push('active durable journal stayed on the same run and checksum during network impairment')
-  await writeFile(new URL('../reports/alpha8-durable-soak.json',import.meta.url),JSON.stringify(report,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha9-durable-soak.json',import.meta.url),JSON.stringify(report,null,2)+'\n')
   console.log(report)
 }finally{
   for(const peer of peers)peer.socket.terminate()

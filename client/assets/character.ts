@@ -1,3 +1,4 @@
+import { BODY_PROPORTIONS } from '../animation/body-proportions.js'
 import { isSpecialtyWeapon, isTwoHanded } from '../../shared/combat/weapon-families.js'
 import { jointBands, shirtWeights, weightedCloth } from './humanoid-skin.js'
 import type { EnemyRole } from '../../shared/combat/enemies.js'
@@ -91,7 +92,7 @@ function makeCloak(parent: T.Object3D, m: T.Material, border: T.Material, torn =
 
 function face(parent: T.Object3D, undead: boolean, detail: T.Object3D, race: Race = 'human', look: Appearance = DEFAULT_LOOK) {
   const eyelids: T.Bone[] = []
-  const marked = { human: SKIN[look.skin], elf: SKIN[look.skin], dwarf: SKIN[look.skin], orc: [0x84916a,0x667658,0x8d9878,0x535c43][look.skin],
+  const marked = { human: SKIN[look.skin], elf: SKIN[look.skin], dwarf: SKIN[look.skin], orc: [0x817b5f,0x625f50,0x929178,0x535644][look.skin],
     ashborn: [0xafa9a0,0x827d90,0xc4b6ad,0x656677][look.skin], reptile: [0x889456,0x5a775e,0x9c9e6a,0x536758][look.skin] }
   const skin = surface(undead ? 0xd4c4a4 : marked[race])
   const skinShade = surface(undead ? 0xa5a187 : new T.Color(marked[race]).multiplyScalar(.72).getHex())
@@ -124,7 +125,11 @@ function face(parent: T.Object3D, undead: boolean, detail: T.Object3D, race: Rac
       ellipsoid(parent, skin, [side*.107*brow,.106,-.003],[.021,.037,.019])
       ellipsoid(detail, skinShade, [side*.12*brow,.105,.009],[.008,.022,.009])
     }
-    if (!undead && race === 'orc') mesh(parent, new T.ConeGeometry(.015,.06,6), eye, side*.061,.049,.126).rotation.z = side * .16
+    if (!undead && race === 'orc') {
+      const tusk=mesh(parent,tube([[0,0,0],[side*.005,.024,.008],[side*.003,.046,.002]],.011,6),eye,side*.067,.036,.119)
+      tusk.rotation.z=side*.12
+      ellipsoid(detail,skinShade,[side*.067,.056,.105],[.022,.035,.025],9)
+    }
     const depth = race === 'dwarf' || race === 'orc' ? .085 : .076
     if(!undead){
       const temple = race==='dwarf'? .047 : .039
@@ -241,20 +246,19 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   const starter = !undead && outfit !== 'armor' ? outfit : undefined
   const cloth = starter ? CLOTH[starter] : undefined
   const root = new T.Group()
-  const widths = { human: 1, elf: .88, dwarf: 1.23, orc: 1.23, ashborn: .94, reptile: 1.04 }
   const physique = {
     human:{shoulder:.27,hip:.116,shirt:1,depth:1,neck:1,limb:1,hand:1},
     elf:{shoulder:.247,hip:.107,shirt:.91,depth:.92,neck:.89,limb:.88,hand:.91},
-    dwarf:{shoulder:.30,hip:.133,shirt:1.15,depth:1.26,neck:1.29,limb:1.16,hand:1.18},
-    orc:{shoulder:.309,hip:.132,shirt:1.16,depth:1.13,neck:1.32,limb:1.17,hand:1.27},
+    dwarf:{shoulder:.306,hip:.137,shirt:1.17,depth:1.32,neck:1.22,limb:1.22,hand:1.25},
+    orc:{shoulder:.321,hip:.135,shirt:1.18,depth:1.22,neck:1.43,limb:1.23,hand:1.33},
     ashborn:{shoulder:.254,hip:.113,shirt:.96,depth:.91,neck:.94,limb:.93,hand:.95},
     reptile:{shoulder:.255,hip:.113,shirt:.94,depth:1.14,neck:1.06,limb:.96,hand:1.07}
   }
-  const heights = { human: 1, elf: 1.08, dwarf: .77, orc: 1.09, ashborn: 1.02, reptile: .96 }
   const race = avatar?.race ?? 'human'
   const look = avatar?.look ?? DEFAULT_LOOK
   const anatomy=physique[race]
-  if (avatar && !undead) root.scale.set(widths[race] * (1 + look.build * .042), heights[race], widths[race])
+  const proportions=BODY_PROPORTIONS[race]
+  if (avatar && !undead) root.scale.set(proportions.width * (1 + look.build * .042),proportions.height,proportions.width)
   if (role === 'boss') root.scale.setScalar(1.28)
   else if (role==='rot-king')root.scale.set(1.48,1.27,1.34)
   else if (role==='high-priest')root.scale.set(1.04,1.18,1.03)
@@ -288,6 +292,8 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   const under = surface(cloth?.base ?? 0x303d4a, .98, 0, clothTexture)
   const cloakMat = new T.MeshStandardMaterial({ color: 0x305d75, roughness: .96, map: clothTexture, side: T.DoubleSide })
   const eyelids = face(head, undead, detail, race, look)
+  if(!undead&&race==='dwarf')head.scale.set(.92,1.19,1.04)
+  if(!undead&&race==='orc')head.scale.set(1.06,.98,1.13)
   const tail = race === 'reptile' && !undead ? joint(hips, 'tail', 0,0,-.085) : undefined
   const tailMiddle=tail&&unified ? joint(tail,'tailMiddle',.031,-.249,-.34) : undefined
   const tailTip=tailMiddle ? joint(tailMiddle,'tailTip',.081,-.111,-.24) : undefined

@@ -1,3 +1,5 @@
+import { GroundLoot } from './ground-loot.js'
+import { corpseLife } from '../animation/death.js'
 import { SUMMONS } from '../../shared/combat/summons.js'
 import { bossRole, enemyShot } from '../../shared/combat/enemies.js'
 import { PROJECTILE_LIMIT, type ProjectileView } from '../../shared/combat/projectiles.js'
@@ -13,6 +15,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { combatRule, type Actor, type Simulation } from '../../shared/combat/simulation.js'
 import { weaponRule } from '../../shared/combat/rules.js'
+import { eyeLevel } from '../animation/body-proportions.js'
 import { Animator } from '../animation/pose.js'
 import { altar, buildHall } from '../assets/architecture.js'
 import type { Outfit } from '../assets/starting-kit.js'
@@ -49,7 +52,8 @@ export class LabScene {
   private readonly projectileAxis=new T.Vector3(0,1,0)
   private readonly projectileDirection=new T.Vector3()
   private readonly projectileColor=new T.Color()
-  private readonly coins: T.InstancedMesh
+  private readonly loot: GroundLoot
+  private readonly actorIds = new Set<string>()
   private readonly telegraphs: T.InstancedMesh
   private readonly shadows = contactShadows()
   private readonly ring: T.Mesh
@@ -102,9 +106,8 @@ export class LabScene {
     altar(this.hall, this.m)
     this.dressing = dressHall(this.hall, this.m, sim.lab.seed)
     sim.lab.props.forEach(p => this.props.set(p.id, (p.kind === 'urn' ? urn : barrel)(this.hall, this.m, p.x, p.z)))
-    this.coins = new T.InstancedMesh(new T.CylinderGeometry(.095, .095, .035, 10), this.m.gold, 96)
-    this.coins.frustumCulled = false
-    this.scene.add(this.coins)
+    this.loot=new GroundLoot(this.m.gold)
+    this.scene.add(this.loot.root)
     this.projectileMesh=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xffffff}),PROJECTILE_LIMIT)
     this.projectileMesh.frustumCulled=false
     this.projectileMesh.count=0
@@ -263,8 +266,12 @@ export class LabScene {
     return animation
   }
   draw(sim: Simulation, player: Actor, dt: number, playing: boolean, previous: ReadonlyMap<string, { x: number; z: number }>, alpha: number, correction?: { x: number; z: number }, spectator?: Actor, foregroundPanel=false) {
+    this.actorIds.clear()
+    for (const actor of sim.actors) {
+      if (actor===player||!corpseLife(actor).retired) this.actorIds.add(actor.id)
+    }
     for (const [id, model] of this.models) {
-      if (sim.actors.some(actor => actor.id === id)) continue
+      if (this.actorIds.has(id)) continue
       model.rig.root.removeFromParent()
       this.release(model.rig.root)
       this.models.delete(id)
@@ -272,22 +279,29 @@ export class LabScene {
     }
     const time = performance.now() / 1000
     this.rim.intensity = this.view === 'outfit' ? 1.58 : this.style === 'B' ? .64 : 1.22
-    const visualDt = this.effects.hitStop > 0 ? dt * .11 : dt
+    const effectDt=Math.min(dt,.08)
+    const visualDt=this.effects.hitStop>0?effectDt*.11:effectDt
     this.poseFrame++
     let ordinal = 0
     let shadowCount = 0, telegraphCount = 0
     for (const actor of sim.actors) {
+      if(!this.actorIds.has(actor.id))continue
+      const corpse=corpseLife(actor)
       const animator = this.ensureModel(actor)
       const before = previous.get(actor.id) ?? actor
       animator.rig.root.visible = true
-      animator.rig.root.position.set(T.MathUtils.lerp(before.x, actor.x, alpha), actor.y, T.MathUtils.lerp(before.z, actor.z, alpha))
+      animator.rig.root.position.set(T.MathUtils.lerp(before.x, actor.x, alpha), actor.y-corpse.sink, T.MathUtils.lerp(before.z, actor.z, alpha))
       animator.rig.detail.visible = this.quality.detail > 0 && animator.rig.root.position.distanceToSquared(this.camera.position) < 70
       if (actor === player && correction) {
         animator.rig.root.position.x += correction.x
         animator.rig.root.position.z += correction.z
       }
       const far = actor !== player && animator.rig.root.position.distanceToSquared(this.camera.position) > 105
-      if (!far || (this.poseFrame + ordinal) % 3 === 0) animator.update(actor, far ? visualDt * 3 : visualDt, far || !this.quality.detail ? undefined : sim.lab.dungeon?.ground)
+      const settled=actor.action==='dead'&&actor.elapsed>170
+      if ((!far||((this.poseFrame+ordinal)%3)===0)&&(!settled||!animator.settled)) {
+        animator.update(actor,settled?.28:far?visualDt*3:visualDt,far||!this.quality.detail?undefined:sim.lab.dungeon?.ground)
+        animator.settled=settled
+      }
       ordinal++
       if (shadowCount < 4) {
         this.dummy.position.copy(animator.rig.root.position)
@@ -326,14 +340,7 @@ export class LabScene {
     }
     if(shots.length) { this.projectileMesh.instanceMatrix.needsUpdate=true; this.projectileMesh.instanceColor!.needsUpdate=true }
     this.dummy.scale.setScalar(1)
-    this.coins.count = Math.min(96,sim.drops.length)
-    sim.drops.slice(0,this.coins.count).forEach((drop, i) => {
-      this.dummy.position.set(drop.x, (drop.y??support(sim.lab.dungeon?.ground,drop.x,drop.z)??0) + .17 + Math.sin(time * 4 + i) * .055, drop.z)
-      this.dummy.rotation.set(.45, time * 2.1 + i, .45)
-      this.dummy.updateMatrix()
-      this.coins.setMatrixAt(i, this.dummy.matrix)
-    })
-    if (this.coins.count) this.coins.instanceMatrix.needsUpdate = true
+    this.loot.draw(sim.drops,sim.lab.dungeon?.ground,time,this.camera.position)
     const locked = sim.actors.find(a => a.id === this.shoulder.locked && a.hp > 0)
     this.ring.visible = Boolean(locked && playing)
     if (locked) this.ring.position.set(locked.x, locked.y + .052, locked.z)
@@ -349,10 +356,11 @@ export class LabScene {
         this.shoulder.locked = undefined
         this.shoulder.yaw = spectator.yaw
         this.shoulder.pitch = .21
-        this.shoulder.update(spectator.x,spectator.z,dt,sim.cameraSolids,0,spectator.stride,spectator.speed,spectator.y)
+        this.shoulder.update(spectator.x,spectator.z,dt,sim.cameraSolids,0,spectator.stride,spectator.speed,spectator.y,eyeLevel(this.outfits.get(spectator.id)?.avatar?.race??'human',spectator.action==='block',spectator.limbs??0))
         this.shoulder.mode = cameraMode
       } else this.shoulder.update(root.position.x, root.position.z, dt, sim.cameraSolids,
-        this.quality.shake ? Math.sin(time * 170) * this.effects.shake : 0, player.stride, player.speed, root.position.y)
+        this.quality.shake ? Math.sin(time * 170) * this.effects.shake : 0, player.stride, player.speed, root.position.y,
+        eyeLevel(this.outfits.get(player.id)?.avatar?.race??'human',player.action==='block',player.limbs??0))
 
     }
     const firstPerson = !spectator && playing && !this.view && this.shoulder.blend > .72
@@ -362,7 +370,7 @@ export class LabScene {
     const attack = player.action === 'light' || player.action === 'heavy' ? weaponRule(player.action, player.swingKit) : undefined
     this.effects.blade(blade.tip.getWorldPosition(this.tip), blade.root.getWorldPosition(this.pos),
       Boolean(!firstPerson && attack && player.elapsed >= attack.windup && player.elapsed < attack.windup + attack.active))
-    this.effects.update(dt, this.quality)
+    this.effects.update(effectDt, this.quality)
     if (this.dungeon) this.lights = 3 + this.dungeon.update(sim, this.camera.position, time, dt, this.quality)
     else {
       this.dressing.animate(time, dt, this.style, this.quality.lights, this.camera.position, this.quality.blood, this.quality.particles)
