@@ -47,3 +47,7 @@ Dört fiziksel cihaz ve gerçek WAN bekler. Simüle edilen RTT, jitter ve atlana
 Protokol 5 istemcisi güncelleme gerektiren protokol hatası alır. Delta yaması 32 bit sınırını aşan alanlar için güvenli JavaScript tamsayısıyla bit basamaklarını hesaplar. Germe sayacı, silah ailesi ve serbest aktif yuva görünümü aktarılır. İstemci germe niyeti olarak hold/release/cancel yollar. Ok, kaynak ve menzil hesabı sunucuda kalır.
 
 Miktarlı ticaret, depo ve tüccar komutlarında pozitif sınırlandırılmış tamsayı bulunur. Eski miktarsız kayıtlar tek birim ya da tam eşya hareketi varsayımını korur. Takas onayı teklif sürümüne bağlıdır. Journal hassas değişikliklerin snapshot ve envanter yanıtlarından önce tamamlanmasını sağlar.
+
+## Protokol 7 · Alpha.8
+
+Aktör delta listesine çağırma bağlantısı, düşman alarm durumu ve boss fazı eklendi. Maskeler 32 bit üstünde sayısal alan olarak işlenir. Çağrı `spawn` ve `remove` ile yayımlanır. İstemcide oda token’ı, cookie veya paket gövdesi yazılmadan bağlantı evreleri, RTT, snapshot yaşı, resync, tick, sürüm ve kip indirilebilir. V6 bağlantısı protokol uyarısı alır. Tek süreçli oda otoritesi korunur. [Üretim co-op testi](../reports/ALPHA8-MULTIPLAYER.md)

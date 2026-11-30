@@ -27,3 +27,7 @@ Yetkili production deposu yokken doğrulanmış online ekonomi ve takas devre d�
 Ok 25, arbalet oku 20 birim. Sarflar türe göre iki–beş birim. Ekipman yığınlanmaz. Envanter sınırı slot, sefere götürülen sarf sınırı birim sayar. İnsan dört, diğer ırklar üç sarf götürebilir. Mühimmat ayrı tutulur. Yerel ve çevrimiçi işlemler toplama/bölme yardımcılarını paylaşır. Bölünen yığın yeni instance kimliği alır. Birleşen yığının hedef kimliği korunur. Çevrimiçi takas iki karakterin kopyası hazırlanıp koşullar sağlanınca tek SQL transaction’da yazılır. Yerel arayüzde tek birim veya tam deste seçenekleri vardır.
 
 Derinlik ve ganimet olayından deterministik beş nadirlik ve en çok üç özellik üretilir. Efsanevi derinlik 5’ten önce çıkmaz. Aynı olay ve sefer seed’i tekrar okunduğunda özellikler değişmez. Yeni nitelik alana idempotent olarak yerleşir. Uzun dönem ekonomi denge simülasyonu ve materyal yığınlarının kapsamı açıktır.
+
+## Alpha.8 · Miktar ve karşılaşma ölçümü
+
+Yerel tüccar, depo ve sefer çantası miktar seçer. Uyumlu yığın tam çantada hedef kimliğini koruyarak birleşebilir. Aynı zemin eşyasına ilk geçerli etkileşim alındıktan sonra kalan oyuncular başka bir kopya alamaz. PostgreSQL ve SQLite aynı takas/makbuz sözleşmesini uygular. Üç seed ve 1/2/4 oyuncu ile derinlik 1–10 karşılaşmaları ölçüldü. Tam sefer gezintisi, mağaza belirsizliği ve seviyeye 30’a doğal ilerleme ayrıca ölçülmeli. [Denge sonuçları](../reports/ALPHA8-ECONOMY-BALANCE.md)

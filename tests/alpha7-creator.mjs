@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { mkdir,writeFile } from 'node:fs/promises'
 import { browser, production } from './browser-support.mjs'
 
-const alpha6 = process.env.ALPHA6_REFERENCE
+const baseline = process.env.ABYSS_BASELINE_DIR ?? process.env.ALPHA6_REFERENCE
+const prefix = process.env.ABYSS_BASELINE_DIR ? 'alpha7-' : 'alpha6-'
 const chrome = await browser()
 const out = new URL('../reports/screenshots-alpha8/', import.meta.url)
 await mkdir(out,{recursive:true})
@@ -40,17 +41,17 @@ async function inspect(root, reference) {
       await creator.locator('[name=race]').selectOption(race)
       await preview.locator('canvas').waitFor()
       await page.waitForTimeout(150)
-      await preview.screenshot({path:new URL((reference?'alpha6-':'')+race+'-front.png',out).pathname})
-      if (!reference) {
-        await creator.locator('[data-rpg=turn]').click()
-        await creator.locator('[data-rpg=turn]').click()
-        await preview.screenshot({path:new URL(race+'-back.png',out).pathname})
-        await creator.locator('[data-rpg=angle]').click()
-        await creator.locator('[data-rpg=portrait]').click()
-        await preview.screenshot({path:new URL(race+'-face.png',out).pathname})
-        if(process.env.ABYSS_CREATOR_VIDEO==='1')await page.waitForTimeout(1900)
-        await creator.locator('[data-rpg=angle]').click()
-      }
+      const key=(reference?prefix:'')+race
+      await preview.screenshot({path:new URL(key+'-front.png',out).pathname})
+      if (reference&&prefix==='alpha6-')continue
+      await creator.locator('[data-rpg=turn]').click()
+      await creator.locator('[data-rpg=turn]').click()
+      await preview.screenshot({path:new URL(key+'-back.png',out).pathname})
+      await creator.locator('[data-rpg=angle]').click()
+      await creator.locator('[data-rpg=portrait]').click()
+      await preview.screenshot({path:new URL(key+'-face.png',out).pathname})
+      if(!reference&&process.env.ABYSS_CREATOR_VIDEO==='1')await page.waitForTimeout(1900)
+      await creator.locator('[data-rpg=angle]').click()
     }
     if (reference) return
     if(process.env.ABYSS_CREATOR_VIDEO==='1'){
@@ -76,10 +77,13 @@ async function inspect(root, reference) {
     assert.equal(await creator.locator('[name=beard]').inputValue(),'2')
     await creator.locator('[data-rpg=save]').click()
     await creator.getByText('Demir Torun · Cüce', { exact:false }).waitFor()
-    console.log(JSON.stringify({ races, landscapes:[740,844,915], draftSurvivedRotation:true, characterSaved:true }))
+    const checks={ races, landscapes:[740,844,915], draftSurvivedRotation:true, characterSaved:true,
+      reference:baseline?prefix.slice(0,-1):null, screenshots:baseline&&prefix==='alpha7-'?36:baseline?24:18 }
+    await writeFile(new URL('../reports/alpha8-creator-browser.json',import.meta.url),JSON.stringify(checks,null,2)+'\n')
+    console.log(JSON.stringify(checks))
   } finally { await page.close(); await app.stop() }
 }
 try {
-  if (alpha6) await inspect(alpha6,true)
+  if (baseline) await inspect(baseline,true)
   await inspect(process.cwd(),false)
 } finally { await chrome.close() }

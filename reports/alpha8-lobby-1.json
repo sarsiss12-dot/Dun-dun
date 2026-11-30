@@ -1,0 +1,99 @@
+{
+  "chromium": "156.0.8078.79",
+  "participants": 4,
+  "browserClients": 2,
+  "phases": [
+    {
+      "stage": "client-1-initialised",
+      "ms": 3704
+    },
+    {
+      "stage": "client-2-initialised",
+      "ms": 12157
+    },
+    {
+      "stage": "host-room-created",
+      "ms": 14864
+    },
+    {
+      "stage": "second-browser-joined",
+      "ms": 36351
+    },
+    {
+      "stage": "second-browser-reconnected",
+      "ms": 47337
+    },
+    {
+      "stage": "host-resumed-old-protocol-rejected",
+      "ms": 47946
+    }
+  ],
+  "startup": [
+    {
+      "client": 1,
+      "endToEndMs": 3703,
+      "marks": {
+        "abyss:start": 279,
+        "abyss:storage-ready": 283,
+        "abyss:shell-ready": 344,
+        "abyss:webgl-start": 706,
+        "abyss:webgl-ready": 875,
+        "abyss:hall-ready": 1298,
+        "abyss:scene-ready": 1347,
+        "abyss:interactive": 1349
+      },
+      "assetRequests": [
+        {
+          "type": "script",
+          "durationMs": 57,
+          "transferBytes": 353110
+        },
+        {
+          "type": "other",
+          "durationMs": 53,
+          "transferBytes": 563198
+        },
+        {
+          "type": "link",
+          "durationMs": 32,
+          "transferBytes": 21120
+        }
+      ]
+    },
+    {
+      "client": 2,
+      "endToEndMs": 8419,
+      "marks": {
+        "abyss:start": 218,
+        "abyss:storage-ready": 219,
+        "abyss:shell-ready": 230,
+        "abyss:webgl-start": 1422,
+        "abyss:webgl-ready": 5230,
+        "abyss:hall-ready": 6182,
+        "abyss:scene-ready": 8009,
+        "abyss:interactive": 8022
+      },
+      "assetRequests": [
+        {
+          "type": "script",
+          "durationMs": 68,
+          "transferBytes": 353110
+        },
+        {
+          "type": "other",
+          "durationMs": 130,
+          "transferBytes": 563198
+        },
+        {
+          "type": "link",
+          "durationMs": 64,
+          "transferBytes": 21120
+        }
+      ]
+    }
+  ],
+  "diagnosticsRedacted": true,
+  "hostGrace": true,
+  "oldProtocolRejected": true,
+  "connectedAfterResume": 4
+}

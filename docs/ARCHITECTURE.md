@@ -42,3 +42,7 @@ Fullscreen hedefi uygulama köküdür. Açık native dialog aynı DOM düğümü
 İstemci humanoid iskeleti pelvis → gövde → göğüs → boyun/baş ve köprücüklerden kollara bağlar. Bacaklar pelvisten gider. Gövde ve eklem köprüleri ortak Skeleton kullanır. Ekipman socket’leri kemiklere bağlı sert öğelerdir. Sunucu kemik açısı göndermez. Yalnızca otoriter saldırı işi, germe sayacı, pozisyon ve uzuv maskesi taşınır.
 
 Sefer ekonomisi gözlemlenebilir hale gelmeden worker checkpoint cevabını bekleyen yayın bariyeri kullanır. Rutin simülasyon 60 Hz ve IO’dan bağımsız. Oyun bağlantısı protokol 6, dungeon 5. Yerel arşiv 2 ve SQLite şema 3 mevcut JSON kayıtlarına opsiyonel alanlarla genişler.
+
+## Alpha.8 veri akışı
+
+SQL kayıt, ekonomi ve journal işlemleri ortak transaction sözleşmesinden çağrılır. PostgreSQL veya SQLite worker aynı oyun kurallarını uygular. Bir süreçte tek oda otoritesi vardır. Summon bağlantısı aktör sahibini, görünümü ve ömrü taşır. Roster ve ödül kimliği sunucunun oyuncu kaydında kalır. Karmaşık oda içi rota araması mevcut kapı grafiği üzerine en çok iki sorgu/tick bütçesiyle eklenir. Jeneratör 6 eski 3/4/5 kontrol noktalarını okumaya devam eder. [Kayıt ve hata sınırları](PERSISTENCE.md)

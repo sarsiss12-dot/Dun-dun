@@ -1,0 +1,5 @@
+# Alpha.8 · Altı biyom
+
+Jeneratör 6 her biyomda ilerleme yönü ağırlığını, yan oda bağlantısı tercihini ve kat içi engel yerleşimini değiştirir. Mahzen direkleri, mezarlık mezar hacimleri, Ritüel Tapınağı ikili sütunları, Donmuş Geçitler buz engelleri ve Madenler tahkimatları fiziksel engeldir. Kızıl Uçurum’un dar geçidinde yürünebilir tabliye, iki korkuluk ve aşağı uzanan kaya dili var. Korkuluğun yanında oyuncu geçen zeminden dışarı düşmez.
+
+Altı sahne üretim Chromium’unda seed 31 ve iki katla çizildi. 8.000 v6 graph senaryosu iki kat seçimi ve üç uzunlukta üretildi. Jeneratör 3/4 ve örnek 5 kayıt tanımları korunur. Seed 31’de kayıtla köprünün üzerine gelen oyuncunun FPS’ye geçişten sonra tabliye yüksekliğinde kaldığı doğrulandı. Ayrı uçurum düşüş/kurtarma görevi, ek çevre tuzakları ve birden çok özgün merdiven düzeni açık. [Ham tarayıcı çıktısı](alpha8-world-browser.json) · [Köprü testi](alpha8-boss-bridge.json) · [Köprü görseli](screenshots-alpha8/scarlet-bridge.png) · [Biyom görselleri](screenshots-alpha8/)

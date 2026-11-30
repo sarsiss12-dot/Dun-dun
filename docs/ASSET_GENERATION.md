@@ -35,3 +35,7 @@ Abyss sakinleri aynı procedural karakter fabrikasından, ayrı ırk/görünüm/
 Kafatası profili, kaş ve elmacık hacmi, kulak ve saç çizgisi prosedürel loft, tube ve ellipsoid ile üretilir. Cüce sakal örgüleri ayrı sarmal tutamlardır. Altı ırkta ortak kemik hiyerarşisi vardır. Ekipman ve benzer materyaller eklemler içinde gruplanır. Yaya dinamik kiriş, iki elli silahlara kavrama hedefi eklenir. Farklı silah ailesi için ahşap, dövme metal ve kaynak dokusu proje kodundan gelir.
 
 Yeni biyom süsleri taş, ray, ahşap tahkimat, buz ve kristal geometrisini oda gruplarına böler. Web Audio dijital sentezdir. Dosyaya kaydedilen PNG ve WebM yalnızca otomasyon kanıtıdır ve oyuna asset olarak yüklenmez.
+
+## Alpha.8 · Ortak kemik ağırlıkları
+
+Kumaş geometrileri aynı shared Skeleton’a bind edilir. Ağırlıklar omuz, dirsek, bilek, kalça, diz ve ayak bileği çevresinde bantlar halinde karışır. Sürüngen kuyruğu iki yeni yön eklemi kullanır. Eldiven/ayakkabı ve sert zırh bileşenleri ayrı ekipman bağlantılarındadır. Eski rijit uzuv ve eklem köprüsü geliştirme fallback’i korunur. Biyom köprüsü ve taş engelleri prosedürel geometridir. [Karakter kanıtı](../reports/ALPHA8-CHARACTER-ART.md)

@@ -1,0 +1,5 @@
+# Alpha.8 · Karakter ve animasyon
+
+Esnek kol ve bacaklar artık dirsek ve dizde bitişik parçalara ayrılmayan loft yüzeylerinden oluşuyor. Omuz, bilek, ayak bileği, avuç, ayakkabı ve kalça kumaşı ortak Skeleton ile ağırlıklandırılır. Sürüngen kuyruğu üç kemikli. Sert zırh ve ekipman socket’lerinin rigid bağları devam eder. Anatomik sağ ana el ve sol kalkan korunur. Tek veya iki bacak kaybında denge, pelvis yüksekliği ve üst beden pozu değişir. FPS’de baş geometrisi karakter kamerasının dışında kalır. [Kod](../client/assets/character.ts)
+
+Altı ırkın gerçek Three.js geometrisi ve kemik değişimi CPU testinde incelenir. Doku Canvas çağrısı testte taklittir. Üretim Chromium’u ayrı olarak altı ırkın ön, arka, yüz ve yatay boyutlarını çizdi. Online yaratıcı aynı görünüm seçeneklerini, canlı kadrajı ve donanım önizlemesini kullanıyor. Animasyonun tüm ırk, ekipman, merdiven, iki el ve FPS/TPS kombinasyonları ile GPU etkisi fiziksel test ister. [Görseller](screenshots-alpha8/) · [Oluşturucu](screenshots-alpha8/online-creator.png)

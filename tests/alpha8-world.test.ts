@@ -82,3 +82,18 @@ test('v6 uses six layout motifs and a safe scarlet bridge while the v5 journal c
   assert.ok(scarlet.walls.some(solid=>solid.height===.92&&Math.hypot(solid.x-bridge.x,solid.z-bridge.z)<2))
   assert.ok(validateDungeon(scarlet).length===0)
 })
+
+test('the High Priest finds a grounded retreat while keeping its phase locked',()=>{
+  const lab=dungeonLab(91,{length:'normal',biome:'ritual',floors:2})
+  const sim=new Simulation(undefined,true,false,lab)
+  const priest=sim.actors.find(actor=>actor.role==='high-priest')!
+  const before={x:priest.x,y:priest.y,z:priest.z}
+  const player=sim.addPlayer('hero',{x:priest.x,z:priest.z+2.8,y:priest.y})
+  priest.yaw=0;priest.cooldown=150;priest.hp=Math.floor(priest.maxHp*.44)
+  wait(sim,12)
+  assert.equal(priest.phase,2)
+  assert.ok(priest.phaseActionAt!>sim.tick)
+  assert.ok(Math.hypot(priest.x-before.x,priest.z-before.z)>1.0)
+  assert.equal(priest.y,before.y)
+  assert.ok(Math.hypot(priest.x-player.x,priest.z-player.z)>2.8)
+})

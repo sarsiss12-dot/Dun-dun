@@ -94,8 +94,20 @@ try {
   assert.equal((await state(p1)).members.length,4)
   assert.deepEqual(errors,[])
   checkpoint('second-browser-reconnected')
+  // The live participant sees the owner disconnect; the room remains active during the grace period.
+  const hostMember=(await state(p1)).members[0]
+  await p1.bringToFront()
+  await p1.evaluate(()=>window.abyss.interrupt())
+  await until(()=>wires[0].latest?.members.some(member=>member.id===hostMember.id&&!member.connected),'host offline during grace')
+  assert.equal(wires[0].latest.stage,'playing')
+  await wait(p1,()=>document.querySelector('.screen-status').textContent.includes('Yeniden bağlandı'))
+  await until(()=>wires[0].latest?.members.some(member=>member.id===hostMember.id&&member.connected),'original host resumed')
+  const older=await wire(app.url,{room:code,v:6})
+  wires.push(older)
+  assert.equal(older.error,'protocol')
+  checkpoint('host-resumed-old-protocol-rejected')
   await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha8-lobby-'+label+'.json', import.meta.url), JSON.stringify({
-    chromium: chrome.version(), participants: 4, browserClients: 2, phases, startup, diagnosticsRedacted:true, connectedAfterResume: (await state(p1)).members.filter(m => m.connected).length
+    chromium: chrome.version(), participants: 4, browserClients: 2, phases, startup, diagnosticsRedacted:true, hostGrace:true, oldProtocolRejected:true, connectedAfterResume: (await state(p1)).members.filter(m => m.connected).length
   }, null, 2) + '\n')
   console.log('Two Chromium clients plus two wire peers, lobby, start and automatic reconnect passed')
 } finally {

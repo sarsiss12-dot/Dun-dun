@@ -156,7 +156,7 @@ try{
   assert.deepEqual(await Promise.all([worker.call('exchange',...sameOffer),secondWorker.call('exchange',...sameOffer)]),[true,true])
   assert.equal((await worker.call('inventory',owner.id,0)).character.gold,beforeRace-1)
   assert.equal((await worker.call('inventory',companion.id,0)).character.gold,116)
-  assert.deepEqual(await fixture.query('SELECT id FROM economy_events WHERE id=?',[raceRequest]),[{id:raceRequest}])
+  assert.deepEqual((await fixture.query('SELECT id FROM economy_events WHERE id=?',[raceRequest])).map(row=>row.id),[raceRequest])
   const duplicateLocations=await fixture.query('SELECT item FROM item_locations GROUP BY item HAVING COUNT(*)>1')
   assert.deepEqual(duplicateLocations,[])
   checks.push('two independent database workers replay one transaction with a single receipt and item location')
@@ -194,7 +194,8 @@ try{
   a.send({type:'ready',ready:true});b.send({type:'ready',ready:true})
   await until(()=>a.latest.members.every(member=>member.ready),'ready')
   a.send({type:'start'})
-  await until(()=>a.latest?.stage==='playing'&&a.latest.durable,'durable start')
+  await until(()=>a.latest?.stage==='playing'&&a.latest.durable&&b.latest?.stage==='playing'&&
+    b.latest.epoch===a.latest.epoch&&b.latest.runId===a.latest.runId,'durable start acknowledged by both clients')
   const run=a.latest.runId
   b.command({attack:'light',facingYaw:Math.PI})
   await until(()=>a.latest.projectiles?.some(projectile=>projectile.shot==='arrow'),'physical arrow broadcasts to a different client')
@@ -243,7 +244,7 @@ try{
   const right=(await inspect(friend,'expedition')).character.bag.some(item=>item.id===ids.buckler)
   assert.equal(Number(left)+Number(right),1)
   checks.push('only one of two restored clients can take the same item')
-  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha7-economy-'+(crash?'sigkill':'sigterm')+'.json',import.meta.url),JSON.stringify({driver:fixture.driver,version:fixture.version,checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha8-economy-'+(crash?'sigkill':'sigterm')+'.json',import.meta.url),JSON.stringify({driver:fixture.driver,version:fixture.version,checks,runChecks:{members:2,checksum,restored:true}},null,2)+'\n')
   console.log(checks)
 }finally{
   for(const peer of peers)peer.socket.terminate()

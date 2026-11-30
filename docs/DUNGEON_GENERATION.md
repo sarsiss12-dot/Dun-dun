@@ -18,3 +18,7 @@ Kısmen uygulandı. İki düzlem arasında 1,10 m fiziksel fark ve ortak rampala
 **Uygulandı.** İki yükseklik arasındaki koridorlarda sekiz fiziksel taş basamak var. Render ve destek zemini aynı basamak fonksiyonunu kullanır. Kamera katı, merdiven tavanı ve basamakları hesaba katar. Açık rotalar ve son bilinen hedef için sınırlı kapı duyarlı graph araması var.
 
 **Kısmen uygulandı veya planlandı.** Aynı XZ’de katlar, kat filtreli harita, oda içi kapsamlı pathfinding ve birden çok yeni boss açık.
+
+## Alpha.8 · Jeneratör 6
+
+Biyoma özgü yön ağırlıkları, yan oda türü öncelikleri ve oda içi sabit engeller seed ile üretilir. Kızıl Uçurum geçidinin yürünebilir yüzeyi, korkuluğu ve görsel uçurum içi çizimi ayrı tanımlanır. Eski 3/4/5 jeneratör aynı checksum’ı korur. Kalıcı dünya kendi jeneratör sürümünde kalır. [Biyom kanıtı](../reports/ALPHA8-BIOMES.md)

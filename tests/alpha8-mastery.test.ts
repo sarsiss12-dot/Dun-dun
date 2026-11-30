@@ -161,3 +161,31 @@ test('summons propagate through the four-party snapshot and never score or drop 
   wait(room.simulation,1)
   assert.deepEqual(encodeDelta(after,room.snapshot('TEST')).remove,[summoned.id])
 })
+
+test('a companion defeat awards one XP event to the real owner and excludes the companion from the roster',()=>{
+  const lab={...empty(),enemySpawns:[],spawn:{x:0,z:0}}
+  const room=new Room(true,true,lab)
+  room.add('hero');room.add('friend')
+  const owner=room.position('hero')!, ally=room.position('friend')!
+  const {rule,character}=choice('call-hound')
+  configureCharacter(owner,character)
+  room.input(owner.id,{type:'input',sequence:1,epoch:0,x:0,z:0,facingYaw:0,technique:'primary'})
+  for(let i=0;i<rule.windup+1;i++)room.step()
+  const hound=room.simulation.actors.find(actor=>actor.summon?.kind==='hound')!
+  assert.ok(hound)
+  const enemy=createActor('enemy','skeleton',{x:hound.x,z:hound.z+1.22})
+  enemy.hp=1;enemy.cooldown=500
+  room.simulation.actors.unshift(enemy)
+  for(let i=0;i<160&&enemy.hp>0;i++)room.step()
+  assert.equal(enemy.hp,0)
+  const once=room.snapshot('TEST')
+  assert.equal(once.members.length,2)
+  assert.ok(once.members.find(player=>player.id===owner.id)!.xp>0)
+  assert.equal(once.members.find(player=>player.id===ally.id)!.xp,0)
+  assert.equal(once.events.filter(event=>event.type==='death'&&event.target===enemy.id).length,1)
+  assert.equal(once.events.find(event=>event.type==='death'&&event.target===enemy.id)?.source,owner.id)
+  const prior=once.members.find(player=>player.id===owner.id)!.xp
+  for(let i=0;i<120;i++)room.step()
+  assert.equal(room.snapshot('TEST').members.find(player=>player.id===owner.id)?.xp,prior)
+  assert.equal(room.simulation.drops.length,1)
+})

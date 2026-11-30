@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "biome": "ash",
+      "checksum": "7f48dc87",
+      "active": {
+        "geometries": 315,
+        "textures": 32
+      },
+      "after": {
+        "geometries": 292,
+        "textures": 28
+      },
+      "position": "upper-room"
+    },
+    {
+      "biome": "rot",
+      "checksum": "8d97e106",
+      "active": {
+        "geometries": 286,
+        "textures": 32
+      },
+      "after": {
+        "geometries": 261,
+        "textures": 28
+      },
+      "position": "boss"
+    },
+    {
+      "biome": "ritual",
+      "checksum": "53f7b09b",
+      "active": {
+        "geometries": 298,
+        "textures": 32
+      },
+      "after": {
+        "geometries": 273,
+        "textures": 28
+      },
+      "position": "boss"
+    },
+    {
+      "biome": "frost",
+      "checksum": "259f1726",
+      "active": {
+        "geometries": 351,
+        "textures": 36
+      },
+      "after": {
+        "geometries": 302,
+        "textures": 30
+      },
+      "position": "trap"
+    },
+    {
+      "biome": "mine",
+      "checksum": "08284b7c",
+      "active": {
+        "geometries": 343,
+        "textures": 36
+      },
+      "after": {
+        "geometries": 302,
+        "textures": 30
+      },
+      "position": "trap"
+    },
+    {
+      "biome": "scarlet",
+      "checksum": "9a1449dc",
+      "active": {
+        "geometries": 283,
+        "textures": 32
+      },
+      "after": {
+        "geometries": 237,
+        "textures": 26
+      },
+      "position": "trap"
+    }
+  ],
+  "renderer": "SwiftShader",
+  "fixture": "seed 31, capture location and freeze"
+}

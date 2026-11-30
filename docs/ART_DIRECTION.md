@@ -34,3 +34,7 @@ Abyss tüccarı, demirci, depo muhafızı, eğitim ustası ve büyü öğretmeni
 Cüceye geniş/derin göğüs, iri el, kalın boyun, güçlü çene ve örgülü sakal. Elf’e daralan çene, arkaya kıvrılan sivri kulak ve daha ince omuz. Ork alt çene ve dişle, Külsoylu yüz izleriyle, Sürüngen Halkı burun-çene, pul ve kuyrukla ayrılır. Başlangıç kıyafetleri yıpranmış kurumlu kumaş ve paçavra olarak kalır. Oyuncuların ayakları, yüzü ve silahları Creator’ın bağımsız kadrajlarında incelenebilir.
 
 Koyu taş sahne sıcak yan ışık ve soğuk arka ışık kullanır. Donmuş Geçitler buz sarkıtı, Madenler ray ve tahkimat, Kızıl Uçurum koyu kristal ve kızıl kaya ile ayrılır. B ana yön olarak kalır. Düşük profilde meşale görünürlüğü ve yumuşak ilave ışık korunur.
+
+## Alpha.8 · Esnek kıyafet ve oda kimliği
+
+B / Painted Fantasy Grimdark ana gidiş yönü. Esnek kol, avuç, bacak, kalça, kumaş ayakkabı ve sürüngen kuyruğunda ortak iskeletle ağırlıklı deformasyon genişletildi. Sert zırh ve ekipman socket’leri korunur. Biyomların oda içi taş kütleleri, yan koridor tercihleri, özgün temaları ve Kızıl Uçurum’un korkuluklu geçidi görsel çeşitliliği artırır. [Karakter kanıtı](../reports/ALPHA8-CHARACTER-ART.md)

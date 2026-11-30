@@ -62,7 +62,7 @@ try {
   await creator.locator('[name=race]').selectOption('elf')
   await creator.locator('[name=hair]').selectOption('3')
   await creator.locator('[name=eyes]').selectOption('3')
-  assert.equal(await creator.locator('[name=beard]').isVisible(),false)
+  await creator.locator('[name=beard]').waitFor({state:'hidden'})
   await creator.locator('[data-rpg=portrait]').click()
   if(process.env.ABYSS_CREATOR_SHOT)await creator.screenshot({path:process.env.ABYSS_CREATOR_SHOT})
   await creator.locator('[data-rpg=create]').click()

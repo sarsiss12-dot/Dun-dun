@@ -8,7 +8,7 @@ const baseline = process.env.ABYSS_BASELINE_DIR
 if (!baseline) throw new Error('Set ABYSS_BASELINE_DIR to the built Alpha.7 checkout.')
 const engine = await browser()
 const viewport = { width: 844, height: 390 }
-const sampleMs = 9000
+const sampleMs = Math.min(60_000,Math.max(9_000,Number(process.env.ABYSS_PERF_SAMPLE_MS)||9_000))
 const lowOnly = process.env.ABYSS_PERF_LOW_ONLY==='1'
 const evidence = new URL(lowOnly?'../reports/performance-alpha8-low.json':'../reports/performance-alpha8.json', import.meta.url)
 const result = { browser: engine.version(), driver: 'ANGLE SwiftShader', viewport, deviceScaleFactor: 1,
@@ -36,8 +36,9 @@ async function scenario(server, version, profile, camera) {
     await page.waitForTimeout(1000)
     const values = await page.evaluate(async ms => {
       const frames = [], data = []
-      let old = performance.now(), previousMetrics
-      const end = old + ms
+      const start = await new Promise(resolve => requestAnimationFrame(resolve))
+      let old = start, previousMetrics
+      const end = start + ms
       while (old < end || frames.length < 4) {
         const at = await new Promise(resolve => requestAnimationFrame(resolve))
         frames.push(at - old)
@@ -52,7 +53,7 @@ async function scenario(server, version, profile, camera) {
     const median = frameMs[Math.floor(frameMs.length / 2)], p95 = frameMs[Math.ceil(frameMs.length * .95) - 1]
     const row = { version, profile, camera, medianMs: +median.toFixed(2), p95Ms: +p95.toFixed(2),
       fpsFromMedian: +(1000 / median).toFixed(2), durationMs: +frameMs.reduce((a,b)=>a+b,0).toFixed(2), ...values, frames: frameMs }
-    assert.ok(row.frames.length > 2 && row.data.length > 0)
+    assert.ok(row.frames.length > 2 && row.frames.every(ms => ms > 0) && row.data.length > 0)
     result.samples.push(row)
     await writeFile(evidence, JSON.stringify(result,null,2)+'\n')
     console.log(version, profile, camera, row.fpsFromMedian, row.p95Ms, row.data.at(-1))
