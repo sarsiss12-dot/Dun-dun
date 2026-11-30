@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 
-export const screenshots = new URL('../reports/screenshots-alpha8/regression/', import.meta.url)
+export const screenshots = new URL('../reports/screenshots-alpha9/regression/', import.meta.url)
 export async function production(cwd = process.cwd(), environment = {}) {
   const child = spawn(process.execPath, ['dist/server/server/index.js'], { cwd, env: { ...process.env, ...environment, PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'] })
   let buffer = ''

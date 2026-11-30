@@ -2,10 +2,10 @@ import { chosenQuantity, quantitySelect } from './quantity.js'
 import { RESIDENTS } from '../assets/camp-npcs.js'
 import { buy, buyPrice, sell, salePrice, smith, stock } from '../../shared/rpg/economy.js'
 import { activeSlots, canSlot, advanceClass, bindSkill, learnSkill, rankableSkill, rankPrice, skillRank, SKILLS, skillsFor, upgradeSkill } from '../../shared/rpg/skills.js'
-import { BIOME_NAMES, routesFor, routePreview, type Route } from '../../shared/rpg/routes.js'
+import { BIOME_NAMES, routesFor, type Route } from '../../shared/rpg/routes.js'
 import { localId } from '../persistence/local-id.js'
-import { CLASSES, ROOTS, classNode } from '../../shared/rpg/classes.js'
-import { bagCapacity, equipItem, itemName, itemTemplate, quantity, template, unequipItem, ITEMS, type ItemKey, type Slot } from '../../shared/rpg/items.js'
+import { ROOTS, classNode } from '../../shared/rpg/classes.js'
+import { bagCapacity, equipItem, itemTemplate, quantity, template, unequipItem, ITEMS, type ItemKey, type Slot } from '../../shared/rpg/items.js'
 import { DEFAULT_LOOK, RACES, type Appearance, type Race } from '../../shared/rpg/races.js'
 import { levelForXp, statsFor, xpForLevel, STATS, type Stats } from '../../shared/rpg/progression.js'
 import { newCharacter, validName, transferStash, MAX_SAVE_BYTES, type Character, type Save, type World } from '../../shared/rpg/save.js'
@@ -15,6 +15,10 @@ import { dungeonOptions } from '../../shared/world/dungeon-options.js'
 import type { RpgStore } from '../persistence/rpg-store.js'
 import { creationControls, shiftCreationControl, syncCreationControls, creationNotes, readCreation } from './creation-controls.js'
 import { CharacterPreview } from './character-preview.js'
+import { glyphSvg, icon } from './icons.js'
+import { classTree } from './class-tree.js'
+import { localRouteCard } from './route-card.js'
+import { confirmAction, equippedGrid, fillEmpty, gearJournal, itemCard, itemGrid, statCard } from './rpg-visuals.js'
 
 const field = (name: string, label: string, options: [string | number, string][]) =>
   '<label>' + label + '<select name="' + name + '">' + options.map(([id, text]) =>
@@ -91,6 +95,7 @@ export class RpgPanel {
     this.release()
     const title = { slots: 'Gezginler', worlds: 'Kayıtlı Dünyalar', create: 'Yeni Gezgin', gear: 'Ekipman ve Çanta', classes: 'Sınıf Ağacı', stash: 'Ortak Depo', training: 'Eğitim', teacher:'Büyü Öğretmeni', merchant: 'Tüccar', smith: 'Demirci' }[this.view]
     this.dialog.classList.toggle('creator', this.view === 'create')
+    this.dialog.classList.toggle('journal', this.view !== 'create' && this.view !== 'slots')
     this.dialog.innerHTML = '<header class="dialog-head"><h2>' + title + '</h2><button data-rpg="close">Kapat</button></header>' +
       '<output class="rpg-note" aria-live="polite"></output><div class="rpg-layout"><section class="rpg-fields"></section>' +
       '<section class="rpg-preview"><div class="rpg-orbit"><button data-rpg="turn">Döndür</button><button data-rpg="zoom-in" aria-label="Yakınlaştır">+</button>' +
@@ -107,7 +112,7 @@ export class RpgPanel {
         '<label>Karakter adı <input name="name" form="creator-form" maxlength="24" required autocomplete="off"></label>' +
         '<button data-rpg="save">Karakteri kaydet</button></footer>')
       this.dialog.querySelector('.rpg-orbit')!.insertAdjacentHTML('afterbegin',
-        '<button data-rpg="portrait">Yüz</button><button data-rpg="bust">Gövde</button>')
+        '<button data-rpg="portrait">Yüz</button><button data-rpg="bust">Gövde</button><button data-rpg="preview-scale" aria-pressed="false">Eş ölçek</button><button data-rpg="preview-weapon" aria-pressed="false">Silahı gizle</button>')
       for (const [name,value] of Object.entries(DEFAULT_LOOK)) (fields.querySelector('[name="' + name + '"]') as HTMLSelectElement).value = String(value)
       form.addEventListener('submit', e => e.preventDefault())
       this.schedulePreview()
@@ -147,9 +152,13 @@ export class RpgPanel {
           const active = this.save.runs.find(run => run.character === self.id)
           if (active?.world === world.id || world.depth === 0) row.append(button)
           fields.append(row)
-          if (!active) for (const route of routesFor(world)) {
-            const label = route.title + ' · ' + routePreview(route)
-            this.appendAction(fields, label, 'route', 'Rotaya gir', world.id + '/' + route.id)
+          if(active?.world===world.id)row.classList.add('world-active')
+          if (!active) {
+            const routes=document.createElement('div')
+            routes.className='route-grid'
+            for (const route of routesFor(world))
+              routes.append(localRouteCard(route,this.actionButton('route','Rotaya gir',world.id + '/' + route.id)))
+            fields.append(routes)
           }
         }
         fields.insertAdjacentHTML('beforeend','<form><label>Dünya adı <input name="world-name" maxlength="24" required></label>' +
@@ -164,13 +173,15 @@ export class RpgPanel {
       fields.insertAdjacentHTML('beforeend','<button data-rpg="slots">Gezginlere dön</button>')
     } else if (self && this.view === 'stash') {
       fields.innerHTML = '<p>Depo ' + this.save.stash.length + '/100 · Çanta ' + self.bag.length + '/' + bagCapacity(self.gear) + '</p>'
-      for (const [items, action, title] of [[self.bag, 'deposit', 'Depola'], [this.save.stash, 'withdraw', 'Çantaya al']] as const) {
-        for (const item of items) {
-          this.appendAction(fields,itemName(item),action,title,item.id,quantity(item),quantity(item))
-        }
+      for (const [label, items, capacity, action, title] of [['Çanta',self.bag,bagCapacity(self.gear),'deposit','Depola'],['Ortak depo',this.save.stash,100,'withdraw','Çantaya al']] as const) {
+        const heading=document.createElement('h3')
+        heading.textContent=label
+        const grid=itemGrid(label)
+        for (const item of items) grid.append(itemCard(item,this.itemControls(action,title,item.id,quantity(item),quantity(item)),self.gear))
+        fillEmpty(grid,capacity-items.length)
+        fields.append(heading,grid)
       }
     } else if (self && (this.view === 'training'||this.view==='teacher')) {
-      const names = {strength:'Güç',dexterity:'Çeviklik',endurance:'Dayanıklılık',intelligence:'Zekâ',willpower:'İrade',perception:'Algı'}
       fields.innerHTML = '<p>' + self.sp + ' SP · Artış başına 1 SP</p>'
       if(this.view==='teacher') {
         const resident=RESIDENTS.find(npc=>npc.station==='teacher')!
@@ -179,7 +190,12 @@ export class RpgPanel {
         note.textContent=resident.name+' · '+resident.line
         fields.append(note)
       }
-      if(this.view==='training')for (const stat of STATS) this.appendAction(fields,names[stat] + ' · ' + self.stats[stat],'train','Geliştir',stat)
+      if(this.view==='training'){
+        const stats=document.createElement('section')
+        stats.className='stat-grid'
+        for (const stat of STATS) stats.append(statCard(self,stat,this.actionButton('train','Geliştir · 1 SP',stat)))
+        fields.append(stats)
+      }
       for (const skill of skillsFor(self)) {
         const note = skill.name + ' · ' + skill.text + ' · Sv. ' + skill.level + ' · ' + skill.sp + ' SP' +
           (skill.prerequisite ? ' · Ön koşul: ' + SKILLS.find(entry => entry.id === skill.prerequisite)?.name : '')
@@ -187,7 +203,9 @@ export class RpgPanel {
         else {
           const line = document.createElement('p')
           const ability=rankableSkill(skill.id), rank=skillRank(self,skill.id)
-          line.textContent = skill.name + ' · Öğrenildi' + (ability?' · Rütbe '+rank+'/3':'')
+          line.className='skill-note'
+          line.innerHTML=glyphSvg(skill.id)
+          line.append(skill.name + ' · Öğrenildi' + (ability?' · Rütbe '+rank+'/3':''))
           fields.append(line)
           if(canSlot(self,skill.id)){
             if(ability&&rank<3)this.appendAction(fields,'Rütbe '+(rank+1)+' · '+rankPrice(rank)+' SP · Sv. '+(skill.level+rank*2),'rank','Yükselt',skill.id)
@@ -202,78 +220,69 @@ export class RpgPanel {
       fields.innerHTML = '<p>' + self.gold + ' altın · Çanta ' + self.bag.length + '/' + bagCapacity(self.gear) + '</p>'
       fields.insertAdjacentHTML('beforeend','<p class="resident-line">'+resident.name+' · '+resident.line+'</p>')
       const depth = Math.max(0,...this.save.worlds.map(world => world.depth))
+      const store=itemGrid('Satın al')
       for (const id of stock(depth)) {
         const item = itemTemplate(id), price = buyPrice(id)
-        if (price) this.appendAction(fields,item.name + (item.capacity ? ' · ' + item.capacity + ' yuva' : '') +
-          ' · ' + price + ' altın/adet','buy','Satın al',id,item.stack,1,price)
-        if (!price) fields.insertAdjacentHTML('beforeend','<p>Başlangıç çantası · 6 yuva · ücretsiz</p>')
+        store.append(itemCard(id,price?this.itemControls('buy','Satın al',id,item.stack,1,price):[],self.gear, false, price))
       }
-      for (const item of self.bag) if (salePrice(item.template)) this.appendAction(fields,
-        itemName(item) + ' · ' + salePrice(item.template) + ' altın/adet','sell','Sat',item.id,quantity(item),quantity(item),salePrice(item.template))
+      const sales=itemGrid('Sat')
+      for (const item of self.bag) if (salePrice(item.template)) sales.append(itemCard(item,
+        this.itemControls('sell','Sat',item.id,quantity(item),quantity(item),salePrice(item.template)),self.gear,false,salePrice(item.template)))
+      fields.append(store,sales)
     } else if (self && this.view === 'smith') {
       const resident=RESIDENTS.find(npc=>npc.station==='smith')!
       fields.innerHTML = '<p>' + self.gold + ' altın · Ekipman tamiri ve geliştirme</p>'
       fields.insertAdjacentHTML('beforeend','<p class="resident-line">'+resident.name+' · '+resident.line+'</p>')
+      const grid=itemGrid('Tamir ve geliştirme')
       for (const item of [...Object.values(self.gear),...self.bag]) {
         if (!['right','left','torso'].includes(template(item).slot ?? '')) continue
-        const label = template(item).name + ' +' + (item.rank ?? 0)
-        if (item.durability < 100) this.appendAction(fields,label + ' · %' + item.durability + ' · ' + Math.ceil((100-item.durability)/6) +
-          ' altın','repair','Tamir et',item.id)
-        else if ((item.rank ?? 0) < 3) this.appendAction(fields,label + ' · ' + 60*((item.rank ?? 0)+1) + ' altın','upgrade','Geliştir',item.id)
+        const repair=item.durability<100
+        const cost=repair?Math.ceil((100-item.durability)/6):60*((item.rank??0)+1)
+        grid.append(itemCard(item,repair||(item.rank??0)<3?[this.actionButton(repair?'repair':'upgrade',(repair?'Tamir':'Geliştir')+' · '+cost+' altın',item.id)]:[],self.gear))
       }
+      fields.append(grid)
     } else if (self && this.view === 'gear') {
-      const stats = statsFor(self.stats, self.race, self.gear)
+      const stats = statsFor(self.stats, self.race, self.gear,self.skills)
       fields.innerHTML = '<p>Çanta ' + self.bag.length + '/' + bagCapacity(self.gear) + ' · Can ' + stats.hp + ' · Ekipman ' + stats.equipmentWeight.toFixed(1) + ' kg</p>'
-      for (const [slot,item] of Object.entries(self.gear)) {
-        const row = document.createElement('div')
-        row.className = 'rpg-slot'
-        row.textContent = itemName(item)
-        if (slot !== 'right') {
-          const button = document.createElement('button')
-          button.textContent = 'Çıkar'; button.dataset.rpg = 'unequip'; button.dataset.id = slot
-          row.append(button)
-        }
-        fields.append(row)
-      }
-      for (const item of self.bag) {
-        const row = document.createElement('div')
-        row.className = 'rpg-slot'
-        row.textContent = itemName(item)
-        if (template(item).slot) {
-          const button = document.createElement('button')
-          button.textContent = 'Kuşan'; button.dataset.rpg = 'equip'; button.dataset.id = item.id; row.append(button)
-        }
-        fields.append(row)
-      }
-      fields.insertAdjacentHTML('beforeend','<button data-rpg="slots">Geri</button>')
-    } else {
-      fields.innerHTML = '<p>Seviye eşikleri 1, 5, 15 ve 30. Abyss’te mevcut dalından ilerleyebilirsin.</p>'
-      for (const root of Object.keys(ROOTS)) {
-        const list = document.createElement('details'), label = document.createElement('summary')
-        label.textContent = ROOTS[root as RootKit]; list.append(label)
-        if (self?.root === root) list.open = true
-        for (const node of CLASSES.filter(c => c.root === root && c.parent)) {
-          const line = document.createElement('p')
-          line.textContent = node.name + ' · Sv. ' + node.level
-          line.style.marginInlineStart = (node.level === 5 ? 0 : node.level === 15 ? 12 : 25) + 'px'
-          list.append(line)
-          if (self?.classId === node.parent && this.inAbyss()) this.appendAction(list,
-            node.name + ' · Gereken seviye ' + node.level, 'class-confirm', 'Geçişi incele', node.id)
-        }
-        fields.append(list)
-      }
-      fields.insertAdjacentHTML('beforeend','<button data-rpg="slots">Geri</button>')
+      const equipped=equippedGrid(self.gear,(_,slot)=>slot==='right'?[]:[this.actionButton('unequip','Çıkar',slot)])
+      const bag=itemGrid('Çanta')
+      for (const item of self.bag)
+        bag.append(itemCard(item,template(item).slot?[this.actionButton('equip','Kuşan',item.id)]:[],self.gear))
+      fillEmpty(bag,bagCapacity(self.gear)-self.bag.length)
+      fields.append(gearJournal(equipped,bag),this.actionButton('slots','Geri',''))
+    } else if(this.view==='classes'){
+      fields.append(classTree(self??undefined,this.inAbyss(),id=>{
+        fields.querySelector('.class-confirmation')?.remove()
+        const box=document.createElement('section')
+        box.className='class-confirmation'
+        this.appendAction(box,classNode(id)!.name+' · Önceki yetenekler korunur.','advance','Sınıf geçişini onayla',id)
+        fields.append(box)
+        box.scrollIntoView({block:'nearest'})
+      }),this.actionButton('slots','Geri',''))
     }
-    if (this.view !== 'create' && self) this.showPreview(self)
-    else if (this.view !== 'create') this.dialog.querySelector('.rpg-preview')?.setAttribute('hidden','')
+    if(this.view==='slots'&&self)this.showPreview(self)
+    else if(this.view!=='create')this.dialog.querySelector('.rpg-preview')?.remove()
   }
 
+  private actionButton(action:string,label:string,id:string){
+    const button=document.createElement('button')
+    button.type='button'
+    button.dataset.rpg=action
+    button.dataset.id=id
+    button.textContent=label
+    return button
+  }
+  private itemControls(action:string,title:string,id:string,stack=1,initial=1,price?:number){
+    return [...(stack>1?[quantitySelect(stack,initial,price)]:[]),this.actionButton(action,title,id)]
+  }
   private appendAction(container: HTMLElement, label: string, action: string, title: string, id: string, stack=1, initial=1, price?:number) {
-    const row = document.createElement('div'), button = document.createElement('button')
-    row.className = 'rpg-slot'; row.textContent = label
-    button.dataset.rpg = action; button.dataset.id = id; button.textContent = title
-    if(stack>1)row.append(quantitySelect(stack,initial,price))
-    row.append(button); container.append(row)
+    const row = document.createElement('div')
+    row.className = 'rpg-slot'
+    if(action==='learn'||action==='rank')row.append(icon(id))
+    const copy=document.createElement('span')
+    copy.textContent=label
+    row.append(copy,...this.itemControls(action,title,id,stack,initial,price))
+    container.append(row)
   }
   private draft(): Character {
     return readCreation(this.dialog.querySelector('form')!,this.save.profileId)!
@@ -300,6 +309,7 @@ export class RpgPanel {
     const self = this.selected
     const amount=chosenQuantity(button)
     const index = Number(button.dataset.index), id = button.dataset.id
+    if (action==='sell'&&!confirmAction(button,'Satışı onayla',String(amount??1)))return
     if (self && this.save.runs.some(run => run.character === self.id) &&
         ['deposit','withdraw','train','learn','advance','rank','bind','buy','sell','repair','upgrade','equip','unequip'].includes(action)) {
       this.message('Bu gezginin seferi açık. Ekipmanı ve gelişimi Abyss’e dönüşte değiştir.')
@@ -309,15 +319,6 @@ export class RpgPanel {
     if (action === 'deposit' || action === 'withdraw') await this.change(save => {
       if (!self || !id || !transferStash(save,self.id,id,action==='deposit',amount,localId())) throw new Error('Aktarım tamamlanamadı. Kapasiteyi kontrol et.')
     }, '', true)
-    if (action === 'class-confirm' && id && self && this.inAbyss()) {
-      const node = classNode(id)
-      if (node?.parent === self.classId) {
-        const fields = this.dialog.querySelector<HTMLElement>('.rpg-fields')!
-        fields.querySelector('[data-rpg=advance]')?.parentElement?.remove()
-        this.appendAction(fields, node.name + ' dalına geçiş · Önceki yetenekler korunur.', 'advance', 'Sınıf geçişini onayla', id)
-        fields.querySelector('[data-rpg=advance]')?.scrollIntoView({ block:'nearest' })
-      }
-    }
     if (['learn','advance','rank','bind'].includes(action) && id) await this.change(save => {
       const c = save.slots.find(c => c?.id === self?.id)
       const applied = c && (action === 'advance' ? advanceClass(c,id,this.inAbyss()) :
@@ -341,6 +342,8 @@ export class RpgPanel {
     if (action === 'close') this.dialog.close()
     if (action === 'choice') shiftCreationControl(button)
     if (action === 'portrait' || action === 'bust') this.preview?.frameOn(action === 'portrait' ? 'face' : 'torso')
+    if(action==='preview-scale')button.setAttribute('aria-pressed',String(this.preview?.toggleScale()??false))
+    if(action==='preview-weapon')button.setAttribute('aria-pressed',String(this.preview?.toggleWeapon()??false))
     if (action === 'turn') this.preview?.rotate(Math.PI / 2)
     if (action === 'angle') this.preview?.reset()
     if (action === 'zoom-in' || action === 'zoom-out') this.preview?.zoom(action === 'zoom-in' ? -.35 : .35)

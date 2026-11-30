@@ -1,0 +1,117 @@
+{
+  "method": "Archived field seeds only. Prepared worlds, same low profile and normal two-floor options. Capture-only placement into the first corridor.",
+  "shots": [
+    {
+      "version": "alpha8",
+      "seed": 3478812265,
+      "biome": "ash",
+      "generator": 5,
+      "checksum": "278565fe",
+      "preset": "low",
+      "camera": [
+        2.6257933442016883,
+        2.589186654469043,
+        0.5299999999999998
+      ],
+      "image": "alpha8-3478812265-v5.png"
+    },
+    {
+      "version": "alpha8",
+      "seed": 3478812265,
+      "biome": "ash",
+      "generator": 6,
+      "checksum": "b6a006ad",
+      "preset": "low",
+      "camera": [
+        2.6257933442016883,
+        2.589186654469043,
+        0.5299999999999998
+      ],
+      "image": "alpha8-3478812265-v6.png"
+    },
+    {
+      "version": "alpha8",
+      "seed": 3565602227,
+      "biome": "rot",
+      "generator": 5,
+      "checksum": "0f809579",
+      "preset": "low",
+      "camera": [
+        0.5299999999999996,
+        2.589186654469043,
+        -2.6257933442016883
+      ],
+      "image": "alpha8-3565602227-v5.png"
+    },
+    {
+      "version": "alpha8",
+      "seed": 3565602227,
+      "biome": "rot",
+      "generator": 6,
+      "checksum": "d20d24e5",
+      "preset": "low",
+      "camera": [
+        2.6257933442016883,
+        2.589186654469043,
+        0.5299999999999998
+      ],
+      "image": "alpha8-3565602227-v6.png"
+    },
+    {
+      "version": "alpha9",
+      "seed": 3478812265,
+      "biome": "ash",
+      "generator": 5,
+      "checksum": "278565fe",
+      "preset": "low",
+      "camera": [
+        2.589360910947676,
+        1.999654697109853,
+        0.5299999999999998
+      ],
+      "image": "alpha9-3478812265-v5.png"
+    },
+    {
+      "version": "alpha9",
+      "seed": 3478812265,
+      "biome": "ash",
+      "generator": 6,
+      "checksum": "b6a006ad",
+      "preset": "low",
+      "camera": [
+        2.589360910947677,
+        1.999654697109853,
+        0.5299999999999998
+      ],
+      "image": "alpha9-3478812265-v6.png"
+    },
+    {
+      "version": "alpha9",
+      "seed": 3565602227,
+      "biome": "rot",
+      "generator": 5,
+      "checksum": "0f809579",
+      "preset": "low",
+      "camera": [
+        0.5299999999999996,
+        1.999654697109853,
+        -2.589360910947676
+      ],
+      "image": "alpha9-3565602227-v5.png"
+    },
+    {
+      "version": "alpha9",
+      "seed": 3565602227,
+      "biome": "rot",
+      "generator": 6,
+      "checksum": "d20d24e5",
+      "preset": "low",
+      "camera": [
+        2.589360910947676,
+        1.999654697109853,
+        0.5299999999999998
+      ],
+      "image": "alpha9-3565602227-v6.png"
+    }
+  ]
+}

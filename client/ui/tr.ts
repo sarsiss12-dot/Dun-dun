@@ -1,9 +1,11 @@
 import { VERSION } from '../../shared/configuration/version.js'
 
+import { PROTOCOL } from '../../shared/protocol/messages.js'
+
 export const tr = {
   title: 'Dun & Dun', subtitle: 'Abyss', labor: 'Grafik Laboratuvarı', play: 'Oyuna Gir',
   characters: 'Karakterler', worlds: 'Dünyalar', multiplayer: 'Multiplayer', settings: 'Ayarlar', notes: 'Yapımcı Notları',
-  stage: 'Geliştirme aşamasında', build: 'ALPHA.8 · AĞ SÜRÜMÜ 7', vault: 'Kül Mahzeni', realm: 'ABYSS ARŞİVİ',
+  stage: 'Geliştirme aşamasında', build: VERSION.split('-')[1].toUpperCase()+' · AĞ SÜRÜMÜ '+PROTOCOL, vault: 'Kül Mahzeni', realm: 'ABYSS ARŞİVİ',
   menuDesc: 'Kül Mahzeni’ne in. Kılıcını sına, karanlıkta yolunu bul.',
   seed: 'SAHNE TOHUMU', version: VERSION, back: 'Ana menü', close: 'Kapat', restart: 'Yeniden başlat',
   health: 'Can', stamina: 'Stamina', gold: 'Altın', styleLabel: 'Sanat yönü', quality: 'Grafik profili',

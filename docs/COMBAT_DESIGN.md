@@ -59,3 +59,7 @@ Bölgesel sonuçlar aynıdır. Orta/yüksek kan profilinde kopan uzuv havuzdan k
 ## Alpha.8 · Etki ve çağırma
 
 Yeni pasifler gerçek savaş olayında çalışır. Etki süresi ve yoğunluğu ortak durum motorunda sınırlandırılır. Çift etkili rünler önceki fiziki mermi ve swept collision yolunu kullanır. Üçlü Yaylım üç ok harcar. İtme ve kısa sıçrama güvenli zemin/çarpışma sorgusu kullanır. Takım destek ve arındırma aynı kat/görüş aralığındaki yaşayan üyeleri etkiler. Faz ve çağırma olayları ağda ve sefer kontrol noktasında taşınır. [Çağırma](../reports/ALPHA8-SUMMONS.md)
+
+## Alpha.9
+
+Kamera geçişi 220 ms çizgisel blend ve yumuşatılmış lens ile görsel katmanda çalışır. Serbest TPS facing ile kamera yaw ayrıdır. NPC ölümü 60 Hz otoriter elapsed alanından belirlenir. Oyuncu cesedi diriltme için kalır. NPC görselinin kaldırılması ganimet veya XP sonucu üretmez.

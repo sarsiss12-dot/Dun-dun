@@ -4,7 +4,7 @@ import { browser, production } from './browser-support.mjs'
 
 const server = await production()
 const chrome = await browser()
-const out = new URL('../reports/screenshots-alpha8/', import.meta.url)
+const out = new URL('../reports/screenshots-alpha9/', import.meta.url)
 await mkdir(out, { recursive: true })
 
 async function layer(dialog, fullscreen) {
@@ -74,6 +74,6 @@ try {
   assert.equal(await settings.isVisible(), false)
   const result={ fullscreenCycles:20, dialogs:['settings','HUD editor'], landscape:[[844,390],[915,412],[740,360]], portrait:true,
     chromium:chrome.version(), rgbComparison:true, inputBlocked:true }
-  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha8-fullscreen.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha9-fullscreen.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
   console.log(JSON.stringify(result))
 } finally { await chrome.close(); await server.stop() }

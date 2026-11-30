@@ -1,0 +1,88 @@
+{
+  "driver": "sqlite",
+  "version": "sqlite",
+  "checks": [
+    "four verified profiles in online Abyss and idempotent merchant receipt shared with database",
+    "SIGKILL and natural lease recovery keep four owners, companion, seed and ground stack",
+    "active durable journal stayed on the same run and checksum during network impairment"
+  ],
+  "reconnects": [
+    {
+      "rtt": 50,
+      "jitter": 12,
+      "elapsed": 99
+    },
+    {
+      "rtt": 100,
+      "jitter": 25,
+      "elapsed": 218
+    },
+    {
+      "rtt": 200,
+      "jitter": 55,
+      "elapsed": 363
+    },
+    {
+      "rtt": 400,
+      "jitter": 80,
+      "elapsed": 600
+    },
+    {
+      "rtt": 50,
+      "jitter": 12,
+      "elapsed": 151
+    },
+    {
+      "rtt": 100,
+      "jitter": 25,
+      "elapsed": 293
+    },
+    {
+      "rtt": 200,
+      "jitter": 55,
+      "elapsed": 339
+    },
+    {
+      "rtt": 400,
+      "jitter": 80,
+      "elapsed": 583
+    },
+    {
+      "rtt": 50,
+      "jitter": 12,
+      "elapsed": 149
+    },
+    {
+      "rtt": 100,
+      "jitter": 25,
+      "elapsed": 250
+    },
+    {
+      "rtt": 200,
+      "jitter": 55,
+      "elapsed": 363
+    },
+    {
+      "rtt": 400,
+      "jitter": 80,
+      "elapsed": 643
+    },
+    {
+      "rtt": 50,
+      "jitter": 12,
+      "elapsed": 184
+    },
+    {
+      "rtt": 100,
+      "jitter": 25,
+      "elapsed": 253
+    }
+  ],
+  "restart": true,
+  "seconds": 420.342417082,
+  "checksum": "8d97e106",
+  "clients": 4,
+  "tickMedian": 0.09827800001949072,
+  "tickP95": 0.323076000000583,
+  "runtimeCommit": "a0b0a288259cd352ef2ea2a22e4b667a6cdd42f1"
+}

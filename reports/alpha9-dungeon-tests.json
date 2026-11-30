@@ -1,0 +1,163 @@
+{
+  "renderer": "ANGLE SwiftShader",
+  "geometry": [
+    {
+      "seed": 31,
+      "active": {
+        "geometries": 198,
+        "textures": 24
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    },
+    {
+      "seed": 1985,
+      "active": {
+        "geometries": 200,
+        "textures": 27
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    },
+    {
+      "seed": 0,
+      "active": {
+        "geometries": 198,
+        "textures": 27
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    },
+    {
+      "seed": 1,
+      "active": {
+        "geometries": 213,
+        "textures": 27
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    },
+    {
+      "seed": 17,
+      "active": {
+        "geometries": 215,
+        "textures": 27
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    },
+    {
+      "seed": 44,
+      "active": {
+        "geometries": 204,
+        "textures": 27
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    },
+    {
+      "seed": 83,
+      "active": {
+        "geometries": 212,
+        "textures": 27
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    },
+    {
+      "seed": 341,
+      "active": {
+        "geometries": 208,
+        "textures": 27
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    },
+    {
+      "seed": 1731,
+      "active": {
+        "geometries": 217,
+        "textures": 27
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    },
+    {
+      "seed": 4294967295,
+      "active": {
+        "geometries": 205,
+        "textures": 27
+      },
+      "after": {
+        "geometries": 165,
+        "textures": 21
+      }
+    }
+  ],
+  "network": [
+    {
+      "world": {
+        "kind": "dungeon",
+        "seed": 514,
+        "generator": 6,
+        "checksum": "dcf57067",
+        "options": {
+          "length": "short",
+          "biome": "ash",
+          "floors": 1,
+          "difficulty": 1,
+          "traps": 1,
+          "encounters": 1,
+          "treasure": 1,
+          "secrets": true
+        }
+      },
+      "peers": 4
+    },
+    {
+      "world": {
+        "kind": "dungeon",
+        "seed": 514,
+        "generator": 6,
+        "checksum": "dcf57067",
+        "options": {
+          "length": "short",
+          "biome": "ash",
+          "floors": 1,
+          "difficulty": 1,
+          "traps": 1,
+          "encounters": 1,
+          "treasure": 1,
+          "secrets": true
+        }
+      },
+      "peers": 4
+    }
+  ],
+  "checks": [
+    "10 production scenes",
+    "player walking",
+    "FPS corridor",
+    "map",
+    "resources after menu",
+    "2 clients share generator version and checksum"
+  ]
+}

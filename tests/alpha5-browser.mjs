@@ -5,7 +5,7 @@ import { browser, production } from './browser-support.mjs'
 import { wire } from './coop-support.mjs'
 
 const app = await production(), chrome = await browser()
-const evidence = new URL('../reports/screenshots-alpha8/expedition/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha9/expedition/', import.meta.url)
 const output = { checks:[], viewport:{width:844,height:390}, driver:'ANGLE SwiftShader', evidenceMode:'Expedition navigation relocates to named set pieces. Interaction, checkpoint, settlement, drop and pickup are normal gameplay.' }
 await mkdir(evidence,{ recursive:true })
 const context = await chrome.newContext({ ...devices['Pixel 7'],viewport:output.viewport,deviceScaleFactor:1 })
@@ -73,6 +73,9 @@ try {
   await wait(()=>document.querySelector('dialog.run-bag')?.open)
   await shot('05-expedition-pack')
   await click('.run-bag [data-bag=drop]')
+  assert.match(await a.locator('.run-bag [data-bag=drop]').textContent(),/onayla/)
+  assert.equal((await state()).drops,0)
+  await click('.run-bag [data-bag=drop]')
   await wait(()=>window.abyss.state().drops===1 && window.abyss.state().run.loot===0)
   await shot('06-dropped-item')
   await a.keyboard.press('e')
@@ -125,14 +128,15 @@ try {
   await a.keyboard.up('w')
   await click('.room-lobby [data-action=start]')
   await wait(()=>Boolean(window.abyss.state().world))
-  await click('.hud [data-action=perf]')
+  await click('.hud [data-page=settings]')
+  await click('.settings [data-action=perf]')
   await shot('12-coop-dungeon-network')
   assert.ok(peers.every(peer=>peer.latest.world.checksum))
   const online = await state()
   assert.ok(peers.every(peer=>peer.latest.world.checksum===online.world.checksum))
   output.checks.push('Four clients in shared Abyss, ready gate, portal distance, movement into dungeon and matching authoritative graph.')
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha8-browser-expedition.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha9-browser-expedition.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
   console.log(JSON.stringify(output))
 } finally {
   for (const peer of peers) peer.socket.terminate()

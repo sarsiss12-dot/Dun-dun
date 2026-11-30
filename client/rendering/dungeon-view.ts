@@ -21,9 +21,14 @@ export class DungeonView {
   private readonly props = new Map<number, T.Object3D>()
   private readonly mechanisms: Mechanism[] = []
   private readonly sources: T.Vector3[] = []
+  private readonly flames:T.Mesh[]=[]
   private readonly lights = new TorchPool(this.group, 4)
   private readonly stain = new T.MeshStandardMaterial({ color: 0x391d1c, roughness: .95 })
   private readonly ember = new T.MeshBasicMaterial({ color: 0xffa34d })
+  private readonly flameGeometry=new T.LatheGeometry([
+    new T.Vector2(.004,-.11),new T.Vector2(.077,-.075),new T.Vector2(.095,-.015),new T.Vector2(.051,.095),
+    new T.Vector2(.031,.161),new T.Vector2(.002,.25)
+  ],7)
   private readonly random: () => number
 
   constructor(readonly dungeon: Dungeon) {
@@ -58,8 +63,8 @@ export class DungeonView {
       dress.position.y = y
       chunk.group.add(dress)
       this.dress(dress, cell.x, cell.z, cell.kind === 'secret' || cell.kind === 'exit')
-      const fire = mesh(chunk.group, new T.IcosahedronGeometry(.17, 0), this.ember, cell.x + 2.35, 2.11 + y, cell.z - 2.2)
-      fire.scale.y = 2
+      const fire = mesh(chunk.group, this.flameGeometry, this.ember, cell.x + 2.35, 2.11 + y, cell.z - 2.2)
+      this.flames.push(fire)
       mesh(chunk.group, new T.CylinderGeometry(.24, .08, .20, 8), this.surface.iron, fire.position.x, y + 1.9, fire.position.z)
       mesh(chunk.group, new T.CylinderGeometry(.06, .15, 1.91, 8), this.surface.iron, fire.position.x, y + .92, fire.position.z)
       this.sources.push(fire.position)
@@ -79,8 +84,8 @@ export class DungeonView {
         const x=hall.x+(east?hall.width*fraction:1.03)
         const z=hall.z+(east?1.03:hall.depth*fraction)
         const y=heightOn(floor,x,z)
-        const fire=mesh(chunk.group,new T.IcosahedronGeometry(.125,0),this.ember,x,y+2.11,z)
-        fire.scale.y=1.9
+        const fire=mesh(chunk.group,this.flameGeometry,this.ember,x,y+2.11,z)
+        this.flames.push(fire)
         mesh(chunk.group,new T.CylinderGeometry(.14,.056,.20,7),this.surface.iron,x,y+1.92,z)
         mesh(chunk.group,new T.CylinderGeometry(.051,.106,1.94,7),this.surface.iron,x,y+.91,z)
         this.sources.push(fire.position)
@@ -156,7 +161,7 @@ export class DungeonView {
       let offset = -long / 2
       while (long / 2 - offset > .08) {
         const remaining = long / 2 - offset
-        const size = Math.min(remaining, (row % 2 ? .64 : 1.01) + this.random() * .56)
+        const size = Math.min(remaining,(row%2?.59:1.11)+this.random()*.72)
         const middle = offset + size / 2
         offset += size
         if (size < .08) continue
@@ -215,6 +220,29 @@ export class DungeonView {
         batch.solid(slab(.81,.09,3.65,.05,this.random),this.stain,x+side*3.38,.08,z-.65)
         for(let i=0;i<5;i++)batch.solid(new T.OctahedronGeometry(.2+this.random()*.16).scale(.8,1.94,.83),this.surface.soot,x+side*(3.64+i*.07),.32+i*.035,z-i*.51,0,i*.64,side*.25)
         batch.solid(slab(.33,1.12,.44,.045,this.random),this.surface.trim,x+side*2.84,.55,z+1.25)
+      }
+    }
+    if(biome==='ash'){
+      const crack=new T.BoxGeometry(.035,.01,1.52)
+      for(let i=0;i<4;i++){
+        batch.solid(crack.clone(),this.surface.soot,x-2.8+i*.23,.012,z+2.4+i*.13,0,-.8+i*.45)
+      }
+      crack.dispose()
+      batch.solid(slab(.95,.24,1.5,.1,this.random),this.surface.trim,x-3.84,.1,z+2.25,0,.26)
+      batch.solid(slab(.65,.17,.78,.09,this.random),this.surface.stone,x-4.05,.22,z+2.55,0,-.21,.14)
+    }
+    if(biome==='rot'){
+      for(const side of [-1,1])for(let i=0;i<4;i++){
+        const slope=side*(.23+i*.27)
+        batch.solid(new T.CylinderGeometry(.055,.1,.93+i*.12,5),this.surface.wood,
+          x+side*3.7+Math.sin(i)*.2,.33+i*.13,z-4.06+i*.21,.2,0,slope)
+      }
+    }
+    if(biome==='ritual'){
+      batch.solid(new T.TorusGeometry(1.15,.019,4,26),this.surface.trim,x,.013,z+1.73,-Math.PI/2)
+      for(let i=0;i<5;i++){
+        const t=i*Math.PI*2/5
+        batch.solid(new T.BoxGeometry(.055,.014,.52),this.surface.iron,x+Math.sin(t)*.86,.018,z+1.73+Math.cos(t)*.86,0,t)
       }
     }
     if (ritual) {
@@ -298,8 +326,15 @@ export class DungeonView {
       chunk.group.visible = (chunk.x - camera.x) ** 2 + (chunk.z - camera.z) ** 2 + (chunk.y+1.5-camera.y)**2 <= 21 ** 2
       if (chunk.dress) chunk.dress.visible = quality.decor
     }
+    for(const [index,fire] of this.flames.entries()){
+      if(!fire.parent?.visible)continue
+      const flicker=Math.sin(time*8+index*2.31)*.12+Math.sin(time*14+index)*.055
+      fire.scale.set(1-flicker*.5,1+flicker,1-flicker*.5)
+      fire.rotation.z=Math.sin(time*4.4+index*1.37)*.18
+    }
     for (const [id, object] of this.props) object.visible = !sim.broken.has(id)
     for (const { entity, mesh, lamp, spikes } of this.mechanisms) {
+      if(!mesh.parent?.visible)continue
       const open = sim.open.has(entity.id)
       if (entity.kind === 'door' || entity.kind === 'key' || entity.kind === 'secretWall') mesh.visible = !open
       if (entity.kind === 'chest') mesh.getObjectByName('lid')!.rotation.x = open ? -.72 : 0

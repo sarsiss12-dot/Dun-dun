@@ -1,4 +1,5 @@
 import { chosenQuantity, quantitySelect } from './ui/quantity.js'
+import { confirmAction, fillEmpty, itemCard, itemGrid } from './ui/rpg-visuals.js'
 import { party, rewardable } from '../shared/combat/summons.js'
 import { explorationHint } from '../shared/world/senses.js'
 import { rollQuality } from '../shared/rpg/loot-quality.js'
@@ -84,7 +85,7 @@ async function main() {
     if (mode === 'menu' || mode === 'lobby' || inspectOutfit || (mode === 'online' && player.hp <= 0)) return
     scene.shoulder.toggle()
     shell.setCamera(scene.shoulder.mode)
-    if (controls) controls.deadzone = shell.currentHud().deadzone
+    if (controls) controls.setHud(shell.currentHud())
   }
   let previous = new Map<string, { x: number; z: number }>()
   let clock = new FixedClock()
@@ -106,7 +107,7 @@ async function main() {
       scene.shoulder.sensitivity = value.sensitivity
       scene.shoulder.distance = value.cameraDistance
     }
-    if (controls) { controls.cameraKey = value.cameraKey; controls.deadzone = shell.currentHud().deadzone }
+    if (controls) { controls.cameraKey = value.cameraKey; controls.setHud(shell.currentHud()) }
     audio.mix(value)
     audio.toggle(value.sound)
   }
@@ -146,7 +147,8 @@ async function main() {
     scene.setArt(mode === 'lab' ? prefs.style : 'B')
     scene.setOutfit(player.id, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit, run?.character ?? campCharacter)
     if (mode === 'abyss' && campCharacter) { shell.campTitle(); campProgress(campCharacter) }
-    else shell.progress(run ? 'Sv. ' + levelForXp(run.character.xp) + ' · 0 XP' : '')
+    else if(run)showRunProgress()
+    else shell.progress()
     if (mode !== 'menu') {
       scene?.renderer.domElement.focus()
       void audio.start().catch(() => undefined)
@@ -165,7 +167,12 @@ async function main() {
     player.staminaRate = stats.staminaRegen
   }
   function campProgress(character: Character) {
-    shell.progress('Sv. ' + levelForXp(character.xp) + ' · ' + character.xp + ' XP · ' + character.sp + ' SP')
+    shell.progress('Sv. ' + levelForXp(character.xp) + ' · ' + character.xp + ' XP · ' + character.sp + ' SP',character.xp)
+  }
+  function showRunProgress() {
+    if(!run)return
+    const xp=run.character.xp+run.xp
+    shell.progress('Sv. '+levelForXp(xp)+' · +'+run.xp+' XP · '+runItems().length+'/'+bagCapacity(run.character.gear),xp)
   }
   function enterCamp(character: Character) {
     run = undefined
@@ -222,7 +229,7 @@ async function main() {
       if (saved) {
         if (saved.generator !== simulation.lab.dungeon?.version || saved.checksum !== simulation.lab.dungeon.checksum ||
             !simulation.restore(saved.state)) throw new Error('Seferin dünya tanımı doğrulanamadı.')
-        shell.progress('Sv. ' + levelForXp(character.xp) + ' · +' + run.xp + ' XP')
+        showRunProgress()
       }
       const snapshot = captureRun()
       checkpointTick = snapshot.state.tick
@@ -264,7 +271,7 @@ async function main() {
     }, () => { if (run === current) shell.message('Sonuç kaydedilemedi. Önceki sefer kaydı korunuyor.', true) })
   }
   const bagDialog = document.createElement('dialog')
-  bagDialog.className = 'rpg-dialog run-bag'
+  bagDialog.className = 'rpg-dialog journal run-bag'
   function runItems() {
     return run ? [...run.character.bag.filter(item => !run!.spent.has(item.id)),...run.loot] : []
   }
@@ -279,20 +286,22 @@ async function main() {
     const usage = document.createElement('p')
     usage.textContent = items.length + ' / ' + bagCapacity(run.character.gear) + ' yuva'
     bagDialog.append(usage)
+    const grid=itemGrid('Sefer çantası')
     for (const item of items) {
-      const row = document.createElement('div')
-      row.className = 'rpg-slot'
-      row.textContent = itemName(item)
-      if(quantity(item)>1)row.append(quantitySelect(quantity(item),quantity(item)))
+      const controls: HTMLElement[] = []
+      if(quantity(item)>1)controls.push(quantitySelect(quantity(item),quantity(item)))
       for (const action of [...(isConsumable(item.template)?['use']:[]), 'drop']) {
         const button = document.createElement('button')
+        button.type='button'
         button.dataset.bag = action
         button.dataset.id = item.id
         button.textContent = action === 'use' ? 'Kullan' : 'Yere bırak'
-        row.append(button)
+        controls.push(button)
       }
-      bagDialog.append(row)
+      grid.append(itemCard(item,controls,run.character.gear))
     }
+    fillEmpty(grid,bagCapacity(run.character.gear)-items.length)
+    bagDialog.append(grid)
     if (!bagDialog.open) bagDialog.showModal()
   }
   function replaceRunItems(bag:readonly Item[]) {
@@ -302,6 +311,7 @@ async function main() {
     for(const item of prior.values())if(present.get(item.id)!==item)run.spent.add(item.id)
     run.loot=bag.filter(item=>!prior.has(item.id)||run!.spent.has(item.id))
     player.bagSpace=bagCapacity(run.character.gear)-bag.length
+    showRunProgress()
     syncAmmo()
   }
   function pickupRunItem(actor:Actor, drop:ItemDrop) {
@@ -333,6 +343,7 @@ async function main() {
     if (!button || !run || run.finished) return
     const type = button.dataset.bag, item = runItems().find(entry => entry.id === button.dataset.id)
     if (type === 'close') { bagDialog.close(); return }
+    if (type==='drop'&&!confirmAction(button,'Bırakmayı onayla',String(chosenQuantity(button)??1)))return
     if (!item || player.hp <= 0) return
     if (type === 'use') {
       if (!isConsumable(item.template) || !simulation.useSupply(player,item.template)) {
@@ -433,14 +444,15 @@ async function main() {
     if(event.type==='regenerate'&&event.target===player.id) shell.message('Yaralı uzuv yeniden oluştu.',true)
     if(event.type==='forceDoor'&&event.source===player.id) shell.message('Kaba Kuvvet · Geçit açıldı.',true)
     if (event.source === player.id) {
+      if(event.type==='item'&&event.item&&event.lootId!==undefined)
+        shell.message((event.instance?itemName(event.instance):itemTemplate(event.item).name)+' · Çantaya alındı',true)
+      if(event.type==='loot'&&event.amount)shell.message('+'+event.amount+' altın')
+      if(event.type==='bagfull'&&!run)shell.message('Çanta dolu · Eşya yerde kaldı',true)
       if (run && !run.finished) {
         if (event.type === 'death' && event.target && !run.claimed.has(event.target)) {
           run.claimed.add(event.target)
           const target = simulation.actors.find(actor => actor.id === event.target)
           if (target && rewardable(target) && target.kind !== 'human') run.xp += target.role ? ENEMIES[target.role].xp : XP_KILL[target.kind]
-        }
-        if (event.type === 'item' && event.item && event.lootId !== undefined) {
-          shell.message(itemTemplate(event.item).name + ' · Çantaya alındı', true)
         }
         if(event.type==='item') syncAmmo()
         if(event.type==='ammo'){
@@ -450,7 +462,7 @@ async function main() {
         if(event.type==='fieldRepair')run.wear=Math.max(0,run.wear-(event.amount??0))
         if (event.type === 'swing' || event.type==='ammo') run.wear = Math.min(100,run.wear + 1)
         if (event.type === 'bagfull') shell.message('Çanta dolu · Eşya yerde kaldı', true)
-        shell.progress('Sv. ' + levelForXp(run.character.xp) + ' · +' + run.xp + ' XP · ' + runItems().length + '/' + bagCapacity(run.character.gear))
+        showRunProgress()
         if (event.type === 'exit') finishRun(true)
       }
       if(event.type==='fieldRepair')shell.message('Usta Demirci · Bu seferin aşınması azaltıldı.',true)
@@ -492,7 +504,7 @@ async function main() {
       shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.activeSkills)
       if (packet.stage === 'camp') shell.campTitle()
     }
-    if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP')
+    if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP',member.xp)
     if (packet.result !== priorResult && packet.result !== 'active') shell.message(packet.result === 'success' ? 'Takım mahzenden çıktı.' : 'Takım yenildi.', true)
     simulation.tick = packet.tick
     simulation.open.clear(); simulation.keys.clear(); simulation.escaped.clear()
@@ -572,14 +584,14 @@ async function main() {
   })
   dialogObserver.observe(root, { subtree: true, attributes: true, attributeFilter: ['open'] })
   appEvents.signal.addEventListener('abort', () => dialogObserver.disconnect(), { once: true })
-  presentation = new BrowserPresentation(root, text => shell.platformStatus(text), active => shell.fullscreen(active))
+  presentation = new BrowserPresentation(root, text => shell.platformStatus(text), active => { releaseInput(); shell.fullscreen(active) })
   apply(prefs, true)
   controls = new Controls(scene.renderer.domElement, shell.joystick, shell.touch, (dx, dy) => {
     if (mode !== 'menu' && !(mode === 'online' && player.hp <= 0) && !modalOpen()) scene.shoulder.look(dx, dy)
   }, present, () => !modalOpen() && !portrait.matches && !inspectOutfit, () => player.rpg?.ranged==='bow' ||
     ['bow','longbow'].some(key=>roomState?.members.find(member=>member.id===player.id)?.avatar?.gear.right?.template===key))
   controls.cameraKey = prefs.cameraKey
-  controls.deadzone = shell.currentHud().deadzone
+  controls.setHud(shell.currentHud())
   portrait.addEventListener('change', releaseInput, { signal: appEvents.signal })
   window.addEventListener('blur', releaseInput, { signal: appEvents.signal })
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseInput(); checkpoint() } }, { signal: appEvents.signal })
@@ -663,12 +675,15 @@ async function main() {
       const boss = simulation.actors.find(actor => bossRole(actor.role) && actor.hp > 0 && Math.hypot(actor.x - (spectator ?? player).x, actor.z - (spectator ?? player).z) < 8.5)
       shell.boss(boss?.hp,boss?.maxHp,boss?.action === 'enemy' ? enemyAttackName(boss.role,boss.pattern) : '',bossName(boss?.role))
       if(mode!=='online') scene.projectileViews=undefined
-      scene.draw(simulation, player, Math.min(.08, renderElapsed / 1000), mode !== 'menu' && mode !== 'lobby', previous, alpha,
+      scene.draw(simulation, player, Math.min(.25, renderElapsed / 1000), mode !== 'menu' && mode !== 'lobby', previous, alpha,
         { x: visual.x - player.x, z: visual.z - player.z }, spectator, foregroundPanel)
       const station = campNearby()
+      const target = simulation.drops.find(drop=>Math.abs((drop.y??0)-player.y)<.8&&Math.hypot(drop.x-player.x,drop.z-player.z)<1.45)
+      const groundLabel=target?.item ? (target.instance?itemName(target.instance):itemTemplate(target.item).name)
+        :target?.amount?target.amount+' altın':undefined
       if (mode !== 'menu') shell.hudFrame(player,
         mode === 'abyss' || roomState?.stage==='camp' ? Boolean(station) : simulation.nearbyInteraction(player),
-        mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => !party(a)) && simulation.actors.filter(a => !party(a)).every(a => a.hp <= 0), station?.label)
+        mode !== 'lobby' && !simulation.lab.dungeon && simulation.actors.some(a => !party(a)) && simulation.actors.filter(a => !party(a)).every(a => a.hp <= 0), station?.label??groundLabel,target?.item??(target?.amount?'gold':undefined))
       if(now-lastSense>=210){
         lastSense=now
         shell.showSkillReadiness(player,roomState?.tick??simulation.tick,roomState?.members.find(member=>member.id===player.id)?.activeSkills)

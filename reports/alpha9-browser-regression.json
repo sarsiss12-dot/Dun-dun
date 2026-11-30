@@ -1,0 +1,154 @@
+{
+  "browser": "156.0.8078.79",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "test": [
+    "1–4 named members, unknown room, fifth rejected, protocol version rejected",
+    "ready gate, host start, movement ACK and duplicate input",
+    "server break, shared drop, single pickup and ignored client damage",
+    "reconnect identity, single controller, current world, dodge ACK",
+    "departure and shared room reset",
+    "Mouse look, lock cycle, shoulder wall compression, PC walk, run and sprint",
+    "Free camera aim, locked hit direction, dodge, urn fragmentation and gold pickup",
+    "Menu transitions, repeated restarts and bounded WebGL object count",
+    "A/B/C, four quality profiles, blood toggle and real scene captures",
+    "Android landscape CSS viewport and three concurrent touch contacts including clean release, tap versus hold, resize, drag and IndexedDB reload",
+    "No browser errors or external HTTP asset requests",
+    "Graceful SIGTERM shutdown"
+  ],
+  "desktop": {
+    "FPS": "2.0",
+    "Kare süresi": "491.7 ms",
+    "Çizim çağrısı": "301",
+    "Üçgen": "219.970",
+    "Işıklar": "7",
+    "Parçacık": "0",
+    "Fizik nesnesi": "24",
+    "Simülasyon": "0.20 ms",
+    "JS heap": "31.2 MiB"
+  },
+  "mobile": {
+    "FPS": "7.5",
+    "Kare süresi": "133.3 ms",
+    "Çizim çağrısı": "165",
+    "Üçgen": "158.830",
+    "Işıklar": "5",
+    "Parçacık": "0",
+    "Fizik nesnesi": "24",
+    "Simülasyon": "0.22 ms",
+    "JS heap": "34.1 MiB"
+  },
+  "endurance": {
+    "seconds": 66.905,
+    "initial": {
+      "geometries": 215,
+      "textures": 20
+    },
+    "final": {
+      "geometries": 215,
+      "textures": 20
+    },
+    "samples": [
+      {
+        "tick": 228,
+        "FPS": "1.4",
+        "Kare süresi": "716.5 ms",
+        "Çizim çağrısı": "303",
+        "Üçgen": "220.296",
+        "Işıklar": "7",
+        "Parçacık": "9",
+        "Fizik nesnesi": "24",
+        "Simülasyon": "0.30 ms",
+        "JS heap": "31.0 MiB",
+        "renderer": {
+          "geometries": 215,
+          "textures": 20
+        }
+      },
+      {
+        "tick": 145,
+        "FPS": "1.7",
+        "Kare süresi": "600.0 ms",
+        "Çizim çağrısı": "301",
+        "Üçgen": "219.970",
+        "Işıklar": "7",
+        "Parçacık": "0",
+        "Fizik nesnesi": "24",
+        "Simülasyon": "0.10 ms",
+        "JS heap": "31.5 MiB",
+        "renderer": {
+          "geometries": 215,
+          "textures": 20
+        }
+      },
+      {
+        "tick": 192,
+        "FPS": "1.5",
+        "Kare süresi": "666.6 ms",
+        "Çizim çağrısı": "302",
+        "Üçgen": "220.502",
+        "Işıklar": "7",
+        "Parçacık": "0",
+        "Fizik nesnesi": "24",
+        "Simülasyon": "0.10 ms",
+        "JS heap": "31.9 MiB",
+        "renderer": {
+          "geometries": 215,
+          "textures": 20
+        }
+      },
+      {
+        "tick": 111,
+        "FPS": "1.2",
+        "Kare süresi": "816.6 ms",
+        "Çizim çağrısı": "301",
+        "Üçgen": "219.970",
+        "Işıklar": "7",
+        "Parçacık": "0",
+        "Fizik nesnesi": "24",
+        "Simülasyon": "0.20 ms",
+        "JS heap": "30.9 MiB",
+        "renderer": {
+          "geometries": 215,
+          "textures": 20
+        }
+      },
+      {
+        "tick": 144,
+        "FPS": "1.9",
+        "Kare süresi": "516.6 ms",
+        "Çizim çağrısı": "301",
+        "Üçgen": "219.970",
+        "Işıklar": "7",
+        "Parçacık": "0",
+        "Fizik nesnesi": "24",
+        "Simülasyon": "0.25 ms",
+        "JS heap": "30.9 MiB",
+        "renderer": {
+          "geometries": 215,
+          "textures": 20
+        }
+      },
+      {
+        "tick": 123,
+        "FPS": "1.1",
+        "Kare süresi": "916.6 ms",
+        "Çizim çağrısı": "301",
+        "Üçgen": "219.970",
+        "Işıklar": "7",
+        "Parçacık": "0",
+        "Fizik nesnesi": "24",
+        "Simülasyon": "0.30 ms",
+        "JS heap": "30.7 MiB",
+        "renderer": {
+          "geometries": 215,
+          "textures": 20
+        }
+      }
+    ],
+    "disposed": {
+      "geometries": 0,
+      "textures": 0,
+      "canvas": false
+    }
+  }
+}

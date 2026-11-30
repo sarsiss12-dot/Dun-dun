@@ -1,0 +1,9 @@
+{
+  "bridge": "9a1449dc",
+  "boss": "8d97e106",
+  "checks": [
+    "restored player stays on real rift bridge at floor height in FPS",
+    "two hostile minions appear through shared simulation"
+  ],
+  "fixture": "Seed 31 checkpoint prepositions player on bridge and lowers Rot King to 48% HP. Gameplay inputs from production build."
+}

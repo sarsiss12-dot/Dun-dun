@@ -1,22 +1,26 @@
 import type { Command, DrawInput, Technique } from '../../shared/combat/simulation.js'
 
+import type { HudLayout } from '../ui/hud-layout.js'
+import { analogStick, stickOrigin, type JoystickMode } from './joystick.js'
 import { cameraRelative } from './direction.js'
 
 type Pulse = 'light' | 'heavy' | 'dodge' | 'parry' | 'lock' | 'interact' | Technique
 export class Controls {
   cameraKey = 'KeyV'
   deadzone = .12
+  private joystickMode:JoystickMode='hybrid'
+  private catchRadius=1.85
   private abort = new AbortController()
   private keys = new Set<string>()
   private pulses = new Set<Pulse>()
-  private move: { id: number; x: number; y: number; travel: number } | undefined
+  private move: { id: number; x: number; y: number; travel: number; capture:HTMLElement } | undefined
   private camera: { id: number; x: number; y: number } | undefined
   private bow?: number
   private bowEdge?: DrawInput
   private block = new Set<number>()
   private held = new Map<number, { kind: 'attack' | 'block'; since: number; timer?: number; fired: boolean }>()
   private analog = { x: 0, y: 0 }
-  constructor(canvas: HTMLElement, joystick: HTMLElement, buttons: HTMLElement, look: (x: number, y: number) => void, presentation: (action: 'camera' | 'fullscreen') => void, allowed: () => boolean, bowEquipped: () => boolean = () => false) {
+  constructor(canvas: HTMLElement, private joystick: HTMLElement, buttons: HTMLElement, look: (x: number, y: number) => void, presentation: (action: 'camera' | 'fullscreen') => void, allowed: () => boolean, bowEquipped: () => boolean = () => false) {
     const { signal } = this.abort
     const knob = joystick.querySelector<HTMLElement>('span')!
     const map: Record<string, Pulse> = { Space: 'dodge', KeyQ: 'lock', KeyE: 'interact', KeyF: 'heavy', KeyR: 'parry', KeyG: 'class', KeyB: 'race', KeyZ:'primary', KeyX:'secondary' }
@@ -36,6 +40,22 @@ export class Controls {
     window.addEventListener('blur', () => this.clear(), { signal })
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.clear() }, { signal })
     this.knob = knob
+    const startMove=(e:PointerEvent,capture:HTMLElement)=>{
+      if(this.move||!allowed())return false
+      const bounds=joystick.offsetParent?.getBoundingClientRect()
+      const rect=bounds?{left:bounds.left+joystick.offsetLeft-joystick.offsetWidth/2,
+        top:bounds.top+joystick.offsetTop-joystick.offsetHeight/2,width:joystick.offsetWidth,height:joystick.offsetHeight}:joystick.getBoundingClientRect()
+      const origin=stickOrigin(this.joystickMode,e.clientX,e.clientY,rect,canvas.getBoundingClientRect(),this.catchRadius)
+      if(!origin)return false
+      this.move={id:e.pointerId,x:origin.x,y:origin.y,travel:origin.travel,capture}
+      joystick.style.setProperty('--joy-x',origin.drawX-rect.left-rect.width/2+'px')
+      joystick.style.setProperty('--joy-y',origin.drawY-rect.top-rect.height/2+'px')
+      joystick.classList.add('stick-dragging')
+      capture.setPointerCapture(e.pointerId)
+      e.preventDefault()
+      return true
+    }
+    document.addEventListener('fullscreenchange',()=>this.clear(),{signal})
     canvas.addEventListener('contextmenu', e => e.preventDefault(), { signal })
     canvas.addEventListener('pointerdown', e => {
       if (!allowed()) return
@@ -47,6 +67,7 @@ export class Controls {
         if (e.button === 2) this.block.add(e.pointerId)
         return
       }
+      if(this.joystickMode!=='fixed'&&startMove(e,canvas))return
       if (!this.camera) {
         this.camera = { id: e.pointerId, x: e.clientX, y: e.clientY }
         canvas.setPointerCapture(e.pointerId)
@@ -60,17 +81,11 @@ export class Controls {
       }
       if (this.move?.id === e.pointerId) {
         const x = e.clientX - this.move.x, y = e.clientY - this.move.y
-        const scale = Math.max(this.move.travel, Math.hypot(x, y))
-        this.analog = { x: x / scale, y: y / scale }
+        this.analog = analogStick(x,y,this.move.travel,this.deadzone)
         knob.style.transform = 'translate(' + (this.analog.x * this.move.travel * .71) + 'px,' + (this.analog.y * this.move.travel * .71) + 'px)'
       }
     }, { signal })
-    joystick.addEventListener('pointerdown', e => {
-      if (!allowed() || this.move) return
-      e.preventDefault()
-      this.move = { id: e.pointerId, x: e.clientX, y: e.clientY, travel: joystick.clientWidth * .45 }
-      joystick.setPointerCapture(e.pointerId)
-    }, { signal })
+    joystick.addEventListener('pointerdown', e => { startMove(e,joystick) }, { signal })
     for (const btn of buttons.querySelectorAll<HTMLButtonElement>('button')) {
       btn.addEventListener('pointerdown', e => {
         if (!allowed()) return
@@ -94,7 +109,7 @@ export class Controls {
     }
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) window.addEventListener(event, e => {
       if (this.move?.id === e.pointerId) {
-        this.move = undefined; this.analog = { x: 0, y: 0 }; knob.style.transform = ''
+        this.stopMove()
       }
       if (this.camera?.id === e.pointerId) this.camera = undefined
       if(this.bow===e.pointerId){
@@ -114,14 +129,28 @@ export class Controls {
     }, { signal, capture: true })
   }
   private knob?: HTMLElement
+  setHud(layout: HudLayout) {
+    this.deadzone=layout.deadzone
+    this.joystickMode=layout.joystickMode
+    this.catchRadius=layout.catchRadius
+  }
+  private stopMove() {
+    const move=this.move
+    this.move=undefined
+    this.analog={x:0,y:0}
+    this.joystick.classList.remove('stick-dragging')
+    this.joystick.style.removeProperty('--joy-x')
+    this.joystick.style.removeProperty('--joy-y')
+    if(this.knob)this.knob.style.transform=''
+    if(move?.capture.hasPointerCapture(move.id))move.capture.releasePointerCapture(move.id)
+  }
   clear() {
     this.keys.clear()
     this.pulses.clear()
     this.block.clear()
     this.bow=this.bowEdge=undefined
-    this.move = this.camera = undefined
-    this.analog = { x: 0, y: 0 }
-    if (this.knob) this.knob.style.transform = ''
+    this.stopMove()
+    this.camera = undefined
     for (const held of this.held.values()) window.clearTimeout(held.timer)
     this.held.clear()
   }
@@ -129,10 +158,8 @@ export class Controls {
   takeLock() { return this.pulses.delete('lock') }
   sample(viewYaw: number) {
     const pressed = (key: string) => Number(this.keys.has(key))
-    const magnitude = Math.hypot(this.analog.x, this.analog.y)
-    const scale = magnitude > this.deadzone ? (magnitude - this.deadzone) / ((1 - this.deadzone) * magnitude) : 0
-    const x = pressed('KeyD') - pressed('KeyA') + this.analog.x * scale
-    const z = pressed('KeyW') - pressed('KeyS') - this.analog.y * scale
+    const x = pressed('KeyD') - pressed('KeyA') + this.analog.x
+    const z = pressed('KeyW') - pressed('KeyS') - this.analog.y
     const block = this.block.size > 0
     const command: Command = {
       ...cameraRelative({ x, z }, viewYaw),

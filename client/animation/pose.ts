@@ -1,3 +1,4 @@
+import { deathPose } from './death.js'
 import { weaponTechnique } from '../../shared/combat/weapon-families.js'
 import { support, type Ground } from '../../shared/world/ground.js'
 import { footPlant } from '../../shared/combat/locomotion.js'
@@ -56,6 +57,7 @@ export class Animator {
   private idleTime = 0
   private breathingPhase?: number
   private exertion = 0
+  settled=false
   constructor(readonly rig: CharacterRig, private viewmodel = false, private fpsSway = 0) {}
   setSway(value: number) { this.fpsSway = value }
   update(actor: Actor, dt: number, ground?: readonly Ground[]) {
@@ -95,6 +97,7 @@ export class Animator {
     let swordX = guarded ? -.46 : grip.shoulder + (moving ? wave * (athletic ? .20 : .09) : 0)
     let swordZ = .18, swordY = 0, elbow = guarded ? -1.02 : grip.elbow
     let shieldX = guarded ? -.57 : SHIELD_GRIP.idleShoulder - (moving ? wave * (athletic ? .25 : .13) : 0)
+    let shieldZ=.14, wristX=0
     let shieldY = -.07, shieldElbow = guarded ? -.68 : SHIELD_GRIP.idleElbow
     let thighL = -.14, thighR = -.14
     let kneeL = .22, kneeR = .22, bladeX = Math.PI / 2, headX = -.01
@@ -156,15 +159,19 @@ export class Animator {
       shieldX = SHIELD_GRIP.guardShoulder - pulse * .6; shieldElbow = SHIELD_GRIP.guardElbow + pulse * .69
       shieldY = -.59 + pulse * .88; swordX = -.3; hipY -= .089
       if (!moving || actor.action === 'parry') { thighL = -.29; thighR = -.07; kneeL = .24; kneeR = .25 }
-    } else if (actor.action === 'hit' || actor.action === 'stagger' || actor.action === 'dead') {
-      const dead = actor.action === 'dead'
-      const t = Math.min(1, actor.elapsed / (dead ? 38 : actor.action === 'hit' ? 16 : 48))
-      const f = dead ? Math.sin(t * Math.PI / 2) : Math.sin(t * Math.PI)
-      hipY -= (dead ? .66 : .16) * f
-      hipX = -f * (dead ? 1.43 : .18)
-      spineX = -.3 * f; spineY = f * .3; hipZ = f * .23
-      swordX = -.65 * f; shieldX = -.47 * f; headX = -.23 * f
-      thighL = -.41 * f; thighR = -.23 * f; kneeL = .38 * f; kneeR = .32 * f
+    } else if (actor.action === 'dead') {
+      const rest=deathPose(actor)
+      ;({hipY,hipX,hipZ,spineX,spineY,swordX,swordZ,shieldX,shieldZ,elbow,headX,thighL,thighR,kneeL,kneeR}=rest)
+      shieldElbow=-.18
+      wristX=rest.wrist
+      bladeX=Math.PI/2 + rest.wrist
+    } else if (actor.action === 'hit' || actor.action === 'stagger') {
+      const t = Math.min(1, actor.elapsed / (actor.action === 'hit' ? 16 : 48))
+      const f = Math.sin(t * Math.PI)
+      hipY -= .16*f; hipX = -.18*f
+      spineX = -.3*f; spineY = f*.3; hipZ = f*.23
+      swordX = -.31*f; shieldX = -.29*f; headX = -.23*f
+      thighL = -.41*f; thighR = -.23*f; kneeL = .38*f; kneeR = .32*f
     }
     hipY += idle.breath * .13 * sway
     hipZ += idle.balance * sway
@@ -210,8 +217,10 @@ export class Animator {
     main.lower.rotation.x = blend(main.lower.rotation.x, elbow)
     off.upper.rotation.x = blend(off.upper.rotation.x, shieldX)
     off.upper.rotation.y = blend(off.upper.rotation.y, -shieldY)
-    off.upper.rotation.z = .14
+    off.upper.rotation.z = blend(off.upper.rotation.z,shieldZ)
+    main.fingers.rotation.x=blend(main.fingers.rotation.x,wristX)
     off.lower.rotation.x = blend(off.lower.rotation.x, shieldElbow)
+    blade.root.visible=actor.action!=='dead'||actor.kind==='human'||actor.elapsed<34
     if (attack || actor.action === 'dodge' || actor.action === 'dead') {
       blade.root.rotation.x = blend(blade.root.rotation.x, bladeX)
       blade.root.rotation.y *= 1 - smoothing
@@ -240,9 +249,9 @@ export class Animator {
       const lateral = leg.upper.position.x * root.scale.x
       const sin = Math.sin(actor.yaw), cos = Math.cos(actor.yaw)
       const px = actor.x + lateral * cos + foot * sin, pz = actor.z - lateral * sin + foot * cos
-      const y = ground ? support(ground,px,pz,actor.y + .36) : undefined
+      const y = ground && actor.hp>0 ? support(ground,px,pz,actor.y + .36) : undefined
       const delta = T.MathUtils.clamp((y ?? actor.y) - actor.y, -.16, .19)
-      const front = ground ? support(ground,px + sin * .14,pz + cos * .14,actor.y + .36) : undefined
+      const front = ground && actor.hp>0 ? support(ground,px + sin * .14,pz + cos * .14,actor.y + .36) : undefined
       const slope = front === undefined || y === undefined ? 0 : Math.atan2(front-y,.14)
 
       const plant = moving ? plantedAngles(actor.stride + i * .5, gait, hips.position.y,

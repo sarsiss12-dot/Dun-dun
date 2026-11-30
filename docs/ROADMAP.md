@@ -73,3 +73,7 @@ Ekonomik değerler, XP/SP kuralları, bütün ırk yetenekleri, sınıf ağacı,
 - Alpha.6 Android fiziksel cihaz performansı, ısınma ve uzun süreli davranışı. Kullanıcının P0/P1 Ultra saha referansı yaklaşık 35 FPS. Prototip bu ortamda Chromium yazılım render’ında ölçülür.
 - Render HTTPS/WSS deploy’u ve kalıcı sunucu depolaması. Free Blueprint geçici modda kalır. Yetkili kalıcı depolama ve canlı dağıtım gerekir.
 - Offline ilerlemenin online ekonomiye güvenli aktarımı. Sunucu otoritesiyle ayrı online başlangıç önerisinin ötesindeki model sonraki tasarım çalışmasına bağlı.
+
+## Alpha.9
+
+Görsel RPG günlüğü, sınıf ağı, üç joystick modu, yeni omuz çerçevesi, NPC ölüm/ganimet ayrımı ve görsel biyom ayrıntıları Alpha.9 sahne kapsamıdır. Fiziksel Android, kurulu PWA ve WAN, tam esnek giyim ve retarget, dinamik AI taktikleri ve çoklu web işçisi açık.

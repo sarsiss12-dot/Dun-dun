@@ -5,7 +5,7 @@ import { generateDungeon } from '../dist/server/shared/world/dungeon.js'
 
 const app=await production()
 const chromium=await browser()
-const out=new URL('../reports/screenshots-alpha8/',import.meta.url)
+const out=new URL('../reports/screenshots-alpha9/',import.meta.url)
 await mkdir(out,{recursive:true})
 const page=await chromium.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true})
 const errors=[]
@@ -38,7 +38,7 @@ try{
     rows.push({biome,checksum:before.world.checksum,active:before.memory,after:(await evalState()).memory,position})
   }
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha8-world-browser.json',import.meta.url),JSON.stringify({rows,renderer:'SwiftShader',fixture:'seed 31, capture location and freeze'},null,2)+'\n')
+  await writeFile(new URL('../reports/alpha9-world-browser.json',import.meta.url),JSON.stringify({rows,renderer:'SwiftShader',fixture:'seed 31, capture location and freeze'},null,2)+'\n')
   console.log('Six real production biome scenes rendered and returned to the main menu.')
 }finally{
   await chromium.close()

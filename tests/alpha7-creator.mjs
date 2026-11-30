@@ -3,9 +3,9 @@ import { mkdir,writeFile } from 'node:fs/promises'
 import { browser, production } from './browser-support.mjs'
 
 const baseline = process.env.ABYSS_BASELINE_DIR ?? process.env.ALPHA6_REFERENCE
-const prefix = process.env.ABYSS_BASELINE_DIR ? 'alpha7-' : 'alpha6-'
+const prefix = process.env.ABYSS_BASELINE_DIR ? 'alpha8-' : 'alpha6-'
 const chrome = await browser()
-const out = new URL('../reports/screenshots-alpha8/', import.meta.url)
+const out = new URL('../reports/screenshots-alpha9/', import.meta.url)
 await mkdir(out,{recursive:true})
 const races = ['human','elf','dwarf','orc','ashborn','reptile']
 
@@ -57,7 +57,7 @@ async function inspect(root, reference) {
     if(process.env.ABYSS_CREATOR_VIDEO==='1'){
       const video=await page.evaluate(()=>window.stopCreatorVideo())
       assert.match(video,/^data:video\/webm/)
-      await writeFile(new URL('../reports/alpha8-creator-idle.webm',import.meta.url),Buffer.from(video.split(',')[1],'base64'))
+      await writeFile(new URL('../reports/alpha9-creator-idle.webm',import.meta.url),Buffer.from(video.split(',')[1],'base64'))
     }
     await creator.locator('[name=race]').selectOption('dwarf')
     await creator.locator('[name=beard]').selectOption('2')
@@ -78,8 +78,8 @@ async function inspect(root, reference) {
     await creator.locator('[data-rpg=save]').click()
     await creator.getByText('Demir Torun · Cüce', { exact:false }).waitFor()
     const checks={ races, landscapes:[740,844,915], draftSurvivedRotation:true, characterSaved:true,
-      reference:baseline?prefix.slice(0,-1):null, screenshots:baseline&&prefix==='alpha7-'?36:baseline?24:18 }
-    await writeFile(new URL('../reports/alpha8-creator-browser.json',import.meta.url),JSON.stringify(checks,null,2)+'\n')
+      reference:baseline?prefix.slice(0,-1):null, screenshots:baseline&&prefix==='alpha8-'?36:baseline?24:18 }
+    await writeFile(new URL('../reports/alpha9-creator-browser.json',import.meta.url),JSON.stringify(checks,null,2)+'\n')
     console.log(JSON.stringify(checks))
   } finally { await page.close(); await app.stop() }
 }

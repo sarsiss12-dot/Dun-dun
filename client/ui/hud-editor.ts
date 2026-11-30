@@ -1,16 +1,18 @@
 import { HUD_ITEMS, hudOverlap, hudSize, normalizeHud, type HudItem, type HudLayout } from './hud-layout.js'
+import { glyphSvg } from './icons.js'
+import { JOYSTICK_MODES, type JoystickMode } from '../input/joystick.js'
 import { tr } from './tr.js'
 
 const sizes = [
   ['stickSize', tr.hud.stickSize, 48, 104, 2], ['stickOpacity', tr.hud.stickOpacity, .25, 1, .05],
   ['buttonSize', tr.hud.buttonSize, 32, 60, 2], ['buttonOpacity', tr.hud.buttonOpacity, .25, 1, .05],
-  ['deadzone', 'Joystick ölü bölgesi', 0, .36, .02],
+  ['deadzone', 'Joystick ölü bölgesi', 0, .36, .02], ['catchRadius','Hibrit yakalama alanı',1.25,2.5,.05],
   ['scale', tr.hud.scale, .75, 1.3, .05]
 ] as const
 const marks = { stick: '◎', attack: '╱', block: '⬘', dodge: '↶', lock: '⌖', interact: '◇', camera: '◉' }
 export function combatButtons() {
   return HUD_ITEMS.filter(id => id !== 'stick').map(id =>
-    '<button data-control="' + id + '" aria-label="' + tr.hud.items[id] + '" title="' + tr.hud.items[id] + '">' + marks[id] + '</button>').join('')
+    '<button data-control="' + id + '" aria-label="' + tr.hud.items[id] + '" title="' + tr.hud.items[id] + '">' + glyphSvg(id) + '</button>').join('')
 }
 
 export function applyHudLayout(container: HTMLElement, layout: HudLayout) {
@@ -21,6 +23,7 @@ export function applyHudLayout(container: HTMLElement, layout: HudLayout) {
     node.style.setProperty('--y', position.y * 100 + '%')
     node.style.setProperty('--size', hudSize(id, layout) + 'px')
     node.style.setProperty('--opacity', String((id === 'stick' ? layout.stickOpacity : layout.buttonOpacity) * (layout.individual[id]?.opacity ?? 1)))
+    if(id==='stick')node.style.setProperty('--catch-radius',String(layout.joystickMode==='hybrid'?layout.catchRadius:1))
     node.classList.toggle('control-omitted', (id === 'lock' || id === 'interact') && layout.hidden[id])
   }
   container.style.setProperty('--hud-scale', String(layout.scale))
@@ -40,6 +43,7 @@ export class HudEditor {
       </div>
       <div class="setting-list layout-settings">
         ${sizes.map(([id, name, min, max, step]) => `<label>${name}<input type="range" data-layout="${id}" min="${min}" max="${max}" step="${step}"><output></output></label>`).join('')}
+        <label>Joystick kipi<select data-joystick-mode><option value="hybrid">Hibrit</option><option value="fixed">Sabit</option><option value="dynamic">Dinamik</option></select></label>
         <label>${tr.hud.items.lock}<input type="checkbox" data-visibility="lock"></label>
         <label>${tr.hud.items.interact}<input type="checkbox" data-visibility="interact"></label>
       </div></div>
@@ -55,6 +59,10 @@ export class HudEditor {
       this.sync()
     })
     this.preview = dialog.querySelector('.hud-preview')!
+    dialog.querySelector<HTMLSelectElement>('[data-joystick-mode]')!.addEventListener('change',event=>{
+      const mode=(event.target as HTMLSelectElement).value as JoystickMode
+      if(JOYSTICK_MODES.includes(mode)){this.value.joystickMode=mode;this.sync()}
+    })
     dialog.querySelector('[data-layout-save]')!.addEventListener('click', () => { saved(this.value); dialog.close() })
     dialog.querySelector('[data-layout-cancel]')!.addEventListener('click', () => dialog.close())
     dialog.querySelector('[data-layout-reset]')!.addEventListener('click', () => { this.value = normalizeHud(); this.sync() })
@@ -111,6 +119,8 @@ export class HudEditor {
   }
   private sync() {
     applyHudLayout(this.preview, this.value)
+    this.preview.dataset.joystickMode=this.value.joystickMode
+    this.dialog.querySelector<HTMLSelectElement>('[data-joystick-mode]')!.value=this.value.joystickMode
     this.dialog.querySelector<HTMLSelectElement>('[data-individual-item]')!.value = this.selected
     for (const button of this.preview.querySelectorAll<HTMLButtonElement>('[data-control]')) {
       button.setAttribute('aria-pressed', String(button.dataset.control === this.selected))

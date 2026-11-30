@@ -42,3 +42,7 @@ PostgreSQL işlemleri bir bağlantıda READ COMMITTED ve transaction advisory lo
 - Production’da sağlayıcının CA zincirini doğrula ve bağlantıyı `sslmode=verify-full` ile kur. `sslmode=disable` yalnızca yerel loopback kontrat testine ayrılır. Ortama iki adaptör birden tanımlanırsa sunucu açılışı reddedilir.
 - Yedek için sağlayıcı snapshot’ı veya `pg_dump --format=custom --dbname=service=abyss --file=abyss.dump` kullan. `pg_service.conf` ve parola dosyasını çalışma ağacı dışında sakla. Geri yüklemeyi ayrı veritabanında `pg_restore --dbname=service=abyss_restore abyss.dump` ile dene. Web sürecini durdurduktan sonra bağlantıyı doğrulanmış veriye geçir. SQLite taşımada WAL’ı da kapsayan `sqlite3 .backup` al ve restore testini ayrı dosyada çalıştır. İki depolama motoru arasında canlı veri dönüştürücü henüz yok.
 - Yerel test `ABYSS_TEST_DATABASE_URL` sağlandığında ayrılmış test veritabanında rastgele şema açıp sonunda siler. Gerçek PostgreSQL 17.12 üzerinde test edilir. Production ilk bağlantısı, TLS trafiği, limitler ve geri yükleme saha doğrulaması açık. [Kalıcılık sonuçları](../reports/ALPHA8-PERSISTENCE.md)
+
+## Alpha.9
+
+Alpha.9 yerel arşiv 2, SQLite 3 ve PostgreSQL 1 şemalarını korur. Kayıt işlemleri ve aktif sefer journal'ı değişmedi. Yalnız görünüm tercihleri şema 5'e taşındı. Yetkili production PostgreSQL bağlantısı ve dağıtık geçiş bu fazda açık kalır.

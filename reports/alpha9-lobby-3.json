@@ -1,0 +1,99 @@
+{
+  "chromium": "156.0.8078.79",
+  "participants": 4,
+  "browserClients": 2,
+  "phases": [
+    {
+      "stage": "client-1-initialised",
+      "ms": 946
+    },
+    {
+      "stage": "client-2-initialised",
+      "ms": 8701
+    },
+    {
+      "stage": "host-room-created",
+      "ms": 10051
+    },
+    {
+      "stage": "second-browser-joined",
+      "ms": 11241
+    },
+    {
+      "stage": "second-browser-reconnected",
+      "ms": 19302
+    },
+    {
+      "stage": "host-resumed-old-protocol-rejected",
+      "ms": 19838
+    }
+  ],
+  "startup": [
+    {
+      "client": 1,
+      "endToEndMs": 945,
+      "marks": {
+        "abyss:start": 164,
+        "abyss:storage-ready": 165,
+        "abyss:shell-ready": 182,
+        "abyss:webgl-start": 429,
+        "abyss:webgl-ready": 455,
+        "abyss:hall-ready": 717,
+        "abyss:scene-ready": 744,
+        "abyss:interactive": 746
+      },
+      "assetRequests": [
+        {
+          "type": "script",
+          "durationMs": 26,
+          "transferBytes": 379466
+        },
+        {
+          "type": "other",
+          "durationMs": 27,
+          "transferBytes": 563198
+        },
+        {
+          "type": "link",
+          "durationMs": 21,
+          "transferBytes": 30097
+        }
+      ]
+    },
+    {
+      "client": 2,
+      "endToEndMs": 7748,
+      "marks": {
+        "abyss:start": 279,
+        "abyss:storage-ready": 280,
+        "abyss:shell-ready": 285,
+        "abyss:webgl-start": 798,
+        "abyss:webgl-ready": 1127,
+        "abyss:hall-ready": 1618,
+        "abyss:scene-ready": 1694,
+        "abyss:interactive": 1696
+      },
+      "assetRequests": [
+        {
+          "type": "script",
+          "durationMs": 40,
+          "transferBytes": 379466
+        },
+        {
+          "type": "other",
+          "durationMs": 39,
+          "transferBytes": 563198
+        },
+        {
+          "type": "link",
+          "durationMs": 21,
+          "transferBytes": 30097
+        }
+      ]
+    }
+  ],
+  "diagnosticsRedacted": true,
+  "hostGrace": true,
+  "oldProtocolRejected": true,
+  "connectedAfterResume": 4
+}

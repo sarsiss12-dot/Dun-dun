@@ -1,0 +1,19 @@
+{
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "emulatedTouch": true,
+  "neutralRetouches": 20,
+  "modes": [
+    "fixed",
+    "dynamic",
+    "hybrid"
+  ],
+  "threeConcurrentPointers": true,
+  "cancelAndBlurClear": true,
+  "layoutSaved": true,
+  "legacyLayoutKeepsFixed": true,
+  "frames": 13,
+  "clipPlaybackFps": 12
+}

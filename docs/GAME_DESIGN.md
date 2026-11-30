@@ -136,3 +136,7 @@ Abyss’te yeni öğretmen istasyonu var. Savaşta yakındaki gezgini mana karş
 ## Alpha.8 oynanış ekleri
 
 Mevcut 66 sınıf düğümünün 36 ileri dalında etkin çiftler var. Mızrakla itme, tam çevre duruş baskısı, alan komut desteği, takım arındırması, fiziksel üç ok, çift etki rünü ve sınırlı yoldaşlar işlendi. Saldırı ve koruma pasifleri koşullu ve beklemeli. Altı biyom ayrı oda motifleri kullanır. Kızıl Uçurum korkuluklu geçitle ayrılır. Mezar Muhafızı tempo değiştirir, Çürümenin Efendisi sınırlı düşman çağırır, Başrahip uygun zeminde geri adım atar. Uzun denge ve saha kontrolleri devam eder. [Alpha.8 raporu](../reports/ALPHA8-SUMMARY.md)
+
+## Alpha.9
+
+Görsel RPG günlüğü, eğitimde bir puanın gerçek türetilmiş etkilerini ve 66 sınıf düğümünü gösterir. Yetenek inceleme kaynak harcamaz. NPC ölüm görseli kısa sürede zemine yerleşir ve sonra temizlenir. Yetkili ganimet yerde kalır. Yeni profillerde hareket çubuğunun çevresinde ilk dokunuşu yakalayan görünmez alan bulunur.

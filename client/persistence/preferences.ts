@@ -6,11 +6,11 @@ import { QUALITY, type Profile, type Quality } from '../rendering/quality.js'
 
 type typeofCameraDefaults = typeof CAMERA_DEFAULTS
 export interface Preferences extends typeofCameraDefaults {
-  version: 4; rootKit: RootKit; adaptiveResolution: boolean; separateHud: boolean; fpsHud: HudLayout; hud: HudLayout; brightness: number; vibration: boolean; style: Style; profile: Profile; quality: Quality; cameraDistance: number; sensitivity: number; sound: boolean; masterVolume:number; musicVolume:number; ambientVolume:number; effectsVolume:number; uiVolume:number
+  version: 5; rootKit: RootKit; adaptiveResolution: boolean; separateHud: boolean; fpsHud: HudLayout; hud: HudLayout; brightness: number; vibration: boolean; style: Style; profile: Profile; quality: Quality; cameraDistance: number; sensitivity: number; sound: boolean; masterVolume:number; musicVolume:number; ambientVolume:number; effectsVolume:number; uiVolume:number
 }
 export function defaults(mobile: boolean): Preferences {
   const profile = mobile ? 'low' : 'medium'
-  return { ...CAMERA_DEFAULTS, version: 4, rootKit: 'farmer', adaptiveResolution: true, separateHud: false, fpsHud: normalizeHud(), hud: normalizeHud(), brightness: 1.25, vibration: false, style: 'B', profile, quality: { ...QUALITY[profile] }, cameraDistance: 3.45, sensitivity: 1, sound:true, masterVolume:1, musicVolume:.5, ambientVolume:1, effectsVolume:1, uiVolume:.5 }
+  return { ...CAMERA_DEFAULTS, version: 5, rootKit: 'farmer', adaptiveResolution: true, separateHud: false, fpsHud: normalizeHud(), hud: normalizeHud(), brightness: 1.25, vibration: false, style: 'B', profile, quality: { ...QUALITY[profile] }, cameraDistance: 3.1, sensitivity: 1, sound:true, masterVolume:1, musicVolume:.5, ambientVolume:1, effectsVolume:1, uiVolume:.5 }
 }
 function open() {
   return new Promise<IDBDatabase>((resolve, reject) => {
@@ -29,10 +29,10 @@ export async function loadPreferences(fallback: Preferences): Promise<Preference
         request.onerror = () => reject(request.error)
         request.onsuccess = () => {
           const data = request.result
-          if (!data || ![1, 2, 3, 4].includes(data.version) || !Object.hasOwn(QUALITY, data.profile) || !['A', 'B', 'C'].includes(data.style)) {
+          if (!data || ![1, 2, 3, 4, 5].includes(data.version) || !Object.hasOwn(QUALITY, data.profile) || !['A', 'B', 'C'].includes(data.style)) {
             resolve(fallback); return
           }
-          resolve({ ...fallback, ...data, ...Object.fromEntries(['masterVolume','musicVolume','ambientVolume','effectsVolume','uiVolume'].filter(key=>![0,.25,.5,.75,1].includes(data[key])).map(key=>[key,fallback[key as keyof Preferences]])), version: 4, rootKit: isRootKit(data.rootKit) ? data.rootKit : 'farmer', style: 'B', hud: normalizeHud(data.hud), fpsHud: normalizeHud(data.fpsHud), quality: { ...QUALITY[data.profile as Profile], ...data.quality } })
+          resolve({ ...fallback, ...data, ...Object.fromEntries(['masterVolume','musicVolume','ambientVolume','effectsVolume','uiVolume'].filter(key=>![0,.25,.5,.75,1].includes(data[key])).map(key=>[key,fallback[key as keyof Preferences]])), version: 5, rootKit: isRootKit(data.rootKit) ? data.rootKit : 'farmer', style: 'B', hud: normalizeHud({ ...data.hud, joystickMode: data.version<5?'fixed':data.hud?.joystickMode }), fpsHud: normalizeHud({ ...data.fpsHud, joystickMode: data.version<5?'fixed':data.fpsHud?.joystickMode }), quality: { ...QUALITY[data.profile as Profile], ...data.quality } })
         }
       })
     } finally { db.close() }

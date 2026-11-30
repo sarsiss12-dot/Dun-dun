@@ -164,7 +164,7 @@ const groups=[1,2,4].map(size=>{
     seconds:summary(cohort.map(row=>row.time)),repair:summary(mains.map(row=>row.repair)),softlock:mains.filter(row=>row.softlock).length,
     upgraded:mains.filter(row=>row.cap>6).length}
 })
-await writeFile(new URL('../reports/alpha8-economy-balance.json',import.meta.url),JSON.stringify({seeds,totalTicks,groups,rows},null,2)+'\n')
+await writeFile(new URL('../reports/alpha9-economy-balance.json',import.meta.url),JSON.stringify({seeds,totalTicks,groups,rows},null,2)+'\n')
 console.log(groups)
 
 // Dedicated chamber trials use a labelled level-15 fixture. Bosses start at full health.
@@ -191,7 +191,7 @@ for(const biome of ['ash','rot','ritual']){
   const [solo,party]=bossTrials.filter(trial=>trial.biome===biome)
   assert.equal(party.boss.startHp,Math.round(solo.boss.startHp*1.48))
 }
-await writeFile(new URL('../reports/alpha8-boss-trials.json',import.meta.url),JSON.stringify({
+await writeFile(new URL('../reports/alpha9-boss-trials.json',import.meta.url),JSON.stringify({
   fixture:'Seed 31 room started through Room.start with full boss health; prepared level-15 party, tactical bots, 120 second cap.',trials:bossTrials
 },null,2)+'\n')
 console.log(bossTrials)

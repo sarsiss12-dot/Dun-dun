@@ -9,7 +9,7 @@ const started=performance.now()
 const checkpoint=stage=>phases.push({stage,ms:Math.round(performance.now()-started)})
 const label=process.env.ALPHA7_LOBBY_RUN??'1'
 const startup=[]
-const evidence = new URL('../reports/screenshots-alpha8/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha9/', import.meta.url)
 const state = page => page.evaluate(() => window.abyss.state())
 const wait = (page, fn, input) => page.waitForFunction(fn, input, { timeout: 35_000, polling: 100 })
 async function open() {
@@ -75,7 +75,8 @@ try {
   await wait(p2, () => window.abyss.state().mode === 'online')
   await until(() => wires[0].latest?.stage === 'playing','room started')
   await shot(p1,'07-coop-savunma')
-  await click(p1,'[data-action=perf]')
+  await click(p1,'.hud [data-page=settings]')
+  await click(p1,'.settings [data-action=perf]')
   await wait(p1, () => document.querySelector('.perf').textContent.includes('RTT'))
   await shot(p1,'08-ag-paneli')
   const download = p1.waitForEvent('download')
@@ -106,7 +107,7 @@ try {
   wires.push(older)
   assert.equal(older.error,'protocol')
   checkpoint('host-resumed-old-protocol-rejected')
-  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha8-lobby-'+label+'.json', import.meta.url), JSON.stringify({
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha9-lobby-'+label+'.json', import.meta.url), JSON.stringify({
     chromium: chrome.version(), participants: 4, browserClients: 2, phases, startup, diagnosticsRedacted:true, hostGrace:true, oldProtocolRejected:true, connectedAfterResume: (await state(p1)).members.filter(m => m.connected).length
   }, null, 2) + '\n')
   console.log('Two Chromium clients plus two wire peers, lobby, start and automatic reconnect passed')

@@ -47,3 +47,7 @@ Kök aktifler G’de kalır ve Z/X’e de takılabilir. Aynı etkin kimlik iki y
 66 sınıf düğümünde 6 kök, 27 temel, 36 uzmanlık ve 72 ileri dal yeteneği var. Toplam 141 sınıf yeteneği ve altı ayrı ırk aktifi. Yeni 30 ileri dalın her birinde aktif ve tetik koşullu pasif bulunur. Pasifler doğrulanmış isabet, parry, blok, dodge, durum, şifa, alınan darbe, öldürme veya çağırma olayına bağlanır. Denge sayıları ilk aday değerleridir.
 
 Kök aktifler de rütbe 1–3. Yükseltme eşiği, SP bedeli ve Abyss koşulu aynıdır. Rütbe beklemeyi kısaltır. Güçlü Savuruş ağırlığı, Kirli Numara duruş hasarı ve Arkan Kıvılcım hazırlık/hasar değerleri rütbeyle değişir. `Yetenekler` paleti savaş alanında dört kısayolu katlar. Serbest yuva ataması ve rütbe yönetimi Abyss’te yapılır. Yerel palet bekleme ve mana durumunu verir. Çevrimiçi palet süre göstergeleri ve özelleştirilebilir konum açık. [Sınıf kanıtı](../reports/ALPHA8-CLASS-MASTERY.md)
+
+## Alpha.9
+
+Üç kök sekmesi, dört seviye katmanı ve 66 düğüm oyuncunun mevcut ve ilerleyen dalını gösterir. Seviye ile Abyss koşulu sağlanınca ayrı onay sunulur. Eğitim ekranındaki öğrenme ve slot atama gerçek `skillsFor` verisini ve mevcut otoriter işlemleri kullanır.

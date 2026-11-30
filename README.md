@@ -1,10 +1,10 @@
 # DUN & DUN: ABYSS
 
-[Alpha.8 teslimat ve test raporu](reports/ALPHA8-SUMMARY.md) · [Görev defteri](docs/TASK_LEDGER.md) · [Taslak PR #8](https://github.com/sarsiss12-dot/Dun-dun/pull/8)
+[Alpha.9 teslimat ve test raporu](reports/ALPHA9-SUMMARY.md) · [Görev defteri](docs/TASK_LEDGER.md) · [Taslak PR #9](https://github.com/sarsiss12-dot/Dun-dun/pull/9)
 
-Karakter oluşturucu yatay üç panelde görünüm, canlı 3D model ve ırk özelliklerini gösterir. Abyss’te Eğitim veya Büyü Öğretmeni üzerinden uzmanlık öğren, aktiflerin rütbesini yükselt ve Z/X yuvalarını değiştir. Tüccar, depo ve takasta mühimmat ile sarf miktarları ayarlanabilir. Bir ok destesi 25, arbalet oku destesi 20 birim taşır. Çevrimiçi kalıcı işlemler doğrulanmış SQLite veya PostgreSQL oturumu gerektirir.
+İkonlu RPG günlüğü ekipman, çanta, statlar ve rota kartlarını gösterir. Çiftçi, Serseri ve Öğrenci sekmelerinden 66 sınıf düğümünü gez. Mobilde HUD Düzenle ekranında Sabit, Dinamik ve Hibrit joystick seçenekleri bulunur. Karakter oluşturucu yatay üç panelde görünüm, canlı 3D model ve ırk özelliklerini gösterir. Abyss’te Eğitim veya Büyü Öğretmeni üzerinden uzmanlık öğren, aktiflerin rütbesini yükselt ve Z/X yuvalarını değiştir. Tüccar, depo ve takasta mühimmat ile sarf miktarları ayarlanabilir. Bir ok destesi 25, arbalet oku destesi 20 birim taşır. Çevrimiçi kalıcı işlemler doğrulanmış SQLite veya PostgreSQL oturumu gerektirir.
 
-**0.1.0-alpha.8** · Türkçe 3D Soulslike prototipi. Ana menüde Karakterler’e gir ve üç yuvadan birini seç. Altı ırktan bir karakter yarat ve bağımsız bir dünya kaydet. Seçili karakter olmadan Oyuna Gir solo Kül Mahzeni’ni açar. Grafik Laboratuvarı Painted Fantasy Grimdark B, deneysel A/C ve üç kök görünümü sunar. Prosedürel Keşif ile bir seed seçip yeni mahzene in. Multiplayer menüsünden 1–4 kişilik otoriter savaş odası aç veya kodla katıl. TPS varsayılandır ve oyun sırasında FPS’ye geçilebilir.
+**0.1.0-alpha.9** · Türkçe 3D Soulslike prototipi. Ana menüde Karakterler’e gir ve üç yuvadan birini seç. Altı ırktan bir karakter yarat ve bağımsız bir dünya kaydet. Seçili karakter olmadan Oyuna Gir solo Kül Mahzeni’ni açar. Grafik Laboratuvarı Painted Fantasy Grimdark B, deneysel A/C ve üç kök görünümü sunar. Prosedürel Keşif ile bir seed seçip yeni mahzene in. Multiplayer menüsünden 1–4 kişilik otoriter savaş odası aç veya kodla katıl. TPS varsayılandır ve oyun sırasında FPS’ye geçilebilir.
 
 ## Çalıştırma
 
@@ -41,7 +41,7 @@ ABYSS_SOAK_SECONDS=1800 npm run test:soak
 npm run test:dungeon
 ```
 
-Test sunucusu bağımsız bir geçici port kullanır. Tarayıcı testi varsayılan olarak Chromium SwiftShader ile tekrarlanabilir yazılım render’ı kullanır. Görselleri ve ölçümleri `reports/` altına yazar. Eş koşullu sürüm karşılaştırması için Alpha.7 çalışma ağacında production build al ve `ABYSS_BASELINE_DIR=/mutlak/alpha7/yolu npm run test:performance` çalıştır. `npm run record:gameplay` iki tarayıcılı oda kontrolünü çalıştırır ve oynanış WebM’i alır. Oyun istemcisi normal tarayıcının WebGL sürücüsünü kullanır.
+Test sunucusu bağımsız bir geçici port kullanır. Tarayıcı testi varsayılan olarak Chromium SwiftShader ile tekrarlanabilir yazılım render’ı kullanır. Görselleri ve ölçümleri `reports/` altına yazar. Eş koşullu sürüm karşılaştırması için Alpha.8 çalışma ağacında production build al ve `ABYSS_BASELINE_DIR=/mutlak/alpha8/yolu ABYSS_PERF_SAMPLE_MS=30000 npm run test:performance` çalıştır. `npm run record:gameplay` iki tarayıcılı oda kontrolünü çalıştırır ve oynanış WebM’i alır. Oyun istemcisi normal tarayıcının WebGL sürücüsünü kullanır.
 
 ## RPG ve kayıtlar
 
@@ -88,17 +88,17 @@ Co-op için bir oyuncu oda kurar, diğerleri kod ile katılır. Herkes hazır ol
 
 ## Render
 
-1. Render Dashboard’da mevcut **dun-and-dun-abyss** Web Service ayarlarında `sarsiss12-dot/Dun-dun` deposuna bağlı dalı `codex/abyss-rpg-balance0` olarak seç. Root Directory boş kalsın.
+1. Render Dashboard’da mevcut **dun-and-dun-abyss** Web Service ayarlarında `sarsiss12-dot/Dun-dun` deposuna bağlı dalı `codex/abyss-immersion-polish0` olarak seç. Root Directory boş kalsın.
 2. Service Name `dun-and-dun-abyss`, Runtime **Node**, Region **Frankfurt**, Instance **Free**. Environment'a `NODE_VERSION=22.22.0` ve `NPM_CONFIG_INCLUDE=dev` ekle. Bu ayar build sırasında TypeScript ve Vite’ı kurar.
 3. Build Command `npm ci && npm run build`, Start Command `npm start`, Health Check Path `/health`. İstersen aynı değerler için repodaki `render.yaml` dosyasını belirterek Blueprint kullan.
-4. Deploy sonrası HTTPS sayfasını ve `/health` yanıtını aç. `version=0.1.0-alpha.8` ve `protocol=7` beklenir. Free yapılandırmasında `persistence=temporary` beklenir. İki sekmede aynı odayı aç, hazır olup ortak bir kırılabilir nesne ve ganimeti doğrula. Sunucu Render’ın `PORT` değerini kullanır ve `0.0.0.0` üzerinde dinler. Tarayıcı HTTPS üzerinden `wss://<servis>/ws` kullanır.
+4. Deploy sonrası HTTPS sayfasını ve `/health` yanıtını aç. `version=0.1.0-alpha.9` ve `protocol=7` beklenir. Free yapılandırmasında `persistence=temporary` beklenir. İki sekmede aynı odayı aç, hazır olup ortak bir kırılabilir nesne ve ganimeti doğrula. Sunucu Render’ın `PORT` değerini kullanır ve `0.0.0.0` üzerinde dinler. Tarayıcı HTTPS üzerinden `wss://<servis>/ws` kullanır.
 5. Sunucu oda durumu bellektedir. Tarayıcı tercihleri ve solo RPG arşivi ayrı IndexedDB veritabanlarında tutulur. Render diski üzerinde kalıcı karakter veya dünya kaydı tutulmaz.
 
-Alpha.8 yapılandırması repoda hazır. Canlı Render dağıtımı bu teslimatta yapılmadı. Free yeniden başlatması RAM’deki odaları sonlandırır.
+Alpha.9 yapılandırması repoda hazır. Canlı Render dağıtımı bu teslimatta yapılmadı. Free yeniden başlatması RAM’deki odaları sonlandırır.
 
 ## Codex Cloud
 
-Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değerlerle değiştir. Ortam düzenleyicisinde repo dalını seçemiyorsan kurulumdan önce çalışma ağacında `git fetch origin` ve `git switch --track origin/codex/abyss-rpg-balance0` çalıştır.
+Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değerlerle değiştir. Ortam düzenleyicisinde repo dalını seçemiyorsan kurulumdan önce çalışma ağacında `git fetch origin` ve `git switch --track origin/codex/abyss-immersion-polish0` çalıştır.
 
 - Node çalışma zamanı 22.16+ (Render ile eşleştirmek için 22.22.0).
 - Setup `npm ci`. Test `npm run typecheck && npm test`.
@@ -110,6 +110,8 @@ Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değer
 
 Düşük profille sınırlı SwiftShader A/B için `ABYSS_PERF_LOW_ONLY=1` kullanılabilir. `ABYSS_RECORD_COMBAT=1 npm run test:combat-browser` yalnız test hesabı ve sahnesiyle FPS/TPS yay oynanışını WebM olarak kaydeder.
 
-## Alpha.8 için testler
+## Alpha.9 için testler
 
-`npm run build && npm test` ardından `node tests/alpha7-fullscreen.mjs`, `node tests/alpha7-creator.mjs` ve `node tests/alpha7-world-browser.mjs` çalıştır. `ABYSS_CREATOR_VIDEO=1` önizleme WebM kaydını açar. `ABYSS_TEST_CRASH=1 npm run test:economy` ayrı bir test SQLite dosyasında sert süreç kapanışını çalıştırır. `ABYSS_TEST_DATABASE_URL` ile ayrılmış yerel PostgreSQL’de aynı kontratı çalıştır. `node tests/alpha8-summon-coop.mjs`, `node tests/alpha8-summon-browser.mjs` ve `node tests/alpha8-economy-balance.mjs` sırasıyla online çağırma, üretim görünümü ve sefer ekonomisi örneklerini üretir. `ABYSS_BASELINE_DIR` ile Alpha.7/8 kıyasını çalıştır. [İki cihazlı saha adımları](reports/ALPHA8-FIELD-TEST.md)
+`npm run build && npm test` ardından `node tests/alpha7-fullscreen.mjs`, `node tests/alpha7-creator.mjs` ve `node tests/alpha7-world-browser.mjs` çalıştır. `ABYSS_CREATOR_VIDEO=1` önizleme WebM kaydını açar. `ABYSS_TEST_CRASH=1 npm run test:economy` ayrı bir test SQLite dosyasında sert süreç kapanışını çalıştırır. `ABYSS_TEST_DATABASE_URL` ile ayrılmış yerel PostgreSQL’de aynı kontratı çalıştır. `node tests/alpha8-summon-coop.mjs`, `node tests/alpha8-summon-browser.mjs` ve `node tests/alpha8-economy-balance.mjs` sırasıyla online çağırma, üretim görünümü ve sefer ekonomisi örneklerini üretir. `ABYSS_BASELINE_DIR` ile Alpha.8/9 kıyasını çalıştır. [İki cihazlı saha adımları](reports/ALPHA9-FIELD-TEST.md)
+
+Mobil dokunma, oyun içi ölüm ve iki sürümün RPG ekranları için `node tests/alpha9-touch-browser.mjs`, `node tests/alpha9-death-browser.mjs` ve `node tests/alpha9-rpg-ui.mjs` çalıştır. Dokunma videosu için Chromium ve FFmpeg gerekir. Üretim oyunu bu araçlara ihtiyaç duymaz. Kamera klibi ve 100 tarayıcı geçişi için `node tests/alpha9-camera-video.mjs` kullan. Önizleme kaynakları için `node tests/alpha9-resource-browser.mjs` çalıştır. Tam rota örnekleri `node tests/alpha9-full-routes.mjs` ile ayrı geçici SQLite dosyasında çalışır.

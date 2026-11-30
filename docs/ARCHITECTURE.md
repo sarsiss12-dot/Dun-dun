@@ -46,3 +46,7 @@ Sefer ekonomisi gözlemlenebilir hale gelmeden worker checkpoint cevabını bekl
 ## Alpha.8 veri akışı
 
 SQL kayıt, ekonomi ve journal işlemleri ortak transaction sözleşmesinden çağrılır. PostgreSQL veya SQLite worker aynı oyun kurallarını uygular. Bir süreçte tek oda otoritesi vardır. Summon bağlantısı aktör sahibini, görünümü ve ömrü taşır. Roster ve ödül kimliği sunucunun oyuncu kaydında kalır. Karmaşık oda içi rota araması mevcut kapı grafiği üzerine en çok iki sorgu/tick bütçesiyle eklenir. Jeneratör 6 eski 3/4/5 kontrol noktalarını okumaya devam eder. [Kayıt ve hata sınırları](PERSISTENCE.md)
+
+## Alpha.9
+
+UI ikonları, RPG kartları ve sınıf grafiği `client/ui` altında ortak veriyle çizilir. Envanter işlemleri eski store ve oda komutlarını kullanır. Viewport teması ve ceset ömrü istemcidedir. Protokol 7, jeneratör 6 ve depolama şemaları korunur. Eski joystick tercihi IndexedDB tercih şeması 5'e taşınır.

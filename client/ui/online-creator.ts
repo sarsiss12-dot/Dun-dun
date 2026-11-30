@@ -14,7 +14,7 @@ export function openOnlineCreator(parent:HTMLElement, save:(draft:Draft)=>Promis
     <section class="rpg-preview"><div class="rpg-orbit">
       <button type="button" data-rpg="portrait">Yüz</button><button type="button" data-rpg="bust">Gövde</button>
       <button type="button" data-rpg="turn">Döndür</button><button type="button" data-rpg="zoom-in" aria-label="Yakınlaştır">+</button>
-      <button type="button" data-rpg="zoom-out" aria-label="Uzaklaştır">−</button><button type="button" data-rpg="angle">Açı</button>
+      <button type="button" data-rpg="zoom-out" aria-label="Uzaklaştır">−</button><button type="button" data-rpg="angle">Açı</button><button type="button" data-rpg="preview-scale" aria-pressed="false">Eş ölçek</button><button type="button" data-rpg="preview-weapon" aria-pressed="false">Silahı gizle</button>
     </div></section><aside class="race-notes" aria-live="polite"></aside></div>
     <footer class="creator-footer"><button type="button" data-rpg="close">Geri</button>
       <label>Karakter adı <input name="name" form="online-creator-form" maxlength="24" required autocomplete="off"></label>
@@ -54,6 +54,8 @@ export function openOnlineCreator(parent:HTMLElement, save:(draft:Draft)=>Promis
     switch(button?.dataset.rpg){
       case 'choice': shiftCreationControl(button!); break
       case 'close': if(!busy)dialog.close(); break
+      case 'preview-scale': button.setAttribute('aria-pressed',String(preview?.toggleScale()??false)); break
+      case 'preview-weapon': button.setAttribute('aria-pressed',String(preview?.toggleWeapon()??false)); break
       case 'turn': preview?.rotate(Math.PI/4); break
       case 'angle': preview?.reset(); break
       case 'portrait': preview?.frameOn('face'); break

@@ -43,3 +43,9 @@ Dört oyuncu ve 10/20/40 düşman için aynı 1.200 tick komutu ve seed 31 kıya
 ## Alpha.8 · Ölçüm koşulları
 
 Eş koşullu Alpha.7 ve Alpha.8 karşılaştırması dört oyuncu, seed 31, jeneratör 5, 1.200 tick, 20 Hz ve 10/20/40/80 düşman senaryolarını kapsar. Chromium SwiftShader ile 844×390, dört profil ve FPS/TPS ayrıca ölçülür. Sahne başlangıcında tarayıcı WebGL ve sahne hazırlığı ayrı zamanlanır. Fiziksel Android ölçümü gerekir. [Ham ve özet ölçümler](../reports/ALPHA8-PERFORMANCE.md)
+
+## Alpha.9
+
+İkonlar aynı vektör tanımlarını kullanır ve envanter hücreleri için sürekli WebGL açmaz. Ekipman, rota, depo ve eğitimde sürekli 3D gezgin önizlemesi kaldırıldı. Aktör model temizliği kimlik kümesi kullanır. Yerleşmiş NPC ölümü tekrar poz hesaplamaz ve sonunda Three.js kaynakları serbest kalır.
+
+Alpha.9 kıyasında Kül Mahzeni sabit durumu 844×390 DPR 1 ile her profil ve kamera için 30 saniye örneklendi. Düşük profilde ek tekrarlar var. Sunucu tezgâhında 48 eş koşullu senaryo kaydedildi. Ölçümler gerçek Android GPU hedeflerinden ayrı izlenir. [Ölçüm koşulları ve ham kare süreleri](../reports/ALPHA9-PERFORMANCE.md)
