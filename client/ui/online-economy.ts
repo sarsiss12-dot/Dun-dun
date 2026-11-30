@@ -8,7 +8,7 @@ import { activeSlots, canSlot, rankableSkill, rankPrice, skillRank, skillsFor } 
 import { STATS } from '../../shared/rpg/progression.js'
 import { classTree } from './class-tree.js'
 import { icon } from './icons.js'
-import { confirmAction, equippedGrid, fillEmpty, itemCard, itemGrid, statCard } from './rpg-visuals.js'
+import { confirmAction, equippedGrid, fillEmpty, gearJournal, itemCard, itemGrid, statCard } from './rpg-visuals.js'
 import type { EconomyCommand, EconomyPacket, InventoryView, Operation, Service, TradeView } from '../../shared/protocol/economy.js'
 
 const titles:Record<Service|'expedition',string>={gear:'Çevrimiçi ekipman',merchant:'Tüccar',smith:'Demirci',stash:'Ortak depo',training:'Eğitim ve SP',teacher:'Büyü öğretmeni',expedition:'Sefer çantası'}
@@ -171,13 +171,13 @@ export class OnlineEconomy {
       fields.append(bag)
     }else{
       const bag=itemGrid('Çanta')
-      fields.append(equippedGrid(gear,(item,slot)=>[
+      const equipped=equippedGrid(gear,(item,slot)=>[
         ...(slot!=='right'?[action('Çıkar',{kind:'unequip',slot})]:[]),
         ...(['torso','right','left'].includes(slot) ? [action(item.durability<100?'Tamir':'Geliştir',{kind:item.durability<100?'repair':'upgrade',item:item.id})]:[])
-      ]))
+      ])
       for(const item of character.bag)bag.append(itemCard(item,template(item).slot?[action('Kuşan',{kind:'equip',item:item.id})]:[],gear))
       fillEmpty(bag,bagCapacity(gear)-character.bag.length)
-      fields.append(bag)
+      fields.append(gearJournal(equipped,bag))
     }
   }
   private meeting(view:TradeView){

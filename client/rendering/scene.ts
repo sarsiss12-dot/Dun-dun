@@ -340,7 +340,7 @@ export class LabScene {
     }
     if(shots.length) { this.projectileMesh.instanceMatrix.needsUpdate=true; this.projectileMesh.instanceColor!.needsUpdate=true }
     this.dummy.scale.setScalar(1)
-    this.loot.draw(sim.drops,sim.lab.dungeon?.ground,time,this.camera.position)
+    this.loot.draw(sim.drops,sim.lab.dungeon?.ground,time,this.camera.position,sim.actors)
     const locked = sim.actors.find(a => a.id === this.shoulder.locked && a.hp > 0)
     this.ring.visible = Boolean(locked && playing)
     if (locked) this.ring.position.set(locked.x, locked.y + .052, locked.z)

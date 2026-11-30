@@ -10,7 +10,7 @@ const engine = await browser()
 const viewport = { width: 844, height: 390 }
 const sampleMs = Math.min(60_000,Math.max(9_000,Number(process.env.ABYSS_PERF_SAMPLE_MS)||9_000))
 const lowOnly = process.env.ABYSS_PERF_LOW_ONLY==='1'
-const evidence = new URL(lowOnly?'../reports/performance-alpha9-low.json':'../reports/performance-alpha9.json', import.meta.url)
+const evidence = process.env.ABYSS_TEST_OUTPUT??new URL(lowOnly?'../reports/performance-alpha9-low.json':'../reports/performance-alpha9.json', import.meta.url)
 const result = { browser: engine.version(), driver: 'ANGLE SwiftShader', viewport, deviceScaleFactor: 1,
   sampleMs, scene: 'Kül Mahzeni, frozen field state, same spawn, Painted Fantasy Grimdark B', samples: [] }
 

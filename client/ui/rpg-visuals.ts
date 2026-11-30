@@ -153,3 +153,16 @@ export function confirmAction(button: HTMLButtonElement, label: string, value: s
   button.textContent=label
   return false
 }
+
+export function gearJournal(equipment:HTMLElement, bag:HTMLElement) {
+  const layout=document.createElement('div')
+  layout.className='gear-journal'
+  for(const [name,grid] of [['Kuşanılanlar',equipment],['Çanta',bag]] as const){
+    const column=document.createElement('section')
+    const title=document.createElement('h3')
+    title.textContent=name
+    column.append(title,grid)
+    layout.append(column)
+  }
+  return layout
+}

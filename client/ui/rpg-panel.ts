@@ -18,7 +18,7 @@ import { CharacterPreview } from './character-preview.js'
 import { glyphSvg, icon } from './icons.js'
 import { classTree } from './class-tree.js'
 import { localRouteCard } from './route-card.js'
-import { confirmAction, equippedGrid, fillEmpty, itemCard, itemGrid, statCard } from './rpg-visuals.js'
+import { confirmAction, equippedGrid, fillEmpty, gearJournal, itemCard, itemGrid, statCard } from './rpg-visuals.js'
 
 const field = (name: string, label: string, options: [string | number, string][]) =>
   '<label>' + label + '<select name="' + name + '">' + options.map(([id, text]) =>
@@ -244,12 +244,12 @@ export class RpgPanel {
     } else if (self && this.view === 'gear') {
       const stats = statsFor(self.stats, self.race, self.gear,self.skills)
       fields.innerHTML = '<p>Çanta ' + self.bag.length + '/' + bagCapacity(self.gear) + ' · Can ' + stats.hp + ' · Ekipman ' + stats.equipmentWeight.toFixed(1) + ' kg</p>'
-      fields.append(equippedGrid(self.gear,(_,slot)=>slot==='right'?[]:[this.actionButton('unequip','Çıkar',slot)]))
+      const equipped=equippedGrid(self.gear,(_,slot)=>slot==='right'?[]:[this.actionButton('unequip','Çıkar',slot)])
       const bag=itemGrid('Çanta')
       for (const item of self.bag)
         bag.append(itemCard(item,template(item).slot?[this.actionButton('equip','Kuşan',item.id)]:[],self.gear))
       fillEmpty(bag,bagCapacity(self.gear)-self.bag.length)
-      fields.append(bag,this.actionButton('slots','Geri',''))
+      fields.append(gearJournal(equipped,bag),this.actionButton('slots','Geri',''))
     } else if(this.view==='classes'){
       fields.append(classTree(self??undefined,this.inAbyss(),id=>{
         fields.querySelector('.class-confirmation')?.remove()
