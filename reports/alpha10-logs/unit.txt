@@ -1,0 +1,1466 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.10 test
+> node --import tsx --test --experimental-test-isolation=none tests/*.test.ts
+
+TAP version 13
+# Subtest: every one of the six stats changes at least one real derived value from 5 to 6
+ok 1 - every one of the six stats changes at least one real derived value from 5 to 6
+  ---
+  duration_ms: 3.332105
+  type: 'test'
+  ...
+# Subtest: Dexterity and Perception keep base characters unchanged and stop at the soft cap
+ok 2 - Dexterity and Perception keep base characters unchanged and stop at the soft cap
+  ---
+  duration_ms: 0.772704
+  type: 'test'
+  ...
+# Subtest: a Dexterity point moves a real dodge farther for less stamina in the simulation
+ok 3 - a Dexterity point moves a real dodge farther for less stamina in the simulation
+  ---
+  duration_ms: 4.045077
+  type: 'test'
+  ...
+# Subtest: Perception reduces real trap damage on the same trap tick
+ok 4 - Perception reduces real trap damage on the same trap tick
+  ---
+  duration_ms: 8.264309
+  type: 'test'
+  ...
+# Subtest: alpha9 profile reproduces the old boss formula and leaves regular enemies flat
+ok 5 - alpha9 profile reproduces the old boss formula and leaves regular enemies flat
+  ---
+  duration_ms: 0.352836
+  type: 'test'
+  ...
+# Subtest: alpha10 party scale is monotonic, skips players and summons and survives a checkpoint
+ok 6 - alpha10 party scale is monotonic, skips players and summons and survives a checkpoint
+  ---
+  duration_ms: 4.083251
+  type: 'test'
+  ...
+# Subtest: scaled enemy damage applies to real melee hits
+ok 7 - scaled enemy damage applies to real melee hits
+  ---
+  duration_ms: 2.536189
+  type: 'test'
+  ...
+# Subtest: gold stays first-pickup unless an experiment switches it, and split keeps the total
+ok 8 - gold stays first-pickup unless an experiment switches it, and split keeps the total
+  ---
+  duration_ms: 0.287286
+  type: 'test'
+  ...
+# Subtest: party reinforcements are deterministic, leave solo and duo untouched and survive a room restore
+ok 9 - party reinforcements are deterministic, leave solo and duo untouched and survive a room restore
+  ---
+  duration_ms: 8.783437
+  type: 'test'
+  ...
+# Subtest: root weapon overrides follow the active profile and leave alpha9 untouched
+ok 10 - root weapon overrides follow the active profile and leave alpha9 untouched
+  ---
+  duration_ms: 0.297227
+  type: 'test'
+  ...
+# Subtest: party boss armor keeps a committed swing through a flinch but not through a posture break
+ok 11 - party boss armor keeps a committed swing through a flinch but not through a posture break
+  ---
+  duration_ms: 0.389115
+  type: 'test'
+  ...
+# Subtest: the first bag price follows the balance profile and the merchant charges it
+ok 12 - the first bag price follows the balance profile and the merchant charges it
+  ---
+  duration_ms: 0.23552
+  type: 'test'
+  ...
+# Subtest: the Endurance posture value shown in training is the real stagger threshold
+ok 13 - the Endurance posture value shown in training is the real stagger threshold
+  ---
+  duration_ms: 0.349747
+  type: 'test'
+  ...
+# Subtest: delayed delta preserves limb masks and a physical projectile, and clears it correctly
+ok 14 - delayed delta preserves limb masks and a physical projectile, and clears it correctly
+  ---
+  duration_ms: 1.273494
+  type: 'test'
+  ...
+# Subtest: analog bow draws against authoritative ticks, spends one arrow and cancels below minimum
+ok 15 - analog bow draws against authoritative ticks, spends one arrow and cancels below minimum
+  ---
+  duration_ms: 1.23485
+  type: 'test'
+  ...
+# Subtest: revival reserves the target and regeneration returns one limb, both survive a valid checkpoint
+ok 16 - revival reserves the target and regeneration returns one limb, both survive a valid checkpoint
+  ---
+  duration_ms: 3.115944
+  type: 'test'
+  ...
+# Subtest: delta encoding preserves fields above bit 31 and clears the bow draw state
+ok 17 - delta encoding preserves fields above bit 31 and clears the bow draw state
+  ---
+  duration_ms: 0.333356
+  type: 'test'
+  ...
+# Subtest: distinct v5 dungeon bosses spawn in the matching biome and block the exit
+ok 18 - distinct v5 dungeon bosses spawn in the matching biome and block the exit
+  ---
+  duration_ms: 5.414771
+  type: 'test'
+  ...
+# Subtest: forged heavy weapon changes authoritative sweep reach, stamina and posture independently of the camera
+ok 19 - forged heavy weapon changes authoritative sweep reach, stamina and posture independently of the camera
+  ---
+  duration_ms: 3.077833
+  type: 'test'
+  ...
+# Subtest: snapshot quantization reduces payload precision without changing authoritative positions
+ok 20 - snapshot quantization reduces payload precision without changing authoritative positions
+  ---
+  duration_ms: 0.254536
+  type: 'test'
+  ...
+# Subtest: legacy compact learned actives keep their original slots after a checkpoint upgrade
+ok 21 - legacy compact learned actives keep their original slots after a checkpoint upgrade
+  ---
+  duration_ms: 0.885629
+  type: 'test'
+  ...
+# Subtest: race exploration hints stay on the current floor and respect unseen solid obstructions
+ok 22 - race exploration hints stay on the current floor and respect unseen solid obstructions
+  ---
+  duration_ms: 1.354961
+  type: 'test'
+  ...
+# Subtest: Orc brute force opens a locked gate without granting the key or charging twice
+ok 23 - Orc brute force opens a locked gate without granting the key or charging twice
+  ---
+  duration_ms: 1.448813
+  type: 'test'
+  ...
+# Subtest: each race has a bounded local breath with deterministic character phase
+ok 24 - each race has a bounded local breath with deterministic character phase
+  ---
+  duration_ms: 0.528671
+  type: 'test'
+  ...
+# Subtest: undead shift posture without breathing and exertion or injury affects humanoids
+ok 25 - undead shift posture without breathing and exertion or injury affects humanoids
+  ---
+  duration_ms: 0.126883
+  type: 'test'
+  ...
+# Subtest: joint and garment deform through a single anatomical skeleton and retain their sockets
+ok 26 - joint and garment deform through a single anatomical skeleton and retain their sockets
+  ---
+  duration_ms: 3.749759
+  type: 'test'
+  ...
+# Subtest: arrow stacks save one slot, split with a new ID and preserve units on a failed transfer
+ok 27 - arrow stacks save one slot, split with a new ID and preserve units on a failed transfer
+  ---
+  duration_ms: 0.654643
+  type: 'test'
+  ...
+# Subtest: specialization rank and free slots persist, reject invalid ancestry and update the applied profile
+ok 28 - specialization rank and free slots persist, reject invalid ancestry and update the applied profile
+  ---
+  duration_ms: 1.139334
+  type: 'test'
+  ...
+# Subtest: equipment rolls are deterministic, bounded, preserved by save/load and affect derived stats
+ok 29 - equipment rolls are deterministic, bounded, preserved by save/load and affect derived stats
+  ---
+  duration_ms: 39.925265
+  type: 'test'
+  ...
+# Subtest: all 36 advanced branches have one passive and one active, and 141 class abilities are unique
+ok 30 - all 36 advanced branches have one passive and one active, and 141 class abilities are unique
+  ---
+  duration_ms: 0.298338
+  type: 'test'
+  ...
+# Subtest: Sancak Nöbeti requires a qualifying event, applies effect and locks until cooldown
+ok 31 - Sancak Nöbeti requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.370116
+  type: 'test'
+  ...
+# Subtest: Dipçik Talimi requires a qualifying event, applies effect and locks until cooldown
+ok 32 - Dipçik Talimi requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.141049
+  type: 'test'
+  ...
+# Subtest: Kızıl Açlık requires a qualifying event, applies effect and locks until cooldown
+ok 33 - Kızıl Açlık requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.17567
+  type: 'test'
+  ...
+# Subtest: Balyoz Ağırlığı requires a qualifying event, applies effect and locks until cooldown
+ok 34 - Balyoz Ağırlığı requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.112784
+  type: 'test'
+  ...
+# Subtest: Meydan İvmesi requires a qualifying event, applies effect and locks until cooldown
+ok 35 - Meydan İvmesi requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.180528
+  type: 'test'
+  ...
+# Subtest: Son Hüküm requires a qualifying event, applies effect and locks until cooldown
+ok 36 - Son Hüküm requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.115958
+  type: 'test'
+  ...
+# Subtest: Sertleşen Eklemler requires a qualifying event, applies effect and locks until cooldown
+ok 37 - Sertleşen Eklemler requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.09403
+  type: 'test'
+  ...
+# Subtest: Merkez Nefesi requires a qualifying event, applies effect and locks until cooldown
+ok 38 - Merkez Nefesi requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.086107
+  type: 'test'
+  ...
+# Subtest: Çatlak İzleği requires a qualifying event, applies effect and locks until cooldown
+ok 39 - Çatlak İzleği requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.121553
+  type: 'test'
+  ...
+# Subtest: Uyanık Avuç requires a qualifying event, applies effect and locks until cooldown
+ok 40 - Uyanık Avuç requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.096558
+  type: 'test'
+  ...
+# Subtest: Sessiz Ağız requires a qualifying event, applies effect and locks until cooldown
+ok 41 - Sessiz Ağız requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.097035
+  type: 'test'
+  ...
+# Subtest: Adım Ritmi requires a qualifying event, applies effect and locks until cooldown
+ok 42 - Adım Ritmi requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.084641
+  type: 'test'
+  ...
+# Subtest: Düello Disiplini requires a qualifying event, applies effect and locks until cooldown
+ok 43 - Düello Disiplini requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.08967
+  type: 'test'
+  ...
+# Subtest: Keskin Göz requires a qualifying event, applies effect and locks until cooldown
+ok 44 - Keskin Göz requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.20974
+  type: 'test'
+  ...
+# Subtest: Sabırlı Nişan requires a qualifying event, applies effect and locks until cooldown
+ok 45 - Sabırlı Nişan requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.097896
+  type: 'test'
+  ...
+# Subtest: Hızlı Kiriş requires a qualifying event, applies effect and locks until cooldown
+ok 46 - Hızlı Kiriş requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.070479
+  type: 'test'
+  ...
+# Subtest: Tel Sezgisi requires a qualifying event, applies effect and locks until cooldown
+ok 47 - Tel Sezgisi requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.062292
+  type: 'test'
+  ...
+# Subtest: Gölgede Kal requires a qualifying event, applies effect and locks until cooldown
+ok 48 - Gölgede Kal requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.063065
+  type: 'test'
+  ...
+# Subtest: Sürü Refleksi requires a qualifying event, applies effect and locks until cooldown
+ok 49 - Sürü Refleksi requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.109166
+  type: 'test'
+  ...
+# Subtest: Kök Sığınağı requires a qualifying event, applies effect and locks until cooldown
+ok 50 - Kök Sığınağı requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.080586
+  type: 'test'
+  ...
+# Subtest: Soğuk Odak requires a qualifying event, applies effect and locks until cooldown
+ok 51 - Soğuk Odak requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.066751
+  type: 'test'
+  ...
+# Subtest: Dövme Büyüsü requires a qualifying event, applies effect and locks until cooldown
+ok 52 - Dövme Büyüsü requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.066245
+  type: 'test'
+  ...
+# Subtest: Rün Yankısı requires a qualifying event, applies effect and locks until cooldown
+ok 53 - Rün Yankısı requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.05461
+  type: 'test'
+  ...
+# Subtest: Kalkan Yemini requires a qualifying event, applies effect and locks until cooldown
+ok 54 - Kalkan Yemini requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.104279
+  type: 'test'
+  ...
+# Subtest: Lanet Yargıcı requires a qualifying event, applies effect and locks until cooldown
+ok 55 - Lanet Yargıcı requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.076548
+  type: 'test'
+  ...
+# Subtest: Son Kandil requires a qualifying event, applies effect and locks until cooldown
+ok 56 - Son Kandil requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.068369
+  type: 'test'
+  ...
+# Subtest: Mezar Yemini requires a qualifying event, applies effect and locks until cooldown
+ok 57 - Mezar Yemini requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.055753
+  type: 'test'
+  ...
+# Subtest: İlik Borcu requires a qualifying event, applies effect and locks until cooldown
+ok 58 - İlik Borcu requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.080844
+  type: 'test'
+  ...
+# Subtest: Kan Vergisi requires a qualifying event, applies effect and locks until cooldown
+ok 59 - Kan Vergisi requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.063663
+  type: 'test'
+  ...
+# Subtest: Uçurum Yankısı requires a qualifying event, applies effect and locks until cooldown
+ok 60 - Uçurum Yankısı requires a qualifying event, applies effect and locks until cooldown
+  ---
+  duration_ms: 0.055431
+  type: 'test'
+  ...
+# Subtest: all three root techniques accept rank 3, preserve it in a save and improve actual parameters
+ok 61 - all three root techniques accept rank 3, preserve it in a save and improve actual parameters
+  ---
+  duration_ms: 1.582884
+  type: 'test'
+  ...
+# Subtest: bone-sigil restores the same allies, applies group caps, and expires without loot
+ok 62 - bone-sigil restores the same allies, applies group caps, and expires without loot
+  ---
+  duration_ms: 8.252741
+  type: 'test'
+  ...
+# Subtest: grave-champion restores the same allies, applies group caps, and expires without loot
+ok 63 - grave-champion restores the same allies, applies group caps, and expires without loot
+  ---
+  duration_ms: 8.809227
+  type: 'test'
+  ...
+# Subtest: marrow-host restores the same allies, applies group caps, and expires without loot
+ok 64 - marrow-host restores the same allies, applies group caps, and expires without loot
+  ---
+  duration_ms: 8.574889
+  type: 'test'
+  ...
+# Subtest: call-hound restores the same allies, applies group caps, and expires without loot
+ok 65 - call-hound restores the same allies, applies group caps, and expires without loot
+  ---
+  duration_ms: 5.907386
+  type: 'test'
+  ...
+# Subtest: summons propagate through the four-party snapshot and never score or drop their own rewards
+ok 66 - summons propagate through the four-party snapshot and never score or drop their own rewards
+  ---
+  duration_ms: 1.235707
+  type: 'test'
+  ...
+# Subtest: a companion defeat awards one XP event to the real owner and excludes the companion from the roster
+ok 67 - a companion defeat awards one XP event to the real owner and excludes the companion from the roster
+  ---
+  duration_ms: 3.928573
+  type: 'test'
+  ...
+# Subtest: sword has a distinct timed follow-up, without changing the base attack
+ok 68 - sword has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.214266
+  type: 'test'
+  ...
+# Subtest: pitchfork has a distinct timed follow-up, without changing the base attack
+ok 69 - pitchfork has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.049028
+  type: 'test'
+  ...
+# Subtest: dagger has a distinct timed follow-up, without changing the base attack
+ok 70 - dagger has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.035125
+  type: 'test'
+  ...
+# Subtest: staff has a distinct timed follow-up, without changing the base attack
+ok 71 - staff has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.027558
+  type: 'test'
+  ...
+# Subtest: unarmed has a distinct timed follow-up, without changing the base attack
+ok 72 - unarmed has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.036312
+  type: 'test'
+  ...
+# Subtest: longsword has a distinct timed follow-up, without changing the base attack
+ok 73 - longsword has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.031497
+  type: 'test'
+  ...
+# Subtest: greatsword has a distinct timed follow-up, without changing the base attack
+ok 74 - greatsword has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.024398
+  type: 'test'
+  ...
+# Subtest: axe has a distinct timed follow-up, without changing the base attack
+ok 75 - axe has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.02487
+  type: 'test'
+  ...
+# Subtest: greataxe has a distinct timed follow-up, without changing the base attack
+ok 76 - greataxe has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.024446
+  type: 'test'
+  ...
+# Subtest: mace has a distinct timed follow-up, without changing the base attack
+ok 77 - mace has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.029553
+  type: 'test'
+  ...
+# Subtest: hammer has a distinct timed follow-up, without changing the base attack
+ok 78 - hammer has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.029336
+  type: 'test'
+  ...
+# Subtest: spear has a distinct timed follow-up, without changing the base attack
+ok 79 - spear has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.023838
+  type: 'test'
+  ...
+# Subtest: warstaff has a distinct timed follow-up, without changing the base attack
+ok 80 - warstaff has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.023702
+  type: 'test'
+  ...
+# Subtest: runestaff has a distinct timed follow-up, without changing the base attack
+ok 81 - runestaff has a distinct timed follow-up, without changing the base attack
+  ---
+  duration_ms: 0.023988
+  type: 'test'
+  ...
+# Subtest: a light combo restarts with bounded timing and persists for visual peers
+ok 82 - a light combo restarts with bounded timing and persists for visual peers
+  ---
+  duration_ms: 0.528556
+  type: 'test'
+  ...
+# Subtest: human bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+ok 83 - human bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+  ---
+  duration_ms: 44.293401
+  type: 'test'
+  ...
+# Subtest: elf bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+ok 84 - elf bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+  ---
+  duration_ms: 19.928599
+  type: 'test'
+  ...
+# Subtest: dwarf bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+ok 85 - dwarf bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+  ---
+  duration_ms: 15.784243
+  type: 'test'
+  ...
+# Subtest: orc bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+ok 86 - orc bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+  ---
+  duration_ms: 15.574066
+  type: 'test'
+  ...
+# Subtest: ashborn bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+ok 87 - ashborn bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+  ---
+  duration_ms: 15.759455
+  type: 'test'
+  ...
+# Subtest: reptile bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+ok 88 - reptile bends one continuous sleeve and trouser, restores lost limbs and keeps one skeleton
+  ---
+  duration_ms: 13.749193
+  type: 'test'
+  ...
+# Subtest: bounded navigation returns reachable first waypoint for connected compound walls
+ok 89 - bounded navigation returns reachable first waypoint for connected compound walls
+  ---
+  duration_ms: 0.486074
+  type: 'test'
+  ...
+# Subtest: Rot King spawns bounded hostile minions on phase two and the checkpoint restores them
+ok 90 - Rot King spawns bounded hostile minions on phase two and the checkpoint restores them
+  ---
+  duration_ms: 5.292971
+  type: 'test'
+  ...
+# Subtest: world pickup merges a partial compatible stack at capacity and denies a second claim
+ok 91 - world pickup merges a partial compatible stack at capacity and denies a second claim
+  ---
+  duration_ms: 0.223355
+  type: 'test'
+  ...
+# Subtest: 4,000 validated deterministic graphs across six biomes, floors 1
+ok 92 - 4,000 validated deterministic graphs across six biomes, floors 1
+  ---
+  duration_ms: 800.022637
+  type: 'test'
+  ...
+# Subtest: 4,000 validated deterministic graphs across six biomes, floors 2
+ok 93 - 4,000 validated deterministic graphs across six biomes, floors 2
+  ---
+  duration_ms: 1140.651927
+  type: 'test'
+  ...
+# Subtest: v6 uses six layout motifs and a safe scarlet bridge while the v5 journal checksum is unchanged
+ok 94 - v6 uses six layout motifs and a safe scarlet bridge while the v5 journal checksum is unchanged
+  ---
+  duration_ms: 2.945766
+  type: 'test'
+  ...
+# Subtest: the High Priest finds a grounded retreat while keeping its phase locked
+ok 95 - the High Priest finds a grounded retreat while keeping its phase locked
+  ---
+  duration_ms: 1.753267
+  type: 'test'
+  ...
+# Subtest: hybrid activates outside the rendered stick at twenty offsets and zeroes the first sample
+ok 96 - hybrid activates outside the rendered stick at twenty offsets and zeroes the first sample
+  ---
+  duration_ms: 0.466693
+  type: 'test'
+  ...
+# Subtest: dynamic stick uses the lower left, clamps the drawn center and keeps analog deadzone
+ok 97 - dynamic stick uses the lower left, clamps the drawn center and keeps analog deadzone
+  ---
+  duration_ms: 0.431975
+  type: 'test'
+  ...
+# Subtest: original vectors cover every existing item, skill, race, stat and biome with bounded inline markup
+ok 98 - original vectors cover every existing item, skill, race, stat and biome with bounded inline markup
+  ---
+  duration_ms: 1.453339
+  type: 'test'
+  ...
+# Subtest: all tree nodes have distinct positions and a reachable graph edge within each root tab
+ok 99 - all tree nodes have distinct positions and a reachable graph edge within each root tab
+  ---
+  duration_ms: 0.434168
+  type: 'test'
+  ...
+# Subtest: training before and after values match shared stats without charging SP
+ok 100 - training before and after values match shared stats without charging SP
+  ---
+  duration_ms: 1.157889
+  type: 'test'
+  ...
+# Subtest: reversible shoulder motion settles at different render rates without altering view input
+ok 101 - reversible shoulder motion settles at different render rates without altering view input
+  ---
+  duration_ms: 4.89433
+  type: 'test'
+  ...
+# Subtest: corpse settles deterministically, sinks after fifteen seconds and never retires revivable players
+ok 102 - corpse settles deterministically, sinks after fifteen seconds and never retires revivable players
+  ---
+  duration_ms: 0.257601
+  type: 'test'
+  ...
+# Subtest: interior floor stone keeps visible face normals and reduces triangle count
+ok 103 - interior floor stone keeps visible face normals and reduces triangle count
+  ---
+  duration_ms: 1.785019
+  type: 'test'
+  ...
+# Subtest: local prediction cannot spend a drop or change the authoritative gold balance
+ok 104 - local prediction cannot spend a drop or change the authoritative gold balance
+  ---
+  duration_ms: 0.228416
+  type: 'test'
+  ...
+# Subtest: room controls attack, confirmed health, death, one drop, and dead command rejection
+ok 105 - room controls attack, confirmed health, death, one drop, and dead command rejection
+  ---
+  duration_ms: 1.590871
+  type: 'test'
+  ...
+# Subtest: late snapshot interpolation holds its last accepted position without extrapolating
+ok 106 - late snapshot interpolation holds its last accepted position without extrapolating
+  ---
+  duration_ms: 0.268534
+  type: 'test'
+  ...
+# Subtest: 100 reversible camera transitions keep the near plane outside inflated barriers
+ok 107 - 100 reversible camera transitions keep the near plane outside inflated barriers
+  ---
+  duration_ms: 12.852529
+  type: 'test'
+  ...
+# Subtest: FPS intent rotates movement-facing without changing a committed sweep
+ok 108 - FPS intent rotates movement-facing without changing a committed sweep
+  ---
+  duration_ms: 0.223386
+  type: 'test'
+  ...
+# Subtest: simulation checkpoint roundtrips actor actions, drops, RNG and AI across fresh simulation
+ok 109 - simulation checkpoint roundtrips actor actions, drops, RNG and AI across fresh simulation
+  ---
+  duration_ms: 15.125394
+  type: 'test'
+  ...
+# Subtest: checkpoint rolls forward once, rejects a stale tab and invalid nested data, and settles rewards once
+ok 110 - checkpoint rolls forward once, rejects a stale tab and invalid nested data, and settles rewards once
+  ---
+  duration_ms: 1.851444
+  type: 'test'
+  ...
+# Subtest: unlocked branch choices are deterministic, distinct, and depend on world depth rather than character
+ok 111 - unlocked branch choices are deterministic, distinct, and depend on world depth rather than character
+  ---
+  duration_ms: 0.629842
+  type: 'test'
+  ...
+# Subtest: Kalkan Darbesi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 112 - Kalkan Darbesi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.02925
+  type: 'test'
+  ...
+# Subtest: Karşı Saldırı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 113 - Karşı Saldırı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.416272
+  type: 'test'
+  ...
+# Subtest: Yıkıcı Savuruş consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 114 - Yıkıcı Savuruş consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.645981
+  type: 'test'
+  ...
+# Subtest: Öfke Patlaması consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 115 - Öfke Patlaması consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.571787
+  type: 'test'
+  ...
+# Subtest: Seri Yumruk consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 116 - Seri Yumruk consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.215464
+  type: 'test'
+  ...
+# Subtest: Sarsıcı Tekme consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 117 - Sarsıcı Tekme consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.501127
+  type: 'test'
+  ...
+# Subtest: Zehirli Bıçak consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 118 - Zehirli Bıçak consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.559641
+  type: 'test'
+  ...
+# Subtest: Gölge Hamlesi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 119 - Gölge Hamlesi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.433376
+  type: 'test'
+  ...
+# Subtest: Güçlü Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 120 - Güçlü Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.254586
+  type: 'test'
+  ...
+# Subtest: Hızlı Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 121 - Hızlı Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.545923
+  type: 'test'
+  ...
+# Subtest: Av İşareti consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 122 - Av İşareti consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.458722
+  type: 'test'
+  ...
+# Subtest: Kapan Kur consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 123 - Kapan Kur consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.555268
+  type: 'test'
+  ...
+# Subtest: Ateş Mermisi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 124 - Ateş Mermisi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.928424
+  type: 'test'
+  ...
+# Subtest: Buz Mızrağı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 125 - Buz Mızrağı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.878125
+  type: 'test'
+  ...
+# Subtest: Şifa consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 126 - Şifa consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.943694
+  type: 'test'
+  ...
+# Subtest: Kutsal Koruma consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 127 - Kutsal Koruma consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.585427
+  type: 'test'
+  ...
+# Subtest: Zayıflık Laneti consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 128 - Zayıflık Laneti consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.423583
+  type: 'test'
+  ...
+# Subtest: Ruh Mermisi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 129 - Ruh Mermisi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.851942
+  type: 'test'
+  ...
+# Subtest: Safı Koru consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 130 - Safı Koru consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.590509
+  type: 'test'
+  ...
+# Subtest: Kabza Kırışı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 131 - Kabza Kırışı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.467414
+  type: 'test'
+  ...
+# Subtest: Yara Narası consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 132 - Yara Narası consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.502247
+  type: 'test'
+  ...
+# Subtest: Arena Aldatmacası consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 133 - Arena Aldatmacası consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.441987
+  type: 'test'
+  ...
+# Subtest: Merkezlenme consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 134 - Merkezlenme consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.641696
+  type: 'test'
+  ...
+# Subtest: Sabitleyen Tekme consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 135 - Sabitleyen Tekme consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.487115
+  type: 'test'
+  ...
+# Subtest: Damar Kes consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 136 - Damar Kes consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.386925
+  type: 'test'
+  ...
+# Subtest: Düello Mesafesi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 137 - Düello Mesafesi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.278427
+  type: 'test'
+  ...
+# Subtest: İğne Atışı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 138 - İğne Atışı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.376
+  type: 'test'
+  ...
+# Subtest: Atılgan Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 139 - Atılgan Atış consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.923453
+  type: 'test'
+  ...
+# Subtest: Av Hattı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 140 - Av Hattı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.939736
+  type: 'test'
+  ...
+# Subtest: Açık Nokta consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 141 - Açık Nokta consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.521608
+  type: 'test'
+  ...
+# Subtest: Kor Mızrağı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 142 - Kor Mızrağı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.961772
+  type: 'test'
+  ...
+# Subtest: Kırağı Rünü consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 143 - Kırağı Rünü consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.609189
+  type: 'test'
+  ...
+# Subtest: Takdisli Kenar consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 144 - Takdisli Kenar consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.586819
+  type: 'test'
+  ...
+# Subtest: Şifa İlahisi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 145 - Şifa İlahisi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.785269
+  type: 'test'
+  ...
+# Subtest: Kemik Mührü consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 146 - Kemik Mührü consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.767733
+  type: 'test'
+  ...
+# Subtest: Kan Mührü consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 147 - Kan Mührü consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.590034
+  type: 'test'
+  ...
+# Subtest: Son Siper consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 148 - Son Siper consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.634973
+  type: 'test'
+  ...
+# Subtest: Oluk Açan Kesik consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 149 - Oluk Açan Kesik consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.525016
+  type: 'test'
+  ...
+# Subtest: Üç Zehir consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 150 - Üç Zehir consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.60834
+  type: 'test'
+  ...
+# Subtest: Göğüslük Delen consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 151 - Göğüslük Delen consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.863698
+  type: 'test'
+  ...
+# Subtest: Kor Yağmuru consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 152 - Kor Yağmuru consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.164597
+  type: 'test'
+  ...
+# Subtest: Onarma Ayini consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 153 - Onarma Ayini consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.83978
+  type: 'test'
+  ...
+# Subtest: Toplanın consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 154 - Toplanın consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.630749
+  type: 'test'
+  ...
+# Subtest: Mızrak İtişi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 155 - Mızrak İtişi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.474672
+  type: 'test'
+  ...
+# Subtest: Kızıl Hasat consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 156 - Kızıl Hasat consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.508331
+  type: 'test'
+  ...
+# Subtest: Kırılma Halkası consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 157 - Kırılma Halkası consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.560151
+  type: 'test'
+  ...
+# Subtest: Arena Temposu consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 158 - Arena Temposu consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.405271
+  type: 'test'
+  ...
+# Subtest: Cellat Kararı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 159 - Cellat Kararı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.565486
+  type: 'test'
+  ...
+# Subtest: Demir Mafsal consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 160 - Demir Mafsal consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.212704
+  type: 'test'
+  ...
+# Subtest: Dingin Avuç consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 161 - Dingin Avuç consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.510325
+  type: 'test'
+  ...
+# Subtest: Diz Kıran Tekme consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 162 - Diz Kıran Tekme consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.394661
+  type: 'test'
+  ...
+# Subtest: Dönen Adım consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 163 - Dönen Adım consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.429541
+  type: 'test'
+  ...
+# Subtest: Gece Kesiği consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 164 - Gece Kesiği consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.458163
+  type: 'test'
+  ...
+# Subtest: Örülen Bıçaklar consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 165 - Örülen Bıçaklar consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.421815
+  type: 'test'
+  ...
+# Subtest: Silahsızlandıran Uç consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 166 - Silahsızlandıran Uç consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.298015
+  type: 'test'
+  ...
+# Subtest: Şahin Tüyü consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 167 - Şahin Tüyü consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.841129
+  type: 'test'
+  ...
+# Subtest: Kara Tüy consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 168 - Kara Tüy consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.02689
+  type: 'test'
+  ...
+# Subtest: Üçlü Yaylım consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 169 - Üçlü Yaylım consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 1.27914
+  type: 'test'
+  ...
+# Subtest: Kancalı Tel consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 170 - Kancalı Tel consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.636609
+  type: 'test'
+  ...
+# Subtest: Kaybolan İz consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 171 - Kaybolan İz consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.908348
+  type: 'test'
+  ...
+# Subtest: İzciyi Çağır consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 172 - İzciyi Çağır consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.778002
+  type: 'test'
+  ...
+# Subtest: Kök Çemberi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 173 - Kök Çemberi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.569967
+  type: 'test'
+  ...
+# Subtest: Ak Ayaz consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 174 - Ak Ayaz consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.863219
+  type: 'test'
+  ...
+# Subtest: Arkan Kesit consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 175 - Arkan Kesit consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.516464
+  type: 'test'
+  ...
+# Subtest: Bağlayıcı İşaret consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 176 - Bağlayıcı İşaret consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.615539
+  type: 'test'
+  ...
+# Subtest: Tapınak Safı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 177 - Tapınak Safı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.543449
+  type: 'test'
+  ...
+# Subtest: Arındıran Işık consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 178 - Arındıran Işık consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.517524
+  type: 'test'
+  ...
+# Subtest: Kandil Çemberi consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 179 - Kandil Çemberi consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.70199
+  type: 'test'
+  ...
+# Subtest: Mezar Emireri consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 180 - Mezar Emireri consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.751005
+  type: 'test'
+  ...
+# Subtest: İlik Sürüsü consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 181 - İlik Sürüsü consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.76546
+  type: 'test'
+  ...
+# Subtest: Kızıl Bedel consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 182 - Kızıl Bedel consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.855962
+  type: 'test'
+  ...
+# Subtest: Boşluğun Fermanı consumes resources, respects learned skill, applies its effect and persists cooldown
+ok 183 - Boşluğun Fermanı consumes resources, respects learned skill, applies its effect and persists cooldown
+  ---
+  duration_ms: 0.572119
+  type: 'test'
+  ...
+# Subtest: bow has short and long draw, crossbow loads before firing, both spend a real arrow/bolt and walls intercept
+ok 184 - bow has short and long draw, crossbow loads before firing, both spend a real arrow/bolt and walls intercept
+  ---
+  duration_ms: 2.918839
+  type: 'test'
+  ...
+# Subtest: swept hit volumes distinguish the six anatomical regions and reject a different elevation
+ok 185 - swept hit volumes distinguish the six anatomical regions and reject a different elevation
+  ---
+  duration_ms: 0.211457
+  type: 'test'
+  ...
+# Subtest: enemy hits interrupt casts, clearing a pending shot without restoring spent mana
+ok 186 - enemy hits interrupt casts, clearing a pending shot without restoring spent mana
+  ---
+  duration_ms: 0.996878
+  type: 'test'
+  ...
+# Subtest: projectile causes real limb loss, checkpoint preserves it, cleric restores one limb
+ok 187 - projectile causes real limb loss, checkpoint preserves it, cleric restores one limb
+  ---
+  duration_ms: 1.34442
+  type: 'test'
+  ...
+# Subtest: empty swings grant no mastery, a single successful sweep grants one and combos keep their windup
+ok 188 - empty swings grant no mastery, a single successful sweep grants one and combos keep their windup
+  ---
+  duration_ms: 1.64948
+  type: 'test'
+  ...
+# Subtest: old style archives stay readable alongside generator 4 during restore
+ok 189 - old style archives stay readable alongside generator 4 during restore
+  ---
+  duration_ms: 0.262438
+  type: 'test'
+  ...
+# Subtest: human cross-study permits one foreign passive and rejects foreign attacks
+ok 190 - human cross-study permits one foreign passive and rejects foreign attacks
+  ---
+  duration_ms: 0.113014
+  type: 'test'
+  ...
+# Subtest: defender and martial passives change stamina through the actual combat state machine
+ok 191 - defender and martial passives change stamina through the actual combat state machine
+  ---
+  duration_ms: 2.482564
+  type: 'test'
+  ...
+# Subtest: dwarven field repair is emitted once per expedition and survives a journal checkpoint
+ok 192 - dwarven field repair is emitted once per expedition and survives a journal checkpoint
+  ---
+  duration_ms: 7.544917
+  type: 'test'
+  ...
+# Subtest: in-flight spell, cooldown and status replay the same way from a checkpoint
+ok 193 - in-flight spell, cooldown and status replay the same way from a checkpoint
+  ---
+  duration_ms: 1.826185
+  type: 'test'
+  ...
+# Subtest: delta is equivalent after a wire round trip and refuses an absent, stale or foreign epoch baseline
+ok 194 - delta is equivalent after a wire round trip and refuses an absent, stale or foreign epoch baseline
+  ---
+  duration_ms: 0.488336
+  type: 'test'
+  ...
+# Subtest: delta keeps the sliding authoritative event suffix
+ok 195 - delta keeps the sliding authoritative event suffix
+  ---
+  duration_ms: 0.257476
+  type: 'test'
+  ...
+# Subtest: 4000 seeds have stable topology, reachable exit, and spawn points outside walls
+ok 196 - 4000 seeds have stable topology, reachable exit, and spawn points outside walls
+  ---
+  duration_ms: 741.830183
+  type: 'test'
+  ...
+# Subtest: locked door blocks camera, key unlocks, shared chest emits a single drop
+ok 197 - locked door blocks camera, key unlocks, shared chest emits a single drop
+  ---
+  duration_ms: 0.719142
+  type: 'test'
+  ...
+# Subtest: an active spike pulse is authoritative and changes player health once
+ok 198 - an active spike pulse is authoritative and changes player health once
+  ---
+  duration_ms: 1.213263
+  type: 'test'
+  ...
+# Subtest: two-level rooms share XZ while preserving floor collision, stairs and cross-floor isolation
+ok 199 - two-level rooms share XZ while preserving floor collision, stairs and cross-floor isolation
+  ---
+  duration_ms: 20.651873
+  type: 'test'
+  ...
+# Subtest: version 3 keeps Alpha.5 graph checksums, version 5 generates 4000 stacked maps across six biomes
+ok 200 - version 3 keeps Alpha.5 graph checksums, version 5 generates 4000 stacked maps across six biomes
+  ---
+  duration_ms: 1218.987022
+  type: 'test'
+  ...
+# Subtest: camera influences movement axes with no facing or aim field
+ok 201 - camera influences movement axes with no facing or aim field
+  ---
+  duration_ms: 0.18616
+  type: 'test'
+  ...
+# Subtest: walk, run and sprint progress the stride by actual distance; the grounded foot cancels body travel
+ok 202 - walk, run and sprint progress the stride by actual distance; the grounded foot cancels body travel
+  ---
+  duration_ms: 0.393974
+  type: 'test'
+  ...
+# Subtest: intentional walk, run and sprint cycles are distinct and slower than alpha.1 run and sprint
+ok 203 - intentional walk, run and sprint cycles are distinct and slower than alpha.1 run and sprint
+  ---
+  duration_ms: 0.080298
+  type: 'test'
+  ...
+# Subtest: class change respects Abyss, parent, level and retains learned skills
+ok 204 - class change respects Abyss, parent, level and retains learned skills
+  ---
+  duration_ms: 0.279198
+  type: 'test'
+  ...
+# Subtest: Spark costs mana at windup, hits once with line of sight, and preserves cooldown on restore
+ok 205 - Spark costs mana at windup, hits once with line of sight, and preserves cooldown on restore
+  ---
+  duration_ms: 1.697122
+  type: 'test'
+  ...
+# Subtest: pack tiers, downsizing, sales and repair enforce gold and capacity in one mutation
+ok 206 - pack tiers, downsizing, sales and repair enforce gold and capacity in one mutation
+  ---
+  duration_ms: 0.341161
+  type: 'test'
+  ...
+# Subtest: all six race techniques have a gated effect and consumables resolve on their tick
+ok 207 - all six race techniques have a gated effect and consumables resolve on their tick
+  ---
+  duration_ms: 2.289971
+  type: 'test'
+  ...
+# Subtest: Farmer strong sweep spends stamina, boosts an actual hit and keeps its cooldown
+ok 208 - Farmer strong sweep spends stamina, boosts an actual hit and keeps its cooldown
+  ---
+  duration_ms: 0.837687
+  type: 'test'
+  ...
+# Subtest: Drifter dirty trick respects frontal range, spends stamina and breaks existing posture
+ok 209 - Drifter dirty trick respects frontal range, spends stamina and breaks existing posture
+  ---
+  duration_ms: 0.297745
+  type: 'test'
+  ...
+# Subtest: weighted garment follows the shoulder even when separate rig sockets stay in place
+ok 210 - weighted garment follows the shoulder even when separate rig sockets stay in place
+  ---
+  duration_ms: 0.878701
+  type: 'test'
+  ...
+# Subtest: local navigation finds a corner clearance and resumes the direct line when an obstacle disappears
+ok 211 - local navigation finds a corner clearance and resumes the direct line when an obstacle disappears
+  ---
+  duration_ms: 0.09568
+  type: 'test'
+  ...
+# Subtest: all six races can enter all roots and the 66 class nodes enforce parent and tier
+ok 212 - all six races can enter all roots and the 66 class nodes enforce parent and tier
+  ---
+  duration_ms: 0.262043
+  type: 'test'
+  ...
+# Subtest: save migration validates names, slots, scope, duplicate instances and world separation
+ok 213 - save migration validates names, slots, scope, duplicate instances and world separation
+  ---
+  duration_ms: 1.016659
+  type: 'test'
+  ...
+# Subtest: earned gold settlement is idempotent, dimensions of character and world are separate
+ok 214 - earned gold settlement is idempotent, dimensions of character and world are separate
+  ---
+  duration_ms: 0.142604
+  type: 'test'
+  ...
+# Subtest: equipment swaps preserve instance IDs, carry slots and racial derived stats
+ok 215 - equipment swaps preserve instance IDs, carry slots and racial derived stats
+  ---
+  duration_ms: 0.129128
+  type: 'test'
+  ...
+# Subtest: a shared stash preserves IDs and refuses duplicate or over-capacity transfers
+ok 216 - a shared stash preserves IDs and refuses duplicate or over-capacity transfers
+  ---
+  duration_ms: 0.122449
+  type: 'test'
+  ...
+# Subtest: default options and explicitly serialized defaults produce the same checksum
+ok 217 - default options and explicitly serialized defaults produce the same checksum
+  ---
+  duration_ms: 0.315411
+  type: 'test'
+  ...
+# Subtest: 1000 configurable V3 graphs are valid across biomes, lengths and branch settings
+ok 218 - 1000 configurable V3 graphs are valid across biomes, lengths and branch settings
+  ---
+  duration_ms: 377.141113
+  type: 'test'
+  ...
+# Subtest: lab seed determinism
+ok 219 - lab seed determinism
+  ---
+  duration_ms: 0.171406
+  type: 'test'
+  ...
+# Subtest: stamina spend and delayed recovery
+ok 220 - stamina spend and delayed recovery
+  ---
+  duration_ms: 0.82044
+  type: 'test'
+  ...
+# Subtest: windup, active sweep, one hit per target and recovery
+ok 221 - windup, active sweep, one hit per target and recovery
+  ---
+  duration_ms: 0.62825
+  type: 'test'
+  ...
+# Subtest: rapid inputs cannot restart a swing or spend unavailable stamina
+ok 222 - rapid inputs cannot restart a swing or spend unavailable stamina
+  ---
+  duration_ms: 1.992687
+  type: 'test'
+  ...
+# Subtest: dodge iframe lower and exclusive upper boundary
+ok 223 - dodge iframe lower and exclusive upper boundary
+  ---
+  duration_ms: 0.334196
+  type: 'test'
+  ...
+# Subtest: frontal parry staggers attacker
+ok 224 - frontal parry staggers attacker
+  ---
+  duration_ms: 0.098741
+  type: 'test'
+  ...
+# Subtest: render pacing produces the same six seconds of simulation
+ok 225 - render pacing produces the same six seconds of simulation
+  ---
+  duration_ms: 18.207468
+  type: 'test'
+  ...
+# Subtest: breakable reward is spawned and collected once
+ok 226 - breakable reward is spawned and collected once
+  ---
+  duration_ms: 0.767018
+  type: 'test'
+  ...
+# Subtest: camera segment hits a wall but ignores objects below its ray
+ok 227 - camera segment hits a wall but ignores objects below its ray
+  ---
+  duration_ms: 0.155369
+  type: 'test'
+  ...
+# Subtest: room discards duplicate commands and times out stale movement
+ok 228 - room discards duplicate commands and times out stale movement
+  ---
+  duration_ms: 0.612667
+  type: 'test'
+  ...
+# Subtest: free look cannot supply combat facing and a swing keeps its initial heading
+ok 229 - free look cannot supply combat facing and a swing keeps its initial heading
+  ---
+  duration_ms: 0.642724
+  type: 'test'
+  ...
+# Subtest: lock facing overrides strafe heading, dodge follows movement or retreats from facing
+ok 230 - lock facing overrides strafe heading, dodge follows movement or retreats from facing
+  ---
+  duration_ms: 0.300167
+  type: 'test'
+  ...
+# Subtest: lock sends a sweep toward its target while sideways movement keeps travel independent
+ok 231 - lock sends a sweep toward its target while sideways movement keeps travel independent
+  ---
+  duration_ms: 0.272353
+  type: 'test'
+  ...
+# Subtest: the anatomical right is on negative local X and the resting weapon profiles point forwards
+ok 232 - the anatomical right is on negative local X and the resting weapon profiles point forwards
+  ---
+  duration_ms: 0.163577
+  type: 'test'
+  ...
+# Subtest: torch selection keeps its budget, with hysteresis and a dark handoff
+ok 233 - torch selection keeps its budget, with hysteresis and a dark handoff
+  ---
+  duration_ms: 0.726123
+  type: 'test'
+  ...
+# Subtest: swept blade hits the traversed arc and near endpoints, not through the rear or beyond reach
+ok 234 - swept blade hits the traversed arc and near endpoints, not through the rear or beyond reach
+  ---
+  duration_ms: 0.066666
+  type: 'test'
+  ...
+# Subtest: root weapons trade reach, tempo and damage
+ok 235 - root weapons trade reach, tempo and damage
+  ---
+  duration_ms: 0.107102
+  type: 'test'
+  ...
+# Subtest: raised route traverses physical stairs and returns at the lower height
+ok 236 - raised route traverses physical stairs and returns at the lower height
+  ---
+  duration_ms: 2.459834
+  type: 'test'
+  ...
+# Subtest: weak wall has collision, ignores interaction and opens from a heavy sweep
+ok 237 - weak wall has collision, ignores interaction and opens from a heavy sweep
+  ---
+  duration_ms: 1.180387
+  type: 'test'
+  ...
+# Subtest: boss has three patterns, gates exit, and the authoritative party result is applied once
+ok 238 - boss has three patterns, gates exit, and the authoritative party result is applied once
+  ---
+  duration_ms: 0.901074
+  type: 'test'
+  ...
+# Subtest: online character repository enforces ownership and one session lock
+ok 239 - online character repository enforces ownership and one session lock
+  ---
+  duration_ms: 0.067467
+  type: 'test'
+  ...
+# Subtest: safe disarm is shared by all actors and prevents the next trap strike
+ok 240 - safe disarm is shared by all actors and prevents the next trap strike
+  ---
+  duration_ms: 2.917514
+  type: 'test'
+  ...
+# Subtest: shared Abyss disables combat, gates portal by distance, and resets ready when a new route is proposed
+ok 241 - shared Abyss disables combat, gates portal by distance, and resets ready when a new route is proposed
+  ---
+  duration_ms: 1.439946
+  type: 'test'
+  ...
+# Subtest: room waypoint is absent behind a closed gate and points at the same passage when opened
+ok 242 - room waypoint is absent behind a closed gate and points at the same passage when opened
+  ---
+  duration_ms: 0.608025
+  type: 'test'
+  ...
+1..242
+# tests 242
+# suites 0
+# pass 242
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5075.224292

@@ -1,0 +1,316 @@
+{
+  "method": "Code tables (xpForLevel, 2 SP per level, skill/rank prices) and XP measured per completed route in the Alpha.10 matrix. Debug level jumps are not used.",
+  "levels": [
+    {
+      "level": 2,
+      "xp": 100,
+      "sp": 2
+    },
+    {
+      "level": 5,
+      "xp": 1000,
+      "sp": 8
+    },
+    {
+      "level": 15,
+      "xp": 10500,
+      "sp": 28
+    },
+    {
+      "level": 30,
+      "xp": 43500,
+      "sp": 58
+    }
+  ],
+  "clearXp": 90,
+  "enemyXp": {
+    "archer": 54,
+    "brute": 82,
+    "mage": 89,
+    "rotter": 62,
+    "knight": 96,
+    "bonebeast": 79,
+    "venomkin": 67,
+    "warlock": 111,
+    "rot-king": 266,
+    "high-priest": 252,
+    "boss": 220
+  },
+  "paths": [
+    {
+      "root": "farmer",
+      "path": [
+        "farmer",
+        "farmer-1",
+        "farmer-1-1",
+        "farmer-1-1-1"
+      ],
+      "skills": 9,
+      "learnSp": 22,
+      "rankSp": 40,
+      "totalSp": 62,
+      "availableAt30": 58,
+      "byTier": {
+        "2": {
+          "skills": 2,
+          "sp": 2,
+          "ranks": 8
+        },
+        "5": {
+          "skills": 3,
+          "sp": 5,
+          "ranks": 16
+        },
+        "15": {
+          "skills": 2,
+          "sp": 5,
+          "ranks": 8
+        },
+        "30": {
+          "skills": 2,
+          "sp": 10,
+          "ranks": 8
+        }
+      },
+      "identity": [
+        {
+          "level": 5,
+          "sp": 3,
+          "cumulativeAvailable": 8
+        },
+        {
+          "level": 15,
+          "sp": 5,
+          "cumulativeAvailable": 28
+        },
+        {
+          "level": 30,
+          "sp": 10,
+          "cumulativeAvailable": 58
+        }
+      ]
+    },
+    {
+      "root": "drifter",
+      "path": [
+        "drifter",
+        "drifter-1",
+        "drifter-1-1",
+        "drifter-1-1-1"
+      ],
+      "skills": 9,
+      "learnSp": 22,
+      "rankSp": 40,
+      "totalSp": 62,
+      "availableAt30": 58,
+      "byTier": {
+        "2": {
+          "skills": 2,
+          "sp": 2,
+          "ranks": 8
+        },
+        "5": {
+          "skills": 3,
+          "sp": 5,
+          "ranks": 16
+        },
+        "15": {
+          "skills": 2,
+          "sp": 5,
+          "ranks": 8
+        },
+        "30": {
+          "skills": 2,
+          "sp": 10,
+          "ranks": 8
+        }
+      },
+      "identity": [
+        {
+          "level": 5,
+          "sp": 3,
+          "cumulativeAvailable": 8
+        },
+        {
+          "level": 15,
+          "sp": 5,
+          "cumulativeAvailable": 28
+        },
+        {
+          "level": 30,
+          "sp": 10,
+          "cumulativeAvailable": 58
+        }
+      ]
+    },
+    {
+      "root": "student",
+      "path": [
+        "student",
+        "student-1",
+        "student-1-1",
+        "student-1-1-1"
+      ],
+      "skills": 9,
+      "learnSp": 22,
+      "rankSp": 40,
+      "totalSp": 62,
+      "availableAt30": 58,
+      "byTier": {
+        "2": {
+          "skills": 2,
+          "sp": 2,
+          "ranks": 8
+        },
+        "5": {
+          "skills": 3,
+          "sp": 5,
+          "ranks": 16
+        },
+        "15": {
+          "skills": 2,
+          "sp": 5,
+          "ranks": 8
+        },
+        "30": {
+          "skills": 2,
+          "sp": 10,
+          "ranks": 8
+        }
+      },
+      "identity": [
+        {
+          "level": 5,
+          "sp": 3,
+          "cumulativeAvailable": 8
+        },
+        {
+          "level": 15,
+          "sp": 5,
+          "cumulativeAvailable": 28
+        },
+        {
+          "level": 30,
+          "sp": 10,
+          "cumulativeAvailable": 58
+        }
+      ]
+    }
+  ],
+  "measured": [
+    {
+      "file": "reports/alpha10-raw/d-newbot-newgame.json",
+      "balance": "alpha10",
+      "bot": "tactical",
+      "size": 1,
+      "runs": 86,
+      "xpPerRun": 523,
+      "secondsPerRun": 94,
+      "maxLevelReached": 14,
+      "runsTo": {
+        "2": 1,
+        "5": 2,
+        "15": 21,
+        "30": 84
+      },
+      "hoursTo": {
+        "2": 0,
+        "5": 0.1,
+        "15": 0.6,
+        "30": 2.2
+      }
+    },
+    {
+      "file": "reports/alpha10-raw/d-newbot-newgame.json",
+      "balance": "alpha10",
+      "bot": "tactical",
+      "size": 2,
+      "runs": 33,
+      "xpPerRun": 368,
+      "secondsPerRun": 99,
+      "maxLevelReached": 11,
+      "runsTo": {
+        "2": 1,
+        "5": 3,
+        "15": 29,
+        "30": 119
+      },
+      "hoursTo": {
+        "2": 0,
+        "5": 0.1,
+        "15": 0.8,
+        "30": 3.3
+      }
+    },
+    {
+      "file": "reports/alpha10-raw/d-newbot-newgame.json",
+      "balance": "alpha10",
+      "bot": "tactical",
+      "size": 3,
+      "runs": 28,
+      "xpPerRun": 394,
+      "secondsPerRun": 111,
+      "maxLevelReached": 12,
+      "runsTo": {
+        "2": 1,
+        "5": 3,
+        "15": 27,
+        "30": 111
+      },
+      "hoursTo": {
+        "2": 0,
+        "5": 0.1,
+        "15": 0.8,
+        "30": 3.4
+      }
+    },
+    {
+      "file": "reports/alpha10-raw/d-newbot-newgame.json",
+      "balance": "alpha10",
+      "bot": "tactical",
+      "size": 4,
+      "runs": 28,
+      "xpPerRun": 373,
+      "secondsPerRun": 109,
+      "maxLevelReached": 11,
+      "runsTo": {
+        "2": 1,
+        "5": 3,
+        "15": 29,
+        "30": 117
+      },
+      "hoursTo": {
+        "2": 0,
+        "5": 0.1,
+        "15": 0.9,
+        "30": 3.6
+      }
+    },
+    {
+      "file": "reports/alpha10-raw/p-long-progression.json",
+      "balance": "alpha10",
+      "bot": "tactical",
+      "size": 1,
+      "runs": 467,
+      "xpPerRun": 628,
+      "secondsPerRun": 87,
+      "maxLevelReached": 51,
+      "runsTo": {
+        "2": 1,
+        "5": 2,
+        "15": 17,
+        "30": 70
+      },
+      "hoursTo": {
+        "2": 0,
+        "5": 0,
+        "15": 0.4,
+        "30": 1.7
+      }
+    }
+  ],
+  "checks": {
+    "level30": 30,
+    "level29": 29
+  }
+}

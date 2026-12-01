@@ -1,0 +1,153 @@
+() => window.abyss.state().frozen && window.abyss.state().broken.includes(0) {
+  mode: 'lab',
+  frozen: false,
+  cameraMode: 'tps',
+  cameraBlend: 0,
+  fov: 57,
+  room: undefined,
+  members: undefined,
+  network: undefined,
+  outfit: 'armor',
+  tick: 2173,
+  yaw: 3.141592653589793,
+  lock: undefined,
+  lighting: { ambient: 0.94, exposure: 1.25, torch: 67.36229381371489 },
+  player: {
+    x: -1.8416666666666675,
+    z: 5.290000000000015,
+    y: 0,
+    action: 'dead',
+    facing: 3.141592653589793,
+    attackYaw: 3.141592653589793,
+    gait: 'idle',
+    stride: 0.5619369369369279,
+    elapsed: 1513,
+    hp: 0,
+    stamina: 100,
+    gold: 0,
+    mana: undefined,
+    limbs: 2,
+    ammo: undefined,
+    draw: undefined
+  },
+  prefs: {
+    fpsFov: 70,
+    tpsFov: 57,
+    shoulderOffset: 0.43,
+    fpsSensitivity: 1,
+    invertX: false,
+    invertY: false,
+    headBob: 0.45,
+    fpsSway: 0.35,
+    shakeIntensity: 0.5,
+    motion: 0.35,
+    smoothing: 1,
+    cameraMode: 'tps',
+    cameraKey: 'KeyV',
+    version: 5,
+    rootKit: 'farmer',
+    adaptiveResolution: true,
+    separateHud: false,
+    fpsHud: {
+      stickSize: 74,
+      stickOpacity: 0.83,
+      buttonSize: 40,
+      buttonOpacity: 0.85,
+      scale: 1,
+      deadzone: 0.12,
+      joystickMode: 'hybrid',
+      catchRadius: 1.85,
+      individual: {},
+      positions: [Object],
+      hidden: [Object]
+    },
+    hud: {
+      stickSize: 74,
+      stickOpacity: 0.83,
+      buttonSize: 40,
+      buttonOpacity: 0.85,
+      scale: 1,
+      deadzone: 0.12,
+      joystickMode: 'hybrid',
+      catchRadius: 1.85,
+      individual: {},
+      positions: [Object],
+      hidden: [Object]
+    },
+    brightness: 1.25,
+    vibration: false,
+    style: 'B',
+    profile: 'medium',
+    quality: {
+      resolution: 0.86,
+      fps: 60,
+      shadow: 512,
+      lights: 4,
+      detail: 1,
+      decor: true,
+      particles: 56,
+      blood: 0.7,
+      decals: 16,
+      bloom: false,
+      fog: true,
+      shake: true
+    },
+    cameraDistance: 3.1,
+    sensitivity: 1,
+    sound: true,
+    masterVolume: 1,
+    musicVolume: 0.5,
+    ambientVolume: 1,
+    effectsVolume: 1,
+    uiVolume: 0.5
+  },
+  camera: [ -1.411666666666668, 2.256936104649433, 8.354632224945583 ],
+  projectiles: [],
+  actors: [
+    {
+      id: 'bone-0',
+      x: -0.8029547905448049,
+      z: 4.4531999615069955,
+      hp: 38,
+      action: 'idle',
+      elapsed: 1472
+    },
+    {
+      id: 'bone-1',
+      x: -4.9,
+      z: -7.9,
+      hp: 111,
+      action: 'idle',
+      elapsed: 2173
+    },
+    {
+      id: 'local',
+      x: -1.8416666666666675,
+      z: 5.290000000000015,
+      hp: 0,
+      action: 'dead',
+      elapsed: 1513
+    }
+  ],
+  run: undefined,
+  world: undefined,
+  open: [],
+  escaped: [],
+  broken: [],
+  drops: 0,
+  effects: 0,
+  memory: { geometries: 214, textures: 20 }
+}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 35000ms exceeded.
+    at check (/tmp/claude-0/-home-user-Dun-dun/9b76eba8-d80e-50d4-9188-04b6d05307b7/scratchpad/base/tests/browser.mjs:23:20)
+    at desktop (/tmp/claude-0/-home-user-Dun-dun/9b76eba8-d80e-50d4-9188-04b6d05307b7/scratchpad/base/tests/browser.mjs:184:9)
+    at async file:///tmp/claude-0/-home-user-Dun-dun/9b76eba8-d80e-50d4-9188-04b6d05307b7/scratchpad/base/tests/browser.mjs:327:52 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

@@ -63,3 +63,7 @@ Yeni pasifler gerçek savaş olayında çalışır. Etki süresi ve yoğunluğu 
 ## Alpha.9
 
 Kamera geçişi 220 ms çizgisel blend ve yumuşatılmış lens ile görsel katmanda çalışır. Serbest TPS facing ile kamera yaw ayrıdır. NPC ölümü 60 Hz otoriter elapsed alanından belirlenir. Oyuncu cesedi diriltme için kalır. NPC görselinin kaldırılması ganimet veya XP sonucu üretmez.
+
+## Alpha.10 · Parti ölçeği ve boss zırhı
+
+Sefer başında üye sayısına göre normal düşman ve boss canı/hasarı ayrı eğrilerle ölçeklenir. Üç ve dört kişide odalara yakın dövüşçü takviye eklenir. Partide (2+) boss başladığı saldırıyı bir sendelemeyle bırakmaz, duruş kırılınca sendeler. Solo'da eski davranış korunur. Oyuncunun sendeleme eşiği Dayanıklılık'tan gelir (45 + 2 × Dayanıklılık, tabanda 55). Çeviklik dodge mesafesini ve bedelini, Algı yay/arbalet hasarını ve tuzak hasarını etkiler. [Solo/co-op](../reports/ALPHA10-SOLO-COOP.md) · [Statlar](../reports/ALPHA10-STAT-EFFECTS.md)

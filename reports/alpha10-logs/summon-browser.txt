@@ -1,0 +1,26 @@
+[
+  {
+    ability: 'bone-sigil',
+    spawned: 1,
+    health: 116,
+    checksum: '8d97e106'
+  },
+  {
+    ability: 'grave-champion',
+    spawned: 1,
+    health: 116,
+    checksum: '8d97e106'
+  },
+  {
+    ability: 'marrow-host',
+    spawned: 3,
+    health: 116,
+    checksum: '8d97e106'
+  },
+  {
+    ability: 'call-hound',
+    spawned: 1,
+    health: 116,
+    checksum: '8d97e106'
+  }
+]

@@ -96,6 +96,8 @@ Oyuncu yoksul ve mütevazı başlar. Başlangıç ekipmanı basit gereçlerden v
 
 XP karakter seviyesi ve uzmanlık erişimini, SP yetenek öğrenimi ve geliştirmeyi yönetir. SP düşman, elit, boss, sandık, kırılan fıçı/vazo, gizli oda ve özel olaylardan kazanılır. Yalnız Abyss’te harcanır. Temel istatistikler Vitality, Endurance, Strength, Dexterity, Intelligence, Faith, Willpower ve Perception. Dodge kalitesi ırk, sınıf, kuşanılmış ekipman ağırlığı, taşıma kapasitesi, pasif ve bölgesel yaralanmadan oluşur. Çok çevik, çevik, normal, ağır, çok ağır ve aşırı yükte kullanılamayan dodge seviyeleri.
 
+Alpha.10 uygulaması altı statı kullanır (Güç, Çeviklik, Dayanıklılık, Zekâ, İrade, Algı). Çeviklik dodge mesafesi ve bedelini, Algı yay/arbalet hasarı, tuzak hasarı ve 7+ düzenek sezmesini değiştirir. İkisinin etkisi 15’te tavan yapar. [Stat etkileri](../reports/ALPHA10-STAT-EFFECTS.md)
+
 ## Savaş, bölgesel hasar ve kırılma
 
 Can, stamina, hazırlık/aktif/toparlanma, gerçek zamanlı hitbox veya sweep, kısa dodge dokunulmazlığı, yönlü blok, parry, duruş, stagger ve ölüm. Aynı saldırı hedefe bir kez işler. Serbest kamerada savurma, saldırı başında karakterin kendi facing yönüne kilitlenir. Hedef kilidinde başlangıç yönü rakiptir. Hareket, bakış ve vuruş yönleri ayrı kalır. Okunabilir animasyon, silah izi, kontrollü hit-stop, kıvılcım, ses, parçacık ve kamera sarsıntısı. Hit-stop yalnız sunumda. Organik hedeflerde yönlü stilize kan, zemin/duvar izi ve kapatma ayarı. İskeletlerde kemik, golemlerde taş parçası. Fıçı/vazo kırılabilir, tek sefer ödül üretir, parçalar sınırlı ömürlü. Bu altyapı duvar, kapı, mobilya, sandık ve tuzaklara genişler.

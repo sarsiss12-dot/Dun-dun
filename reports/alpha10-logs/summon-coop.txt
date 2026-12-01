@@ -1,0 +1,18 @@
+(node:2316) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2316) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2328) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  clients: 4,
+  driver: 'sqlite',
+  generator: 6,
+  checksum: '8c628a53',
+  scope: 'Verified fixture seeded through repository, shared simulation and production WebSocket, temporary expedition',
+  checks: [
+    'saved path and passive learned or rejected by real repository rules',
+    'owner summon replicated through all four peer snapshots',
+    'guest and owner resume receive the same authoritative companion actor ID and graph'
+  ]
+}

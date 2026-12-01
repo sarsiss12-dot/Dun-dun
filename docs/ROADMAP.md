@@ -1,5 +1,9 @@
 # Yol haritası
 
+## Alpha.10 · Denge ve sonraki adımlar
+
+Uygulandı: olay izlemeli rota botu ve A/B matrisi, parti ölçeği ve takviyeler, partide boss zırhı, Çeviklik/Algı etkileri ve gerçek duruş eşiği, ilk çanta 320 g, görünür ganimet paylaşımı. Sırada: derinlik zorluk eğrisi, Serseri solo dengesi, altın ve parti XP politikası kararı, AI-001 grup taktikleri, sonra P1-B görsel/animasyon ve P2 dungeon/yoldaş işleri. [Alpha.10 özeti](../reports/ALPHA10-SUMMARY.md)
+
 ## Alpha.8 · Uygulama ve kalan saha işleri
 
 36 ileri dalın aktif/pasif çiftleri, kök rütbeleri, katlanabilir palet, otoriter çağırma, v6 biyom yerleşimleri, Çürümenin Efendisi ve Başrahip faz davranışları ile çevrimiçi oluşturucu eklendi. Aynı kalıcı ekonomi SQLite ve gerçek PostgreSQL 17.12’de çalıştırıldı. Üretim PostgreSQL, fiziksel Android/PWA ve WAN açık. Yara animasyonları, tam ırk retarget matrisi, uzun AI arama ve boss denge koşulları, tam sefer ekonomi dengesi ve soğuk başlangıç GPU/CPU ayrımı devam ediyor. [Alpha.8 raporu](../reports/ALPHA8-SUMMARY.md)

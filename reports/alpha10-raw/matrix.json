@@ -1,0 +1,145 @@
+{
+  "node": "v22.23.5",
+  "results": {
+    "a-oldbot-oldgame": {
+      "code": 0,
+      "seconds": 62,
+      "env": {
+        "ABYSS_BOT": "alpha9",
+        "ABYSS_BALANCE": "alpha9",
+        "ABYSS_SEEDS": "23,91,134"
+      }
+    },
+    "b-oldbot-newgame": {
+      "code": 0,
+      "seconds": 77,
+      "env": {
+        "ABYSS_BOT": "alpha9",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134"
+      }
+    },
+    "c-newbot-oldgame": {
+      "code": 0,
+      "seconds": 164,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha9",
+        "ABYSS_SEEDS": "23,91,134"
+      }
+    },
+    "d-newbot-newgame": {
+      "code": 0,
+      "seconds": 216,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134"
+      }
+    },
+    "e-validation-oldgame": {
+      "code": 0,
+      "seconds": 168,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha9",
+        "ABYSS_SEEDS": "7,58,211"
+      }
+    },
+    "f-validation-newgame": {
+      "code": 0,
+      "seconds": 176,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "7,58,211"
+      }
+    },
+    "g-novice-newgame": {
+      "code": 0,
+      "seconds": 176,
+      "env": {
+        "ABYSS_BOT": "novice",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134"
+      }
+    },
+    "i-gold-party-split": {
+      "code": 0,
+      "seconds": 150,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134",
+        "ABYSS_GROUPS": "2,3,4",
+        "ABYSS_GOLD_RULE": "party-split"
+      }
+    },
+    "j-gold-nearby-split": {
+      "code": 0,
+      "seconds": 163,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134",
+        "ABYSS_GROUPS": "2,3,4",
+        "ABYSS_GOLD_RULE": "nearby-split"
+      }
+    },
+    "h-guarded-newgame": {
+      "code": 0,
+      "seconds": 221,
+      "env": {
+        "ABYSS_BOT": "guarded",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134"
+      }
+    },
+    "k-gold-fair-etiquette": {
+      "code": 0,
+      "seconds": 135,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134",
+        "ABYSS_GROUPS": "2,3,4",
+        "ABYSS_LOOT": "fair"
+      }
+    },
+    "l-afk-first-pickup": {
+      "code": 0,
+      "seconds": 121,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134",
+        "ABYSS_GROUPS": "2,3,4",
+        "ABYSS_AFK": "1"
+      }
+    },
+    "m-afk-party-split": {
+      "code": 0,
+      "seconds": 115,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134",
+        "ABYSS_GROUPS": "2,3,4",
+        "ABYSS_AFK": "1",
+        "ABYSS_GOLD_RULE": "party-split"
+      }
+    },
+    "n-afk-nearby-split": {
+      "code": 0,
+      "seconds": 121,
+      "env": {
+        "ABYSS_BOT": "tactical",
+        "ABYSS_BALANCE": "alpha10",
+        "ABYSS_SEEDS": "23,91,134",
+        "ABYSS_GROUPS": "2,3,4",
+        "ABYSS_AFK": "1",
+        "ABYSS_GOLD_RULE": "nearby-split"
+      }
+    }
+  }
+}
