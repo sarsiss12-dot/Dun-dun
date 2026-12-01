@@ -102,9 +102,13 @@ export async function verifyCoop(url) {
     await delay(180)
     assert.equal(self(third).gold, earned)
     await until(() => host.latest?.broken.includes(0) && !host.latest.drops.some(drop => drop.id === 0), 'shared break/loot')
+    // Alpha.10 party scale raises the skeleton's start HP (85 × party factor); a forged client damage packet must not move it.
+    const bone = host.latest?.peers.find(p => p.id === 'bone-0')
+    assert.equal(bone.hp, bone.maxHp)
+    assert.ok(bone.maxHp >= 85)
     host.send({ type: 'damage', amount: 10000, targetId: 'bone-0' })
     await delay(100)
-    assert.equal(host.latest?.peers.find(p => p.id === 'bone-0').hp, 85)
+    assert.equal(host.latest?.peers.find(p => p.id === 'bone-0').hp, bone.maxHp)
     checks.push('server break, shared drop, single pickup and ignored client damage')
 
     const identity = third.welcome

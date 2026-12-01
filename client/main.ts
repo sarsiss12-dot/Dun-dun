@@ -446,10 +446,19 @@ async function main() {
     if(event.type==='revive'&&(event.source===player.id||event.target===player.id)) shell.message('Bir gezgin ayağa kaldırıldı.',true)
     if(event.type==='regenerate'&&event.target===player.id) shell.message('Yaralı uzuv yeniden oluştu.',true)
     if(event.type==='forceDoor'&&event.source===player.id) shell.message('Kaba Kuvvet · Geçit açıldı.',true)
+    // Shared-loot visibility: first pickup still owns the coins; teammates see who took them and who has none yet.
+    if(event.type==='loot'&&event.amount&&event.source&&event.source!==player.id&&mode==='online'){
+      const name=roomState?.members.find(member=>member.id===event.source)?.name
+      if(name)shell.message(name+' · +'+event.amount+' altın')
+    }
     if (event.source === player.id) {
       if(event.type==='item'&&event.item&&event.lootId!==undefined)
         shell.message((event.instance?itemName(event.instance):itemTemplate(event.item).name)+' · Çantaya alındı',true)
-      if(event.type==='loot'&&event.amount)shell.message('+'+event.amount+' altın')
+      if(event.type==='loot'&&event.amount){
+        const behind=mode==='online'?simulation.actors.filter(actor=>actor.kind==='human'&&actor.id!==player.id&&actor.hp>0&&actor.gold===0)
+          .map(actor=>roomState?.members.find(member=>member.id===actor.id)?.name).filter(Boolean):[]
+        shell.message('+'+event.amount+' altın · Seferde '+player.gold+(behind.length?' · Henüz altın almayan: '+behind.join(', '):''))
+      }
       if(event.type==='bagfull'&&!run)shell.message('Çanta dolu · Eşya yerde kaldı',true)
       if (run && !run.finished) {
         if (event.type === 'death' && event.target && !run.claimed.has(event.target)) {
