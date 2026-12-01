@@ -25,6 +25,10 @@ export function configureCharacter(actor: Actor, character: Character) {
   actor.damageScale = stats.physicalDamage
   actor.defense = stats.physicalDefense
   actor.dodgeScale = stats.dodge
+  actor.dodgeCost = stats.dodgeCost
+  actor.rangedScale = stats.rangedDamage
+  actor.trapWard = stats.trapWard
+  actor.postureLimit = stats.posture
   actor.mobility = stats.mobility
   actor.bagSpace = bagCapacity(character.gear) - character.bag.length
   const branch = basicClass(character.classId)

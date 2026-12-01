@@ -15,7 +15,8 @@ const derived = {
   hp:'Can',stamina:'Dayanma gücü',mana:'Mana',physicalDamage:'Fiziksel hasar çarpanı',
   magicDamage:'Büyü hasarı çarpanı',physicalDefense:'Fiziksel savunma',magicDefense:'Büyü savunması',
   staminaRegen:'Dayanma gücü yenilenmesi',manaRegen:'Mana yenilenmesi',carryWeight:'Taşıma eşiği',
-  equipmentWeight:'Kuşanılan ağırlık',mobility:'Hareket çarpanı',posture:'Duruş',dodge:'Kaçınma çarpanı'
+  equipmentWeight:'Kuşanılan ağırlık',mobility:'Hareket çarpanı',posture:'Duruş',dodge:'Kaçınma mesafesi çarpanı',
+  dodgeCost:'Kaçınma stamina bedeli',rangedDamage:'Yay/arbalet hasarı çarpanı',trapWard:'Tuzak hasarı azaltma',senseRange:'Düzenek sezme mesafesi'
 } as const satisfies Record<keyof ReturnType<typeof statsFor>,string>
 const formatter = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:3})
 export const number = (value:number) => formatter.format(value)
@@ -25,6 +26,15 @@ export function statDifferences(character: Character, stat: keyof Stats) {
   const before = statsFor(stats,race,gear,skills), after = statsFor(next,race,gear,skills)
   return (Object.keys(derived) as Array<keyof typeof derived>)
     .filter(key => before[key] !== after[key]).map(key=>({ key, name: derived[key], before: before[key], after: after[key] }))
+}
+// Short, true descriptions of what each point changes, including the indirect effects.
+export const STAT_HINTS: Record<keyof Stats,string> = {
+  strength:'Yakın/menzilli fiziksel hasar ve taşıma eşiği; ağır yük hareket ve kaçınmayı yavaşlatır.',
+  dexterity:'Kaçınma mesafesi ve kaçınma stamina bedeli. 15 üstü etkisizdir.',
+  endurance:'Can, stamina, stamina yenilenmesi, duruş ve fiziksel savunma.',
+  intelligence:'Mana ve büyü hasarı.',
+  willpower:'Mana yenilenmesi ve büyü savunması.',
+  perception:'Yay/arbalet hasarı, tuzak hasarı azaltma; 7 ve üstünde yakındaki düzenek ve gizli geçitleri sezersin. 15 üstü etkisizdir.'
 }
 export function statCard(character: Character, stat: keyof Stats, control: HTMLButtonElement) {
   const card = document.createElement('article')
@@ -40,9 +50,12 @@ export function statCard(character: Character, stat: keyof Stats, control: HTMLB
     list.append(value)
   }
   if (!rows.length) list.textContent = character.stats[stat]===99 ? 'Üst sınır' : 'Bu artışta özet değerler sabit'
+  const hint = document.createElement('small')
+  hint.className = 'stat-hint'
+  hint.textContent = STAT_HINTS[stat] + ' Bedel: 1 SP, yalnız Abyss eğitmeninde.'
   control.disabled = character.sp < 1 || character.stats[stat] >= 99
   control.title = character.sp < 1 ? '1 SP gerekli' : character.stats[stat]>=99 ? 'Üst sınıra ulaşıldı' : 'Bir puan harca'
-  card.append(list,control)
+  card.append(list,hint,control)
   return card
 }
 

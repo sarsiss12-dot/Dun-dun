@@ -72,7 +72,8 @@ test('Spark costs mana at windup, hits once with line of sight, and preserves co
 test('pack tiers, downsizing, sales and repair enforce gold and capacity in one mutation', () => {
   const c = character()
   assert.deepEqual(BAGS.map(id => itemTemplate(id).capacity),[6,10,14,18,24,30])
-  assert.deepEqual(BAGS.map(buyPrice),[0,400,1200,3000,7500,15000])
+  // Alpha.10 balance profile lowers the first bag from 400 to 320 (reports/ALPHA10-ECONOMY.md).
+  assert.deepEqual(BAGS.map(buyPrice),[0,320,1200,3000,7500,15000])
   assert.equal(buy(c,'pack10','big',0),false)
   c.gold = 1000
   assert.ok(buy(c,'pack10','big',0))

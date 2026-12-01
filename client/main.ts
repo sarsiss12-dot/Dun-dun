@@ -1,3 +1,4 @@
+import { applyPartyScale } from '../shared/combat/tuning.js'
 import { chosenQuantity, quantitySelect } from './ui/quantity.js'
 import { confirmAction, fillEmpty, itemCard, itemGrid } from './ui/rpg-visuals.js'
 import { party, rewardable } from '../shared/combat/summons.js'
@@ -117,6 +118,8 @@ async function main() {
     simulation = new Simulation(undefined, mode !== 'online' && mode !== 'lobby' && mode !== 'abyss', Boolean(dungeon), dungeon, Boolean(run))
     player = simulation.addPlayer(mode === 'online' || mode === 'lobby' ? onlineId : 'local', undefined, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit)
     if (mode === 'dungeon' && run) configureCharacter(player,run.character)
+    // Local runs are always solo; the same start-of-run scale as an online party of one.
+    if (mode === 'dungeon') applyPartyScale(simulation.actors, 1)
     if (mode === 'abyss' && campCharacter) updateCampAvatar(campCharacter)
     previous = new Map()
     timeline.clear()
@@ -711,7 +714,9 @@ async function main() {
     }
     if (now - lastMetric >= 600 && measuredFrames) {
       const race=player.rpg?.race??roomState?.members.find(member=>member.id===player.id)?.avatar?.race
-      const hint=player.hp>0 ? racialHint(race,player,simulation) : undefined
+      const senseOf=run?.character??campCharacter
+      const sense=senseOf?statsFor(senseOf.stats,senseOf.race,senseOf.gear,senseOf.skills).senseRange:0
+      const hint=player.hp>0 ? racialHint(race,player,simulation,sense) : undefined
       if(hint&&hint!==lastRacialHint)shell.message(hint)
       lastRacialHint=hint
       const inCamp=mode==='abyss'||mode==='online'&&roomState?.stage==='camp'

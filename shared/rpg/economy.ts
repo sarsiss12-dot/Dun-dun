@@ -1,3 +1,4 @@
+import { priceOverride } from '../combat/tuning.js'
 import { bagCapacity, isConsumable, itemTemplate, quantity, storeStack, takeStack, template, validQuantity, withQuantity, type ItemKey } from './items.js'
 import { RACES } from './races.js'
 import type { Character } from './save.js'
@@ -7,7 +8,7 @@ const CORE_STOCK = ['bandage','health','mana','vigor','antidote','cleanse','buck
 const EQUIPMENT_PRICES: Partial<Record<ItemKey, number>> = {
   rags: 8, sword: 85, leather: 65, plate: 175, buckler: 38, pitchfork: 21, dagger: 23, staff: 23
 }
-export const buyPrice = (id: ItemKey) => itemTemplate(id).price ?? EQUIPMENT_PRICES[id] ?? 0
+export const buyPrice = (id: ItemKey) => priceOverride(id) ?? itemTemplate(id).price ?? EQUIPMENT_PRICES[id] ?? 0
 export const salePrice = (id: ItemKey) => Math.floor(buyPrice(id) * .38)
 export const stock = (depth: number): ItemKey[] => [...CORE_STOCK, ...BAGS,
   ...(depth >= 1 ? ['sword','plate','crossbow','chain','helm','pauldron','greaves','cape','longsword','spear','mace','longbow','hardleather','ring','talisman'] as const : []), ...(depth >= 2 ? ['regeneration','greatsword','greataxe','hammer','runestaff','ironshield','pendant'] as const : [])]
