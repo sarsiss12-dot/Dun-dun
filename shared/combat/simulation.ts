@@ -47,7 +47,7 @@ export interface Actor extends Vec2 {
   speed: number; motionX: number; motionZ: number; dodgeX: number; dodgeZ: number;
   combo?:number; chainUntil?:number; lastMove?:'light'|'heavy'|'dodge';
   attackYaw: number; gait: Gait; stride: number; targets: Set<string>
-  carrying?: ItemKey[]; bagSpace?: number; maxStamina?: number; staminaRate?: number; damageScale?: number; defense?: number; dodgeScale?: number; mobility?: number; dodgeCost?: number; rangedScale?: number; trapWard?: number; postureLimit?: number; steady?: number
+  carrying?: ItemKey[]; bagSpace?: number; maxStamina?: number; staminaRate?: number; damageScale?: number; defense?: number; dodgeScale?: number; mobility?: number; dodgeCost?: number; rangedScale?: number; trapWard?: number; postureLimit?: number; steady?: number; rewardScale?: number; tempo?: number
   weaponFamily?:keyof typeof FAMILIES; skillTimers?:string; drawTicks?:number; mana?: number; maxMana?: number; magicDefense?:number; protection?:Partial<Record<Region,number>>; effects?:Effects; counterUntil?:number; limbs?:number
   rpg?: { race: Race; technique?: RootKit; manaRate: number; spellPower: number;
     perkReady?:number; techniqueRank?:number; elfUntil?:number; curseReady?:number; repaired?:boolean; abilities?:(string|null)[]; ranks?:Record<string,number>; gift?:MasteryGift; elite?:EliteGift; passive?:Passive; shield?:boolean; weapon?:MasteryKey; mastery?:Mastery; ranged?:'bow'|'crossbow'; archer?:boolean; loaded?:boolean; ammo?:Partial<Record<Ammo,number>>; abilityReady?:Record<string,number>; pending?:{id:string; release:number; pitch:number}; aimPitch?:number; classCooldown: number; raceCooldown: number; empowered: boolean; souls: number; spark?: boolean; consuming?: Consumable; poison?: number; curse?: number; revival?:string }
@@ -116,6 +116,8 @@ export class Simulation {
   private readonly pursuit = new Map<string, { point?: Vec2; until: number; gates: number }>()
   private readonly detours=new Map<string,{point:Vec2;goal:Vec2;until:number;gates:number}>()
   private pathBudget = 0
+  /** Depth trap multiplier, set when an expedition starts or is restored (Alpha.11 depth curve). */
+  hazardScale = 1
   private gateRevision = 0
   private readonly random: ReturnType<typeof seededRandom>
   tick = 0
@@ -153,6 +155,11 @@ export class Simulation {
   restore(saved: SimCheckpoint) {
     if (!validCheckpoint(saved)) return false
     // Party reinforcements are not part of the generated lab; recreate the saved ones so the roster matches.
+    // and drop reinforcements this build would add but the saved run never had (older or shallower journal).
+    for (let i = this.actors.length - 1; i >= 0; i--) {
+      const actor = this.actors[i]
+      if (!actor.summon && actor.id.startsWith('bone-r') && !saved.actors.some(other => other.id === actor.id)) this.actors.splice(i, 1)
+    }
     const missing = saved.actors.filter(actor => !actor.summon && actor.id.startsWith('bone-r') && !this.actors.some(other => other.id === actor.id))
     if (missing.length > 16) return false
     for (const actor of missing) {
@@ -175,6 +182,8 @@ export class Simulation {
       if (!actor.summon) delete existing.summon
       this.actors.push(existing)
       const defaults=existing.rpg
+      // A restored run keeps exactly its saved scale: never inherit scale fields applied to a fresh roster.
+      if(existing.kind!=='human')for(const key of ['damageScale','rewardScale','tempo','steady','postureLimit'] as const)if(!(key in actor))delete existing[key]
       Object.assign(existing,actor,{targets:new Set(actor.targets)})
       if(actor.rpg&&defaults){
         existing.rpg={...defaults,...actor.rpg}
@@ -311,7 +320,7 @@ export class Simulation {
         if(trap.hazard==='frost')this.inflict(actor,actor,'slow',130,.43,true)
         if(trap.hazard==='scorch')this.inflict(actor,actor,'burn',180,3)
         if (actor.rpg && trap.hazard === 'curse') actor.rpg.curse = actor.rpg.race === 'human' ? 360 : 240
-        const damage = Math.round((hazard.damage + (this.lab.dungeon!.options.difficulty - 1) * 4) * (1 - (actor.trapWard ?? 0)))
+        const damage = Math.round((hazard.damage + (this.lab.dungeon!.options.difficulty - 1) * 4) * this.hazardScale * (1 - (actor.trapWard ?? 0)))
         actor.hp = Math.max(0, actor.hp - damage)
         begin(actor, actor.hp > 0 ? 'hit' : 'dead')
         this.events.push({ x: actor.x, z: actor.z, type: actor.kind === 'human' ? 'blood' : 'bone', target: actor.id, yaw: 0 })
@@ -656,7 +665,7 @@ export class Simulation {
           if (attack === 'enemy') {
             const phase2 = bossRole(actor.role) && actor.hp < actor.maxHp * .52
             actor.pattern = bossRole(actor.role) ? (phase2 ? (actor.strikes++ % 2) + 1 : actor.strikes++ % 3) : 0
-            const interval = actor.role ? ENEMIES[actor.role].cooldown : 82
+            const interval = Math.round((actor.role ? ENEMIES[actor.role].cooldown : 82) * (actor.tempo ?? 1))
             actor.cooldown = Math.round(interval * (phase2 ? .88 : 1)) + Math.floor(this.random() * 21)
           }
         }
@@ -1125,7 +1134,7 @@ export class Simulation {
       if(loot&&this.drops.length<248)this.drops.push({id:-1000-index,x:target.x+.27,z:target.z,y:target.y,amount:0,item:loot})
     }
     if (this.combatLoot && rewardable(target)) this.drops.push({
-      id: -(this.actors.indexOf(target) + 1), x:target.x, z:target.z, y:target.y, amount:target.role ? ENEMIES[target.role].gold : 7
+      id: -(this.actors.indexOf(target) + 1), x:target.x, z:target.z, y:target.y, amount:Math.round((target.role ? ENEMIES[target.role].gold : 7) * (target.rewardScale ?? 1))
     })
     return priorHp
   }

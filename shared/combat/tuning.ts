@@ -10,7 +10,7 @@ const BOSSES: ReadonlySet<string> = new Set(['boss', 'rot-king', 'high-priest'])
 const SHOOTERS: ReadonlySet<string> = new Set(['archer', 'mage', 'warlock', 'high-priest'])
 type WeaponOverride = Partial<Record<'light' | 'heavy', Partial<WeaponRule>>>
 
-export type BalanceId = 'alpha9' | 'alpha10'
+export type BalanceId = 'alpha9' | 'alpha10' | 'alpha11'
 export interface PartyScale { hp: number; damage: number }
 export interface BalanceProfile {
   id: BalanceId
@@ -29,6 +29,39 @@ export interface BalanceProfile {
   prices: Partial<Record<string, number>>
   /** Starter root weapon overrides (the drifter's rusty dagger). */
   rootWeapons: Partial<Record<RootKit, WeaponOverride>>
+  /** Expedition depth curve (Alpha.11). Absent means depth does not change enemies or rewards. */
+  depth?: DepthCurve
+}
+/** Per-depth slopes for the bands 1–10, 10–30, 30–50 and 50–cap. Growth slows with depth and stops at `cap`. */
+export interface DepthCurve {
+  cap: number
+  hp: readonly [number, number, number, number]
+  damage: readonly [number, number, number, number]
+  reward: readonly [number, number, number, number]
+  trap: readonly [number, number, number, number]
+  /** Enemy attack interval multiplier reached at depth 11, 21 and 31 (lower = more aggressive). */
+  tempo: readonly [number, number, number]
+  /** From this depth elite rooms get one extra regular enemy for every party size. */
+  eliteExtra: number
+  /** From this depth bosses need this much more posture to stagger (stance break stays possible). */
+  bossPosture: { from: number; limit: number }
+}
+const BANDS = [[1, 10], [10, 30], [30, 50], [50, Infinity]] as const
+function curve(depth: number, slopes: readonly number[], cap: number) {
+  const d = Math.max(1, Math.min(cap, Math.floor(depth) || 1))
+  let value = 1
+  for (const [index, [from, to]] of BANDS.entries()) value += slopes[index] * Math.max(0, Math.min(d, to) - from)
+  return Math.round(value * 1000) / 1000
+}
+export interface DepthScale { depth: number; hp: number; damage: number; reward: number; trap: number; tempo: number; eliteExtra: boolean; bossPosture?: number }
+/** Depth multipliers for an expedition (1-based depth). Deterministic, bounded and capped. */
+export function depthScale(depth: number, profile: BalanceProfile = active): DepthScale {
+  const d = Math.max(1, Math.floor(depth) || 1)
+  const c = profile.depth
+  if (!c) return { depth: d, hp: 1, damage: 1, reward: 1, trap: 1, tempo: 1, eliteExtra: false }
+  return { depth: d, hp: curve(d, c.hp, c.cap), damage: curve(d, c.damage, c.cap), reward: curve(d, c.reward, c.cap), trap: curve(d, c.trap, c.cap),
+    tempo: d >= 31 ? c.tempo[2] : d >= 21 ? c.tempo[1] : d >= 11 ? c.tempo[0] : 1, eliteExtra: d >= c.eliteExtra,
+    bossPosture: d >= c.bossPosture.from ? c.bossPosture.limit : undefined }
 }
 const sizes = (rows: PartyScale[]) => rows
 export const BALANCE: Record<BalanceId, BalanceProfile> = {
@@ -54,9 +87,18 @@ export const BALANCE: Record<BalanceId, BalanceProfile> = {
     prices: { pack10: 320 },
     // Drifter solo cleared 0–1 of 20–25 routes and dealt 3.7 damage/s against 7.0–7.7 for Farmer and Student:
     // the 0.99 reach dagger kept him inside every enemy's reach.
-    rootWeapons: { drifter: { light: { damage: 18, reach: 1.22 }, heavy: { damage: 30, reach: 1.36 } } } }
+    rootWeapons: { drifter: { light: { damage: 18, reach: 1.22 }, heavy: { damage: 30, reach: 1.36 } } } },
+  // Alpha.11: Alpha.10 party rules plus a bounded depth curve. Depth 1 is exactly Alpha.10.
+  alpha11: undefined as unknown as BalanceProfile
 }
-export const DEFAULT_BALANCE: BalanceId = 'alpha10'
+BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11', depth: {
+  cap: 100,
+  // depth 10 / 30 / 50 / 100: HP ×1.36 / ×1.80 / ×2.04 / ×2.29, damage ×1.18 / ×1.42 / ×1.56 / ×1.71
+  hp: [.04, .022, .012, .005], damage: [.02, .012, .007, .003],
+  // gold drops and kill XP: ×1.45 / ×1.85 / ×2.05 / ×2.30
+  reward: [.05, .02, .01, .005], trap: [.03, .015, .008, .004],
+  tempo: [.94, .9, .86], eliteExtra: 6, bossPosture: { from: 21, limit: 70 } } }
+export const DEFAULT_BALANCE: BalanceId = 'alpha11'
 let active: BalanceProfile = BALANCE[DEFAULT_BALANCE]
 /** Test and experiment hook. Production code never calls it, so the default profile is always used there. */
 export function setBalanceProfile(id: BalanceId) {
@@ -81,15 +123,34 @@ export function applyPartyScale(actors: Scalable[], players: number, profile: Ba
   return band + 1
 }
 
+interface DepthActor extends Scalable { rewardScale?: number; tempo?: number; postureLimit?: number }
+/** Applies the start-of-run depth scale to generated enemies (after the party scale). Locked like the party scale. */
+export function applyDepthScale(actors: DepthActor[], depth: number, profile: BalanceProfile = active) {
+  const scale = depthScale(depth, profile)
+  if (!profile.depth) return scale
+  for (const actor of actors) {
+    if (actor.kind === 'human' || actor.summon) continue
+    actor.hp = actor.maxHp = Math.max(1, Math.min(99_999, Math.round(actor.maxHp * scale.hp)))
+    const damage = Math.round((actor.damageScale ?? 1) * scale.damage * 1000) / 1000
+    if (damage !== 1) actor.damageScale = damage
+    if (scale.reward !== 1) actor.rewardScale = scale.reward
+    if (scale.tempo !== 1) actor.tempo = scale.tempo
+    if (scale.bossPosture && BOSSES.has(actor.role ?? '')) actor.postureLimit = scale.bossPosture
+  }
+  return scale
+}
+
 export interface Reinforcement { x: number; z: number; y: number; role?: EnemyRole }
 interface Spawnable { dungeon?: { cells: { id: number; kind: string; x: number; z: number; floor?: number; elevation?: number }[] }; enemySpawns: { x: number; z: number; y?: number; role?: EnemyRole }[] }
 /** Deterministic extra regular enemies for larger parties; the dungeon graph and checksum are untouched. */
-export function reinforcements(lab: Spawnable, players: number, profile: BalanceProfile = active): Reinforcement[] {
+export function reinforcements(lab: Spawnable, players: number, profile: BalanceProfile = active, depth = 1): Reinforcement[] {
   const share = profile.reinforce[partyBand(players) - 1] ?? 0
-  if (!share || !lab.dungeon) return []
+  const elites = depthScale(depth, profile).eliteExtra
+  if ((!share && !elites) || !lab.dungeon) return []
   const rooms = lab.dungeon.cells.filter(cell => cell.kind === 'combat' || cell.kind === 'elite')
   return rooms.flatMap((cell, i) => {
-    if (Math.floor((i + 1) * share) === Math.floor(i * share)) return []
+    const party = share > 0 && Math.floor((i + 1) * share) !== Math.floor(i * share)
+    if (!party && !(elites && cell.kind === 'elite')) return []
     const y = cell.elevation ?? (cell.floor ?? 0) * 1.1
     const resident = lab.enemySpawns.find(spawn => Math.abs(spawn.x - cell.x) < 4.8 && Math.abs(spawn.z - cell.z) < 4.8 && Math.abs((spawn.y ?? 0) - y) < 1)
     // Reinforcements are regular melee fighters; shooters and elites stay one per room.

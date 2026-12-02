@@ -1,4 +1,4 @@
-import { applyPartyScale } from '../shared/combat/tuning.js'
+import { applyDepthScale, applyPartyScale, reinforcements } from '../shared/combat/tuning.js'
 import { chosenQuantity, quantitySelect } from './ui/quantity.js'
 import { confirmAction, fillEmpty, itemCard, itemGrid } from './ui/rpg-visuals.js'
 import { party, rewardable } from '../shared/combat/summons.js'
@@ -121,7 +121,13 @@ async function main() {
     player = simulation.addPlayer(mode === 'online' || mode === 'lobby' ? onlineId : 'local', undefined, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit)
     if (mode === 'dungeon' && run) configureCharacter(player,run.character)
     // Local runs are always solo; the same start-of-run scale as an online party of one.
-    if (mode === 'dungeon') applyPartyScale(simulation.actors, 1)
+    if (mode === 'dungeon') {
+      // Same start-of-run rules as an online party of one; a restored run then overwrites them with its saved actors.
+      const depth = (run?.world.depth ?? 0) + 1
+      if (dungeon) simulation.reinforce(reinforcements(dungeon, 1, undefined, depth))
+      applyPartyScale(simulation.actors, 1)
+      simulation.hazardScale = applyDepthScale(simulation.actors, depth).trap
+    }
     if (mode === 'abyss' && campCharacter) updateCampAvatar(campCharacter)
     previous = new Map()
     timeline.clear()
@@ -466,7 +472,7 @@ async function main() {
         if (event.type === 'death' && event.target && !run.claimed.has(event.target)) {
           run.claimed.add(event.target)
           const target = simulation.actors.find(actor => actor.id === event.target)
-          if (target && rewardable(target) && target.kind !== 'human') run.xp += target.role ? ENEMIES[target.role].xp : XP_KILL[target.kind]
+          if (target && rewardable(target) && target.kind !== 'human') run.xp += Math.round((target.role ? ENEMIES[target.role].xp : XP_KILL[target.kind]) * (target.rewardScale ?? 1))
         }
         if(event.type==='item') syncAmmo()
         if(event.type==='ammo'){

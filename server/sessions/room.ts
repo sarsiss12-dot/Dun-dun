@@ -1,7 +1,7 @@
 import { party, rewardable } from '../../shared/combat/summons.js'
 import { rollQuality } from '../../shared/rpg/loot-quality.js'
 import { bossRole } from '../../shared/combat/enemies.js'
-import { applyPartyScale, reinforcements } from '../../shared/combat/tuning.js'
+import { applyDepthScale, applyPartyScale, depthScale, reinforcements } from '../../shared/combat/tuning.js'
 import { activeSlots } from '../../shared/rpg/skills.js'
 import { lightProjectile } from '../../shared/combat/projectiles.js'
 import { bagCapacity, isConsumable, itemUnits, storeStack, takeStack, type Item } from '../../shared/rpg/items.js'
@@ -179,6 +179,7 @@ export class Room {
     this.host=state.host
     for(const key of state.scored)this.scored.add(key)
     for(const key of state.seen)this.seenOperations.add(key)
+    this.simulation.hazardScale=depthScale(state.depth+1).trap
     return lab.dungeon?.checksum===state.checksum && this.simulation.restore(state.state)
   }
   returnMember(character:string,token:string){
@@ -287,8 +288,11 @@ export class Room {
     if(this.history) for(const [id,{character}] of this.persistent) this.expeditionBags.set(id,structuredClone(character.bag))
     this.simulation = new Simulation(undefined, this.enemies, this.enemies, nextLab, this.expedition)
     // Party size is locked here; checkpoints carry the scaled actors through reconnects and restarts.
-    if (this.simulation.lab.dungeon) this.simulation.reinforce(reinforcements(this.simulation.lab, this.members.size))
+    // Depth (1-based) is locked with the party: a failed run repeats the same depth and scale.
+    const depth = this.sharedCamp ? this.depth + 1 : 1
+    if (this.simulation.lab.dungeon) this.simulation.reinforce(reinforcements(this.simulation.lab, this.members.size, undefined, depth))
     applyPartyScale(this.simulation.actors, this.members.size)
+    this.simulation.hazardScale = applyDepthScale(this.simulation.actors, depth).trap
     for (const [memberId, member] of this.members) {
       member.inputs.length = 0
       member.held = undefined
@@ -421,7 +425,7 @@ export class Room {
         const enemy = this.simulation.actors.find(actor => actor.id === target)
         if (enemy && rewardable(enemy) && enemy.kind!=='human') {
           this.scored.add(target)
-          this.award(source, enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind], target)
+          this.award(source, Math.round((enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind]) * (enemy.rewardScale ?? 1)), target)
         }
       }
       this.events.push({ id: ++this.eventID, type, x:eventPosition(x), y:y?eventPosition(y):undefined,
