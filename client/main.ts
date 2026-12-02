@@ -1,3 +1,4 @@
+import { applyPartyScale } from '../shared/combat/tuning.js'
 import { chosenQuantity, quantitySelect } from './ui/quantity.js'
 import { confirmAction, fillEmpty, itemCard, itemGrid } from './ui/rpg-visuals.js'
 import { party, rewardable } from '../shared/combat/summons.js'
@@ -117,6 +118,8 @@ async function main() {
     simulation = new Simulation(undefined, mode !== 'online' && mode !== 'lobby' && mode !== 'abyss', Boolean(dungeon), dungeon, Boolean(run))
     player = simulation.addPlayer(mode === 'online' || mode === 'lobby' ? onlineId : 'local', undefined, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit)
     if (mode === 'dungeon' && run) configureCharacter(player,run.character)
+    // Local runs are always solo; the same start-of-run scale as an online party of one.
+    if (mode === 'dungeon') applyPartyScale(simulation.actors, 1)
     if (mode === 'abyss' && campCharacter) updateCampAvatar(campCharacter)
     previous = new Map()
     timeline.clear()
@@ -443,10 +446,19 @@ async function main() {
     if(event.type==='revive'&&(event.source===player.id||event.target===player.id)) shell.message('Bir gezgin ayağa kaldırıldı.',true)
     if(event.type==='regenerate'&&event.target===player.id) shell.message('Yaralı uzuv yeniden oluştu.',true)
     if(event.type==='forceDoor'&&event.source===player.id) shell.message('Kaba Kuvvet · Geçit açıldı.',true)
+    // Shared-loot visibility: first pickup still owns the coins; teammates see who took them and who has none yet.
+    if(event.type==='loot'&&event.amount&&event.source&&event.source!==player.id&&mode==='online'){
+      const name=roomState?.members.find(member=>member.id===event.source)?.name
+      if(name)shell.message(name+' · +'+event.amount+' altın')
+    }
     if (event.source === player.id) {
       if(event.type==='item'&&event.item&&event.lootId!==undefined)
         shell.message((event.instance?itemName(event.instance):itemTemplate(event.item).name)+' · Çantaya alındı',true)
-      if(event.type==='loot'&&event.amount)shell.message('+'+event.amount+' altın')
+      if(event.type==='loot'&&event.amount){
+        const behind=mode==='online'?simulation.actors.filter(actor=>actor.kind==='human'&&actor.id!==player.id&&actor.hp>0&&actor.gold===0)
+          .map(actor=>roomState?.members.find(member=>member.id===actor.id)?.name).filter(Boolean):[]
+        shell.message('+'+event.amount+' altın · Seferde '+player.gold+(behind.length?' · Henüz altın almayan: '+behind.join(', '):''))
+      }
       if(event.type==='bagfull'&&!run)shell.message('Çanta dolu · Eşya yerde kaldı',true)
       if (run && !run.finished) {
         if (event.type === 'death' && event.target && !run.claimed.has(event.target)) {
@@ -711,7 +723,9 @@ async function main() {
     }
     if (now - lastMetric >= 600 && measuredFrames) {
       const race=player.rpg?.race??roomState?.members.find(member=>member.id===player.id)?.avatar?.race
-      const hint=player.hp>0 ? racialHint(race,player,simulation) : undefined
+      const senseOf=run?.character??campCharacter
+      const sense=senseOf?statsFor(senseOf.stats,senseOf.race,senseOf.gear,senseOf.skills).senseRange:0
+      const hint=player.hp>0 ? racialHint(race,player,simulation,sense) : undefined
       if(hint&&hint!==lastRacialHint)shell.message(hint)
       lastRacialHint=hint
       const inCamp=mode==='abyss'||mode==='online'&&roomState?.stage==='camp'

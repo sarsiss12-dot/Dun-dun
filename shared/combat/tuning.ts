@@ -1,0 +1,123 @@
+// Reversible balance profiles. The party size is read once when an expedition starts and is then
+// carried by the actors themselves (maxHp, damageScale), so checkpoints, reconnects, deaths,
+// summons and late spectators cannot change it during the run.
+import type { EnemyRole } from './enemies.js'
+import type { WeaponRule } from './rules.js'
+import type { RootKit } from '../characters/kit.js'
+
+// No runtime imports: rules.ts reads the root weapon overrides from here.
+const BOSSES: ReadonlySet<string> = new Set(['boss', 'rot-king', 'high-priest'])
+const SHOOTERS: ReadonlySet<string> = new Set(['archer', 'mage', 'warlock', 'high-priest'])
+type WeaponOverride = Partial<Record<'light' | 'heavy', Partial<WeaponRule>>>
+
+export type BalanceId = 'alpha9' | 'alpha10'
+export interface PartyScale { hp: number; damage: number }
+export interface BalanceProfile {
+  id: BalanceId
+  /** Regular enemies, indexed by party size 1–4. */
+  enemy: readonly PartyScale[]
+  /** Bosses, indexed by party size 1–4. */
+  boss: readonly PartyScale[]
+  /** Share of combat/elite rooms that receive one extra regular (melee) enemy, indexed by party size 1–4. */
+  reinforce: readonly number[]
+  /** Per-role damage and health multipliers on top of the party scale. */
+  roleDamage: Partial<Record<EnemyRole, number>>
+  roleHp: Partial<Record<EnemyRole, number>>
+  /** Bosses keep a committed swing when hit (only a posture break staggers them), indexed by party size 1–4. */
+  bossArmor: readonly boolean[]
+  /** Merchant price overrides (gold). */
+  prices: Partial<Record<string, number>>
+  /** Starter root weapon overrides (the drifter's rusty dagger). */
+  rootWeapons: Partial<Record<RootKit, WeaponOverride>>
+}
+const sizes = (rows: PartyScale[]) => rows
+export const BALANCE: Record<BalanceId, BalanceProfile> = {
+  // Alpha.9: only boss HP grew, +16% per extra member; damage and regular enemies were flat.
+  alpha9: { id: 'alpha9',
+    enemy: sizes([{ hp: 1, damage: 1 }, { hp: 1, damage: 1 }, { hp: 1, damage: 1 }, { hp: 1, damage: 1 }]),
+    boss: sizes([{ hp: 1, damage: 1 }, { hp: 1.16, damage: 1 }, { hp: 1.32, damage: 1 }, { hp: 1.48, damage: 1 }]),
+    reinforce: [0, 0, 0, 0], roleDamage: {}, roleHp: {}, bossArmor: [false, false, false, false], prices: {}, rootWeapons: {} },
+  // Alpha.10: separate HP and damage curves for regular enemies and bosses, tuned on the route matrix
+  // (reports/ALPHA10-SOLO-COOP.md). Solo is relieved, larger parties face proportionally more health.
+  alpha10: { id: 'alpha10',
+    enemy: sizes([{ hp: .86, damage: .86 }, { hp: 1.04, damage: .95 }, { hp: 1.28, damage: 1.02 }, { hp: 1.5, damage: 1.14 }]),
+    boss: sizes([{ hp: .8, damage: .84 }, { hp: 1.15, damage: .94 }, { hp: 1.55, damage: 1.02 }, { hp: 2.05, damage: 1.12 }]),
+    reinforce: [0, 0, .67, 1],
+    // Warlocks dealt 30–55% of all player damage in every party size of the Alpha.10 matrix;
+    // the Rot King killed more solo characters than any other boss.
+    roleDamage: { warlock: .88, 'rot-king': .92 },
+    roleHp: { 'rot-king': .9 },
+    // Every hit reset a boss wind-up, so parties chained flinches and melted bosses. Solo keeps the
+    // flinch: with armor the solo boss kill rate fell (High Priest 6 of 7 → 3 of 10 in the matrix).
+    bossArmor: [false, true, true, true],
+    // First bag: successful solo characters reached 400 g after 6–9 attempts (4–7 clears), most party members never did.
+    prices: { pack10: 320 },
+    // Drifter solo cleared 0–1 of 20–25 routes and dealt 3.7 damage/s against 7.0–7.7 for Farmer and Student:
+    // the 0.99 reach dagger kept him inside every enemy's reach.
+    rootWeapons: { drifter: { light: { damage: 18, reach: 1.22 }, heavy: { damage: 30, reach: 1.36 } } } }
+}
+export const DEFAULT_BALANCE: BalanceId = 'alpha10'
+let active: BalanceProfile = BALANCE[DEFAULT_BALANCE]
+/** Test and experiment hook. Production code never calls it, so the default profile is always used there. */
+export function setBalanceProfile(id: BalanceId) {
+  if (!Object.hasOwn(BALANCE, id)) throw new Error('Unknown balance profile ' + id)
+  active = BALANCE[id]
+}
+export const balanceProfile = () => active
+export const partyBand = (players: number) => Math.max(1, Math.min(4, Math.round(players) || 1))
+
+interface Scalable { kind: string; role?: EnemyRole; summon?: unknown; hp: number; maxHp: number; damageScale?: number; steady?: number }
+/** Applies the start-of-run party scale to the generated enemies of a fresh expedition simulation. */
+export function applyPartyScale(actors: Scalable[], players: number, profile: BalanceProfile = active) {
+  const band = partyBand(players) - 1
+  for (const actor of actors) {
+    if (actor.kind === 'human' || actor.summon) continue
+    const scale = (BOSSES.has(actor.role ?? '') ? profile.boss : profile.enemy)[band]
+    actor.hp = actor.maxHp = Math.max(1, Math.round(actor.maxHp * scale.hp * (actor.role ? profile.roleHp[actor.role] ?? 1 : 1)))
+    const damage = Math.round(scale.damage * (actor.role ? profile.roleDamage[actor.role] ?? 1 : 1) * 1000) / 1000
+    if (damage !== 1) actor.damageScale = damage
+    if (BOSSES.has(actor.role ?? '') && profile.bossArmor[band]) actor.steady = 1
+  }
+  return band + 1
+}
+
+export interface Reinforcement { x: number; z: number; y: number; role?: EnemyRole }
+interface Spawnable { dungeon?: { cells: { id: number; kind: string; x: number; z: number; floor?: number; elevation?: number }[] }; enemySpawns: { x: number; z: number; y?: number; role?: EnemyRole }[] }
+/** Deterministic extra regular enemies for larger parties; the dungeon graph and checksum are untouched. */
+export function reinforcements(lab: Spawnable, players: number, profile: BalanceProfile = active): Reinforcement[] {
+  const share = profile.reinforce[partyBand(players) - 1] ?? 0
+  if (!share || !lab.dungeon) return []
+  const rooms = lab.dungeon.cells.filter(cell => cell.kind === 'combat' || cell.kind === 'elite')
+  return rooms.flatMap((cell, i) => {
+    if (Math.floor((i + 1) * share) === Math.floor(i * share)) return []
+    const y = cell.elevation ?? (cell.floor ?? 0) * 1.1
+    const resident = lab.enemySpawns.find(spawn => Math.abs(spawn.x - cell.x) < 4.8 && Math.abs(spawn.z - cell.z) < 4.8 && Math.abs((spawn.y ?? 0) - y) < 1)
+    // Reinforcements are regular melee fighters; shooters and elites stay one per room.
+    const role = !resident?.role || ['brute', 'knight'].includes(resident.role) || SHOOTERS.has(resident.role) ? undefined : resident.role
+    return [{ x: cell.x - 1.2, z: cell.z + .4, y, role }]
+  })
+}
+
+// Gold pickup experiments. The approved default is first-pickup ownership; the others exist only for
+// side-by-side simulation (tests/alpha10-routes.mjs ABYSS_GOLD_RULE) and need user approval to ship.
+export type GoldRule = 'first-pickup' | 'party-split' | 'nearby-split'
+let gold: GoldRule = 'first-pickup'
+export function setGoldRule(rule: GoldRule) {
+  if (rule !== 'first-pickup' && rule !== 'party-split' && rule !== 'nearby-split') throw new Error('Unknown gold rule ' + rule)
+  gold = rule
+}
+export const goldRule = () => gold
+
+const merged = new Map<string, WeaponRule>()
+/** Root weapon rule with the active profile's override, cached per profile. */
+export function rootWeapon(kit: RootKit, attack: 'light' | 'heavy', base: WeaponRule): WeaponRule {
+  const override = active.rootWeapons[kit]?.[attack]
+  if (!override) return base
+  const key = active.id + ':' + kit + ':' + attack
+  let rule = merged.get(key)
+  if (!rule) merged.set(key, rule = { ...base, ...override })
+  return rule
+}
+
+/** Merchant price with the active profile's override. */
+export const priceOverride = (item: string) => active.prices[item]

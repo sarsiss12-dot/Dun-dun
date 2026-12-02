@@ -1,0 +1,5 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.10 test:dungeon
+> node tests/alpha3-dungeon.mjs
+
+10 production scenes, player walking, FPS corridor, map, resources after menu, 2 clients share generator version and checksum

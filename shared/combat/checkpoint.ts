@@ -42,7 +42,7 @@ const strings = (value: unknown, max = 100) => Array.isArray(value) && value.len
 const ids = (value: unknown) => Array.isArray(value) && value.length <= 256 && value.every(id => integer(id, 10_000)) && new Set(value).size === value.length
 const points = ['x','z','y','fall','yaw','hp','maxHp','stamina','posture','speed','motionX','motionZ','dodgeX','dodgeZ','attackYaw'] as const
 const timers = ['pattern','strikes','elapsed','regen','cooldown','gold'] as const
-const optional = ['bagSpace','maxStamina','staminaRate','damageScale','defense','dodgeScale','mobility','mana','maxMana'] as const
+const optional = ['bagSpace','maxStamina','staminaRate','damageScale','defense','dodgeScale','mobility','mana','maxMana','dodgeCost','rangedScale','trapWard','postureLimit','steady'] as const
 const actions = ['idle','light','heavy','enemy','dodge','block','parry','hit','stagger','cast','consume','dead']
 const gaits = ['idle','walk','run','sprint','combat','strafe']
 const isKit = (value: unknown) => value === 'armor' || isRootKit(value)

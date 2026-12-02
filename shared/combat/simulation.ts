@@ -16,6 +16,7 @@ import { DungeonNavigation } from '../world/navigation.js'
 import type { Race } from '../rpg/races.js'
 import type { RootKit } from '../characters/kit.js'
 import { bossRole, ENEMIES, enemyRule, enemyShot, type EnemyRole } from './enemies.js'
+import { goldRule } from './tuning.js'
 import { gravity, support } from '../world/ground.js'
 import { CONSUMABLES, type Consumable, type Item, type ItemKey } from '../rpg/items.js'
 import { HAZARDS } from '../world/hazards.js'
@@ -46,7 +47,7 @@ export interface Actor extends Vec2 {
   speed: number; motionX: number; motionZ: number; dodgeX: number; dodgeZ: number;
   combo?:number; chainUntil?:number; lastMove?:'light'|'heavy'|'dodge';
   attackYaw: number; gait: Gait; stride: number; targets: Set<string>
-  carrying?: ItemKey[]; bagSpace?: number; maxStamina?: number; staminaRate?: number; damageScale?: number; defense?: number; dodgeScale?: number; mobility?: number
+  carrying?: ItemKey[]; bagSpace?: number; maxStamina?: number; staminaRate?: number; damageScale?: number; defense?: number; dodgeScale?: number; mobility?: number; dodgeCost?: number; rangedScale?: number; trapWard?: number; postureLimit?: number; steady?: number
   weaponFamily?:keyof typeof FAMILIES; skillTimers?:string; drawTicks?:number; mana?: number; maxMana?: number; magicDefense?:number; protection?:Partial<Record<Region,number>>; effects?:Effects; counterUntil?:number; limbs?:number
   rpg?: { race: Race; technique?: RootKit; manaRate: number; spellPower: number;
     perkReady?:number; techniqueRank?:number; elfUntil?:number; curseReady?:number; repaired?:boolean; abilities?:(string|null)[]; ranks?:Record<string,number>; gift?:MasteryGift; elite?:EliteGift; passive?:Passive; shield?:boolean; weapon?:MasteryKey; mastery?:Mastery; ranged?:'bow'|'crossbow'; archer?:boolean; loaded?:boolean; ammo?:Partial<Record<Ammo,number>>; abilityReady?:Record<string,number>; pending?:{id:string; release:number; pitch:number}; aimPitch?:number; classCooldown: number; raceCooldown: number; empowered: boolean; souls: number; spark?: boolean; consuming?: Consumable; poison?: number; curse?: number; revival?:string }
@@ -139,8 +140,26 @@ export class Simulation {
       drops: this.drops, projectiles:this.projectiles, nextProjectile:this.nextProjectile, nextSummon:this.nextSummon, threatened: [...this.threatened], focuses: [...this.focuses], lostSight: [...this.lostSight], pursuit: [...this.pursuit], gateRevision:this.gateRevision
     })
   }
+  /** Adds start-of-run party reinforcements (ids bone-r*) after the generated enemies. */
+  reinforce(points: readonly (Vec2 & { y?: number; role?: EnemyRole })[]) {
+    for (const [i, point] of points.entries()) {
+      const enemy = createActor('bone-r' + i, 'guard', point)
+      enemy.yaw = 0
+      enemy.role = point.role
+      if (point.role) enemy.hp = enemy.maxHp = ENEMIES[point.role].hp
+      this.actors.push(enemy)
+    }
+  }
   restore(saved: SimCheckpoint) {
     if (!validCheckpoint(saved)) return false
+    // Party reinforcements are not part of the generated lab; recreate the saved ones so the roster matches.
+    const missing = saved.actors.filter(actor => !actor.summon && actor.id.startsWith('bone-r') && !this.actors.some(other => other.id === actor.id))
+    if (missing.length > 16) return false
+    for (const actor of missing) {
+      const at = saved.actors.filter(other => !other.summon).findIndex(other => other.id === actor.id)
+      const anchor = this.actors.filter(other => !other.summon)[at]
+      this.actors.splice(anchor ? this.actors.indexOf(anchor) : this.actors.length, 0, createActor(actor.id, actor.kind, actor, actor.kit))
+    }
     const permanent = this.actors.filter(actor=>!actor.summon)
     const savedPermanent = saved.actors.filter(actor=>!actor.summon)
     if (savedPermanent.length!==permanent.length || savedPermanent.some((actor,i)=>
@@ -292,7 +311,7 @@ export class Simulation {
         if(trap.hazard==='frost')this.inflict(actor,actor,'slow',130,.43,true)
         if(trap.hazard==='scorch')this.inflict(actor,actor,'burn',180,3)
         if (actor.rpg && trap.hazard === 'curse') actor.rpg.curse = actor.rpg.race === 'human' ? 360 : 240
-        const damage = hazard.damage + (this.lab.dungeon!.options.difficulty - 1) * 4
+        const damage = Math.round((hazard.damage + (this.lab.dungeon!.options.difficulty - 1) * 4) * (1 - (actor.trapWard ?? 0)))
         actor.hp = Math.max(0, actor.hp - damage)
         begin(actor, actor.hp > 0 ? 'hit' : 'dead')
         this.events.push({ x: actor.x, z: actor.z, type: actor.kind === 'human' ? 'blood' : 'bone', target: actor.id, yaw: 0 })
@@ -533,11 +552,11 @@ export class Simulation {
     if(drawn>=8 && this.spendAmmo(actor,'arrow')){
       const power=Math.min(1,drawn/44), aim=cmd.aimPitch??0, long=rpg.weapon==='longbow'?1.19:1
       const steady=rpg.gift==='precision'&&actor.speed<.18?1.15:1
-      this.launch(actor,'arrow',(12+21*power)*(actor.damageScale??1)*steady*long,7+12*power,(8+13*power)*long,aim,undefined,(.62+.44*power)*long)
+      this.launch(actor,'arrow',(12+21*power)*(actor.damageScale??1)*(actor.rangedScale??1)*steady*long,7+12*power,(8+13*power)*long,aim,undefined,(.62+.44*power)*long)
     }
   }
   private advanceActor(actor: Actor, cmd: Command | undefined, solids: Lab['solids'], emit = true, intake?:Intake) {
-    if(actor.action==='cast'&&actor.rpg?.pending&&actor.elapsed<actor.rpg.pending.release&&cmd?.dodge&&actor.stamina>=DODGE.cost) begin(actor,'idle')
+    if(actor.action==='cast'&&actor.rpg?.pending&&actor.elapsed<actor.rpg.pending.release&&cmd?.dodge&&actor.stamina>=(actor.dodgeCost??DODGE.cost)) begin(actor,'idle')
     actor.elapsed++
     if (emit) this.bowDraw(actor,cmd)
     if (emit && actor.rpg) {
@@ -598,10 +617,10 @@ export class Simulation {
       if (cmd?.targetYaw !== undefined) actor.yaw = cmd.targetYaw
       else if (cmd?.facingYaw !== undefined) actor.yaw = cmd.facingYaw
       else if (magnitude > .06) actor.yaw = heading(x, z)
-      if (cmd?.dodge && actor.stamina >= DODGE.cost) {
+      if (cmd?.dodge && actor.stamina >= (actor.dodgeCost ?? DODGE.cost)) {
         actor.dodgeX = magnitude > .06 ? x / magnitude : -Math.sin(actor.yaw)
         actor.dodgeZ = magnitude > .06 ? z / magnitude : -Math.cos(actor.yaw)
-        begin(actor, 'dodge', DODGE.cost)
+        begin(actor, 'dodge', actor.dodgeCost ?? DODGE.cost)
         actor.lastMove='dodge'
         actor.chainUntil=this.tick+DODGE.duration+17
         actor.combo=0
@@ -698,13 +717,23 @@ export class Simulation {
           return
         }
         this.drops.splice(index, 1)
-        actor.gold += drop.amount
+        this.creditGold(actor, drop)
         if (drop.item && !intake) actor.bagSpace!--
         this.events.push({ ...drop, type: drop.item ? 'item' : 'loot', source: actor.id, yaw: actor.yaw, lootId: drop.id })
       } else this.interact(actor)
     }
   }
 
+  private creditGold(actor: Actor, drop: ItemDrop) {
+    const rule = goldRule()
+    if (!drop.amount || drop.item || rule === 'first-pickup') { actor.gold += drop.amount; return }
+    // Experiment only (see shared/combat/tuning.ts); the shipped rule is first-pickup ownership.
+    const members = this.actors.filter(other => other.kind === 'human' && (rule === 'party-split' ||
+      other.hp > 0 && Math.hypot(other.x-actor.x,other.z-actor.z) < 14 && Math.abs(other.y-actor.y) < 3))
+    const share = Math.floor(drop.amount / members.length)
+    for (const member of members) member.gold += share
+    actor.gold += drop.amount - share * members.length
+  }
   useSupply(actor: Actor, item: Consumable) {
     if (!actor.rpg || actor.hp <= 0 || (item==='regeneration'&&!actor.limbs) || (actor.action !== 'idle' && actor.action !== 'block')) return false
     begin(actor,'consume')
@@ -856,7 +885,7 @@ export class Simulation {
     if(!this.spendAmmo(actor,bow?'arrow':'bolt')) return
     rpg.loaded=false
     const power=id==='bow-power'
-    this.launch(actor,bow?'arrow':'bolt',(bow?(power?29:17):39)*(actor.damageScale??1)*(rpg.gift==='precision'&&actor.speed<.18?1.15:1),bow?12:25,bow?(power?18:13):20,pitch)
+    this.launch(actor,bow?'arrow':'bolt',(bow?(power?29:17):39)*(actor.damageScale??1)*(actor.rangedScale??1)*(rpg.gift==='precision'&&actor.speed<.18?1.15:1),bow?12:25,bow?(power?18:13):20,pitch)
   }
   private alliesNear(actor:Actor,reach:number) {
     return this.actors.filter(other=>party(other)===party(actor)&&other.hp>0&&Math.abs(other.y-actor.y)<.9&&
@@ -1074,12 +1103,15 @@ export class Simulation {
     if(!periodic)this.perk(target,'hurt',{target:actor,shot,region})
     this.threatened.set(target.id,{ id:actor.id,until:this.tick+150 })
     target.posture += posture*(gift==='impact'&&!periodic&&Math.hypot(actor.x-target.x,actor.z-target.z)<1.7?1.16:1)
-    const stagger = target.posture >= 55 || target.stamina === 0
+    // Endurance raises a player's stagger threshold (45 + 2 × Endurance, 55 at the base stat).
+    const stagger = target.posture >= (target.postureLimit ?? 55) || target.stamina === 0
     if (stagger) {
       target.posture = 0
       if (actor.rpg?.race === 'orc') actor.stamina = Math.min(actor.maxStamina ?? 100,actor.stamina+8)
     }
-    if (!periodic || target.hp<=0) begin(target,target.hp <= 0 ? 'dead' : stagger ? 'stagger' : 'hit')
+    // Party boss armor (set at run start, carried in checkpoints): a committed swing survives a flinch, not a posture break.
+    const armored = !stagger && target.hp > 0 && target.action === 'enemy' && Boolean(target.steady)
+    if ((!periodic || target.hp<=0) && !armored) begin(target,target.hp <= 0 ? 'dead' : stagger ? 'stagger' : 'hit')
     this.events.push({ ...target,type:target.kind === 'human' ? 'blood' : 'bone',source:actor.id,target:target.id,region,yaw:actor.attackYaw })
     if (target.hp > 0) return priorHp-target.hp
     const credited=actor.summon&&party(actor)?this.actors.find(owner=>owner.id===actor.summon!.owner)??actor:actor
@@ -1131,7 +1163,7 @@ export class Simulation {
             this.projectiles.push({id:++this.nextProjectile,owner:actor.id,human:false,shot,x:target.x,y:target.y+.12,z:target.z,
               vx:0,vy:0,vz:0,ttl:280,damage:rule.damage,posture:rule.posture,effect:'weak',duration:200,power:.24})
           }
-        }else this.launch(actor,shot,rule.damage,rule.posture,rule.reach,pitch)
+        }else this.launch(actor,shot,rule.damage*(actor.damageScale??1),rule.posture,rule.reach,pitch)
 
       }
       return

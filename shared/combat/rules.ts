@@ -1,3 +1,4 @@
+import { rootWeapon } from './tuning.js'
 export const ATTACKS = {
   light: { windup: 14, active: 9, recovery: 20, cost: 19, damage: 29, posture: 32, reach: 1.64, arc: 1.24 },
   heavy: { windup: 25, active: 12, recovery: 26, cost: 33, damage: 47, posture: 57, reach: 1.85, arc: 1.09 },
@@ -35,5 +36,5 @@ const BASIC = {
   enemy: { ...ATTACKS.enemy, targets: Infinity }
 }
 export function weaponRule(attack: Attack, kit: import('../characters/kit.js').Kit): WeaponRule {
-  return attack === 'enemy' || kit === 'armor' ? BASIC[attack] : ROOT_WEAPONS[kit][attack]
+  return attack === 'enemy' || kit === 'armor' ? BASIC[attack] : rootWeapon(kit, attack, ROOT_WEAPONS[kit][attack])
 }

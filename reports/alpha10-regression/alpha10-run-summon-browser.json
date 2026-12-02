@@ -1,0 +1,33 @@
+{
+  "attempts": [
+    {
+      "ability": "bone-sigil",
+      "spawned": 1,
+      "health": 116,
+      "checksum": "8d97e106"
+    },
+    {
+      "ability": "grave-champion",
+      "spawned": 1,
+      "health": 116,
+      "checksum": "8d97e106"
+    },
+    {
+      "ability": "marrow-host",
+      "spawned": 3,
+      "health": 116,
+      "checksum": "8d97e106"
+    },
+    {
+      "ability": "call-hound",
+      "spawned": 1,
+      "health": 116,
+      "checksum": "8d97e106"
+    }
+  ],
+  "fixture": "Level 34 and five available souls seeded in IndexedDB checkpoint. Opened via normal resume UI and used the equipped ability.",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  }
+}

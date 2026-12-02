@@ -35,3 +35,7 @@ Yerel tüccar, depo ve sefer çantası miktar seçer. Uyumlu yığın tam çanta
 ## Alpha.9
 
 Alım, satış, depo, kuşanma ve takas eski işlem kurallarını sürdürür. Satış ve çantadan bırakma açık ikinci onay gerektirir. Stack ve boş yuva görünümü gerçek item ve kapasiteyi kullanır. Alfa 9 tam rota botu ortak Abyss portalından başlayıp gerçek Room ve SQLite sonuç işlemlerini ölçer. Bot sınırlamaları denge raporundadır.
+
+## Alpha.10
+
+Gezgin çantası 320 g (önceki 400). Diğer çantalar ve fiyatlar aynı. Fiyat geçersiz kılmaları `shared/combat/tuning.ts` profilindedir. Altın ilk alanındır. Çevrimiçi partide toplayan kişi ve henüz altın almamış takım arkadaşları bildirimde görünür. Parti/yakın bölüşüm yalnız deney bayrağıdır ve kullanıcı onayı bekler. [Ekonomi ölçümü](../reports/ALPHA10-ECONOMY.md)

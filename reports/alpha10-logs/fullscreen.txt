@@ -1,0 +1,1 @@
+{"fullscreenCycles":20,"dialogs":["settings","HUD editor"],"landscape":[[844,390],[915,412],[740,360]],"portrait":true,"chromium":"158.0.8127.36","rgbComparison":true,"inputBlocked":true}

@@ -1,0 +1,4 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.10 test:camera
+> node tests/alpha3-camera.mjs
+

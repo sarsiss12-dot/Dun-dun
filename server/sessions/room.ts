@@ -1,6 +1,7 @@
 import { party, rewardable } from '../../shared/combat/summons.js'
 import { rollQuality } from '../../shared/rpg/loot-quality.js'
 import { bossRole } from '../../shared/combat/enemies.js'
+import { applyPartyScale, reinforcements } from '../../shared/combat/tuning.js'
 import { activeSlots } from '../../shared/rpg/skills.js'
 import { lightProjectile } from '../../shared/combat/projectiles.js'
 import { bagCapacity, isConsumable, itemUnits, storeStack, takeStack, type Item } from '../../shared/rpg/items.js'
@@ -285,9 +286,9 @@ export class Room {
     this.lastConnected=Date.now()
     if(this.history) for(const [id,{character}] of this.persistent) this.expeditionBags.set(id,structuredClone(character.bag))
     this.simulation = new Simulation(undefined, this.enemies, this.enemies, nextLab, this.expedition)
-    for (const boss of this.simulation.actors.filter(actor => bossRole(actor.role))) {
-      boss.hp = boss.maxHp = Math.round(boss.maxHp * (1 + Math.max(0,this.members.size-1) * .16))
-    }
+    // Party size is locked here; checkpoints carry the scaled actors through reconnects and restarts.
+    if (this.simulation.lab.dungeon) this.simulation.reinforce(reinforcements(this.simulation.lab, this.members.size))
+    applyPartyScale(this.simulation.actors, this.members.size)
     for (const [memberId, member] of this.members) {
       member.inputs.length = 0
       member.held = undefined

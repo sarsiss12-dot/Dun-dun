@@ -1,10 +1,10 @@
 # DUN & DUN: ABYSS
 
-[Alpha.9 teslimat ve test raporu](reports/ALPHA9-SUMMARY.md) · [Görev defteri](docs/TASK_LEDGER.md) · [Taslak PR #9](https://github.com/sarsiss12-dot/Dun-dun/pull/9)
+[Alpha.10 teslimat ve denge raporu](reports/ALPHA10-SUMMARY.md) · [Alpha.9](reports/ALPHA9-SUMMARY.md) · [Görev defteri](docs/TASK_LEDGER.md)
 
 İkonlu RPG günlüğü ekipman, çanta, statlar ve rota kartlarını gösterir. Çiftçi, Serseri ve Öğrenci sekmelerinden 66 sınıf düğümünü gez. Mobilde HUD Düzenle ekranında Sabit, Dinamik ve Hibrit joystick seçenekleri bulunur. Karakter oluşturucu yatay üç panelde görünüm, canlı 3D model ve ırk özelliklerini gösterir. Abyss’te Eğitim veya Büyü Öğretmeni üzerinden uzmanlık öğren, aktiflerin rütbesini yükselt ve Z/X yuvalarını değiştir. Tüccar, depo ve takasta mühimmat ile sarf miktarları ayarlanabilir. Bir ok destesi 25, arbalet oku destesi 20 birim taşır. Çevrimiçi kalıcı işlemler doğrulanmış SQLite veya PostgreSQL oturumu gerektirir.
 
-**0.1.0-alpha.9** · Türkçe 3D Soulslike prototipi. Ana menüde Karakterler’e gir ve üç yuvadan birini seç. Altı ırktan bir karakter yarat ve bağımsız bir dünya kaydet. Seçili karakter olmadan Oyuna Gir solo Kül Mahzeni’ni açar. Grafik Laboratuvarı Painted Fantasy Grimdark B, deneysel A/C ve üç kök görünümü sunar. Prosedürel Keşif ile bir seed seçip yeni mahzene in. Multiplayer menüsünden 1–4 kişilik otoriter savaş odası aç veya kodla katıl. TPS varsayılandır ve oyun sırasında FPS’ye geçilebilir.
+**0.1.0-alpha.10** · Türkçe 3D Soulslike prototipi. Ana menüde Karakterler’e gir ve üç yuvadan birini seç. Altı ırktan bir karakter yarat ve bağımsız bir dünya kaydet. Seçili karakter olmadan Oyuna Gir solo Kül Mahzeni’ni açar. Grafik Laboratuvarı Painted Fantasy Grimdark B, deneysel A/C ve üç kök görünümü sunar. Prosedürel Keşif ile bir seed seçip yeni mahzene in. Multiplayer menüsünden 1–4 kişilik otoriter savaş odası aç veya kodla katıl. TPS varsayılandır ve oyun sırasında FPS’ye geçilebilir.
 
 ## Çalıştırma
 
@@ -91,10 +91,10 @@ Co-op için bir oyuncu oda kurar, diğerleri kod ile katılır. Herkes hazır ol
 1. Render Dashboard’da mevcut **dun-and-dun-abyss** Web Service ayarlarında `sarsiss12-dot/Dun-dun` deposuna bağlı dalı `codex/abyss-immersion-polish0` olarak seç. Root Directory boş kalsın.
 2. Service Name `dun-and-dun-abyss`, Runtime **Node**, Region **Frankfurt**, Instance **Free**. Environment'a `NODE_VERSION=22.22.0` ve `NPM_CONFIG_INCLUDE=dev` ekle. Bu ayar build sırasında TypeScript ve Vite’ı kurar.
 3. Build Command `npm ci && npm run build`, Start Command `npm start`, Health Check Path `/health`. İstersen aynı değerler için repodaki `render.yaml` dosyasını belirterek Blueprint kullan.
-4. Deploy sonrası HTTPS sayfasını ve `/health` yanıtını aç. `version=0.1.0-alpha.9` ve `protocol=7` beklenir. Free yapılandırmasında `persistence=temporary` beklenir. İki sekmede aynı odayı aç, hazır olup ortak bir kırılabilir nesne ve ganimeti doğrula. Sunucu Render’ın `PORT` değerini kullanır ve `0.0.0.0` üzerinde dinler. Tarayıcı HTTPS üzerinden `wss://<servis>/ws` kullanır.
+4. Deploy sonrası HTTPS sayfasını ve `/health` yanıtını aç. `version=0.1.0-alpha.10` ve `protocol=7` beklenir. Free yapılandırmasında `persistence=temporary` beklenir. İki sekmede aynı odayı aç, hazır olup ortak bir kırılabilir nesne ve ganimeti doğrula. Sunucu Render’ın `PORT` değerini kullanır ve `0.0.0.0` üzerinde dinler. Tarayıcı HTTPS üzerinden `wss://<servis>/ws` kullanır.
 5. Sunucu oda durumu bellektedir. Tarayıcı tercihleri ve solo RPG arşivi ayrı IndexedDB veritabanlarında tutulur. Render diski üzerinde kalıcı karakter veya dünya kaydı tutulmaz.
 
-Alpha.9 yapılandırması repoda hazır. Canlı Render dağıtımı bu teslimatta yapılmadı. Free yeniden başlatması RAM’deki odaları sonlandırır.
+Alpha.10 yapılandırması repoda hazır (`render.yaml` dalı `codex/abyss-gameplay-balance0`). Canlı Render dağıtımı bu teslimatta yapılmadı. Free yeniden başlatması RAM’deki odaları sonlandırır.
 
 ## Codex Cloud
 
@@ -109,6 +109,10 @@ Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değer
 İki seviyeli yeni dünyalarda harita katı otomatik izler. Kat düğmesi diğer katı gösterir ve tekrar otomatiğe döner. Okçu dalında yay için saldırıyı basılı tut ve bırak. Eşiğe ulaşmadan bırakırsan ok harcanmaz. PC’de F ile eski ağır atış komutu da kullanılabilir. Arbalette ilk saldırı doldurur, ikinci tetik ateş eder. Ok ve arbalet oku çantadan harcanır. Cast sırasında yön sabitlenir. Ayarlar menüsündeki beş ses seviyesi cihazda saklanır.
 
 Düşük profille sınırlı SwiftShader A/B için `ABYSS_PERF_LOW_ONLY=1` kullanılabilir. `ABYSS_RECORD_COMBAT=1 npm run test:combat-browser` yalnız test hesabı ve sahnesiyle FPS/TPS yay oynanışını WebM olarak kaydeder.
+
+## Alpha.10 denge araçları
+
+`npm run build` sonrasında `node tests/alpha10-routes.mjs` gerçek Room, portal, SQLite sonucu ve olay izlemeli botlarla tam rota matrisini çalıştırır. Anahtarlar: `ABYSS_BOT` (`alpha9`, `novice`, `guarded`, `tactical`), `ABYSS_BALANCE` (`alpha9`, `alpha10`), `ABYSS_SEEDS`, `ABYSS_GROUPS`, `ABYSS_ROUTE_ATTEMPTS`, `ABYSS_MAX_DEPTH`, deney için `ABYSS_GOLD_RULE`, `ABYSS_LOOT`, `ABYSS_AFK`. `node tests/alpha10-matrix.mjs` 14 kolu dört paralel süreçte `reports/alpha10-raw/` altına yazar. `node tests/alpha10-compare.mjs etiket=dosya.json …` Markdown kıyas tablosu üretir. `node tests/alpha10-progression.mjs`, `node tests/alpha10-route-perf.mjs` ve `node tests/alpha10-stat-ui.mjs` ilerleme modeli, otoriter tick maliyeti ve eğitim kartı içindir. Denge profili `shared/combat/tuning.ts` içindedir; üretim her zaman varsayılan `alpha10` profilini kullanır, `alpha9` eski kuralları birebir verir. Tarayıcı testleri Chromium yolunu `CHROMIUM_PATH` ile alır.
 
 ## Alpha.9 için testler
 

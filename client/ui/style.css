@@ -319,6 +319,7 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .stat-card{padding:.45rem;display:grid;gap:.4rem}
 .stat-title{display:flex;align-items:center;gap:.4rem}
 .stat-title b{margin-inline-start:auto;color:#f0c789}
+.stat-hint{display:block;margin:.3rem 0 .35rem;color:#9d927f;font-size:.66rem;line-height:1.3}
 .stat-changes{display:flex;flex-direction:column;gap:.2rem;color:#cbbda5;line-height:1.32;font-size:.72rem}
 .skill-note{display:flex;align-items:flex-start;gap:.42rem;font-size:.77rem;margin:.38rem 0}
 .skill-note strong,.skill-note small{display:block}
