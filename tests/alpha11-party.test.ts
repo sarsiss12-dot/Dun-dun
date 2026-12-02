@@ -81,3 +81,19 @@ test('contribution gold: helpers who fought, healed or blocked share, a followin
     assert.deepEqual(again.contributors(again.actors.find(x => x.id === 'a')!), ['a'])
   } finally { setGoldRule('first-pickup') }
 })
+
+test('a stat at its effective cap cannot take more SP; legacy values above it are kept', async () => {
+  const { trainable, trainLimit, STAT_SOFT_CAP } = await import('../shared/rpg/progression.js')
+  const c = hero('drifter')
+  assert.equal(trainLimit('dexterity'), STAT_SOFT_CAP)
+  assert.equal(trainLimit('strength'), 99)
+  c.stats.dexterity = STAT_SOFT_CAP - 1
+  assert.ok(trainable(c.stats, 'dexterity'))
+  c.stats.dexterity = STAT_SOFT_CAP
+  assert.ok(!trainable(c.stats, 'dexterity'))
+  // An old save with 18 Perception keeps it (no deletion, no SP refund) and simply cannot add more.
+  c.stats.perception = 18
+  assert.ok(!trainable(c.stats, 'perception'))
+  assert.equal(c.stats.perception, 18)
+  assert.ok(trainable(c.stats, 'endurance'))
+})

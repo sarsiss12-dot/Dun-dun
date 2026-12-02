@@ -221,7 +221,18 @@ export function tacticalCommands(room,ctx,tick){
       // Striking first interrupts a telegraphed swing when our blow lands before theirs.
       const interrupt=threat&&!threat.shooter&&threat.enemy===target&&gap<reach*.92&&ready&&actor.action==='idle'&&
         threat.lands>light.windup+2&&!bossRole(target.role)
-      if(interrupt&&rules.punish)command.attack='light'
+      // Counter window (drifter evade, block/parry): the next swing is a combo-3 counter, so take it at once.
+      const countering=rules.punish&&(actor.counterUntil??0)>tick&&actor.action==='idle'&&actor.stamina>=light.cost
+      const short=light.reach<1.4
+      // Early wind-up: a guard cannot block while it winds up, and a faster blow lands first and cancels the swing.
+      const targetWind=target.action==='enemy'?combatRule(target,'enemy'):undefined
+      const early=rules.punish&&targetWind&&!enemyShot(target.role,target.pattern)&&!bossRole(target.role)&&
+        targetWind.windup-target.elapsed>light.windup+2&&gap<reach*.92&&actor.action==='idle'&&actor.stamina>=light.cost&&
+        (!threat||threat.enemy===target)
+      if(countering&&gap<reach*.92&&(!threat||threat.lands>light.windup+1))command.attack='light'
+      else if(early)command.attack='light'
+      else if(countering&&gap<reach+1.6&&!threat){const pace=flat(actor,target);command.x=pace.x;command.z=pace.z}
+      else if(interrupt&&rules.punish)command.attack='light'
       else if(threat&&rules.defend&&(threat.lands<=(actor.rpg?.shield?6:threat.shooter?8:4))&&(threat.lands>=0)&&
          (rules.defend>=1||(tick+id.length)%10<rules.defend*10)){
         const side=(id.charCodeAt(id.length-1)+Math.floor(tick/90))%2?1:-1
@@ -237,7 +248,8 @@ export function tacticalCommands(room,ctx,tick){
       }else if(threat&&rules.punish&&threat.lands>0){
         // A swing is coming and ours would land too late: never commit, step out of its reach and wait to punish.
         if(threat.shooter){const side=(id.charCodeAt(id.length-1)+Math.floor(tick/120))%2?1:-1;command.x=facing.x*.4+facing.z*side*.8;command.z=facing.z*.4-facing.x*side*.8}
-        else{command.x=-facing.x*.9;command.z=-facing.z*.9}
+        // A short weapon holds its ground and dodges through the swing instead of giving up the distance.
+        else if(!short){command.x=-facing.x*.9;command.z=-facing.z*.9}
       }else{
         const crowd=melee.filter(enemy=>enemy.alert).length
         // Punish window: the target is staggered, flinching, or in the recovery frames of its own swing.

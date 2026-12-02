@@ -7,7 +7,7 @@ import { localId } from '../persistence/local-id.js'
 import { ROOTS, classNode } from '../../shared/rpg/classes.js'
 import { bagCapacity, equipItem, itemTemplate, quantity, template, unequipItem, ITEMS, type ItemKey, type Slot } from '../../shared/rpg/items.js'
 import { DEFAULT_LOOK, RACES, type Appearance, type Race } from '../../shared/rpg/races.js'
-import { levelForXp, statsFor, xpForLevel, STATS, type Stats } from '../../shared/rpg/progression.js'
+import { levelForXp, statsFor, trainable, xpForLevel, STATS, type Stats } from '../../shared/rpg/progression.js'
 import { newCharacter, validName, transferStash, MAX_SAVE_BYTES, type Character, type Save, type World } from '../../shared/rpg/save.js'
 import type { RootKit } from '../../shared/characters/kit.js'
 import { DUNGEON_VERSION } from '../../shared/world/dungeon.js'
@@ -349,7 +349,7 @@ export class RpgPanel {
     if (action === 'train' && id && STATS.includes(id as keyof Stats)) await this.change(save => {
       const c = save.slots.find(c => c?.id === self?.id)
       const stat = id as keyof Stats
-      if (!this.inAbyss() || !c || c.sp < 1 || c.stats[stat] >= 99) throw new Error('Yeterli SP veya istatistik alanı yok.')
+      if (!this.inAbyss() || !c || c.sp < 1 || !trainable(c.stats, stat)) throw new Error('Yeterli SP yok veya bu stat etkili tavanında.')
       c.stats[stat]++; c.sp--
     }, '', true)
     if (id && ['buy','sell','repair','upgrade'].includes(action)) await this.change(save => {

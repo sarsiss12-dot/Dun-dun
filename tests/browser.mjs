@@ -24,6 +24,16 @@ async function check(page, fn, input) {
   catch (error) { console.error(fn.toString(), await state(page).catch(() => null)); throw error }
 }
 const button = (page, name) => page.getByRole('button', { name, exact: true })
+// Press a key for about one rendered frame at a time until the condition holds (bounded, real keyboard input).
+async function nudge(page, key, fn) {
+  for (let i = 0; i < 90; i++) {
+    if (await page.evaluate(fn)) return
+    await page.keyboard.down(key)
+    await paint(page)
+    await page.keyboard.up(key)
+  }
+  await check(page, fn)
+}
 async function shot(page, name) {
   await paint(page)
   if (process.env.ABYSS_REUSE_CAPTURES === '1' && !['14-android-yatay', '16-performans'].includes(name)) {
@@ -173,12 +183,15 @@ async function desktop() {
 
   await button(page, 'Yeniden başlat').click()
   // Move across, then face the urn with a forward step. Free attacks keep that facing.
-  await page.keyboard.down('a')
-  await check(page, () => window.abyss.state().player.x < -.7)
-  await page.keyboard.up('a')
-  await page.keyboard.down('w')
-  await check(page, () => window.abyss.state().player.facing > 3)
-  await page.keyboard.up('w')
+  // Short real key taps: holding the key while polling overshoots on slow software rendering (Alpha.11 root cause:
+  // the player drifted to x≈-1.95, the swing missed the urn and the lab skeleton killed the player while the test waited).
+  // Software rendering here draws ~2 frames/s, so one key frame is ~30 fixed steps: walk (C) keeps one tap near 1 m.
+  await page.keyboard.down('c')
+  await nudge(page, 'a', () => window.abyss.state().player.x < -.7)
+  await page.keyboard.up('c')
+  const lane = await state(page)
+  assert.ok(lane.player.x > -1.15, 'stopped beside the urn: ' + lane.player.x)
+  await nudge(page, 'w', () => window.abyss.state().player.facing > 3)
   await page.evaluate(() => window.abyss.freeze('break'))
   await page.keyboard.press('f')
   await check(page, () => window.abyss.state().frozen && window.abyss.state().broken.includes(0))

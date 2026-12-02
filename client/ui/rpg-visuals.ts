@@ -1,6 +1,6 @@
 import { itemTemplate, itemName, quantity, template, GEAR_SLOTS, type Gear, type Item, type ItemKey, type Slot } from '../../shared/rpg/items.js'
 import { AFFIX_LABELS, RARITY_NAMES, type Affix } from '../../shared/rpg/loot-quality.js'
-import { statsFor, type Stats } from '../../shared/rpg/progression.js'
+import { statsFor, trainable, trainLimit, type Stats } from '../../shared/rpg/progression.js'
 import type { Character } from '../../shared/rpg/save.js'
 import { glyphSvg, icon, slotGlyph } from './icons.js'
 
@@ -49,12 +49,15 @@ export function statCard(character: Character, stat: keyof Stats, control: HTMLB
     value.textContent = row.name+' '+number(row.before)+' → '+number(row.after)
     list.append(value)
   }
-  if (!rows.length) list.textContent = character.stats[stat]===99 ? 'Üst sınır' : 'Bu artışta özet değerler sabit'
+  const capped = !trainable(character.stats, stat)
+  const affix = Object.values(character.gear).reduce((sum, item) => sum + (item.affixes?.[stat] ?? 0), 0)
+  if (capped) list.textContent = 'Etkili tavan ' + trainLimit(stat) + ' · daha fazla puan etki etmez, SP korunur'
+  else if (!rows.length) list.textContent = affix > 0 ? 'Ekipman niteliğiyle tavanda · niteliği çıkarınca bu puan etkili olur' : 'Bu artışta özet değerler sabit'
   const hint = document.createElement('small')
   hint.className = 'stat-hint'
   hint.textContent = STAT_HINTS[stat] + ' Bedel: 1 SP, yalnız Abyss eğitmeninde.'
-  control.disabled = character.sp < 1 || character.stats[stat] >= 99
-  control.title = character.sp < 1 ? '1 SP gerekli' : character.stats[stat]>=99 ? 'Üst sınıra ulaşıldı' : 'Bir puan harca'
+  control.disabled = character.sp < 1 || capped
+  control.title = capped ? 'Etkili tavana ulaşıldı' : character.sp < 1 ? '1 SP gerekli' : 'Bir puan harca'
   card.append(list,hint,control)
   return card
 }
