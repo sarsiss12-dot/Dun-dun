@@ -1,7 +1,7 @@
 import { party, rewardable } from '../../shared/combat/summons.js'
 import { rollQuality } from '../../shared/rpg/loot-quality.js'
 import { bossRole } from '../../shared/combat/enemies.js'
-import { applyDepthScale, applyPartyScale, depthScale, reinforcements } from '../../shared/combat/tuning.js'
+import { applyDepthScale, applyPartyScale, depthScale, reinforcements, shareOut, xpRule } from '../../shared/combat/tuning.js'
 import { activeSlots } from '../../shared/rpg/skills.js'
 import { lightProjectile } from '../../shared/combat/projectiles.js'
 import { bagCapacity, isConsumable, itemUnits, storeStack, takeStack, type Item } from '../../shared/rpg/items.js'
@@ -425,7 +425,12 @@ export class Room {
         const enemy = this.simulation.actors.find(actor => actor.id === target)
         if (enemy && rewardable(enemy) && enemy.kind!=='human') {
           this.scored.add(target)
-          this.award(source, Math.round((enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind]) * (enemy.rewardScale ?? 1)), target)
+          const xp = Math.round((enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind]) * (enemy.rewardScale ?? 1))
+          const killer = this.simulation.actors.find(actor => actor.id === source)
+          // Experiment only: contribution split (total conserved, killer first). Shipped rule: last hit / summon owner.
+          if (xpRule() === 'contribution' && killer?.kind === 'human')
+            for (const [player, amount] of shareOut(xp, this.simulation.contributors(killer))) this.award(player, amount, target)
+          else this.award(source, xp, target)
         }
       }
       this.events.push({ id: ++this.eventID, type, x:eventPosition(x), y:y?eventPosition(y):undefined,

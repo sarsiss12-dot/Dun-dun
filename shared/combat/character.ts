@@ -4,6 +4,7 @@ import { ADVANCED } from '../rpg/advanced-abilities.js'
 import { abilityAt, basicClass, branchAllows, classPassive } from '../rpg/class-abilities.js'
 import type { Character } from '../rpg/save.js'
 import { statsFor } from '../rpg/progression.js'
+import { balanceProfile } from './tuning.js'
 import { bagCapacity, itemUnits, template } from '../rpg/items.js'
 import { SPECIALIZATIONS } from '../rpg/specializations.js'
 import { activeSlots, ROOT_TECHNIQUE, skillRank } from '../rpg/skills.js'
@@ -29,6 +30,9 @@ export function configureCharacter(actor: Actor, character: Character) {
   actor.rangedScale = stats.rangedDamage
   actor.trapWard = stats.trapWard
   actor.postureLimit = stats.posture
+  const evade = character.root === 'drifter' ? balanceProfile().drifterEvade : undefined
+  actor.evadeWindow = evade?.window
+  actor.evadeStamina = evade?.stamina
   actor.mobility = stats.mobility
   actor.bagSpace = bagCapacity(character.gear) - character.bag.length
   const branch = basicClass(character.classId)

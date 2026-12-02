@@ -31,6 +31,7 @@ export interface SimCheckpoint {
   escaped: string[]
   drops: Simulation['drops']
   threatened: Focus[]
+  contribution?: [string, number][]
   focuses: Focus[]
   lostSight?: [string,{ point:Vec2; until:number }][]
   pursuit?: [string,{ point?:Vec2; until:number; gates:number }][]
@@ -42,7 +43,7 @@ const strings = (value: unknown, max = 100) => Array.isArray(value) && value.len
 const ids = (value: unknown) => Array.isArray(value) && value.length <= 256 && value.every(id => integer(id, 10_000)) && new Set(value).size === value.length
 const points = ['x','z','y','fall','yaw','hp','maxHp','stamina','posture','speed','motionX','motionZ','dodgeX','dodgeZ','attackYaw'] as const
 const timers = ['pattern','strikes','elapsed','regen','cooldown','gold'] as const
-const optional = ['bagSpace','maxStamina','staminaRate','damageScale','defense','dodgeScale','mobility','mana','maxMana','dodgeCost','rangedScale','trapWard','postureLimit','steady','rewardScale','tempo'] as const
+const optional = ['bagSpace','maxStamina','staminaRate','damageScale','defense','dodgeScale','mobility','mana','maxMana','dodgeCost','rangedScale','trapWard','postureLimit','steady','rewardScale','tempo','minions','evadeWindow','evadeStamina'] as const
 const actions = ['idle','light','heavy','enemy','dodge','block','parry','hit','stagger','cast','consume','dead']
 const gaits = ['idle','walk','run','sprint','combat','strafe']
 const isKit = (value: unknown) => value === 'armor' || isRootKit(value)
@@ -56,6 +57,8 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
   const s = value as SimCheckpoint
   if (!integer(s.tick) || !integer(s.random, 0xffffffff) || !ids(s.broken) || !ids(s.open) || !ids(s.keys) ||
       !strings(s.escaped) || !focusList(s.threatened) || !focusList(s.focuses)) return false
+  if (s.contribution !== undefined && !(Array.isArray(s.contribution) && s.contribution.length <= 8 &&
+    s.contribution.every(entry => Array.isArray(entry) && entry.length === 2 && strings([entry[0]]) && integer(entry[1])))) return false
   if (s.nextSummon !== undefined && !integer(s.nextSummon)) return false
   if (s.nextProjectile !== undefined && !integer(s.nextProjectile)) return false
   if (s.projectiles !== undefined && (!Array.isArray(s.projectiles) || s.projectiles.length>PROJECTILE_LIMIT ||

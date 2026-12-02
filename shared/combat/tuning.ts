@@ -31,6 +31,10 @@ export interface BalanceProfile {
   rootWeapons: Partial<Record<RootKit, WeaponOverride>>
   /** Expedition depth curve (Alpha.11). Absent means depth does not change enemies or rewards. */
   depth?: DepthCurve
+  /** Drifter root identity (Alpha.11): a dodge that really evades a hit opens a counter window (ticks) and refunds stamina once. */
+  drifterEvade?: { window: number; stamina: number }
+  /** Rot King phase-two minions, indexed by party size 1–4 (Alpha.10 summoned two for everyone). */
+  bossMinions?: readonly number[]
 }
 /** Per-depth slopes for the bands 1–10, 10–30, 30–50 and 50–cap. Growth slows with depth and stops at `cap`. */
 export interface DepthCurve {
@@ -91,7 +95,9 @@ export const BALANCE: Record<BalanceId, BalanceProfile> = {
   // Alpha.11: Alpha.10 party rules plus a bounded depth curve. Depth 1 is exactly Alpha.10.
   alpha11: undefined as unknown as BalanceProfile
 }
-BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11', depth: {
+BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11',
+  drifterEvade: { window: 50, stamina: 10 }, bossMinions: [1, 2, 2, 2],
+  depth: {
   cap: 100,
   // depth 10 / 30 / 50 / 100: HP ×1.36 / ×1.80 / ×2.04 / ×2.29, damage ×1.18 / ×1.42 / ×1.56 / ×1.71
   hp: [.04, .022, .012, .005], damage: [.02, .012, .007, .003],
@@ -108,7 +114,7 @@ export function setBalanceProfile(id: BalanceId) {
 export const balanceProfile = () => active
 export const partyBand = (players: number) => Math.max(1, Math.min(4, Math.round(players) || 1))
 
-interface Scalable { kind: string; role?: EnemyRole; summon?: unknown; hp: number; maxHp: number; damageScale?: number; steady?: number }
+interface Scalable { kind: string; role?: EnemyRole; summon?: unknown; hp: number; maxHp: number; damageScale?: number; steady?: number; minions?: number }
 /** Applies the start-of-run party scale to the generated enemies of a fresh expedition simulation. */
 export function applyPartyScale(actors: Scalable[], players: number, profile: BalanceProfile = active) {
   const band = partyBand(players) - 1
@@ -119,6 +125,7 @@ export function applyPartyScale(actors: Scalable[], players: number, profile: Ba
     const damage = Math.round(scale.damage * (actor.role ? profile.roleDamage[actor.role] ?? 1 : 1) * 1000) / 1000
     if (damage !== 1) actor.damageScale = damage
     if (BOSSES.has(actor.role ?? '') && profile.bossArmor[band]) actor.steady = 1
+    if (BOSSES.has(actor.role ?? '') && profile.bossMinions) actor.minions = profile.bossMinions[band]
   }
   return band + 1
 }
@@ -161,10 +168,10 @@ export function reinforcements(lab: Spawnable, players: number, profile: Balance
 
 // Gold pickup experiments. The approved default is first-pickup ownership; the others exist only for
 // side-by-side simulation (tests/alpha10-routes.mjs ABYSS_GOLD_RULE) and need user approval to ship.
-export type GoldRule = 'first-pickup' | 'party-split' | 'nearby-split'
+export type GoldRule = 'first-pickup' | 'party-split' | 'nearby-split' | 'contribution'
 let gold: GoldRule = 'first-pickup'
 export function setGoldRule(rule: GoldRule) {
-  if (rule !== 'first-pickup' && rule !== 'party-split' && rule !== 'nearby-split') throw new Error('Unknown gold rule ' + rule)
+  if (rule !== 'first-pickup' && rule !== 'party-split' && rule !== 'nearby-split' && rule !== 'contribution') throw new Error('Unknown gold rule ' + rule)
   gold = rule
 }
 export const goldRule = () => gold
@@ -182,3 +189,21 @@ export function rootWeapon(kit: RootKit, attack: 'light' | 'heavy', base: Weapon
 
 /** Merchant price with the active profile's override. */
 export const priceOverride = (item: string) => active.prices[item]
+
+// Kill XP experiment (Alpha.11). The shipped rule stays last-hit (summon kills credit the owner).
+// 'contribution' splits a kill's XP over party members who contributed in the window; total is conserved.
+export type XpRule = 'last-hit' | 'contribution'
+let xp: XpRule = 'last-hit'
+export function setXpRule(rule: XpRule) {
+  if (rule !== 'last-hit' && rule !== 'contribution') throw new Error('Unknown XP rule ' + rule)
+  xp = rule
+}
+export const xpRule = () => xp
+/** Contribution window (ticks, 60 Hz): damage to enemies, effective heal/protect on others, block/parry, debuff, revive. */
+export const CONTRIBUTION_WINDOW = 1200
+/** Deterministic integer split: everyone gets floor(total/n), the remainder goes to the first id (picker or killer). */
+export function shareOut(total: number, ids: readonly string[]) {
+  const unique = [...new Set(ids)]
+  const share = Math.floor(total / unique.length)
+  return new Map(unique.map((id, i) => [id, share + (i === 0 ? total - share * unique.length : 0)]))
+}
