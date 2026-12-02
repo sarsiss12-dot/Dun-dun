@@ -87,10 +87,14 @@ export class Controls {
     }, { signal })
     joystick.addEventListener('pointerdown', e => { startMove(e,joystick) }, { signal })
     for (const btn of buttons.querySelectorAll<HTMLButtonElement>('button')) {
+      if (btn.dataset.skillToggle !== undefined) continue
       btn.addEventListener('pointerdown', e => {
         if (!allowed()) return
         e.preventDefault()
         btn.setPointerCapture(e.pointerId)
+        // Skill bar: the same pulse as the G/Z/X/B keys, consumed by the next fixed simulation step.
+        const technique = btn.dataset.technique
+        if (technique === 'class' || technique === 'race' || technique === 'primary' || technique === 'secondary') { this.pulses.add(technique); return }
         const action = btn.dataset.control
         if (action === 'camera') presentation('camera')
         if (action === 'attack' && bowEquipped()) {

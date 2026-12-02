@@ -1,7 +1,7 @@
 import { chosenQuantity, quantitySelect } from './quantity.js'
 import { RESIDENTS } from '../assets/camp-npcs.js'
 import { buy, buyPrice, sell, salePrice, smith, stock } from '../../shared/rpg/economy.js'
-import { activeSlots, canSlot, advanceClass, bindSkill, learnSkill, rankableSkill, rankPrice, skillRank, SKILLS, skillsFor, upgradeSkill } from '../../shared/rpg/skills.js'
+import { activeSlots, canSlot, advanceClass, bindSkill, learnNotice, learnSkill, rankableSkill, rankPrice, skillRank, SKILLS, skillsFor, slotState, upgradeSkill } from '../../shared/rpg/skills.js'
 import { BIOME_NAMES, routesFor, type Route } from '../../shared/rpg/routes.js'
 import { localId } from '../persistence/local-id.js'
 import { ROOTS, classNode } from '../../shared/rpg/classes.js'
@@ -197,20 +197,32 @@ export class RpgPanel {
         fields.append(stats)
       }
       for (const skill of skillsFor(self)) {
-        const note = skill.name + ' · ' + skill.text + ' · Sv. ' + skill.level + ' · ' + skill.sp + ' SP' +
+        const state=slotState(self,skill.id)
+        const kindLabel=state.kind==='passive'?'Pasif · otomatik çalışır, buton gerekmez':'Aktif · savaşta buton'
+        const note = skill.name + ' · ' + kindLabel + ' · ' + skill.text + ' · Sv. ' + skill.level + ' · ' + skill.sp + ' SP' +
           (skill.prerequisite ? ' · Ön koşul: ' + SKILLS.find(entry => entry.id === skill.prerequisite)?.name : '')
         if (!self.skills.includes(skill.id)) this.appendAction(fields, note, 'learn', 'Öğren', skill.id)
         else {
           const line = document.createElement('p')
           const ability=rankableSkill(skill.id), rank=skillRank(self,skill.id)
           line.className='skill-note'
+          line.dataset.skill=skill.id
+          line.dataset.kind=state.kind
+          line.dataset.slot=state.key??''
           line.innerHTML=glyphSvg(skill.id)
-          line.append(skill.name + ' · Öğrenildi' + (ability?' · Rütbe '+rank+'/3':''))
+          const where=state.kind==='passive'?'Pasif · otomatik çalışır, buton gerekmez':
+            state.key==='G'?'Aktif · G / Teknik düğmesi':state.key?'Aktif · '+state.key+' yuvasında':'Aktif · atanmadı, aşağıdan yuvaya ata'
+          line.append(skill.name + ' · Öğrenildi · ' + where + (ability?' · Rütbe '+rank+'/3':''))
           fields.append(line)
           if(canSlot(self,skill.id)){
             if(ability&&rank<3)this.appendAction(fields,'Rütbe '+(rank+1)+' · '+rankPrice(rank)+' SP · Sv. '+(skill.level+rank*2),'rank','Yükselt',skill.id)
             const slots=activeSlots(self)
-            for(const slot of [1,2])this.appendAction(fields,slot===1?'Z':'X','bind',slots[slot-1]===skill.id?'Yuvayı boşalt':'Yuvaya ata',slot+':'+(slots[slot-1]===skill.id?'none':skill.id))
+            for(const slot of [1,2]){
+              const key=slot===1?'Z':'X', current=slots[slot-1]
+              const replaces=current&&current!==skill.id?SKILLS.find(entry=>entry.id===current)?.name??current:undefined
+              this.appendAction(fields,key+(replaces?' · şu an '+replaces:current===skill.id?' · bu yetenek':' · boş'),'bind',
+                current===skill.id?'Yuvayı boşalt':replaces?'Değiştir':'Yuvaya ata',slot+':'+(current===skill.id?'none':skill.id))
+            }
           }
         }
       }
@@ -319,12 +331,21 @@ export class RpgPanel {
     if (action === 'deposit' || action === 'withdraw') await this.change(save => {
       if (!self || !id || !transferStash(save,self.id,id,action==='deposit',amount,localId())) throw new Error('Aktarım tamamlanamadı. Kapasiteyi kontrol et.')
     }, '', true)
+    // A bind that would replace another skill needs a second tap: no silent overwrite.
+    if (action === 'bind' && id && self && !id.endsWith(':none')) {
+      const current = activeSlots(self)[Number(id[0])-1]
+      if (current && current !== id.slice(2) && !confirmAction(button, 'Değiştirmeyi onayla', id)) return
+    }
     if (['learn','advance','rank','bind'].includes(action) && id) await this.change(save => {
       const c = save.slots.find(c => c?.id === self?.id)
       const applied = c && (action === 'advance' ? advanceClass(c,id,this.inAbyss()) :
         action==='rank'?upgradeSkill(c,id,this.inAbyss()):action==='bind'?bindSkill(c,id,this.inAbyss()):learnSkill(c,id,this.inAbyss()))
       if (!applied) throw new Error('Abyss, sınıf, seviye veya SP koşulu karşılanmadı.')
     }, action === 'advance' ? 'Sınıf geçişi tamamlandı.' : 'Yetenek düzeni güncellendi.', true)
+    if (action === 'learn' && id) {
+      const learned = this.selected
+      if (learned?.skills.includes(id)) this.message(learnNotice(learned, id))
+    }
     if (action === 'train' && id && STATS.includes(id as keyof Stats)) await this.change(save => {
       const c = save.slots.find(c => c?.id === self?.id)
       const stat = id as keyof Stats

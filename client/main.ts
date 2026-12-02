@@ -6,6 +6,8 @@ import { explorationHint } from '../shared/world/senses.js'
 import { rollQuality } from '../shared/rpg/loot-quality.js'
 import { racialHint } from '../shared/combat/perception.js'
 import { ROOT_TECHNIQUE } from '../shared/rpg/skills.js'
+import { RACES } from '../shared/rpg/races.js'
+import { techniqueBlock } from '../shared/combat/technique-reason.js'
 import { OnlineEconomy } from './ui/online-economy.js'
 import { supplyCount, supplyLimit } from '../shared/rpg/economy.js'
 import { configureCharacter } from '../shared/combat/character.js'
@@ -146,7 +148,7 @@ async function main() {
     mode = next
     reset()
     shell.scene(mode)
-    shell.techniques(Boolean(run), Boolean(player.rpg?.technique), Boolean(run), player.rpg?.abilities)
+    shell.techniques(Boolean(run), Boolean(player.rpg?.technique), Boolean(run), player.rpg?.abilities, skillArt(run?.character))
     scene.setArt(mode === 'lab' ? prefs.style : 'B')
     scene.setOutfit(player.id, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit, run?.character ?? campCharacter)
     if (mode === 'abyss' && campCharacter) { shell.campTitle(); campProgress(campCharacter) }
@@ -513,7 +515,7 @@ async function main() {
     shell.updateLobby(packet, onlineId)
     const member = packet.members.find(m => m.id === onlineId)
     if (changed) {
-      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.activeSkills)
+      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.activeSkills,skillArt(member?.avatar))
       if (packet.stage === 'camp') shell.campTitle()
     }
     if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP',member.xp)
@@ -614,6 +616,7 @@ async function main() {
   let bloodTick = -1000
   let frozen = false
   let compareFrame = false
+  let lastRefusal = -999
   function frame(now: number) {
     const dt = (now - last) / 1000
     last = now
@@ -631,6 +634,11 @@ async function main() {
         command.aimPitch=Math.max(-.85,Math.min(.85,pitch))
       }
       if (scene.shoulder.mode === 'fps') command.facingYaw = scene.shoulder.yaw
+      // A refused G/Z/X/B press tells the player why (local rules mirror the simulation; online the server decides).
+      if (command.technique && mode !== 'online') {
+        const reason = techniqueBlock(player, command.technique, simulation.tick)
+        if (reason && simulation.tick - lastRefusal > 40) { shell.message(reason); lastRefusal = simulation.tick }
+      }
       for (const actor of simulation.actors) {
         const point = previous.get(actor.id)
         if (point) { point.x = actor.x; point.z = actor.z }
@@ -846,5 +854,8 @@ async function main() {
     if (e.persisted) return
     teardown()
   })
+}
+function skillArt(character?:{root:keyof typeof ROOT_TECHNIQUE;race:keyof typeof RACES}) {
+  return character ? { root: ROOT_TECHNIQUE[character.root], race: RACES[character.race].active[0] } : {}
 }
 void main()

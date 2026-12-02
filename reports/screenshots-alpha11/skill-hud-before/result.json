@@ -1,0 +1,204 @@
+{
+  "build": "/home/user/Dun-dun",
+  "fixture": "Local IndexedDB dwarf Farmer, level 15, 12 SP, class Savaşçı (farmer-1), no skills. Learning, binding and casting use the normal production UI.",
+  "steps": [
+    {
+      "name": "learn farm-labor feedback",
+      "ok": false,
+      "detail": "otomatik çalışır"
+    },
+    {
+      "name": "learn farm-sweep feedback",
+      "ok": true,
+      "detail": "G|Teknik"
+    },
+    {
+      "name": "learn armor feedback",
+      "ok": false,
+      "detail": "otomatik çalışır"
+    },
+    {
+      "name": "learn shield-bash feedback",
+      "ok": false,
+      "detail": "Z yuvasına atandı"
+    },
+    {
+      "name": "learn riposte feedback",
+      "ok": false,
+      "detail": "X yuvasına atandı"
+    },
+    {
+      "name": "SP spent once per learn",
+      "ok": true,
+      "detail": "sp=5"
+    },
+    {
+      "name": "actives auto-assigned to free slots",
+      "ok": false
+    },
+    {
+      "name": "passive and active are labelled",
+      "ok": false
+    },
+    {
+      "name": "G button visible without opening anything",
+      "ok": false,
+      "detail": "hidden"
+    },
+    {
+      "name": "Z button visible without opening anything",
+      "ok": false,
+      "detail": "hidden"
+    },
+    {
+      "name": "X button visible without opening anything",
+      "ok": false,
+      "detail": "hidden"
+    },
+    {
+      "name": "B button visible without opening anything",
+      "ok": false,
+      "detail": "hidden"
+    },
+    {
+      "name": "palette button visible without opening anything",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard G casts Güçlü Savuruş",
+      "ok": true
+    },
+    {
+      "name": "740x360 skill buttons visible",
+      "ok": false,
+      "detail": "hidden; hidden; hidden"
+    },
+    {
+      "name": "915x412 skill buttons visible",
+      "ok": false,
+      "detail": "hidden; hidden; hidden"
+    },
+    {
+      "name": "1280x720 skill buttons visible",
+      "ok": false,
+      "detail": "hidden; hidden; hidden"
+    }
+  ],
+  "visibility": {
+    "G": {
+      "visible": false,
+      "reason": "hidden"
+    },
+    "Z": {
+      "visible": false,
+      "reason": "hidden"
+    },
+    "X": {
+      "visible": false,
+      "reason": "hidden"
+    },
+    "B": {
+      "visible": false,
+      "reason": "hidden"
+    },
+    "palette": {
+      "visible": true,
+      "reason": "",
+      "box": {
+        "x": 65.1171875,
+        "y": 156.484375,
+        "w": 78.234375,
+        "h": 38
+      }
+    },
+    "740x360": [
+      {
+        "visible": false,
+        "reason": "hidden"
+      },
+      {
+        "visible": false,
+        "reason": "hidden"
+      },
+      {
+        "visible": false,
+        "reason": "hidden"
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 65.1171875,
+          "y": 156.484375,
+          "w": 78.234375,
+          "h": 38
+        }
+      }
+    ],
+    "915x412": [
+      {
+        "visible": false,
+        "reason": "hidden"
+      },
+      {
+        "visible": false,
+        "reason": "hidden"
+      },
+      {
+        "visible": false,
+        "reason": "hidden"
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 65.1171875,
+          "y": 156.484375,
+          "w": 78.234375,
+          "h": 38
+        }
+      }
+    ],
+    "1280x720": [
+      {
+        "visible": false,
+        "reason": "hidden"
+      },
+      {
+        "visible": false,
+        "reason": "hidden"
+      },
+      {
+        "visible": false,
+        "reason": "hidden"
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 69.1171875,
+          "y": 165.484375,
+          "w": 78.234375,
+          "h": 38
+        }
+      }
+    ]
+  },
+  "failures": [
+    "learn farm-labor feedback: otomatik çalışır",
+    "learn armor feedback: otomatik çalışır",
+    "learn shield-bash feedback: Z yuvasına atandı",
+    "learn riposte feedback: X yuvasına atandı",
+    "actives auto-assigned to free slots",
+    "passive and active are labelled",
+    "G button visible without opening anything: hidden",
+    "Z button visible without opening anything: hidden",
+    "X button visible without opening anything: hidden",
+    "B button visible without opening anything: hidden",
+    "740x360 skill buttons visible: hidden; hidden; hidden",
+    "915x412 skill buttons visible: hidden; hidden; hidden",
+    "1280x720 skill buttons visible: hidden; hidden; hidden"
+  ],
+  "issues": []
+}

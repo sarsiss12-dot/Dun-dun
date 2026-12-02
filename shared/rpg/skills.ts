@@ -53,6 +53,7 @@ export function learnSkill(character: Character, id: string, inAbyss: boolean) {
     (skill.prerequisite && !character.skills.includes(skill.prerequisite))) return false
   character.sp -= skill.sp
   character.skills.push(id)
+  autoBind(character, id)
   return true
 }
 
@@ -79,9 +80,42 @@ export function bindSkill(character:Character,key:string,inAbyss:boolean) {
   slots[at]=id==='none'?null:id
   return true
 }
-function defaultSlots(character:Character) {
-  return ([1,2] as const).map(slot=>ABILITIES.find(ability=>ability.slot===slot&&classNode(ability.branch)?.level===5&&
+function defaultSlots(character:Pick<Character,'root'|'classId'|'skills'>) {
+  // Base-class actives keep their catalogue slot (Alpha.9 behaviour); an empty derived slot then takes
+  // any other learned compatible active so a legacy save never hides a learned skill.
+  const slots=([1,2] as const).map(slot=>ABILITIES.find(ability=>ability.slot===slot&&classNode(ability.branch)?.level===5&&
     branchAllows(character.classId,ability.branch)&&character.skills.includes(ability.id))?.id??null)
+  for(const [index,current] of slots.entries()){
+    if(current)continue
+    const spare=ABILITIES.find(ability=>!slots.includes(ability.id)&&character.skills.includes(ability.id)&&canSlot(character,ability.id))
+    if(spare)slots[index]=spare.id
+  }
+  return slots
+}
+export type SkillKind='passive'|'active'
+/** Passive skills work on their own; actives need a button (root active G, class actives Z/X, race active B). */
+export const skillKind=(id:string):SkillKind=>rankableSkill(id)?'active':'passive'
+/** Puts a newly learned class active into an empty Z/X slot (catalogue slot first). Never overwrites a choice. */
+export function autoBind(character:Character,id:string) {
+  if(!abilityAt(id)||!canSlot(character,id))return undefined
+  const slots=[...activeSlots(character)]
+  const existing=slots.indexOf(id)
+  if(existing>=0)return existing as 0|1
+  const preferred=(abilityAt(id)!.slot-1) as 0|1
+  const index=slots[preferred]===null?preferred:slots[1-preferred]===null?(1-preferred) as 0|1:undefined
+  if(index===undefined)return undefined
+  slots[index]=id
+  character.activeSkills=slots
+  return index
+}
+export type SlotState={kind:SkillKind;learned:boolean;key?:'G'|'Z'|'X';assignable:boolean}
+/** What the player needs to know about one skill: passive/active, learned, where it is bound. */
+export function slotState(character:Character,id:string):SlotState {
+  const kind=skillKind(id), learned=character.skills.includes(id)
+  if(kind==='passive'||!learned)return {kind,learned,assignable:false}
+  if(ROOT_TECHNIQUE[character.root]===id)return {kind,learned,key:'G',assignable:canSlot(character,id)}
+  const index=activeSlots(character).indexOf(id)
+  return {kind,learned,key:index===0?'Z':index===1?'X':undefined,assignable:canSlot(character,id)}
 }
 export function canSlot(character:Pick<Character,'root'|'classId'|'skills'>,id:string) {
   if(!character.skills.includes(id))return false
@@ -90,4 +124,14 @@ export function canSlot(character:Pick<Character,'root'|'classId'|'skills'>,id:s
 }
 export function activeSlots(character:Character) {
   return (character.activeSkills??defaultSlots(character)).map(id=>id&&canSlot(character,id)?id:null)
+}
+
+/** Player-facing confirmation after learning: what the skill is and how to use it. */
+export function learnNotice(character:Character,id:string) {
+  const name=SKILLS.find(skill=>skill.id===id)?.name??id
+  const state=slotState(character,id)
+  if(state.kind==='passive')return name+' öğrenildi · Pasif: otomatik çalışır, buton gerekmez.'
+  if(state.key==='G')return name+' öğrenildi · Savaşta G tuşu veya yetenek çubuğundaki Teknik düğmesi.'
+  if(state.key)return name+' öğrenildi · '+state.key+' yuvasına atandı · Savaşta '+state.key+' tuşu veya yetenek çubuğundaki '+state.key+' düğmesi.'
+  return name+' öğrenildi · Z ve X dolu: “Değiştir” ile hangi yeteneğin yerini alacağını seç.'
 }

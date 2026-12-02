@@ -9,10 +9,16 @@ const sizes = [
   ['deadzone', 'Joystick ölü bölgesi', 0, .36, .02], ['catchRadius','Hibrit yakalama alanı',1.25,2.5,.05],
   ['scale', tr.hud.scale, .75, 1.3, .05]
 ] as const
-const marks = { stick: '◎', attack: '╱', block: '⬘', dodge: '↶', lock: '⌖', interact: '◇', camera: '◉' }
+const marks = { stick: '◎', attack: '╱', block: '⬘', dodge: '↶', lock: '⌖', interact: '◇', camera: '◉', skills: '✦' }
+const SKILL_KEYS = [['class', 'G', 'Teknik'], ['primary', 'Z', 'I'], ['secondary', 'X', 'II'], ['race', 'B', 'Irk']] as const
 export function combatButtons() {
-  return HUD_ITEMS.filter(id => id !== 'stick').map(id =>
-    '<button data-control="' + id + '" aria-label="' + tr.hud.items[id] + '" title="' + tr.hud.items[id] + '">' + glyphSvg(id) + '</button>').join('')
+  return HUD_ITEMS.filter(id => id !== 'stick' && id !== 'skills').map(id =>
+    '<button data-control="' + id + '" aria-label="' + tr.hud.items[id] + '" title="' + tr.hud.items[id] + '">' + glyphSvg(id) + '</button>').join('') +
+    // Learned actives are always one tap away; the toggle collapses the bar but never disappears.
+    '<div data-control="skills" class="skill-bar" role="toolbar" aria-label="' + tr.hud.items.skills + '" hidden>' +
+    '<button type="button" class="skill-toggle" data-skill-toggle data-action="skill-palette" aria-expanded="true" aria-label="Yetenekleri gizle veya göster" title="Yetenekler">✦</button>' +
+    SKILL_KEYS.map(([technique, key, label]) => '<button type="button" class="skill-slot" data-technique="' + technique + '" data-key="' + key + '" hidden aria-label="' + label + ' · ' + key + '">' +
+      glyphSvg('learn') + '<small>' + key + '</small></button>').join('') + '</div>'
 }
 
 export function applyHudLayout(container: HTMLElement, layout: HudLayout) {

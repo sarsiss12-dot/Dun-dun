@@ -4,7 +4,7 @@ import { localId } from '../persistence/local-id.js'
 import { bagCapacity, isConsumable, itemTemplate, quantity, template, type ItemKey } from '../../shared/rpg/items.js'
 import { buyPrice, salePrice } from '../../shared/rpg/economy.js'
 import { classNode } from '../../shared/rpg/classes.js'
-import { activeSlots, canSlot, rankableSkill, rankPrice, skillRank, skillsFor } from '../../shared/rpg/skills.js'
+import { activeSlots, canSlot, learnNotice, rankableSkill, rankPrice, skillRank, SKILLS, skillsFor, slotState } from '../../shared/rpg/skills.js'
 import { STATS } from '../../shared/rpg/progression.js'
 import { classTree } from './class-tree.js'
 import { icon } from './icons.js'
@@ -60,10 +60,13 @@ export class OnlineEconomy {
   receive(packet:EconomyPacket){
     if(packet.type==='economy-result'){
       if(!packet.request||packet.request===this.request){this.request=undefined;delete this.dialog.dataset.pending}
-      this.notice=packet.message
+      // After a confirmed learn, say what the skill is and where its button is (server state is authoritative).
+      const learned=packet.ok&&this.learning&&this.character?.skills.includes(this.learning)?learnNotice(this.character,this.learning):undefined
+      if(packet.ok)this.learning=undefined
+      this.notice=learned??packet.message
       const output=this.dialog.querySelector('output')
-      if(this.dialog.open&&output)output.textContent=packet.message
-      else this.say(packet.message)
+      if(this.dialog.open&&output)output.textContent=this.notice
+      else this.say(this.notice)
     }else if(packet.type==='inventory'){
       if(!this.trade)this.inventory(packet.service,packet.view)
     }else{
@@ -91,8 +94,11 @@ export class OnlineEconomy {
     if(!this.dialog.open)this.dialog.showModal()
     return list
   }
+  private learning?:string
+  private character?:InventoryView['character']
   private change(operation:Operation){
     if(this.request) return
+    this.learning=operation.kind==='learn'?operation.key:undefined
     const request=localId()
     if(this.send({type:'economy',request,operation})){
       this.request=request
@@ -101,6 +107,7 @@ export class OnlineEconomy {
     }
   }
   private inventory(service:Service|'expedition',view:InventoryView){
+    this.character=view.character
     const fields=this.panel(titles[service])
     for(const resident of RESIDENTS.filter(resident=>resident.station===service)) {
       const note=document.createElement('p')
@@ -141,10 +148,22 @@ export class OnlineEconomy {
           if(ranked&&rank<3)controls.push(action('Rütbe '+(rank+1)+' · '+rankPrice(rank)+' SP',{kind:'rank',key:skill.id}))
           for(const index of [0,1]){
             const selected=slots[index]===skill.id
-            controls.push(action((index===0?'Z':'X')+(selected?' · Boşalt':' · Ata'),{kind:'bind',key:(index+1)+':'+(selected?'none':skill.id)}))
+            const current=slots[index], replaces=current&&!selected?SKILLS.find(entry=>entry.id===current)?.name??current:undefined
+            const key=(index===0?'Z':'X'), operation:Operation={kind:'bind',key:(index+1)+':'+(selected?'none':skill.id)}
+            // Replacing a bound skill needs a confirming second tap: no silent overwrite.
+            const bind:HTMLButtonElement=button(key+(selected?' · Boşalt':replaces?' · Değiştir ('+replaces+')':' · Ata'),()=>{
+              if(!replaces||confirmAction(bind,key+' · Değiştirmeyi onayla',operation.key))this.change(operation)
+            })
+            controls.push(bind)
           }
         }
-        const row=line(skill.name+' · '+skill.text+info+(learned?(ranked?' · Rütbe '+rank+'/3':' · Öğrenildi'):' · '+skill.sp+' SP · Sv. '+skill.level),...controls)
+        const state=slotState(character,skill.id)
+        const where=state.kind==='passive'?'Pasif · otomatik çalışır, buton gerekmez':!learned?'Aktif · savaşta buton':
+          state.key==='G'?'Aktif · G / Teknik düğmesi':state.key?'Aktif · '+state.key+' yuvasında':'Aktif · atanmadı'
+        const row=line(skill.name+' · '+where+' · '+skill.text+info+(learned?(ranked?' · Rütbe '+rank+'/3':' · Öğrenildi'):' · '+skill.sp+' SP · Sv. '+skill.level),...controls)
+        row.dataset.skill=skill.id
+        row.dataset.kind=state.kind
+        row.dataset.slot=state.key??''
         row.prepend(icon(skill.id))
         fields.append(row)
       }

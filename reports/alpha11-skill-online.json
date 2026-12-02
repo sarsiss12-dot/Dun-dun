@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "server learn passive + root active, idempotent replay charges SP once",
+    "server auto-binds learned class actives without overwriting",
+    "snapshot publishes learned skills and slots: [\"shield-bash\",\"riposte\"]",
+    "server cast of G with authoritative cooldown"
+  ]
+}
