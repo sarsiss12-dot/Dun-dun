@@ -2,7 +2,7 @@
 
 Bu teslimattaki denge sayıları bot ölçümüdür. Asıl soru insan oyuncunun aynı değişiklikleri adil ve okunur bulup bulmadığıdır. Alpha.9 sonrası yeni kullanıcı saha sonucu yok. Fiziksel Android, kurulu PWA ve WAN bu fazda ölçülmedi.
 
-Hazırlık: Render'da `codex/abyss-gameplay-balance0` dalını seç (dal yoksa bu teslimatın dalından oluşturulmalı, aşağıya bak). İki cihazda `0.1.0-alpha.10` ve ağ 7 görünmeli. Free kipinde oda ve karakterler geçicidir.
+Hazırlık: Render'da `codex/abyss-gameplay-balance0` dalını seç. İki cihazda `0.1.0-alpha.10` ve ağ 7 görünmeli. Free kipinde oda ve karakterler geçicidir.
 
 1. **Solo ilk dungeon, üç kök.** Yeni Çiftçi, Serseri ve Öğrenci ile aynı dünya seed'inde ilk seferi dene. Her biri için kaç denemede geçtiğini, ölüm nedenini ve sarf kullanımını not et. Serseri özellikle önemli (botta solo geçemedi).
 2. **Eğitim.** Abyss eğitmeninde altı kartı oku. Çeviklik ve Algı'ya puan ver. Dodge mesafesi/bedeli ve Algı 7'deki "düzenek seziyorsun" uyarısı fark ediliyor mu?

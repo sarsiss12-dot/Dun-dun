@@ -2,7 +2,7 @@
 
 - Depo `sarsiss12-dot/Dun-dun`. Taban `codex/abyss-immersion-polish0` (PR #9), HEAD `fc99c6b3670ddced10d38d4fd4352633d9af1d24`, son Alpha.9 işlevsel commit `85a9930706d939789e8c11af1a12a501b33999c0`. Uzak taban SHA'sı doğrulandı.
 - Görev: `tasks/alpha10:prompts/ALPHA10.md`, blob `86ac67f0d4f06fa7382d37fd9ec3f1e60fb208e4`, commit `b22176d`. 1–28 sıralı bölüm ve son satır `ALPHA10-END-28` doğrulandı.
-- Çalışma dalı `ccr-8d493961-nl8hno` (oturumun izinli push dalı, Alpha.9 HEAD'inin üstünde yalnız görev dosyası commit'iyle başlar). İstenen `codex/abyss-gameplay-balance0` dalı oluşturulmadı. Kullanıcı izniyle bu daldan açılabilir. Son işlevsel commit `c52672a814620abf5af6e64a87b82621f572e532`.
+- Geliştirme ve Render hedef dalı `codex/abyss-gameplay-balance0` (kullanıcı onayıyla oluşturuldu). Aynı commit'ler oturum dalı `ccr-8d493961-nl8hno` üzerinde de durur. Dal, Alpha.9 HEAD'i `fc99c6b` üstünde görev dosyası commit'i `b22176d` ile başlar. Son işlevsel commit `c52672a814620abf5af6e64a87b82621f572e532`. Alpha.9 tabanlı taslak PR açıldı.
 - Sürüm `0.1.0-alpha.10`. Ağ 7, dungeon 6, yerel arşiv 2, SQLite 3, PostgreSQL 1, tercih şeması 5. **Hiçbiri değişmedi, migration gerekmedi.**
 
 **Bu belgedeki bütün başarı oranları otomatik bot ölçümüdür. İnsan başarı oranı değildir.**
@@ -55,7 +55,7 @@ Referans seed 23/91/134. Deneme sayıları terminal sonuçlardır, bot zaman aş
 
 | § | Durum | Uygulama, kanıt ve kalan iş |
 | ---: | --- | --- |
-| 1 | Doğrulandı | Taban SHA, görev blob'u ve 28 bölüm + son işaret doğrulandı. Hedef dal izni bekliyor (yukarıda). |
+| 1 | Doğrulandı | Taban SHA, görev blob'u ve 28 bölüm + son işaret doğrulandı. Hedef dal `codex/abyss-gameplay-balance0` oluşturuldu. |
 | 2 | Doğrulandı | Node 22, `npm ci`, typecheck, build, 229/229 birim tabanı. 58 rota yeniden üretimi 58/58 aynı. Gerçek PG bu konteynerde çalıştırılmadı. `test:browser` masaüstü tabanda da başarısız (§25). |
 | 3 | Korundu | Ölüm/ödül %100/%50, ilk alan sahipliği, sarf iadesi yok, ırk/sınıf/yetenek sayıları, otoriter 60 Hz/20 Hz. Main merge yok, force push yok, tasks/legacy dallarına dokunulmadı, Render değiştirilmedi. |
 | 4 | Korundu | Alpha.9 kazanımları regresyon testleriyle korundu. Yeni saha sonucu uydurulmadı. |
@@ -78,7 +78,7 @@ Referans seed 23/91/134. Deneme sayıları terminal sonuçlardır, bot zaman aş
 | 25 | Kısmi | 242/242 birim (13 yeni), 14 tarayıcı/WS regresyonu geçti. `test:browser` masaüstü bölümü bu konteynerde Alpha.9 tabanında da aynı adımda başarısız. Gizlenmedi. |
 | 26 | Doğrulandı | P0-A tamamlandı, P1-A kısmi. Denge sonuçları açık sorun içerdiği için P2 yerine kök nedenler çalışıldı. |
 | 27 | Doğrulandı | Görev defteri, bölüm raporları, belgeler ve ham veri. |
-| 28 | Kısmi / izin | Kod push edildi. Hedef dal ve Render dalı seçimi kullanıcıda. Canlı servis değişmedi. |
+| 28 | Doğrulandı / dış işlem | Kod, testler, ham ölçümler ve raporlar `codex/abyss-gameplay-balance0` dalına push edildi, Alpha.9 tabanlı taslak PR açıldı. Main merge yok. Canlı Render servisi değiştirilmedi; Render'da seçilecek dal `codex/abyss-gameplay-balance0`. |
 
 ## Alpha.9 açık kapsam eşlemesi
 
@@ -108,7 +108,7 @@ Referans seed 23/91/134. Deneme sayıları terminal sonuçlardır, bot zaman aş
 1. Altın paylaşım politikası (A ilk alan + görünürlük, B katkı penceresi, C bölüşüm, D kişisel düşüş).
 2. Parti içi kill XP paylaşımı.
 3. Derinlik zorluk eğrisinin eklenmesi.
-4. `codex/abyss-gameplay-balance0` dalının bu dalın üzerinden oluşturulması ve Render'da seçilmesi.
+4. Render'da `codex/abyss-gameplay-balance0` dalının seçilmesi (canlı servis bu teslimatta değiştirilmedi).
 
 ## Raporlar
 
