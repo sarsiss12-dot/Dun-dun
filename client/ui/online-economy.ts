@@ -1,4 +1,4 @@
-import { RESIDENTS } from '../assets/camp-npcs.js'
+import { RESIDENTS, residentNote } from '../assets/camp-npcs.js'
 import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import { localId } from '../persistence/local-id.js'
 import { bagCapacity, isConsumable, itemTemplate, quantity, template, type ItemKey } from '../../shared/rpg/items.js'
@@ -110,10 +110,7 @@ export class OnlineEconomy {
     this.character=view.character
     const fields=this.panel(titles[service])
     for(const resident of RESIDENTS.filter(resident=>resident.station===service)) {
-      const note=document.createElement('p')
-      note.className='resident-line'
-      note.textContent=resident.name+' · '+resident.line
-      fields.append(note)
+      fields.append(residentNote(resident))
     }
     const {character,stash}=view,gear=character.gear
     fields.append(line(character.name+' · '+character.gold+' altın · '+character.sp+' SP · '+character.bag.length+'/'+bagCapacity(gear)+' yuva'))

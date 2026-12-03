@@ -1,5 +1,5 @@
 import { chosenQuantity, quantitySelect } from './quantity.js'
-import { RESIDENTS } from '../assets/camp-npcs.js'
+import { RESIDENTS, residentNote } from '../assets/camp-npcs.js'
 import { buy, buyPrice, sell, salePrice, smith, stock } from '../../shared/rpg/economy.js'
 import { activeSlots, canSlot, advanceClass, bindSkill, learnNotice, learnSkill, rankableSkill, rankPrice, skillRank, SKILLS, skillsFor, slotState, upgradeSkill } from '../../shared/rpg/skills.js'
 import { BIOME_NAMES, routesFor, type Route } from '../../shared/rpg/routes.js'
@@ -173,6 +173,7 @@ export class RpgPanel {
       fields.insertAdjacentHTML('beforeend','<button data-rpg="slots">Gezginlere dön</button>')
     } else if (self && this.view === 'stash') {
       fields.innerHTML = '<p>Depo ' + this.save.stash.length + '/100 · Çanta ' + self.bag.length + '/' + bagCapacity(self.gear) + '</p>'
+      fields.append(residentNote(RESIDENTS.find(npc=>npc.station==='stash')!))
       for (const [label, items, capacity, action, title] of [['Çanta',self.bag,bagCapacity(self.gear),'deposit','Depola'],['Ortak depo',this.save.stash,100,'withdraw','Çantaya al']] as const) {
         const heading=document.createElement('h3')
         heading.textContent=label
@@ -184,13 +185,10 @@ export class RpgPanel {
     } else if (self && (this.view === 'training'||this.view==='teacher')) {
       fields.innerHTML = '<p>' + self.sp + ' SP · Artış başına 1 SP</p>'
       if(this.view==='teacher') {
-        const resident=RESIDENTS.find(npc=>npc.station==='teacher')!
-        const note=document.createElement('p')
-        note.className='resident-line'
-        note.textContent=resident.name+' · '+resident.line
-        fields.append(note)
+        fields.append(residentNote(RESIDENTS.find(npc=>npc.station==='teacher')!))
       }
       if(this.view==='training'){
+        fields.append(residentNote(RESIDENTS.find(npc=>npc.station==='training')!))
         const stats=document.createElement('section')
         stats.className='stat-grid'
         for (const stat of STATS) stats.append(statCard(self,stat,this.actionButton('train','Geliştir · 1 SP',stat)))
@@ -230,7 +228,7 @@ export class RpgPanel {
     } else if (self && this.view === 'merchant') {
       const resident=RESIDENTS.find(npc=>npc.station==='merchant')!
       fields.innerHTML = '<p>' + self.gold + ' altın · Çanta ' + self.bag.length + '/' + bagCapacity(self.gear) + '</p>'
-      fields.insertAdjacentHTML('beforeend','<p class="resident-line">'+resident.name+' · '+resident.line+'</p>')
+      fields.append(residentNote(resident))
       const depth = Math.max(0,...this.save.worlds.map(world => world.depth))
       const store=itemGrid('Satın al')
       for (const id of stock(depth)) {
@@ -244,7 +242,7 @@ export class RpgPanel {
     } else if (self && this.view === 'smith') {
       const resident=RESIDENTS.find(npc=>npc.station==='smith')!
       fields.innerHTML = '<p>' + self.gold + ' altın · Ekipman tamiri ve geliştirme</p>'
-      fields.insertAdjacentHTML('beforeend','<p class="resident-line">'+resident.name+' · '+resident.line+'</p>')
+      fields.append(residentNote(resident))
       const grid=itemGrid('Tamir ve geliştirme')
       for (const item of [...Object.values(self.gear),...self.bag]) {
         if (!['right','left','torso'].includes(template(item).slot ?? '')) continue
