@@ -17,7 +17,7 @@
 3. **Solo %28 → %42 (aynı bot).** Ana neden Çürümenin Efendisi'nin solo minyon kotası (solo Efendi öldürme 3/17 → 11/12). Serseri'ye Gölge Adımı kimliği eklendi. Tecrübeli bot Serseri ile 0'dan 3 başarıya çıktı. Acemi botta en başarılı kök Serseri oldu (9/36): sorunun bir kısmı temkinli bot politikası. [Solo/co-op raporu](ALPHA11-SOLO-COOP.md)
 4. **Grup altını/XP'si: varsayılan değişmedi.** Katkı penceresi (son 20 sn'de gerçek hasar, etkili şifa, koruma, blok/parry, durum etkisi, diriltme) deney bayrağı olarak uygulandı ve ölçüldü. 3–4 kişide sıfır altın %8–10'dan %0'a iniyor, AFK payı %0–1. Karar kullanıcıda. [Ödül raporu](ALPHA11-PARTY-REWARDS.md)
 5. **`test:browser` masaüstü kök nedeni bulundu ve düzeltildi.** Testin kendisi yazılım render'ında (~2 fps) tek tuş karesinde 30–60 simülasyon adımı yürütüyordu. Ürün kodu değişmedi, bekleme gevşetilmedi, oyuncuya dokunulmazlık verilmedi. Masaüstü ve mobil bölüm geçti.
-6. AI-001'in ilk gerçek dilimi: saldırı slotları. Grup baskısı sayıdan davranışa kaydı. Kalan AI işleri açık. [AI raporu](ALPHA11-AI.md)
+6. AI-001'in ilk gerçek dilimi: saldırı slotları. Grup baskısı sayıdan davranışa kaydı. Üçlü/dörtlü bot başarısı Alpha.10'daki %91/93'ten %67/77'ye indi (slotlar kapalıyken %77/84). Bu, Alpha.10'un "kalabalık parti fazla kolay" bulgusuna yöneliktir ama insan sahasında okunurluğu doğrulanmalı. Kalan AI işleri açık. [AI raporu](ALPHA11-AI.md)
 
 ## Bölüm durumu (§1–§19)
 
