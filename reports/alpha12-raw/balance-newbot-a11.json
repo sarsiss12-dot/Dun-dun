@@ -1,0 +1,6230 @@
+{
+  "parameters": {
+    "aiSlots": 2,
+    "ai12": false,
+    "seeds": [
+      23,
+      91
+    ],
+    "groups": [
+      1,
+      2
+    ],
+    "attempts": 6,
+    "tickLimit": 14400,
+    "maxDepth": 14,
+    "bot": "tactical",
+    "prep": "alpha12",
+    "balance": "alpha11",
+    "goldRule": "first-pickup",
+    "xpRule": "last-hit",
+    "race": "human",
+    "afk": false,
+    "loot": "near",
+    "node": "v22.23.5",
+    "wallSeconds": 49
+  },
+  "method": "Real authoritative Room, portal input, graph-guided movement with telegraph-based defence, SQLite economy and terminal checkpoint. Bot timeout and stall leave the route incomplete and are not deaths.",
+  "summary": [
+    {
+      "group": 1,
+      "runs": 36,
+      "completed": 36,
+      "success": 21,
+      "failed": 15,
+      "timeouts": 0,
+      "stalls": 0,
+      "successRate": 0.583,
+      "highestDepth": 6,
+      "retained": {
+        "p10": 24,
+        "median": 125,
+        "p90": 198,
+        "zeroShare": 0.056
+      },
+      "earnedPerSuccess": 133,
+      "deathsPerRun": 0.42,
+      "deathCauses": {
+        "guard": 6,
+        "boss": 3,
+        "high-priest": 2,
+        "bonebeast": 2,
+        "knight": 1,
+        "warlock": 1
+      },
+      "damageShare": {
+        "guard": 0.295,
+        "bonebeast": 0.219,
+        "warlock": 0.16,
+        "boss": 0.151,
+        "rot-king": 0.076,
+        "high-priest": 0.063,
+        "knight": 0.02,
+        "archer": 0.015
+      },
+      "bagUpgrades": 3,
+      "maxLevel": 11,
+      "bossSeconds": {
+        "median": 13.683333333333334,
+        "p10": 6.7,
+        "p90": 31.566666666666666,
+        "n": 21
+      },
+      "medianRunSeconds": 96.2
+    },
+    {
+      "group": 2,
+      "runs": 12,
+      "completed": 12,
+      "success": 7,
+      "failed": 5,
+      "timeouts": 0,
+      "stalls": 0,
+      "successRate": 0.583,
+      "highestDepth": 4,
+      "retained": {
+        "p10": 4,
+        "median": 33,
+        "p90": 91,
+        "zeroShare": 0.042
+      },
+      "earnedPerSuccess": 68,
+      "deathsPerRun": 1.08,
+      "deathCauses": {
+        "boss": 7,
+        "rot-king": 5,
+        "guard": 1
+      },
+      "damageShare": {
+        "boss": 0.549,
+        "rot-king": 0.28,
+        "guard": 0.104,
+        "bonebeast": 0.044,
+        "summon": 0.011,
+        "archer": 0.011
+      },
+      "bagUpgrades": 0,
+      "maxLevel": 7,
+      "bossSeconds": {
+        "median": 18.966666666666665,
+        "p10": 11.533333333333333,
+        "p90": 21.816666666666666,
+        "n": 7
+      },
+      "medianRunSeconds": 92.2
+    }
+  ],
+  "soloByRoot": {
+    "farmer": {
+      "runs": 12,
+      "completed": 12,
+      "success": 10,
+      "failed": 2,
+      "timeouts": 0,
+      "stalls": 0,
+      "successRate": 0.833,
+      "highestDepth": 5,
+      "retained": {
+        "p10": 40,
+        "median": 133,
+        "p90": 198,
+        "zeroShare": 0
+      },
+      "earnedPerSuccess": 138,
+      "deathsPerRun": 0.17,
+      "deathCauses": {
+        "guard": 1,
+        "warlock": 1
+      },
+      "damageShare": {
+        "guard": 0.499,
+        "warlock": 0.25,
+        "boss": 0.104,
+        "rot-king": 0.075,
+        "knight": 0.036,
+        "high-priest": 0.034
+      },
+      "bagUpgrades": 2,
+      "maxLevel": 10,
+      "bossSeconds": {
+        "median": 12.25,
+        "p10": 6.683333333333334,
+        "p90": 18.783333333333335,
+        "n": 10
+      },
+      "medianRunSeconds": 84.5
+    },
+    "drifter": {
+      "runs": 12,
+      "completed": 12,
+      "success": 2,
+      "failed": 10,
+      "timeouts": 0,
+      "stalls": 0,
+      "successRate": 0.167,
+      "highestDepth": 1,
+      "retained": {
+        "p10": 0,
+        "median": 37,
+        "p90": 124,
+        "zeroShare": 0.167
+      },
+      "earnedPerSuccess": 127,
+      "deathsPerRun": 0.83,
+      "deathCauses": {
+        "boss": 3,
+        "guard": 3,
+        "high-priest": 1,
+        "bonebeast": 2,
+        "knight": 1
+      },
+      "damageShare": {
+        "bonebeast": 0.393,
+        "guard": 0.204,
+        "boss": 0.191,
+        "warlock": 0.172,
+        "rot-king": 0.021,
+        "knight": 0.009,
+        "archer": 0.006,
+        "high-priest": 0.004
+      },
+      "bagUpgrades": 0,
+      "maxLevel": 7,
+      "bossSeconds": {
+        "median": 39.8,
+        "p10": 13.683333333333334,
+        "p90": 39.8,
+        "n": 2
+      },
+      "medianRunSeconds": 127.4
+    },
+    "student": {
+      "runs": 12,
+      "completed": 12,
+      "success": 9,
+      "failed": 3,
+      "timeouts": 0,
+      "stalls": 0,
+      "successRate": 0.75,
+      "highestDepth": 6,
+      "retained": {
+        "p10": 17,
+        "median": 133,
+        "p90": 201,
+        "zeroShare": 0
+      },
+      "earnedPerSuccess": 138,
+      "deathsPerRun": 0.25,
+      "deathCauses": {
+        "guard": 2,
+        "high-priest": 1
+      },
+      "damageShare": {
+        "guard": 0.335,
+        "high-priest": 0.227,
+        "rot-king": 0.205,
+        "boss": 0.1,
+        "warlock": 0.054,
+        "archer": 0.05,
+        "knight": 0.03
+      },
+      "bagUpgrades": 1,
+      "maxLevel": 11,
+      "bossSeconds": {
+        "median": 14,
+        "p10": 9.783333333333333,
+        "p90": 31.566666666666666,
+        "n": 9
+      },
+      "medianRunSeconds": 96.2
+    }
+  },
+  "outcomes": [
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 0,
+      "depth": 1,
+      "after": 1,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "3c44ddba",
+      "result": "success",
+      "seconds": 127.5,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 856,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 194,
+          "seconds": 23.883333333333333
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer",
+          "level": 4,
+          "xp": 686,
+          "sp": 6,
+          "earned": 112,
+          "retained": 112,
+          "balance": 112,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 52,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 91,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 761,
+          "damageTaken": {
+            "guard": 95
+          },
+          "deaths": [],
+          "dodges": 5,
+          "blocks": 0,
+          "parries": 2,
+          "blocked": 0,
+          "parried": 2,
+          "supplies": {},
+          "staminaEmpty": 187,
+          "engagedSeconds": 81.3,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.18,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 1,
+      "depth": 2,
+      "after": 2,
+      "biome": "frost",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "0e32895b",
+      "result": "success",
+      "seconds": 75.6,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 748,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 202,
+          "seconds": 18.783333333333335
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer",
+          "level": 6,
+          "xp": 1505,
+          "sp": 5,
+          "earned": 133,
+          "retained": 133,
+          "balance": 186,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "rare"
+          ],
+          "durability": 77,
+          "dead": false,
+          "prep": {
+            "repair": 8,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 38,
+            "sold": 107,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 53
+          },
+          "spent": 59,
+          "jammed": false,
+          "gold": {
+            "enemy": 112,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 670,
+          "damageTaken": {
+            "boss": 57
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 3,
+          "parries": 0,
+          "blocked": 1,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 170,
+          "engagedSeconds": 31.4,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.51,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 2,
+      "depth": 3,
+      "after": 3,
+      "biome": "rot",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "3d1f2dc2",
+      "result": "success",
+      "seconds": 69.8,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 1544,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 220,
+          "seconds": 7.683333333333334
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 3,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 7,
+          "xp": 2302,
+          "sp": 2,
+          "earned": 138,
+          "retained": 138,
+          "balance": 236,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 82,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 117,
+            "sold": 89,
+            "bought": [
+              {
+                "item": "spear",
+                "price": 72,
+                "value": 12.6
+              },
+              {
+                "item": "doublet",
+                "price": 45,
+                "value": 3.1
+              }
+            ],
+            "upgrades": [
+              {
+                "slot": "right",
+                "rank": 1,
+                "price": 60
+              }
+            ],
+            "trained": [],
+            "kept": 98
+          },
+          "spent": 88,
+          "jammed": false,
+          "gold": {
+            "enemy": 117,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 767,
+          "damageTaken": {},
+          "deaths": [],
+          "dodges": 1,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 35,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 1,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 3,
+      "depth": 4,
+      "after": 4,
+      "biome": "ritual",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "91308c22",
+      "result": "success",
+      "seconds": 122.4,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 921,
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 0,
+          "max": 217,
+          "seconds": 6.7
+        }
+      ],
+      "stuck": 6,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 8,
+          "xp": 3432,
+          "sp": 2,
+          "earned": 198,
+          "retained": 198,
+          "balance": 260,
+          "bag": 10,
+          "items": 6,
+          "lootByTier": [
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 56,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 320,
+            "gear": 0,
+            "sold": 146,
+            "bagBought": "pack10",
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 62
+          },
+          "spent": 174,
+          "jammed": false,
+          "gold": {
+            "enemy": 177,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 828,
+          "damageTaken": {
+            "warlock": 56
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 61,
+          "engagedSeconds": 33.6,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.52,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 4,
+      "depth": 5,
+      "after": 5,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "c7514047",
+      "result": "success",
+      "seconds": 77.9,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 992,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 225,
+          "seconds": 9.583333333333334
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 9,
+          "xp": 4238,
+          "sp": 2,
+          "earned": 128,
+          "retained": 128,
+          "balance": 261,
+          "bag": 10,
+          "items": 6,
+          "lootByTier": [
+            "ordinary",
+            "epic",
+            "uncommon"
+          ],
+          "durability": 75,
+          "dead": false,
+          "prep": {
+            "repair": 8,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 118,
+            "sold": 59,
+            "bought": [
+              {
+                "item": "longsword",
+                "price": 118,
+                "value": 3.9
+              }
+            ],
+            "upgrades": [
+              {
+                "slot": "right",
+                "rank": 1,
+                "price": 60
+              }
+            ],
+            "trained": [
+              "endurance",
+              "endurance"
+            ],
+            "kept": 133
+          },
+          "spent": 127,
+          "jammed": false,
+          "gold": {
+            "enemy": 107,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 882,
+          "damageTaken": {
+            "guard": 76
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 5,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "bandage": 1
+          },
+          "staminaEmpty": 122,
+          "engagedSeconds": 29.6,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.39,
+          "maxHp": 124,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 7,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 5,
+      "depth": 6,
+      "after": 5,
+      "biome": "ash",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "2bd34843",
+      "result": "failed",
+      "seconds": 67.9,
+      "rooms": 8,
+      "pathProgress": [
+        21,
+        32
+      ],
+      "enemies": 16,
+      "enemyHp": 1897,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 233,
+          "max": 233
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 10,
+          "xp": 4766,
+          "sp": 2,
+          "earned": 57,
+          "retained": 28,
+          "balance": 135,
+          "bag": 10,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "legendary"
+          ],
+          "durability": 69,
+          "dead": true,
+          "prep": {
+            "repair": 5,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 91,
+            "bought": [],
+            "upgrades": [
+              {
+                "slot": "right",
+                "rank": 2,
+                "price": 120
+              },
+              {
+                "slot": "torso",
+                "rank": 1,
+                "price": 60
+              },
+              {
+                "slot": "left",
+                "rank": 1,
+                "price": 60
+              }
+            ],
+            "trained": [
+              "endurance",
+              "endurance"
+            ],
+            "kept": 107
+          },
+          "spent": 154,
+          "jammed": false,
+          "gold": {
+            "enemy": 36,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 5,
+          "kills": 7,
+          "damageDealt": 884,
+          "damageTaken": {
+            "guard": 150
+          },
+          "deaths": [
+            {
+              "tick": 4073,
+              "cause": "guard",
+              "action": "idle",
+              "stamina": 23,
+              "nearby": [
+                "guard"
+              ]
+            }
+          ],
+          "dodges": 0,
+          "blocks": 7,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "bandage": 2
+          },
+          "staminaEmpty": 224,
+          "engagedSeconds": 35.9,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 132,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 9,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 0,
+      "depth": 1,
+      "after": 1,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "3c44ddba",
+      "result": "success",
+      "seconds": 133.9,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 856,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 194,
+          "seconds": 39.8
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter",
+          "level": 4,
+          "xp": 686,
+          "sp": 6,
+          "earned": 124,
+          "retained": 124,
+          "balance": 124,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 34,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 91,
+            "chest": 21,
+            "other": 12
+          },
+          "pickups": 9,
+          "kills": 7,
+          "damageDealt": 761,
+          "damageTaken": {
+            "boss": 76
+          },
+          "deaths": [],
+          "dodges": 10,
+          "blocks": 0,
+          "parries": 1,
+          "blocked": 0,
+          "parried": 1,
+          "supplies": {},
+          "staminaEmpty": 272,
+          "engagedSeconds": 83.7,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.34,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 1,
+      "depth": 2,
+      "after": 1,
+      "biome": "frost",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "0e32895b",
+      "result": "failed",
+      "seconds": 127.4,
+      "rooms": 10,
+      "pathProgress": [
+        27,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 748,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 202,
+          "max": 202
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter",
+          "level": 5,
+          "xp": 1184,
+          "sp": 3,
+          "earned": 82,
+          "retained": 41,
+          "balance": 141,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 78,
+          "dead": true,
+          "prep": {
+            "repair": 11,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 0,
+            "sold": 107,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 100
+          },
+          "spent": 24,
+          "jammed": false,
+          "gold": {
+            "enemy": 55,
+            "chest": 21,
+            "other": 6
+          },
+          "pickups": 7,
+          "kills": 6,
+          "damageDealt": 468,
+          "damageTaken": {
+            "bonebeast": 174,
+            "boss": 78
+          },
+          "deaths": [
+            {
+              "tick": 7643,
+              "cause": "boss",
+              "action": "dodge",
+              "stamina": 74,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 37,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 4
+          },
+          "staminaEmpty": 175,
+          "engagedSeconds": 86.1,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 2,
+      "depth": 2,
+      "after": 1,
+      "biome": "mine",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "d9de6c26",
+      "result": "failed",
+      "seconds": 130.4,
+      "rooms": 8,
+      "pathProgress": [
+        23,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 1460,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 202,
+          "max": 202
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter-1",
+          "level": 6,
+          "xp": 1784,
+          "sp": 2,
+          "earned": 82,
+          "retained": 41,
+          "balance": 86,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 34,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 0,
+            "sold": 24,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 45
+          },
+          "spent": 96,
+          "jammed": false,
+          "gold": {
+            "enemy": 61,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 8,
+          "damageDealt": 803,
+          "damageTaken": {
+            "guard": 52,
+            "bonebeast": 218
+          },
+          "deaths": [
+            {
+              "tick": 7823,
+              "cause": "guard",
+              "action": "consume",
+              "stamina": 50,
+              "nearby": [
+                "bonebeast",
+                "guard"
+              ]
+            }
+          ],
+          "dodges": 21,
+          "blocks": 0,
+          "parries": 1,
+          "blocked": 0,
+          "parried": 1,
+          "supplies": {
+            "health": 4,
+            "bandage": 2
+          },
+          "staminaEmpty": 360,
+          "engagedSeconds": 94.1,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 4
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 3,
+      "depth": 2,
+      "after": 1,
+      "biome": "ritual",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "f5c09792",
+      "result": "failed",
+      "seconds": 207.1,
+      "rooms": 10,
+      "pathProgress": [
+        26,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 853,
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 202,
+          "max": 202
+        }
+      ],
+      "stuck": 1,
+      "peakEngaged": 3,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter-1",
+          "level": 7,
+          "xp": 2252,
+          "sp": 2,
+          "earned": 75,
+          "retained": 37,
+          "balance": 108,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 87,
+          "dead": true,
+          "prep": {
+            "repair": 11,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 0,
+            "sold": 116,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 71
+          },
+          "spent": 15,
+          "jammed": false,
+          "gold": {
+            "enemy": 54,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 4,
+          "kills": 4,
+          "damageDealt": 465,
+          "damageTaken": {
+            "warlock": 209,
+            "high-priest": 9
+          },
+          "deaths": [
+            {
+              "tick": 12425,
+              "cause": "high-priest",
+              "action": "light",
+              "stamina": 20,
+              "nearby": [
+                "knight"
+              ]
+            }
+          ],
+          "dodges": 38,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 4
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 133.5,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 4,
+      "depth": 2,
+      "after": 1,
+      "biome": "frost",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "0e32895b",
+      "result": "failed",
+      "seconds": 54.3,
+      "rooms": 4,
+      "pathProgress": [
+        8,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 748,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 202,
+          "max": 202
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter-1",
+          "level": 7,
+          "xp": 2335,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 20,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 84,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 102,
+            "bag": 0,
+            "gear": 0,
+            "sold": 14,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 20
+          },
+          "spent": 88,
+          "jammed": false,
+          "gold": {
+            "enemy": 0,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 0,
+          "kills": 1,
+          "damageDealt": 151,
+          "damageTaken": {
+            "bonebeast": 236
+          },
+          "deaths": [
+            {
+              "tick": 3257,
+              "cause": "bonebeast",
+              "action": "idle",
+              "stamina": 73,
+              "nearby": [
+                "bonebeast",
+                "bonebeast"
+              ]
+            }
+          ],
+          "dodges": 16,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 3,
+            "bandage": 1
+          },
+          "staminaEmpty": 64,
+          "engagedSeconds": 40.9,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 5,
+      "depth": 2,
+      "after": 1,
+      "biome": "mine",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "d9de6c26",
+      "result": "failed",
+      "seconds": 12.9,
+      "rooms": 1,
+      "pathProgress": [
+        2,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 1460,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 202,
+          "max": 202
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter-1",
+          "level": 7,
+          "xp": 2335,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 8,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 82,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 12,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 8
+          },
+          "spent": 12,
+          "jammed": false,
+          "gold": {
+            "enemy": 0,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 0,
+          "kills": 0,
+          "damageDealt": 76,
+          "damageTaken": {
+            "bonebeast": 62,
+            "guard": 54
+          },
+          "deaths": [
+            {
+              "tick": 772,
+              "cause": "bonebeast",
+              "action": "consume",
+              "stamina": 22,
+              "nearby": [
+                "bonebeast",
+                "guard"
+              ]
+            }
+          ],
+          "dodges": 2,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "bandage": 1
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 9,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 0,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "3c44ddba",
+      "result": "failed",
+      "seconds": 76,
+      "rooms": 8,
+      "pathProgress": [
+        19,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 856,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 194,
+          "max": 194
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 2,
+          "xp": 102,
+          "sp": 2,
+          "earned": 35,
+          "retained": 17,
+          "balance": 17,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 76,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 14,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 3,
+          "kills": 2,
+          "damageDealt": 271,
+          "damageTaken": {
+            "guard": 116
+          },
+          "deaths": [
+            {
+              "tick": 4559,
+              "cause": "guard",
+              "action": "heavy",
+              "stamina": 59,
+              "nearby": [
+                "guard",
+                "guard"
+              ]
+            }
+          ],
+          "dodges": 8,
+          "blocks": 0,
+          "parries": 2,
+          "blocked": 0,
+          "parried": 1,
+          "supplies": {},
+          "staminaEmpty": 117,
+          "engagedSeconds": 53.8,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 1,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "3c44ddba",
+      "result": "failed",
+      "seconds": 38.5,
+      "rooms": 5,
+      "pathProgress": [
+        9,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 856,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 194,
+          "max": 194
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 2,
+          "xp": 140,
+          "sp": 0,
+          "earned": 7,
+          "retained": 3,
+          "balance": 14,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 63,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 72,
+            "bag": 0,
+            "gear": 0,
+            "sold": 66,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 11
+          },
+          "spent": 6,
+          "jammed": false,
+          "gold": {
+            "enemy": 7,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 1,
+          "kills": 1,
+          "damageDealt": 197,
+          "damageTaken": {
+            "guard": 116
+          },
+          "deaths": [
+            {
+              "tick": 2307,
+              "cause": "guard",
+              "action": "consume",
+              "stamina": 26,
+              "nearby": [
+                "guard",
+                "guard"
+              ]
+            }
+          ],
+          "dodges": 2,
+          "blocks": 0,
+          "parries": 3,
+          "blocked": 0,
+          "parried": 2,
+          "supplies": {
+            "health": 2
+          },
+          "staminaEmpty": 246,
+          "engagedSeconds": 25.8,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 2,
+      "depth": 1,
+      "after": 1,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "3c44ddba",
+      "result": "success",
+      "seconds": 132.2,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 856,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 194,
+          "seconds": 31.566666666666666
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 4,
+          "xp": 826,
+          "sp": 4,
+          "earned": 112,
+          "retained": 112,
+          "balance": 128,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 50,
+          "dead": false,
+          "prep": {
+            "repair": 7,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 9,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 16
+          },
+          "spent": -2,
+          "jammed": false,
+          "gold": {
+            "enemy": 91,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 761,
+          "damageTaken": {
+            "guard": 92
+          },
+          "deaths": [],
+          "dodges": 6,
+          "blocks": 0,
+          "parries": 2,
+          "blocked": 0,
+          "parried": 1,
+          "supplies": {
+            "bandage": 1
+          },
+          "staminaEmpty": 242,
+          "engagedSeconds": 82.1,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.36,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 3,
+      "depth": 2,
+      "after": 1,
+      "biome": "ritual",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "f5c09792",
+      "result": "failed",
+      "seconds": 177.5,
+      "rooms": 11,
+      "pathProgress": [
+        26,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 853,
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 38,
+          "max": 202
+        }
+      ],
+      "stuck": 1,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 6,
+          "xp": 1512,
+          "sp": 5,
+          "earned": 111,
+          "retained": 55,
+          "balance": 170,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 68,
+          "dead": true,
+          "prep": {
+            "repair": 9,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 0,
+            "sold": 116,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 115
+          },
+          "spent": 13,
+          "jammed": false,
+          "gold": {
+            "enemy": 90,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 6,
+          "kills": 6,
+          "damageDealt": 729,
+          "damageTaken": {
+            "warlock": 52,
+            "knight": 29,
+            "high-priest": 171
+          },
+          "deaths": [
+            {
+              "tick": 10651,
+              "cause": "high-priest",
+              "action": "idle",
+              "stamina": 100,
+              "nearby": [
+                "high-priest"
+              ]
+            }
+          ],
+          "dodges": 15,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 4
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 101.2,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 4,
+      "depth": 2,
+      "after": 2,
+      "biome": "frost",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "0e32895b",
+      "result": "success",
+      "seconds": 69.2,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 748,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 202,
+          "seconds": 9.15
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student-1",
+          "level": 7,
+          "xp": 2331,
+          "sp": 2,
+          "earned": 133,
+          "retained": 133,
+          "balance": 191,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "rare"
+          ],
+          "durability": 100,
+          "dead": false,
+          "prep": {
+            "repair": 6,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 0,
+            "sold": 14,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 58
+          },
+          "spent": 112,
+          "jammed": false,
+          "gold": {
+            "enemy": 112,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 670,
+          "damageTaken": {},
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 13.4,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 1,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 1,
+      "attempt": 5,
+      "depth": 3,
+      "after": 3,
+      "biome": "rot",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "3d1f2dc2",
+      "result": "success",
+      "seconds": 86.3,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 1544,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 220,
+          "seconds": 14
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 3,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student-1",
+          "level": 8,
+          "xp": 3128,
+          "sp": 2,
+          "earned": 138,
+          "retained": 138,
+          "balance": 241,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 99,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 55,
+            "sold": 87,
+            "bought": [
+              {
+                "item": "warstaff",
+                "price": 55,
+                "value": 17.5
+              }
+            ],
+            "upgrades": [
+              {
+                "slot": "right",
+                "rank": 1,
+                "price": 60
+              },
+              {
+                "slot": "torso",
+                "rank": 1,
+                "price": 60
+              }
+            ],
+            "trained": [],
+            "kept": 103
+          },
+          "spent": 88,
+          "jammed": false,
+          "gold": {
+            "enemy": 117,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 8,
+          "damageDealt": 819,
+          "damageTaken": {
+            "rot-king": 47
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 33.4,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.59,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 0,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "3c44ddba",
+      "result": "failed",
+      "seconds": 81.5,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 1078,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 57,
+          "max": 278
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter",
+          "level": 2,
+          "xp": 128,
+          "sp": 2,
+          "earned": 47,
+          "retained": 23,
+          "balance": 23,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 58,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 47,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 6,
+          "kills": 2,
+          "damageDealt": 616,
+          "damageTaken": {
+            "boss": 116
+          },
+          "deaths": [
+            {
+              "tick": 4761,
+              "cause": "boss",
+              "action": "dodge",
+              "stamina": 30,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 2,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 225,
+          "engagedSeconds": 41.6,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        },
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 2,
+          "xp": 248,
+          "sp": 2,
+          "earned": 21,
+          "retained": 10,
+          "balance": 10,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 69,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 0,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 1,
+          "kills": 4,
+          "damageDealt": 290,
+          "damageTaken": {
+            "guard": 21,
+            "boss": 95
+          },
+          "deaths": [
+            {
+              "tick": 4891,
+              "cause": "boss",
+              "action": "light",
+              "stamina": 16,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 3,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 42.8,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 1,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "3c44ddba",
+      "result": "failed",
+      "seconds": 92.2,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 1078,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 61,
+          "max": 278
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter",
+          "level": 3,
+          "xp": 440,
+          "sp": 2,
+          "earned": 61,
+          "retained": 30,
+          "balance": 46,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 81,
+          "dead": true,
+          "prep": {
+            "repair": 7,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 16
+          },
+          "spent": 7,
+          "jammed": false,
+          "gold": {
+            "enemy": 40,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 6,
+          "kills": 5,
+          "damageDealt": 282,
+          "damageTaken": {
+            "boss": 116
+          },
+          "deaths": [
+            {
+              "tick": 5532,
+              "cause": "boss",
+              "action": "dodge",
+              "stamina": 74,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 9,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 115,
+          "engagedSeconds": 51.3,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        },
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 3,
+          "xp": 312,
+          "sp": 2,
+          "earned": 7,
+          "retained": 3,
+          "balance": 19,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 68,
+          "dead": true,
+          "prep": {
+            "repair": 6,
+            "supplies": 54,
+            "bag": 0,
+            "gear": 0,
+            "sold": 66,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 16
+          },
+          "spent": -6,
+          "jammed": false,
+          "gold": {
+            "enemy": 7,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 1,
+          "kills": 1,
+          "damageDealt": 620,
+          "damageTaken": {
+            "guard": 21,
+            "boss": 165
+          },
+          "deaths": [
+            {
+              "tick": 5532,
+              "cause": "boss",
+              "action": "light",
+              "stamina": 48,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 4,
+          "blocks": 0,
+          "parries": 1,
+          "blocked": 0,
+          "parried": 1,
+          "supplies": {
+            "health": 1,
+            "bandage": 2
+          },
+          "staminaEmpty": 59,
+          "engagedSeconds": 54.6,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 2,
+      "depth": 1,
+      "after": 0,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "3c44ddba",
+      "result": "failed",
+      "seconds": 108.4,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 1078,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 91,
+          "max": 278
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter",
+          "level": 4,
+          "xp": 632,
+          "sp": 4,
+          "earned": 33,
+          "retained": 16,
+          "balance": 26,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 67,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 102,
+            "bag": 0,
+            "gear": 0,
+            "sold": 66,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 10
+          },
+          "spent": 36,
+          "jammed": false,
+          "gold": {
+            "enemy": 33,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 4,
+          "kills": 3,
+          "damageDealt": 238,
+          "damageTaken": {
+            "boss": 218
+          },
+          "deaths": [
+            {
+              "tick": 6503,
+              "cause": "boss",
+              "action": "dodge",
+              "stamina": 74,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 14,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 3,
+            "bandage": 1
+          },
+          "staminaEmpty": 61,
+          "engagedSeconds": 64.3,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        },
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 3,
+          "xp": 496,
+          "sp": 2,
+          "earned": 35,
+          "retained": 17,
+          "balance": 30,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 69,
+          "dead": true,
+          "prep": {
+            "repair": 6,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 13
+          },
+          "spent": 6,
+          "jammed": false,
+          "gold": {
+            "enemy": 14,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 3,
+          "kills": 3,
+          "damageDealt": 634,
+          "damageTaken": {
+            "guard": 21,
+            "boss": 95
+          },
+          "deaths": [
+            {
+              "tick": 5493,
+              "cause": "boss",
+              "action": "light",
+              "stamina": 31,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 4,
+          "blocks": 0,
+          "parries": 2,
+          "blocked": 0,
+          "parried": 2,
+          "supplies": {},
+          "staminaEmpty": 129,
+          "engagedSeconds": 72.1,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 3,
+      "depth": 1,
+      "after": 1,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "3c44ddba",
+      "result": "success",
+      "seconds": 106.8,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 1078,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 278,
+          "seconds": 18.916666666666668
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter",
+          "level": 4,
+          "xp": 914,
+          "sp": 1,
+          "earned": 33,
+          "retained": 33,
+          "balance": 41,
+          "bag": 6,
+          "items": 0,
+          "lootByTier": [],
+          "durability": 86,
+          "dead": false,
+          "prep": {
+            "repair": 6,
+            "supplies": 12,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 8
+          },
+          "spent": 18,
+          "jammed": false,
+          "gold": {
+            "enemy": 33,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 4,
+          "kills": 3,
+          "damageDealt": 242,
+          "damageTaken": {
+            "boss": 79
+          },
+          "deaths": [],
+          "dodges": 9,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "bandage": 1
+          },
+          "staminaEmpty": 61,
+          "engagedSeconds": 59.5,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.32,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        },
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 4,
+          "xp": 990,
+          "sp": 4,
+          "earned": 79,
+          "retained": 79,
+          "balance": 94,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 66,
+          "dead": false,
+          "prep": {
+            "repair": 6,
+            "supplies": 84,
+            "bag": 0,
+            "gear": 0,
+            "sold": 75,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 15
+          },
+          "spent": 15,
+          "jammed": false,
+          "gold": {
+            "enemy": 58,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 4,
+          "kills": 4,
+          "damageDealt": 721,
+          "damageTaken": {
+            "guard": 21,
+            "boss": 186
+          },
+          "deaths": [],
+          "dodges": 6,
+          "blocks": 0,
+          "parries": 2,
+          "blocked": 0,
+          "parried": 2,
+          "supplies": {
+            "health": 2,
+            "bandage": 2
+          },
+          "staminaEmpty": 129,
+          "engagedSeconds": 66,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.11,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 4,
+      "depth": 2,
+      "after": 2,
+      "biome": "frost",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "0e32895b",
+      "result": "success",
+      "seconds": 106,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 947,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 289,
+          "seconds": 21.816666666666666
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter",
+          "level": 5,
+          "xp": 1253,
+          "sp": 3,
+          "earned": 65,
+          "retained": 65,
+          "balance": 82,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 78,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 24,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 17
+          },
+          "spent": 24,
+          "jammed": false,
+          "gold": {
+            "enemy": 44,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 5,
+          "kills": 3,
+          "damageDealt": 164,
+          "damageTaken": {
+            "bonebeast": 100,
+            "boss": 52
+          },
+          "deaths": [
+            {
+              "tick": 5764,
+              "cause": "boss",
+              "action": "dodge",
+              "stamina": 74,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 17,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "bandage": 2
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 59.6,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 1,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        },
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 6,
+          "xp": 1560,
+          "sp": 5,
+          "earned": 68,
+          "retained": 68,
+          "balance": 152,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "rare"
+          ],
+          "durability": 68,
+          "dead": false,
+          "prep": {
+            "repair": 6,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 0,
+            "sold": 116,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 84
+          },
+          "spent": 10,
+          "jammed": false,
+          "gold": {
+            "enemy": 68,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 3,
+          "kills": 4,
+          "damageDealt": 689,
+          "damageTaken": {
+            "boss": 110
+          },
+          "deaths": [],
+          "dodges": 12,
+          "blocks": 0,
+          "parries": 2,
+          "blocked": 0,
+          "parried": 2,
+          "supplies": {
+            "health": 2
+          },
+          "staminaEmpty": 60,
+          "engagedSeconds": 52.9,
+          "maxEngaged": 1,
+          "revives": 1,
+          "revived": 0,
+          "lowestHp": 0.34,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "size": 2,
+      "attempt": 5,
+      "depth": 3,
+      "after": 3,
+      "biome": "rot",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "3d1f2dc2",
+      "result": "success",
+      "seconds": 92.2,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 1911,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 318,
+          "seconds": 30.366666666666667
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 4,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter-1",
+          "level": 6,
+          "xp": 1757,
+          "sp": 2,
+          "earned": 80,
+          "retained": 80,
+          "balance": 96,
+          "bag": 6,
+          "items": 5,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 63,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 90,
+            "bag": 0,
+            "gear": 0,
+            "sold": 24,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 16
+          },
+          "spent": 66,
+          "jammed": false,
+          "gold": {
+            "enemy": 59,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 7,
+          "kills": 6,
+          "damageDealt": 325,
+          "damageTaken": {
+            "rot-king": 134,
+            "summon": 16
+          },
+          "deaths": [
+            {
+              "tick": 4380,
+              "cause": "rot-king",
+              "action": "dodge",
+              "stamina": 26,
+              "nearby": [
+                "rot-king",
+                "rotter"
+              ]
+            }
+          ],
+          "dodges": 9,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 2
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 54,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 1,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 4
+        },
+        {
+          "root": "student",
+          "classId": "student-1",
+          "level": 6,
+          "xp": 1943,
+          "sp": 0,
+          "earned": 0,
+          "retained": 0,
+          "balance": 94,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [],
+          "durability": 100,
+          "dead": false,
+          "prep": {
+            "repair": 6,
+            "supplies": 60,
+            "bag": 0,
+            "gear": 55,
+            "sold": 63,
+            "bought": [
+              {
+                "item": "warstaff",
+                "price": 55,
+                "value": 17.5
+              }
+            ],
+            "upgrades": [],
+            "trained": [],
+            "kept": 94
+          },
+          "spent": 58,
+          "jammed": false,
+          "gold": {
+            "enemy": 0,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 0,
+          "kills": 4,
+          "damageDealt": 827,
+          "damageTaken": {},
+          "deaths": [],
+          "dodges": 2,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 46.1,
+          "maxEngaged": 4,
+          "revives": 1,
+          "revived": 0,
+          "lowestHp": 1,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 0,
+      "depth": 1,
+      "after": 1,
+      "biome": "rot",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "37d68f94",
+      "result": "success",
+      "seconds": 71.6,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 799,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 204,
+          "seconds": 13.683333333333334
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter",
+          "level": 4,
+          "xp": 733,
+          "sp": 6,
+          "earned": 127,
+          "retained": 127,
+          "balance": 127,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 57,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 106,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 8,
+          "damageDealt": 763,
+          "damageTaken": {
+            "rot-king": 47
+          },
+          "deaths": [],
+          "dodges": 1,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 62,
+          "engagedSeconds": 30.6,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.59,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 1,
+      "depth": 2,
+      "after": 1,
+      "biome": "scarlet",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "41c3f83e",
+      "result": "failed",
+      "seconds": 105.2,
+      "rooms": 10,
+      "pathProgress": [
+        26,
+        31
+      ],
+      "enemies": 8,
+      "enemyHp": 708,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 155,
+          "max": 202
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter",
+          "level": 5,
+          "xp": 1083,
+          "sp": 3,
+          "earned": 61,
+          "retained": 30,
+          "balance": 120,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 85,
+          "dead": true,
+          "prep": {
+            "repair": 8,
+            "supplies": 90,
+            "bag": 0,
+            "gear": 51,
+            "sold": 112,
+            "bought": [
+              {
+                "item": "axe",
+                "price": 51,
+                "value": 9
+              }
+            ],
+            "upgrades": [],
+            "trained": [],
+            "kept": 90
+          },
+          "spent": 37,
+          "jammed": false,
+          "gold": {
+            "enemy": 40,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 6,
+          "kills": 5,
+          "damageDealt": 397,
+          "damageTaken": {
+            "warlock": 108,
+            "boss": 146
+          },
+          "deaths": [
+            {
+              "tick": 6312,
+              "cause": "boss",
+              "action": "dodge",
+              "stamina": 74,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 18,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 3,
+            "bandage": 2
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 61.6,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 2,
+      "depth": 2,
+      "after": 1,
+      "biome": "ash",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "dd3b8b0e",
+      "result": "failed",
+      "seconds": 107.7,
+      "rooms": 9,
+      "pathProgress": [
+        26,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 1547,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 202,
+          "max": 202
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 4,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter-1",
+          "level": 6,
+          "xp": 1525,
+          "sp": 2,
+          "earned": 49,
+          "retained": 24,
+          "balance": 56,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon",
+            "ordinary"
+          ],
+          "durability": 61,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 0,
+            "sold": 32,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 32
+          },
+          "spent": 88,
+          "jammed": false,
+          "gold": {
+            "enemy": 28,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 5,
+          "kills": 7,
+          "damageDealt": 679,
+          "damageTaken": {
+            "guard": 184
+          },
+          "deaths": [
+            {
+              "tick": 6460,
+              "cause": "guard",
+              "action": "idle",
+              "stamina": 52,
+              "nearby": [
+                "guard",
+                "guard",
+                "guard",
+                "brute"
+              ]
+            }
+          ],
+          "dodges": 9,
+          "blocks": 0,
+          "parries": 2,
+          "blocked": 0,
+          "parried": 2,
+          "supplies": {
+            "health": 4
+          },
+          "staminaEmpty": 121,
+          "engagedSeconds": 77.6,
+          "maxEngaged": 4,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 4
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 3,
+      "depth": 2,
+      "after": 1,
+      "biome": "mine",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "26cfaa2d",
+      "result": "failed",
+      "seconds": 127.5,
+      "rooms": 10,
+      "pathProgress": [
+        26,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 805,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 202,
+          "max": 202
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter-1",
+          "level": 6,
+          "xp": 1940,
+          "sp": 0,
+          "earned": 65,
+          "retained": 32,
+          "balance": 45,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 88,
+          "dead": true,
+          "prep": {
+            "repair": 7,
+            "supplies": 102,
+            "bag": 0,
+            "gear": 0,
+            "sold": 66,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 13
+          },
+          "spent": 43,
+          "jammed": false,
+          "gold": {
+            "enemy": 44,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 5,
+          "kills": 5,
+          "damageDealt": 470,
+          "damageTaken": {
+            "bonebeast": 198,
+            "knight": 20
+          },
+          "deaths": [
+            {
+              "tick": 7648,
+              "cause": "knight",
+              "action": "idle",
+              "stamina": 45,
+              "nearby": [
+                "knight"
+              ]
+            }
+          ],
+          "dodges": 36,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 3,
+            "bandage": 1
+          },
+          "staminaEmpty": 119,
+          "engagedSeconds": 83.4,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 4,
+      "depth": 2,
+      "after": 1,
+      "biome": "scarlet",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "41c3f83e",
+      "result": "failed",
+      "seconds": 86.5,
+      "rooms": 10,
+      "pathProgress": [
+        26,
+        31
+      ],
+      "enemies": 8,
+      "enemyHp": 708,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 65,
+          "max": 202
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter-1",
+          "level": 7,
+          "xp": 2290,
+          "sp": 2,
+          "earned": 61,
+          "retained": 30,
+          "balance": 47,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 73,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 60,
+            "bag": 0,
+            "gear": 0,
+            "sold": 32,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 17
+          },
+          "spent": 28,
+          "jammed": false,
+          "gold": {
+            "enemy": 40,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 6,
+          "kills": 5,
+          "damageDealt": 487,
+          "damageTaken": {
+            "warlock": 72,
+            "boss": 130
+          },
+          "deaths": [
+            {
+              "tick": 5189,
+              "cause": "boss",
+              "action": "dodge",
+              "stamina": 42,
+              "nearby": [
+                "boss"
+              ]
+            }
+          ],
+          "dodges": 8,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 2,
+            "bandage": 1
+          },
+          "staminaEmpty": 52,
+          "engagedSeconds": 43.5,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 5,
+      "depth": 2,
+      "after": 1,
+      "biome": "ash",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "dd3b8b0e",
+      "result": "failed",
+      "seconds": 184.3,
+      "rooms": 10,
+      "pathProgress": [
+        26,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 1547,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 202,
+          "max": 202
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 3,
+      "players": [
+        {
+          "root": "drifter",
+          "classId": "drifter-1",
+          "level": 7,
+          "xp": 2799,
+          "sp": 0,
+          "earned": 77,
+          "retained": 38,
+          "balance": 52,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "rare",
+            "ordinary"
+          ],
+          "durability": 71,
+          "dead": true,
+          "prep": {
+            "repair": 5,
+            "supplies": 60,
+            "bag": 0,
+            "gear": 0,
+            "sold": 32,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 14
+          },
+          "spent": 33,
+          "jammed": false,
+          "gold": {
+            "enemy": 56,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 9,
+          "kills": 8,
+          "damageDealt": 927,
+          "damageTaken": {
+            "guard": 170,
+            "archer": 14
+          },
+          "deaths": [
+            {
+              "tick": 11057,
+              "cause": "guard",
+              "action": "parry",
+              "stamina": 14,
+              "nearby": [
+                "guard",
+                "brute"
+              ]
+            }
+          ],
+          "dodges": 16,
+          "blocks": 0,
+          "parries": 1,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 2
+          },
+          "staminaEmpty": 116,
+          "engagedSeconds": 132.7,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 0,
+      "depth": 1,
+      "after": 1,
+      "biome": "rot",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "37d68f94",
+      "result": "success",
+      "seconds": 120.1,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 799,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 204,
+          "seconds": 30.9
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 3,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 4,
+          "xp": 733,
+          "sp": 6,
+          "earned": 127,
+          "retained": 127,
+          "balance": 127,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 47,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 106,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 9,
+          "damageDealt": 839,
+          "damageTaken": {
+            "rot-king": 104
+          },
+          "deaths": [],
+          "dodges": 3,
+          "blocks": 0,
+          "parries": 1,
+          "blocked": 0,
+          "parried": 1,
+          "supplies": {
+            "bandage": 1
+          },
+          "staminaEmpty": 56,
+          "engagedSeconds": 73.8,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.26,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 1,
+      "depth": 2,
+      "after": 2,
+      "biome": "scarlet",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "41c3f83e",
+      "result": "success",
+      "seconds": 103.5,
+      "rooms": 12,
+      "pathProgress": [
+        29,
+        31
+      ],
+      "enemies": 8,
+      "enemyHp": 708,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 202,
+          "seconds": 33.233333333333334
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 6,
+          "xp": 1521,
+          "sp": 5,
+          "earned": 125,
+          "retained": 125,
+          "balance": 227,
+          "bag": 6,
+          "items": 5,
+          "lootByTier": [
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 60,
+          "dead": false,
+          "prep": {
+            "repair": 9,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 0,
+            "sold": 104,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 102
+          },
+          "spent": 25,
+          "jammed": false,
+          "gold": {
+            "enemy": 104,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 638,
+          "damageTaken": {
+            "boss": 58
+          },
+          "deaths": [],
+          "dodges": 4,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 122,
+          "engagedSeconds": 54.8,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.5,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 2,
+      "depth": 3,
+      "after": 3,
+      "biome": "rot",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "dd98e48c",
+      "result": "success",
+      "seconds": 89.6,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 1544,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 220,
+          "seconds": 17.266666666666666
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 3,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student-1",
+          "level": 7,
+          "xp": 2318,
+          "sp": 2,
+          "earned": 138,
+          "retained": 138,
+          "balance": 241,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "rare"
+          ],
+          "durability": 99,
+          "dead": false,
+          "prep": {
+            "repair": 7,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 100,
+            "sold": 43,
+            "bought": [
+              {
+                "item": "warstaff",
+                "price": 55,
+                "value": 17.5
+              },
+              {
+                "item": "doublet",
+                "price": 45,
+                "value": 3.1
+              }
+            ],
+            "upgrades": [
+              {
+                "slot": "right",
+                "rank": 1,
+                "price": 60
+              }
+            ],
+            "trained": [],
+            "kept": 103
+          },
+          "spent": 124,
+          "jammed": false,
+          "gold": {
+            "enemy": 117,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 8,
+          "damageDealt": 819,
+          "damageTaken": {
+            "rot-king": 47
+          },
+          "deaths": [],
+          "dodges": 1,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 29.9,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.59,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 3,
+      "depth": 4,
+      "after": 4,
+      "biome": "mine",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "388dce12",
+      "result": "success",
+      "seconds": 74.1,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 867,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 217,
+          "seconds": 9.783333333333333
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student-1",
+          "level": 8,
+          "xp": 3226,
+          "sp": 2,
+          "earned": 149,
+          "retained": 149,
+          "balance": 215,
+          "bag": 10,
+          "items": 4,
+          "lootByTier": [
+            "ordinary",
+            "rare"
+          ],
+          "durability": 99,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 320,
+            "gear": 0,
+            "sold": 145,
+            "bagBought": "pack10",
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 66
+          },
+          "spent": 175,
+          "jammed": false,
+          "gold": {
+            "enemy": 128,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 783,
+          "damageTaken": {
+            "boss": 39
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 17,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.66,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 4,
+      "depth": 5,
+      "after": 5,
+      "biome": "ritual",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "22475b8d",
+      "result": "success",
+      "seconds": 96.2,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 952,
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 0,
+          "max": 225,
+          "seconds": 12.966666666666667
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student-1",
+          "level": 9,
+          "xp": 4398,
+          "sp": 2,
+          "earned": 201,
+          "retained": 201,
+          "balance": 411,
+          "bag": 10,
+          "items": 6,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "rare"
+          ],
+          "durability": 99,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 55,
+            "bought": [],
+            "upgrades": [
+              {
+                "slot": "torso",
+                "rank": 1,
+                "price": 60
+              }
+            ],
+            "trained": [
+              "intelligence",
+              "intelligence"
+            ],
+            "kept": 210
+          },
+          "spent": 5,
+          "jammed": false,
+          "gold": {
+            "enemy": 180,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 856,
+          "damageTaken": {
+            "high-priest": 24
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 3.9,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.79,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 7,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 5,
+      "depth": 6,
+      "after": 6,
+      "biome": "ritual",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "0806f671",
+      "result": "success",
+      "seconds": 150.1,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 16,
+      "enemyHp": 1858,
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 0,
+          "max": 233,
+          "seconds": 13.316666666666666
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student-1",
+          "level": 11,
+          "xp": 6086,
+          "sp": 4,
+          "earned": 238,
+          "retained": 238,
+          "balance": 428,
+          "bag": 10,
+          "items": 7,
+          "lootByTier": [
+            "ordinary",
+            "ordinary",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 94,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 79,
+            "bought": [],
+            "upgrades": [
+              {
+                "slot": "torso",
+                "rank": 2,
+                "price": 120
+              },
+              {
+                "slot": "torso",
+                "rank": 3,
+                "price": 180
+              }
+            ],
+            "trained": [
+              "intelligence",
+              "intelligence"
+            ],
+            "kept": 190
+          },
+          "spent": 221,
+          "jammed": false,
+          "gold": {
+            "enemy": 217,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 11,
+          "kills": 13,
+          "damageDealt": 1530,
+          "damageTaken": {
+            "archer": 48,
+            "high-priest": 25
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "bandage": 1
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 16.3,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.37,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 9,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 0,
+      "depth": 1,
+      "after": 1,
+      "biome": "rot",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "37d68f94",
+      "result": "success",
+      "seconds": 98.2,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 799,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 204,
+          "seconds": 17.15
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer",
+          "level": 4,
+          "xp": 733,
+          "sp": 6,
+          "earned": 127,
+          "retained": 127,
+          "balance": 127,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 57,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 106,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 8,
+          "damageDealt": 763,
+          "damageTaken": {
+            "rot-king": 31
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 52.8,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.73,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 1,
+      "depth": 2,
+      "after": 2,
+      "biome": "scarlet",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "41c3f83e",
+      "result": "success",
+      "seconds": 84.5,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        31
+      ],
+      "enemies": 8,
+      "enemyHp": 708,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 202,
+          "seconds": 12.25
+        }
+      ],
+      "stuck": 2,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer",
+          "level": 6,
+          "xp": 1521,
+          "sp": 5,
+          "earned": 125,
+          "retained": 125,
+          "balance": 220,
+          "bag": 6,
+          "items": 5,
+          "lootByTier": [
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 75,
+          "dead": false,
+          "prep": {
+            "repair": 8,
+            "supplies": 90,
+            "bag": 0,
+            "gear": 38,
+            "sold": 104,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 95
+          },
+          "spent": 32,
+          "jammed": false,
+          "gold": {
+            "enemy": 104,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 638,
+          "damageTaken": {
+            "warlock": 36,
+            "boss": 29
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 3,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 1
+          },
+          "staminaEmpty": 110,
+          "engagedSeconds": 32.4,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.44,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 2,
+      "depth": 3,
+      "after": 3,
+      "biome": "rot",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "dd98e48c",
+      "result": "success",
+      "seconds": 67.5,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 1544,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 220,
+          "seconds": 6.533333333333333
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 7,
+          "xp": 2318,
+          "sp": 2,
+          "earned": 138,
+          "retained": 138,
+          "balance": 278,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "rare"
+          ],
+          "durability": 81,
+          "dead": false,
+          "prep": {
+            "repair": 5,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 117,
+            "sold": 42,
+            "bought": [
+              {
+                "item": "spear",
+                "price": 72,
+                "value": 12.6
+              },
+              {
+                "item": "doublet",
+                "price": 45,
+                "value": 3.1
+              }
+            ],
+            "upgrades": [],
+            "trained": [],
+            "kept": 140
+          },
+          "spent": 80,
+          "jammed": false,
+          "gold": {
+            "enemy": 117,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 8,
+          "damageDealt": 819,
+          "damageTaken": {
+            "rot-king": 31
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 33,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.73,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 3,
+      "depth": 4,
+      "after": 4,
+      "biome": "mine",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "388dce12",
+      "result": "success",
+      "seconds": 82.3,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 867,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 217,
+          "seconds": 13.883333333333333
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 8,
+          "xp": 3226,
+          "sp": 2,
+          "earned": 149,
+          "retained": 149,
+          "balance": 252,
+          "bag": 10,
+          "items": 5,
+          "lootByTier": [
+            "ordinary",
+            "rare"
+          ],
+          "durability": 56,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 320,
+            "gear": 0,
+            "sold": 145,
+            "bagBought": "pack10",
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 103
+          },
+          "spent": 175,
+          "jammed": false,
+          "gold": {
+            "enemy": 128,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 783,
+          "damageTaken": {},
+          "deaths": [],
+          "dodges": 1,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 31.4,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 1,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 4,
+      "depth": 5,
+      "after": 5,
+      "biome": "ritual",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "22475b8d",
+      "result": "success",
+      "seconds": 116,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 952,
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 0,
+          "max": 225,
+          "seconds": 6.683333333333334
+        }
+      ],
+      "stuck": 3,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 9,
+          "xp": 4398,
+          "sp": 2,
+          "earned": 201,
+          "retained": 201,
+          "balance": 349,
+          "bag": 10,
+          "items": 7,
+          "lootByTier": [
+            "ordinary",
+            "uncommon",
+            "rare"
+          ],
+          "durability": 79,
+          "dead": false,
+          "prep": {
+            "repair": 8,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 118,
+            "sold": 82,
+            "bought": [
+              {
+                "item": "longsword",
+                "price": 118,
+                "value": 7.2
+              }
+            ],
+            "upgrades": [
+              {
+                "slot": "right",
+                "rank": 1,
+                "price": 60
+              }
+            ],
+            "trained": [
+              "endurance",
+              "endurance"
+            ],
+            "kept": 148
+          },
+          "spent": 104,
+          "jammed": false,
+          "gold": {
+            "enemy": 180,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 7,
+          "damageDealt": 856,
+          "damageTaken": {
+            "warlock": 38,
+            "knight": 30,
+            "high-priest": 28
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 1,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 1
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 28.8,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.45,
+          "maxHp": 124,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 7,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 1,
+      "attempt": 5,
+      "depth": 6,
+      "after": 5,
+      "biome": "ritual",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "0806f671",
+      "result": "failed",
+      "seconds": 89.8,
+      "rooms": 7,
+      "pathProgress": [
+        14,
+        32
+      ],
+      "enemies": 16,
+      "enemyHp": 1858,
+      "boss": [
+        {
+          "role": "high-priest",
+          "health": 233,
+          "max": 233
+        }
+      ],
+      "stuck": 3,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 10,
+          "xp": 5055,
+          "sp": 2,
+          "earned": 81,
+          "retained": 40,
+          "balance": 228,
+          "bag": 10,
+          "items": 3,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 54,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 79,
+            "bought": [],
+            "upgrades": [
+              {
+                "slot": "torso",
+                "rank": 1,
+                "price": 60
+              },
+              {
+                "slot": "torso",
+                "rank": 2,
+                "price": 120
+              },
+              {
+                "slot": "left",
+                "rank": 1,
+                "price": 60
+              }
+            ],
+            "trained": [
+              "endurance",
+              "endurance"
+            ],
+            "kept": 188
+          },
+          "spent": 161,
+          "jammed": false,
+          "gold": {
+            "enemy": 81,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 5,
+          "kills": 6,
+          "damageDealt": 718,
+          "damageTaken": {
+            "guard": 90,
+            "warlock": 76
+          },
+          "deaths": [
+            {
+              "tick": 5391,
+              "cause": "warlock",
+              "action": "idle",
+              "stamina": 120,
+              "nearby": [
+                "warlock",
+                "guard"
+              ]
+            }
+          ],
+          "dodges": 0,
+          "blocks": 4,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 1
+          },
+          "staminaEmpty": 110,
+          "engagedSeconds": 31.6,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 132,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 9,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 2,
+      "attempt": 0,
+      "depth": 1,
+      "after": 0,
+      "biome": "rot",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "37d68f94",
+      "result": "failed",
+      "seconds": 69,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 1011,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 113,
+          "max": 294
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 3,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 3,
+          "xp": 310,
+          "sp": 4,
+          "earned": 66,
+          "retained": 33,
+          "balance": 33,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 80,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 45,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 6,
+          "kills": 5,
+          "damageDealt": 319,
+          "damageTaken": {
+            "rot-king": 116
+          },
+          "deaths": [
+            {
+              "tick": 4140,
+              "cause": "rot-king",
+              "action": "light",
+              "stamina": 36,
+              "nearby": [
+                "rot-king"
+              ]
+            }
+          ],
+          "dodges": 3,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 30,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        },
+        {
+          "root": "farmer",
+          "classId": "farmer",
+          "level": 1,
+          "xp": 67,
+          "sp": 0,
+          "earned": 8,
+          "retained": 4,
+          "balance": 4,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 76,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 0,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 0
+          },
+          "spent": 0,
+          "jammed": false,
+          "gold": {
+            "enemy": 8,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 1,
+          "kills": 3,
+          "damageDealt": 577,
+          "damageTaken": {
+            "rot-king": 116
+          },
+          "deaths": [
+            {
+              "tick": 4139,
+              "cause": "rot-king",
+              "action": "consume",
+              "stamina": 54,
+              "nearby": [
+                "rot-king"
+              ]
+            }
+          ],
+          "dodges": 3,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "bandage": 1
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 29.4,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 2,
+      "attempt": 1,
+      "depth": 1,
+      "after": 0,
+      "biome": "rot",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "37d68f94",
+      "result": "failed",
+      "seconds": 79.9,
+      "rooms": 11,
+      "pathProgress": [
+        28,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 1011,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 35,
+          "max": 294
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 3,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 3,
+          "xp": 377,
+          "sp": 2,
+          "earned": 29,
+          "retained": 14,
+          "balance": 31,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary"
+          ],
+          "durability": 61,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 30,
+            "bag": 0,
+            "gear": 0,
+            "sold": 14,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 17
+          },
+          "spent": 16,
+          "jammed": false,
+          "gold": {
+            "enemy": 8,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 2,
+          "kills": 2,
+          "damageDealt": 394,
+          "damageTaken": {
+            "rot-king": 116
+          },
+          "deaths": [
+            {
+              "tick": 4089,
+              "cause": "rot-king",
+              "action": "light",
+              "stamina": 32,
+              "nearby": [
+                "rot-king",
+                "rotter"
+              ]
+            }
+          ],
+          "dodges": 4,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 40.4,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        },
+        {
+          "root": "farmer",
+          "classId": "farmer",
+          "level": 3,
+          "xp": 377,
+          "sp": 4,
+          "earned": 45,
+          "retained": 22,
+          "balance": 38,
+          "bag": 6,
+          "items": 1,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 49,
+          "dead": true,
+          "prep": {
+            "repair": 0,
+            "supplies": 12,
+            "bag": 0,
+            "gear": 0,
+            "sold": 24,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 16
+          },
+          "spent": -12,
+          "jammed": false,
+          "gold": {
+            "enemy": 45,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 5,
+          "kills": 7,
+          "damageDealt": 632,
+          "damageTaken": {
+            "rot-king": 100,
+            "summon": 16
+          },
+          "deaths": [
+            {
+              "tick": 4793,
+              "cause": "rot-king",
+              "action": "consume",
+              "stamina": 66,
+              "nearby": [
+                "rot-king",
+                "rotter"
+              ]
+            }
+          ],
+          "dodges": 6,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "bandage": 1
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 37.5,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 0
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 2,
+      "attempt": 2,
+      "depth": 1,
+      "after": 1,
+      "biome": "rot",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "37d68f94",
+      "result": "success",
+      "seconds": 75.1,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 1011,
+      "boss": [
+        {
+          "role": "rot-king",
+          "health": 0,
+          "max": 294,
+          "seconds": 18.966666666666665
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 3,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 3,
+          "xp": 467,
+          "sp": 2,
+          "earned": 91,
+          "retained": 91,
+          "balance": 105,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 81,
+          "dead": false,
+          "prep": {
+            "repair": 7,
+            "supplies": 24,
+            "bag": 0,
+            "gear": 0,
+            "sold": 14,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 14
+          },
+          "spent": 17,
+          "jammed": false,
+          "gold": {
+            "enemy": 70,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 4,
+          "kills": 0,
+          "damageDealt": 417,
+          "damageTaken": {
+            "rot-king": 137
+          },
+          "deaths": [],
+          "dodges": 5,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 1,
+            "bandage": 3
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 32.1,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.11,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        },
+        {
+          "root": "farmer",
+          "classId": "farmer",
+          "level": 5,
+          "xp": 1110,
+          "sp": 6,
+          "earned": 36,
+          "retained": 36,
+          "balance": 47,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 75,
+          "dead": false,
+          "prep": {
+            "repair": 9,
+            "supplies": 42,
+            "bag": 0,
+            "gear": 0,
+            "sold": 24,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 11
+          },
+          "spent": 27,
+          "jammed": false,
+          "gold": {
+            "enemy": 36,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 4,
+          "kills": 9,
+          "damageDealt": 592,
+          "damageTaken": {
+            "rot-king": 72
+          },
+          "deaths": [],
+          "dodges": 4,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 1
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 30.3,
+          "maxEngaged": 3,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.38,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 2,
+      "attempt": 3,
+      "depth": 2,
+      "after": 2,
+      "biome": "mine",
+      "difficulty": 1,
+      "route": 0,
+      "checksum": "26cfaa2d",
+      "result": "success",
+      "seconds": 84.7,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 1016,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 289,
+          "seconds": 18.966666666666665
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student",
+          "level": 5,
+          "xp": 1120,
+          "sp": 6,
+          "earned": 117,
+          "retained": 117,
+          "balance": 182,
+          "bag": 6,
+          "items": 4,
+          "lootByTier": [
+            "uncommon",
+            "uncommon",
+            "rare"
+          ],
+          "durability": 53,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 120,
+            "bag": 0,
+            "gear": 0,
+            "sold": 80,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 65
+          },
+          "spent": 40,
+          "jammed": false,
+          "gold": {
+            "enemy": 117,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 7,
+          "kills": 5,
+          "damageDealt": 537,
+          "damageTaken": {
+            "boss": 154
+          },
+          "deaths": [],
+          "dodges": 4,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 3
+          },
+          "staminaEmpty": 120,
+          "engagedSeconds": 43.1,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.25,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 2
+        },
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 5,
+          "xp": 1384,
+          "sp": 1,
+          "earned": 21,
+          "retained": 21,
+          "balance": 45,
+          "bag": 6,
+          "items": 2,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 76,
+          "dead": false,
+          "prep": {
+            "repair": 5,
+            "supplies": 42,
+            "bag": 0,
+            "gear": 0,
+            "sold": 24,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 24
+          },
+          "spent": 23,
+          "jammed": false,
+          "gold": {
+            "enemy": 0,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 1,
+          "kills": 2,
+          "damageDealt": 385,
+          "damageTaken": {
+            "bonebeast": 25,
+            "boss": 77
+          },
+          "deaths": [],
+          "dodges": 5,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {
+            "health": 1,
+            "bandage": 1
+          },
+          "staminaEmpty": 0,
+          "engagedSeconds": 37.7,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.41,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 2,
+      "attempt": 4,
+      "depth": 3,
+      "after": 3,
+      "biome": "ash",
+      "difficulty": 1,
+      "route": 1,
+      "checksum": "e9432d3a",
+      "result": "success",
+      "seconds": 73.8,
+      "rooms": 12,
+      "pathProgress": [
+        30,
+        32
+      ],
+      "enemies": 8,
+      "enemyHp": 1163,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 300,
+          "seconds": 11.533333333333333
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 1,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student-1",
+          "level": 5,
+          "xp": 1252,
+          "sp": 1,
+          "earned": 48,
+          "retained": 48,
+          "balance": 134,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon",
+            "uncommon"
+          ],
+          "durability": 100,
+          "dead": false,
+          "prep": {
+            "repair": 8,
+            "supplies": 90,
+            "bag": 0,
+            "gear": 100,
+            "sold": 102,
+            "bought": [
+              {
+                "item": "warstaff",
+                "price": 55,
+                "value": 17.5
+              },
+              {
+                "item": "doublet",
+                "price": 45,
+                "value": 3.1
+              }
+            ],
+            "upgrades": [],
+            "trained": [],
+            "kept": 86
+          },
+          "spent": 96,
+          "jammed": false,
+          "gold": {
+            "enemy": 48,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 1,
+          "kills": 1,
+          "damageDealt": 551,
+          "damageTaken": {},
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 1.7,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 1,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        },
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 6,
+          "xp": 2086,
+          "sp": 3,
+          "earned": 74,
+          "retained": 74,
+          "balance": 91,
+          "bag": 6,
+          "items": 6,
+          "lootByTier": [
+            "uncommon",
+            "ordinary",
+            "uncommon",
+            "rare"
+          ],
+          "durability": 53,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 60,
+            "bag": 0,
+            "gear": 0,
+            "sold": 32,
+            "bought": [],
+            "upgrades": [],
+            "trained": [],
+            "kept": 17
+          },
+          "spent": 28,
+          "jammed": false,
+          "gold": {
+            "enemy": 53,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 7,
+          "kills": 6,
+          "damageDealt": 488,
+          "damageTaken": {
+            "boss": 44
+          },
+          "deaths": [],
+          "dodges": 2,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 26,
+          "maxEngaged": 1,
+          "revives": 0,
+          "revived": 0,
+          "lowestHp": 0.62,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        }
+      ]
+    },
+    {
+      "seed": 91,
+      "size": 2,
+      "attempt": 5,
+      "depth": 4,
+      "after": 4,
+      "biome": "ash",
+      "difficulty": 2,
+      "route": 2,
+      "checksum": "223663af",
+      "result": "success",
+      "seconds": 140.2,
+      "rooms": 12,
+      "pathProgress": [
+        31,
+        32
+      ],
+      "enemies": 15,
+      "enemyHp": 2063,
+      "boss": [
+        {
+          "role": "boss",
+          "health": 0,
+          "max": 311,
+          "seconds": 8.95
+        }
+      ],
+      "stuck": 0,
+      "peakEngaged": 2,
+      "players": [
+        {
+          "root": "student",
+          "classId": "student-1",
+          "level": 7,
+          "xp": 2239,
+          "sp": 5,
+          "earned": 67,
+          "retained": 67,
+          "balance": 182,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "uncommon"
+          ],
+          "durability": 99,
+          "dead": false,
+          "prep": {
+            "repair": 0,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 0,
+            "sold": 41,
+            "bought": [],
+            "upgrades": [
+              {
+                "slot": "right",
+                "rank": 1,
+                "price": 60
+              }
+            ],
+            "trained": [],
+            "kept": 115
+          },
+          "spent": 19,
+          "jammed": false,
+          "gold": {
+            "enemy": 46,
+            "chest": 21,
+            "other": 0
+          },
+          "pickups": 6,
+          "kills": 10,
+          "damageDealt": 941,
+          "damageTaken": {
+            "guard": 21
+          },
+          "deaths": [],
+          "dodges": 0,
+          "blocks": 0,
+          "parries": 0,
+          "blocked": 0,
+          "parried": 0,
+          "supplies": {},
+          "staminaEmpty": 0,
+          "engagedSeconds": 16.3,
+          "maxEngaged": 1,
+          "revives": 1,
+          "revived": 0,
+          "lowestHp": 0.82,
+          "maxHp": 116,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 5,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 5
+        },
+        {
+          "root": "farmer",
+          "classId": "farmer-1",
+          "level": 7,
+          "xp": 2398,
+          "sp": 2,
+          "earned": 108,
+          "retained": 108,
+          "balance": 190,
+          "bag": 6,
+          "items": 3,
+          "lootByTier": [
+            "ordinary",
+            "ordinary",
+            "uncommon"
+          ],
+          "durability": 47,
+          "dead": false,
+          "prep": {
+            "repair": 8,
+            "supplies": 0,
+            "bag": 0,
+            "gear": 38,
+            "sold": 37,
+            "bought": [],
+            "upgrades": [],
+            "trained": [
+              "endurance"
+            ],
+            "kept": 82
+          },
+          "spent": 9,
+          "jammed": false,
+          "gold": {
+            "enemy": 108,
+            "chest": 0,
+            "other": 0
+          },
+          "pickups": 8,
+          "kills": 3,
+          "damageDealt": 864,
+          "damageTaken": {
+            "guard": 188,
+            "archer": 32,
+            "boss": 45
+          },
+          "deaths": [
+            {
+              "tick": 4469,
+              "cause": "guard",
+              "action": "heavy",
+              "stamina": 44,
+              "nearby": [
+                "guard",
+                "guard"
+              ]
+            }
+          ],
+          "dodges": 0,
+          "blocks": 11,
+          "parries": 0,
+          "blocked": 2,
+          "parried": 0,
+          "supplies": {
+            "health": 2,
+            "bandage": 3
+          },
+          "staminaEmpty": 366,
+          "engagedSeconds": 85.6,
+          "maxEngaged": 2,
+          "revives": 0,
+          "revived": 1,
+          "lowestHp": 0,
+          "maxHp": 120,
+          "stats": {
+            "strength": 5,
+            "dexterity": 5,
+            "endurance": 6,
+            "intelligence": 5,
+            "willpower": 5,
+            "perception": 5
+          },
+          "skills": 6
+        }
+      ]
+    }
+  ]
+}
