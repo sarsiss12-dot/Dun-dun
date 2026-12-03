@@ -21,3 +21,4 @@ stat-ui exit=0 5s
 server-performance exit=0 9s
 ALLDONE
 summon-browser (rerun after selector update) exit=0
+soak-1800 exit=0

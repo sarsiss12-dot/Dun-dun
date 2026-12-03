@@ -88,7 +88,7 @@
 | `node tests/alpha8-summon-browser.mjs` | İlk koşu **başarısız**: test kaldırılan eski palet düğmesini (`data-action=skill-primary`) arıyordu. Test yeni yetenek çubuğu seçicisine güncellendi; çubuğun açık olduğu ve doğru yeteneği gösterdiği ayrıca doğrulanıyor. Tekrar: geçti |
 | `node tests/alpha7-fullscreen.mjs`, `alpha9-touch-browser.mjs`, `alpha9-death-browser.mjs`, `alpha9-rpg-ui.mjs`, `alpha10-stat-ui.mjs` | Geçti |
 | `npm run test:server-performance` | Geçti (40 aktör dungeon p95 tick ≤ 1,77 ms) |
-<!-- SOAK -->
+| `ABYSS_SOAK_SECONDS=1800 npm run test:soak` | Geçti, son kodda: 4 WS, 1.809 sn, 24 oda sıfırlaması, 23 yeniden bağlanma (RTT 0/50/100/200/400 ms + jitter, en uzun 617 ms), uygulama düzeyinde delta atlama, aynı dünya checksum'ı `8d97e106` ([sonuç](alpha11-regression/alpha11-soak-1800.json)). İlk koşu konteyner yeniden başlatmasıyla kesildi, baştan tekrarlandı |
 
 Ortam: bulut konteyneri, Node 22, Chromium SwiftShader. Loglar [alpha11-logs](alpha11-logs/), sonuç dosyaları [alpha11-regression](alpha11-regression/). Test çıktıları Alpha.9 kanıt dosyalarının üzerine yazdığı için Alpha.9 dosyaları geri yüklendi, Alpha.11 çıktıları ayrı klasöre taşındı.
 
