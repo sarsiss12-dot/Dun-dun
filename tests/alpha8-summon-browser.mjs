@@ -60,8 +60,10 @@ try {
     await click('[data-rpg=load]')
     await wait(()=>window.abyss.state().mode==='dungeon')
     if(index===0){
-      await click('[data-action=skill-palette]')
-      assert.match(await page.locator('[data-action=skill-primary]').getAttribute('aria-label'),/Kemik Mührü/)
+      // Alpha.11: the skill bar is always visible (no palette to open); its toggle reports expanded.
+      assert.equal(await page.locator('.skill-bar [data-skill-toggle]').getAttribute('aria-expanded'),'true')
+      await page.locator('.skill-bar [data-technique=primary]').waitFor({state:'visible'})
+      assert.match(await page.locator('.skill-bar [data-technique=primary]').getAttribute('aria-label'),/Kemik Mührü/)
       await page.screenshot({path:new URL('skill-palette.png',out).pathname})
     }
     if(index===3){
@@ -82,7 +84,7 @@ try {
         recorder.start()
       })
     }
-    if(index===0)await click('[data-action=skill-primary]')
+    if(index===0)await click('.skill-bar [data-technique=primary]')
     else await page.keyboard.press('z')
     await wait(expected=>window.abyss.state().actors.filter(actor=>actor.id.startsWith('summon-')).length===expected,count)
     const live=await state()

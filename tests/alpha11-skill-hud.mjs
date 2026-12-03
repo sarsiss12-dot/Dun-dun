@@ -1,9 +1,13 @@
 // Alpha.11 P0 field bug: "I learned a skill but could not find a button to use it."
 // Real production UI: Abyss teacher → learn passive → learn actives → enter a dungeon → the
 // assigned skills are visible, hit-testable touch buttons → a real tap/key casts in the simulation.
-//   npm run build && node tests/alpha11-skill-hud.mjs   (ABYSS_SKILL_SHOTS=dir for screenshots, ABYSS_SKILL_VIDEO=1 for a WebM)
+//   npm run build && node tests/alpha11-skill-hud.mjs   (ABYSS_SKILL_SHOTS=dir for screenshots, ABYSS_SKILL_VIDEO=1 for a WebM via CDP screencast and FFmpeg)
 import assert from 'node:assert/strict'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
 import { browser, production } from './browser-support.mjs'
 import { archiveFixture, putArchive, readArchive } from './alpha9-browser-fixtures.mjs'
 
@@ -12,9 +16,15 @@ const out = new URL(process.env.ABYSS_SKILL_SHOTS ?? '../reports/screenshots-alp
 await mkdir(out, { recursive: true })
 const result = { build: process.cwd(), fixture: 'Local IndexedDB dwarf Farmer, level 15, 12 SP, class Savaşçı (farmer-1), no skills. Learning, binding and casting use the normal production UI.', steps: [], visibility: {}, failures: [], issues: [] }
 const app = await production(process.cwd())
-const page = await chromium.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1,
-  ...(process.env.ABYSS_SKILL_VIDEO ? { recordVideo: { dir: new URL('video/', out).pathname, size: { width: 844, height: 390 } } } : {}) })
+const page = await chromium.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })
 page.on('pageerror', error => result.issues.push(error.message))
+// Optional WebM of the whole flow (DOM HUD included) via CDP screencast + system FFmpeg.
+const frames = []
+const cdp = process.env.ABYSS_SKILL_VIDEO ? await page.context().newCDPSession(page) : undefined
+if (cdp) {
+  cdp.on('Page.screencastFrame', entry => { if (frames.length < 900) frames.push(Buffer.from(entry.data, 'base64')); void cdp.send('Page.screencastFrameAck', { sessionId: entry.sessionId }).catch(() => {}) })
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, everyNthFrame: 1 })
+}
 const modal = page.locator('dialog.rpg-dialog:modal')
 const shot = name => page.screenshot({ path: new URL(name + '.png', out).pathname })
 const step = (name, ok, detail) => { result.steps.push({ name, ok, detail }); if (!ok) result.failures.push(name + (detail ? ': ' + detail : '')) }
@@ -107,9 +117,18 @@ try {
 } catch (error) {
   result.failures.push('exception: ' + error.message)
 } finally {
+  if (cdp && frames.length) {
+    await cdp.send('Page.stopScreencast').catch(() => {})
+    const tmp = await mkdtemp(join(tmpdir(), 'abyss-skill-'))
+    try {
+      for (const [i, frame] of frames.entries()) await writeFile(join(tmp, String(i).padStart(4, '0') + '.jpg'), frame)
+      await promisify(execFile)('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-framerate', '6', '-i', join(tmp, '%04d.jpg'), '-c:v', 'libvpx-vp9', '-crf', '36',
+        '-b:v', '0', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-pix_fmt', 'yuv420p', new URL('skill-hud.webm', out).pathname])
+      result.video = { frames: frames.length, file: 'skill-hud.webm' }
+    } finally { await rm(tmp, { recursive: true, force: true }) }
+  }
   await writeFile(new URL('result.json', out), JSON.stringify(result, null, 2) + '\n')
   await page.close()
-  if (process.env.ABYSS_SKILL_VIDEO) await page.video()?.saveAs(new URL('skill-hud.webm', out).pathname)
   await app.stop(); await chromium.close()
 }
 console.log(JSON.stringify({ failures: result.failures, issues: result.issues }, null, 1))
