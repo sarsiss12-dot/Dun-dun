@@ -15,7 +15,7 @@ import { traceRegions } from './regions.js'
 import { DungeonNavigation } from '../world/navigation.js'
 import type { Race } from '../rpg/races.js'
 import type { RootKit } from '../characters/kit.js'
-import { bossRole, ENEMIES, enemyRule, enemyShot, type EnemyRole } from './enemies.js'
+import { BOSS_SPECIAL, bossRole, ENEMIES, enemyRule, enemyShot, SEAL_BREAK, specialEvery, type EnemyRole } from './enemies.js'
 import { THREAT, ThreatTable } from './threat.js'
 import { balanceProfile, CONTRIBUTION_WINDOW, LEGACY_REWARDS, rewardPolicy, shareOut, type RewardPolicy } from './tuning.js'
 import { gravity, support } from '../world/ground.js'
@@ -29,7 +29,7 @@ import { generateLab, type Lab, type Solid, type Vec2 } from '../world/lab.js'
 import { validCheckpoint, type SimCheckpoint } from './checkpoint.js'
 import { seededRandom } from '../world/random.js'
 import { GAITS, gaitFor, type Gait } from './locomotion.js'
-import { weaponRule, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack } from './rules.js'
+import { weaponRule, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack, type WeaponRule } from './rules.js'
 
 export type Ammo = 'arrow' | 'bolt'
 const RANGED = ['bow-aim','bow-power','crossbow-load','crossbow-fire'] as const
@@ -43,6 +43,8 @@ export interface Command {
 export type Action = 'idle' | Attack | 'dodge' | 'block' | 'parry' | 'hit' | 'stagger' | 'cast' | 'consume' | 'dead'
 export interface Actor extends Vec2 {
   y: number; fall: number; role?: EnemyRole; summon?: SummonLink; phase?: 2; phaseActionAt?:number; pattern: number; strikes: number
+  /** Alpha.12 boss depth variant tier (1–3), set at run start; `marks` are rot pool centres; `sealBreak` damage taken while sealing. */
+  variant?: number; marks?: Vec2[]; sealBreak?: number
   id: string; kit: Kit; swingKit: Kit; kind: 'human' | 'skeleton' | 'guard'; yaw: number; hp: number; maxHp: number
   stamina: number; posture: number; action: Action; elapsed: number; regen: number
   speed: number; motionX: number; motionZ: number; dodgeX: number; dodgeZ: number;
@@ -57,7 +59,7 @@ export interface Actor extends Vec2 {
 export type ItemDrop = Vec2 & { id:number; amount:number; item?:ItemKey; instance?:Item; y?:number }
 type Intake = (actor:Actor,drop:ItemDrop)=>boolean
 export interface CombatEvent extends Vec2 {
-  type: 'boss-phase' | 'summon' | 'sever' | 'revive' | 'regenerate' | 'forceDoor' | 'fieldRepair' | 'ammo' | 'bossAlive' | 'disarm' | 'spell' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
+  type: 'boss-phase' | 'omen' | 'summon' | 'sever' | 'revive' | 'regenerate' | 'forceDoor' | 'fieldRepair' | 'ammo' | 'bossAlive' | 'disarm' | 'spell' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
   target?: string; source?: string; y?:number; yaw: number; region?: Region; amount?: number; item?: ItemKey; instance?: Item; lootId?: number
   /** Loot: per-player gold split under the contribution rule (picker first). */
   shares?: [string, number][]
@@ -192,7 +194,7 @@ export class Simulation {
       this.actors.push(existing)
       const defaults=existing.rpg
       // A restored run keeps exactly its saved scale: never inherit scale fields applied to a fresh roster.
-      if(existing.kind!=='human')for(const key of ['damageScale','rewardScale','tempo','steady','postureLimit'] as const)if(!(key in actor))delete existing[key]
+      if(existing.kind!=='human')for(const key of ['damageScale','rewardScale','tempo','steady','postureLimit','variant','marks','sealBreak'] as const)if(!(key in actor))delete existing[key]
       Object.assign(existing,actor,{targets:new Set(actor.targets)})
       if(actor.rpg&&defaults){
         existing.rpg={...defaults,...actor.rpg}
@@ -757,7 +759,10 @@ export class Simulation {
           }
           if (attack === 'enemy') {
             const phase2 = bossRole(actor.role) && actor.hp < actor.maxHp * .52
-            actor.pattern = bossRole(actor.role) ? (phase2 ? (actor.strikes++ % 2) + 1 : actor.strikes++ % 3) : 0
+            const strike = actor.strikes++
+            const special = bossRole(actor.role) && (actor.variant ?? 0) > 0 && strike > 0 && strike % specialEvery(actor.variant!) === 0
+            actor.pattern = bossRole(actor.role) ? (special ? BOSS_SPECIAL : phase2 ? (strike % 2) + 1 : strike % 3) : 0
+            if (special) this.omen(actor)
             const interval = Math.round((actor.role ? ENEMIES[actor.role].cooldown : 82) * (actor.tempo ?? 1))
             actor.cooldown = Math.round(interval * (phase2 ? .88 : 1)) + Math.floor(this.random() * 21)
           }
@@ -826,6 +831,66 @@ export class Simulation {
     }
   }
 
+  /** Commit of a boss depth attack: lock the aim and announce the danger zone (telegraph) to every client. */
+  private omen(actor: Actor) {
+    const target = this.actors.find(other => other.id === this.focuses.get(actor.id)?.id)
+    actor.attackYaw = target ? heading(target.x - actor.x, target.z - actor.z) : actor.yaw
+    actor.sealBreak = 0
+    actor.marks = undefined
+    const rule = enemyRule(actor.role, BOSS_SPECIAL)
+    const zone = (x: number, z: number, radius: number, yaw = actor.attackYaw) =>
+      this.events.push({ type: 'omen', x, z, y: actor.y, yaw, source: actor.id, amount: Math.round(radius * 10), region: actor.role === 'boss' ? 'leftLeg' : 'torso' })
+    if (actor.role === 'rot-king') {
+      const at = target ?? actor
+      const marks: Vec2[] = [{ x: at.x, z: at.z }]
+      // Tier 3: a second pool behind the target cuts off the easy retreat.
+      if ((actor.variant ?? 0) >= 3) marks.push({ x: at.x + Math.sin(actor.attackYaw) * 2.6, z: at.z + Math.cos(actor.attackYaw) * 2.6 })
+      actor.marks = marks
+      for (const mark of marks) zone(mark.x, mark.z, rule.reach)
+    } else if (actor.role === 'boss') {
+      const yaws = (actor.variant ?? 0) >= 3 ? [actor.attackYaw - .45, actor.attackYaw, actor.attackYaw + .45] : [actor.attackYaw]
+      for (const yaw of yaws) zone(actor.x + Math.sin(yaw) * rule.reach / 2, actor.z + Math.cos(yaw) * rule.reach / 2, rule.reach, yaw)
+    } else zone(actor.x, actor.z, rule.reach)
+  }
+  /** Release of a boss depth attack (single resolution tick). Dodge i-frames avoid the crack and the pool. */
+  private releaseSpecial(actor: Actor, rule: WeaponRule) {
+    const damage = (target: Actor) => Math.max(1, Math.round(rule.damage * (actor.damageScale ?? 1) - (target.defense ?? 0)))
+    const hit = (target: Actor) => {
+      if (this.evade(target)) return
+      this.harm(actor, target, damage(target), rule.posture, 'torso')
+    }
+    const victims = this.actors.filter(target => party(target) && target.hp > 0 && Math.abs(target.y - actor.y) < .85)
+    if (actor.role === 'boss') {
+      const yaws = (actor.variant ?? 0) >= 3 ? [actor.attackYaw - .45, actor.attackYaw, actor.attackYaw + .45] : [actor.attackYaw]
+      for (const target of victims) {
+        const dx = target.x - actor.x, dz = target.z - actor.z
+        const inLine = yaws.some(yaw => { const along = dx * Math.sin(yaw) + dz * Math.cos(yaw), side = Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw)); return along > -.3 && along < rule.reach && side < rule.arc })
+        if (!inLine || clipSegment({ x: actor.x, y: actor.y + .4, z: actor.z }, { x: target.x, y: actor.y + .4, z: target.z }, this.walls, 0) < 1) continue
+        const frontal = Math.abs(angleDelta(heading(actor.x - target.x, actor.z - target.z), target.yaw)) < 1.35
+        if (frontal && target.action === 'block' && this.guard(actor, target, rule.posture)) continue
+        hit(target)
+      }
+      this.events.push({ ...actor, type: 'break', source: actor.id, yaw: actor.attackYaw })
+    } else if (actor.role === 'rot-king') {
+      for (const mark of actor.marks ?? []) for (const target of victims) {
+        if (Math.hypot(target.x - mark.x, target.z - mark.z) > rule.reach) continue
+        if (this.evade(target)) continue
+        this.harm(actor, target, damage(target), rule.posture, 'leftLeg')
+        if (target.hp > 0) this.inflict(actor, target, 'poison', 240, 3)
+      }
+      actor.marks = undefined
+    } else if (actor.role === 'high-priest') {
+      for (const target of victims) {
+        if (Math.hypot(target.x - actor.x, target.z - actor.z) > rule.reach ||
+          clipSegment({ x: actor.x, y: actor.y + 1.4, z: actor.z }, { x: target.x, y: target.y + 1.4, z: target.z }, this.walls, 0) < 1) continue
+        this.harm(actor, target, damage(target), 0, 'torso')
+        if (target.hp > 0) { this.inflict(actor, target, 'weak', 240, .3); this.inflict(actor, target, 'slow', 150, .3) }
+      }
+      this.events.push({ ...actor, type: 'spell', source: actor.id, yaw: actor.attackYaw })
+      // Tier 3: a completed seal is followed by a blink away from the nearest player.
+      if ((actor.variant ?? 0) >= 3) actor.phaseActionAt = Math.min(actor.phaseActionAt ?? Infinity, this.tick + 30)
+    }
+  }
   /** Threat from a real result against one enemy. A summon keeps its own threat; its owner gets a share. */
   private noteThreat(enemy: Actor, source: Actor, amount: number) {
     if (!balanceProfile().aiThreat || !(amount > 0) || enemy.summon) return
@@ -1249,6 +1314,16 @@ export class Simulation {
     if(target.kind!=='human'&&party(actor))this.contribute(actor)
     const before=target.hp
     target.hp = Math.max(0,target.hp-damage)
+    // Kara mühür: enough real damage during the cast breaks it (stagger, no curse).
+    if (target.role==='high-priest' && target.action==='enemy' && target.pattern===BOSS_SPECIAL && party(actor) &&
+        target.elapsed < combatRule(target,'enemy').windup) {
+      target.sealBreak = (target.sealBreak ?? 0) + (before - target.hp)
+      if (target.sealBreak >= SEAL_BREAK && target.hp > 0) {
+        // Break the cast through the normal posture path below (stagger), not a flinch.
+        target.posture = target.postureLimit ?? 55; target.sealBreak = 0
+        this.events.push({ ...target, type: 'break', source: actor.id, target: target.id, yaw: actor.attackYaw })
+      }
+    }
     if(!party(target)&&party(actor))this.noteThreat(target,actor,before-target.hp)
     if(!periodic)this.perk(target,'hurt',{target:actor,shot,region})
     this.threatened.set(target.id,{ id:actor.id,until:this.tick+150 })
@@ -1260,7 +1335,8 @@ export class Simulation {
       if (actor.rpg?.race === 'orc') actor.stamina = Math.min(actor.maxStamina ?? 100,actor.stamina+8)
     }
     // Party boss armor (set at run start, carried in checkpoints): a committed swing survives a flinch, not a posture break.
-    const armored = !stagger && target.hp > 0 && target.action === 'enemy' && Boolean(target.steady)
+    // Boss depth attacks are committed with super armour: only a posture break (or a broken seal) stops them.
+    const armored = !stagger && target.hp > 0 && target.action === 'enemy' && (Boolean(target.steady) || target.pattern === BOSS_SPECIAL && bossRole(target.role))
     if ((!periodic || target.hp<=0) && !armored) begin(target,target.hp <= 0 ? 'dead' : stagger ? 'stagger' : 'hit')
     this.events.push({ ...target,type:target.kind === 'human' ? 'blood' : 'bone',source:actor.id,target:target.id,region,yaw:actor.attackYaw })
     if (target.hp > 0) return priorHp-target.hp
@@ -1304,6 +1380,7 @@ export class Simulation {
     const rule = combatRule(actor,actor.action)
     if (!withinTicks(actor.elapsed, rule.windup, rule.windup + rule.active)) return
     if (actor.elapsed === rule.windup) this.events.push({ ...actor, type: 'swing', source: actor.id })
+    if (actor.pattern === BOSS_SPECIAL && bossRole(actor.role)) { if (actor.elapsed === rule.windup) this.releaseSpecial(actor, rule); return }
     const shot=enemyShot(actor.role,actor.pattern)
     if (shot) {
       if (actor.elapsed===rule.windup) {

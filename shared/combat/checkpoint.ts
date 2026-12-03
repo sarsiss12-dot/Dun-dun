@@ -47,7 +47,7 @@ const strings = (value: unknown, max = 100) => Array.isArray(value) && value.len
 const ids = (value: unknown) => Array.isArray(value) && value.length <= 256 && value.every(id => integer(id, 10_000)) && new Set(value).size === value.length
 const points = ['x','z','y','fall','yaw','hp','maxHp','stamina','posture','speed','motionX','motionZ','dodgeX','dodgeZ','attackYaw'] as const
 const timers = ['pattern','strikes','elapsed','regen','cooldown','gold'] as const
-const optional = ['bagSpace','maxStamina','staminaRate','damageScale','defense','dodgeScale','mobility','mana','maxMana','dodgeCost','rangedScale','trapWard','postureLimit','steady','rewardScale','tempo','minions','evadeWindow','evadeStamina'] as const
+const optional = ['bagSpace','maxStamina','staminaRate','damageScale','defense','dodgeScale','mobility','mana','maxMana','dodgeCost','rangedScale','trapWard','postureLimit','steady','rewardScale','tempo','minions','evadeWindow','evadeStamina','sealBreak'] as const
 const actions = ['idle','light','heavy','enemy','dodge','block','parry','hit','stagger','cast','consume','dead']
 const gaits = ['idle','walk','run','sprint','combat','strafe']
 const isKit = (value: unknown) => value === 'armor' || isRootKit(value)
@@ -102,7 +102,8 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
       (a.weaponFamily===undefined||Object.hasOwn(FAMILIES,a.weaponFamily)) && (a.role===undefined||Object.hasOwn(ENEMIES,a.role)) && optional.every(key => a[key] === undefined || finite(a[key])) && finite(a.stride) && a.hp >= 0 && a.hp <= a.maxHp &&
       a.stamina >= -1 && actions.includes(a.action) && gaits.includes(a.gait) && isKit(a.kit) && isKit(a.swingKit) &&
       (a.protection===undefined||a.protection&&Object.entries(a.protection).every(([region,value])=>REGIONS.some(key=>key===region)&&finite(value))) &&
-      (a.phase===undefined||a.phase===2) && (a.phaseActionAt===undefined||integer(a.phaseActionAt)) &&
+      (a.phase===undefined||a.phase===2) && (a.variant===undefined||integer(a.variant,3)&&a.variant>=1&&a.kind!=='human') &&
+      (a.marks===undefined||Array.isArray(a.marks)&&a.marks.length<=2&&a.marks.every(mark=>point(mark))) && (a.phaseActionAt===undefined||integer(a.phaseActionAt)) &&
       (a.drawTicks===undefined||integer(a.drawTicks,55)&&a.action==='cast'&&a.rpg?.ranged==='bow') &&
       (a.combo===undefined||integer(a.combo,3)) && (a.chainUntil===undefined||integer(a.chainUntil)) &&
       (a.lastMove===undefined||['light','heavy','dodge'].includes(a.lastMove)) &&

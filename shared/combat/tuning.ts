@@ -51,6 +51,8 @@ export interface DepthCurve {
   damage: readonly [number, number, number, number]
   reward: readonly [number, number, number, number]
   trap: readonly [number, number, number, number]
+  /** Alpha.12: depths at which bosses gain their depth attack (tier 1) and use it more often / in a wider form (tiers 2, 3). */
+  bossVariant?: readonly [number, number, number]
   /** Enemy attack interval multiplier reached at depth 11, 21 and 31 (lower = more aggressive). */
   tempo: readonly [number, number, number]
   /** From this depth elite rooms get one extra regular enemy for every party size. */
@@ -65,7 +67,7 @@ function curve(depth: number, slopes: readonly number[], cap: number) {
   for (const [index, [from, to]] of BANDS.entries()) value += slopes[index] * Math.max(0, Math.min(d, to) - from)
   return Math.round(value * 1000) / 1000
 }
-export interface DepthScale { depth: number; hp: number; damage: number; reward: number; trap: number; tempo: number; eliteExtra: boolean; bossPosture?: number }
+export interface DepthScale { depth: number; hp: number; damage: number; reward: number; trap: number; tempo: number; eliteExtra: boolean; bossPosture?: number; bossTier?: number }
 /** Depth multipliers for an expedition (1-based depth). Deterministic, bounded and capped. */
 export function depthScale(depth: number, profile: BalanceProfile = active): DepthScale {
   const d = Math.max(1, Math.floor(depth) || 1)
@@ -73,7 +75,8 @@ export function depthScale(depth: number, profile: BalanceProfile = active): Dep
   if (!c) return { depth: d, hp: 1, damage: 1, reward: 1, trap: 1, tempo: 1, eliteExtra: false }
   return { depth: d, hp: curve(d, c.hp, c.cap), damage: curve(d, c.damage, c.cap), reward: curve(d, c.reward, c.cap), trap: curve(d, c.trap, c.cap),
     tempo: d >= 31 ? c.tempo[2] : d >= 21 ? c.tempo[1] : d >= 11 ? c.tempo[0] : 1, eliteExtra: d >= c.eliteExtra,
-    bossPosture: d >= c.bossPosture.from ? c.bossPosture.limit : undefined }
+    bossPosture: d >= c.bossPosture.from ? c.bossPosture.limit : undefined,
+    ...(c.bossVariant && d >= c.bossVariant[0] ? { bossTier: d >= c.bossVariant[2] ? 3 : d >= c.bossVariant[1] ? 2 : 1 } : {}) }
 }
 const sizes = (rows: PartyScale[]) => rows
 export const BALANCE: Record<BalanceId, BalanceProfile> = {
@@ -115,6 +118,7 @@ BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11',
   reward: [.05, .02, .01, .005], trap: [.03, .015, .008, .004],
   tempo: [.94, .9, .86], eliteExtra: 6, bossPosture: { from: 21, limit: 70 } } }
 BALANCE.alpha12 = { ...BALANCE.alpha11, id: 'alpha12', rewards: { gold: 'contribution', xp: 'contribution' },
+  depth: { ...BALANCE.alpha11.depth!, bossVariant: [11, 21, 31] },
   aiThreat: true, aiBackline: true, aiSearch: true }
 export const DEFAULT_BALANCE: BalanceId = 'alpha12'
 let active: BalanceProfile = BALANCE[DEFAULT_BALANCE]
@@ -142,7 +146,7 @@ export function applyPartyScale(actors: Scalable[], players: number, profile: Ba
   return band + 1
 }
 
-interface DepthActor extends Scalable { rewardScale?: number; tempo?: number; postureLimit?: number }
+interface DepthActor extends Scalable { rewardScale?: number; tempo?: number; postureLimit?: number; variant?: number }
 /** Applies the start-of-run depth scale to generated enemies (after the party scale). Locked like the party scale. */
 export function applyDepthScale(actors: DepthActor[], depth: number, profile: BalanceProfile = active) {
   const scale = depthScale(depth, profile)
@@ -155,6 +159,7 @@ export function applyDepthScale(actors: DepthActor[], depth: number, profile: Ba
     if (scale.reward !== 1) actor.rewardScale = scale.reward
     if (scale.tempo !== 1) actor.tempo = scale.tempo
     if (scale.bossPosture && BOSSES.has(actor.role ?? '')) actor.postureLimit = scale.bossPosture
+    if (scale.bossTier && BOSSES.has(actor.role ?? '')) actor.variant = scale.bossTier
   }
   return scale
 }

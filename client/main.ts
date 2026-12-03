@@ -458,6 +458,7 @@ async function main() {
   }
   function playEvent(event: CombatEvent) {
     scene.effects.onEvent(event, prefs.quality, player.id)
+    if (event.type === 'omen') scene.omen(event)
     if (event.type === 'blood' && event.target === player.id) {
       bloodTick = simulation.tick
       if (prefs.vibration) navigator.vibrate?.(25)
