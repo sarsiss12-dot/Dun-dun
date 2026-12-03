@@ -133,7 +133,8 @@ test('scaled enemy damage applies to real melee hits', () => {
   assert.ok(flat > 0 && reduced > 0 && reduced < flat, flat + ' vs ' + reduced)
 })
 
-test('gold stays first-pickup unless an experiment switches it, and split keeps the total', () => {
+test('alpha10 profile keeps first-pickup gold unless an experiment switches it, and split keeps the total', () => {
+  setBalanceProfile('alpha10')
   assert.equal(goldRule(), 'first-pickup')
   setGoldRule('party-split')
   try {
@@ -143,7 +144,7 @@ test('gold stays first-pickup unless an experiment switches it, and split keeps 
     sim.step(new Map([['a', { x: 0, z: 0, interact: true }]]))
     assert.equal(a.gold + b.gold + c.gold, 13)
     assert.deepEqual([b.gold, c.gold], [4, 4])
-  } finally { setGoldRule('first-pickup') }
+  } finally { setGoldRule(undefined); setBalanceProfile(DEFAULT_BALANCE) }
 })
 
 test('party reinforcements are deterministic, leave solo and duo untouched and survive a room restore', () => {

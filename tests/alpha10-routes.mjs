@@ -31,8 +31,9 @@ const groups=list(process.env.ABYSS_GROUPS,'1,2,3,4').map(Number)
 const bot=process.env.ABYSS_BOT??'tactical'
 const prepMode=process.env.ABYSS_PREP??(bot==='alpha9'?'alpha9':'alpha10')
 const balance=process.env.ABYSS_BALANCE??'alpha10'
-const goldRule=process.env.ABYSS_GOLD_RULE??'first-pickup'
-const xpShare=process.env.ABYSS_XP_RULE??'last-hit'
+// Unset = the balance profile's own policy (alpha12: contribution gold + XP, older profiles: first pickup / last hit).
+let goldRule=process.env.ABYSS_GOLD_RULE
+let xpShare=process.env.ABYSS_XP_RULE
 const race=process.env.ABYSS_RACE??'human'
 const attempts=Math.max(1,Math.min(200,Number(process.env.ABYSS_ROUTE_ATTEMPTS)||12))
 const tickLimit=Number(process.env.ABYSS_TICK_LIMIT)||14_400
@@ -46,9 +47,11 @@ else if(balance!=='alpha9')throw Error('Balance profile '+balance+' needs shared
 // Ablation switch: ABYSS_AI_SLOTS=0 turns the Alpha.11 attack slots off inside the chosen profile.
 if(tuning&&process.env.ABYSS_AI_SLOTS!==undefined)tuning.BALANCE[balance].aiSlots=Number(process.env.ABYSS_AI_SLOTS)
 if(tuning?.setXpRule)tuning.setXpRule(xpShare)
-else if(xpShare!=='last-hit')throw Error('XP rule experiment needs shared/combat/tuning')
+else if(xpShare&&xpShare!=='last-hit')throw Error('XP rule experiment needs shared/combat/tuning')
 if(tuning?.setGoldRule)tuning.setGoldRule(goldRule)
-else if(goldRule!=='first-pickup')throw Error('Gold rule experiment needs shared/combat/tuning')
+else if(goldRule&&goldRule!=='first-pickup')throw Error('Gold rule experiment needs shared/combat/tuning')
+goldRule=tuning?.goldRule?.()??goldRule??'first-pickup'
+xpShare=tuning?.xpRule?.()??xpShare??'last-hit'
 
 const dir=await mkdtemp(join(tmpdir(),'abyss-alpha10-routes-'))
 const db=new Database(join(dir,'worlds.sqlite'))

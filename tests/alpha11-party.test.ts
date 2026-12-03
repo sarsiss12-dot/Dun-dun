@@ -55,8 +55,9 @@ test('shareOut splits integers deterministically and conserves the total', () =>
 })
 
 test('contribution gold: helpers who fought, healed or blocked share, a following leech does not', () => {
-  assert.equal(goldRule(), 'first-pickup')
-  assert.equal(xpRule(), 'last-hit')
+  // Since Alpha.12 this is the shipped default (option D); the explicit override keeps the Alpha.11 test intact.
+  assert.equal(goldRule(), 'contribution')
+  assert.equal(xpRule(), 'contribution')
   setGoldRule('contribution')
   try {
     const sim = new Simulation(undefined, false)
@@ -79,7 +80,7 @@ test('contribution gold: helpers who fought, healed or blocked share, a followin
     // After the window expires only the picker remains.
     for (let i = 0; i < 1300; i++) again.step(new Map())
     assert.deepEqual(again.contributors(again.actors.find(x => x.id === 'a')!), ['a'])
-  } finally { setGoldRule('first-pickup') }
+  } finally { setGoldRule(undefined) }
 })
 
 test('a stat at its effective cap cannot take more SP; legacy values above it are kept', async () => {

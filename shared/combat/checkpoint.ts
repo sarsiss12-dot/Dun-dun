@@ -1,3 +1,4 @@
+import { GOLD_RULES, XP_RULES, type RewardPolicy } from './tuning.js'
 import { PARTY_OWNER_LIMIT, SUMMON_LIMIT, SUMMONS } from './summons.js'
 import { validQuality } from '../rpg/loot-quality.js'
 import { WEAPON_MASTERY } from '../rpg/mastery.js'
@@ -32,6 +33,7 @@ export interface SimCheckpoint {
   drops: Simulation['drops']
   threatened: Focus[]
   contribution?: [string, number][]
+  rewards?: RewardPolicy
   focuses: Focus[]
   lostSight?: [string,{ point:Vec2; until:number }][]
   pursuit?: [string,{ point?:Vec2; until:number; gates:number }][]
@@ -59,6 +61,8 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
       !strings(s.escaped) || !focusList(s.threatened) || !focusList(s.focuses)) return false
   if (s.contribution !== undefined && !(Array.isArray(s.contribution) && s.contribution.length <= 8 &&
     s.contribution.every(entry => Array.isArray(entry) && entry.length === 2 && strings([entry[0]]) && integer(entry[1])))) return false
+  if (s.rewards !== undefined && !(typeof s.rewards === 'object' && s.rewards !== null && Object.keys(s.rewards).length === 2 &&
+    GOLD_RULES.includes(s.rewards.gold) && XP_RULES.includes(s.rewards.xp))) return false
   if (s.nextSummon !== undefined && !integer(s.nextSummon)) return false
   if (s.nextProjectile !== undefined && !integer(s.nextProjectile)) return false
   if (s.projectiles !== undefined && (!Array.isArray(s.projectiles) || s.projectiles.length>PROJECTILE_LIMIT ||

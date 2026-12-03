@@ -10,7 +10,7 @@ const BOSSES: ReadonlySet<string> = new Set(['boss', 'rot-king', 'high-priest'])
 const SHOOTERS: ReadonlySet<string> = new Set(['archer', 'mage', 'warlock', 'high-priest'])
 type WeaponOverride = Partial<Record<'light' | 'heavy', Partial<WeaponRule>>>
 
-export type BalanceId = 'alpha9' | 'alpha10' | 'alpha11'
+export type BalanceId = 'alpha9' | 'alpha10' | 'alpha11' | 'alpha12'
 export interface PartyScale { hp: number; damage: number }
 export interface BalanceProfile {
   id: BalanceId
@@ -37,6 +37,8 @@ export interface BalanceProfile {
   bossMinions?: readonly number[]
   /** AI attack slots (Alpha.11): at most this many regular melee enemies swing at one player; the rest take flank positions. */
   aiSlots?: number
+  /** Party reward policy (Alpha.12, user-approved option D). Absent means first pickup / last hit. */
+  rewards?: RewardPolicy
 }
 /** Per-depth slopes for the bands 1–10, 10–30, 30–50 and 50–cap. Growth slows with depth and stops at `cap`. */
 export interface DepthCurve {
@@ -95,7 +97,9 @@ export const BALANCE: Record<BalanceId, BalanceProfile> = {
     // the 0.99 reach dagger kept him inside every enemy's reach.
     rootWeapons: { drifter: { light: { damage: 18, reach: 1.22 }, heavy: { damage: 30, reach: 1.36 } } } },
   // Alpha.11: Alpha.10 party rules plus a bounded depth curve. Depth 1 is exactly Alpha.10.
-  alpha11: undefined as unknown as BalanceProfile
+  alpha11: undefined as unknown as BalanceProfile,
+  // Alpha.12: Alpha.11 plus the user-approved contribution rewards (option D) as the shipped policy.
+  alpha12: undefined as unknown as BalanceProfile
 }
 BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11',
   drifterEvade: { window: 50, stamina: 10 }, bossMinions: [1, 2, 2, 2], aiSlots: 2,
@@ -106,7 +110,8 @@ BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11',
   // gold drops and kill XP: ×1.45 / ×1.85 / ×2.05 / ×2.30
   reward: [.05, .02, .01, .005], trap: [.03, .015, .008, .004],
   tempo: [.94, .9, .86], eliteExtra: 6, bossPosture: { from: 21, limit: 70 } } }
-export const DEFAULT_BALANCE: BalanceId = 'alpha11'
+BALANCE.alpha12 = { ...BALANCE.alpha11, id: 'alpha12', rewards: { gold: 'contribution', xp: 'contribution' } }
+export const DEFAULT_BALANCE: BalanceId = 'alpha12'
 let active: BalanceProfile = BALANCE[DEFAULT_BALANCE]
 /** Test and experiment hook. Production code never calls it, so the default profile is always used there. */
 export function setBalanceProfile(id: BalanceId) {
@@ -168,15 +173,17 @@ export function reinforcements(lab: Spawnable, players: number, profile: Balance
   })
 }
 
-// Gold pickup experiments. The approved default is first-pickup ownership; the others exist only for
-// side-by-side simulation (tests/alpha10-routes.mjs ABYSS_GOLD_RULE) and need user approval to ship.
+// Gold pickup rule. Since Alpha.12 the shipped rule comes from the balance profile: 'contribution'
+// (user-approved option D). Items, gear, ammo and supplies always stay with whoever picks them up.
+// The other rules exist only for side-by-side simulation (tests/alpha10-routes.mjs ABYSS_GOLD_RULE).
 export type GoldRule = 'first-pickup' | 'party-split' | 'nearby-split' | 'contribution'
-let gold: GoldRule = 'first-pickup'
-export function setGoldRule(rule: GoldRule) {
-  if (rule !== 'first-pickup' && rule !== 'party-split' && rule !== 'nearby-split' && rule !== 'contribution') throw new Error('Unknown gold rule ' + rule)
+let gold: GoldRule | undefined
+/** Test/experiment override; production never calls it. `undefined` returns to the profile policy. */
+export function setGoldRule(rule: GoldRule | undefined) {
+  if (rule !== undefined && rule !== 'first-pickup' && rule !== 'party-split' && rule !== 'nearby-split' && rule !== 'contribution') throw new Error('Unknown gold rule ' + rule)
   gold = rule
 }
-export const goldRule = () => gold
+export const goldRule = (): GoldRule => gold ?? active.rewards?.gold ?? 'first-pickup'
 
 const merged = new Map<string, WeaponRule>()
 /** Root weapon rule with the active profile's override, cached per profile. */
@@ -192,15 +199,23 @@ export function rootWeapon(kit: RootKit, attack: 'light' | 'heavy', base: Weapon
 /** Merchant price with the active profile's override. */
 export const priceOverride = (item: string) => active.prices[item]
 
-// Kill XP experiment (Alpha.11). The shipped rule stays last-hit (summon kills credit the owner).
-// 'contribution' splits a kill's XP over party members who contributed in the window; total is conserved.
+// Kill XP rule. 'contribution' (shipped since Alpha.12) splits a kill's XP over the killer (summon kills
+// credit the owner) and party members who contributed in the window; the total is conserved.
+// 'last-hit' is the Alpha.11 rule, kept for old journals and rollback tests.
 export type XpRule = 'last-hit' | 'contribution'
-let xp: XpRule = 'last-hit'
-export function setXpRule(rule: XpRule) {
-  if (rule !== 'last-hit' && rule !== 'contribution') throw new Error('Unknown XP rule ' + rule)
+let xp: XpRule | undefined
+export function setXpRule(rule: XpRule | undefined) {
+  if (rule !== undefined && rule !== 'last-hit' && rule !== 'contribution') throw new Error('Unknown XP rule ' + rule)
   xp = rule
 }
-export const xpRule = () => xp
+export const xpRule = (): XpRule => xp ?? active.rewards?.xp ?? 'last-hit'
+export interface RewardPolicy { gold: GoldRule; xp: XpRule }
+/** Policy a journal without a recorded policy was started under (Alpha.11 and older). */
+export const LEGACY_REWARDS: RewardPolicy = Object.freeze({ gold: 'first-pickup', xp: 'last-hit' })
+/** Policy a new expedition locks at its start. */
+export const rewardPolicy = (): RewardPolicy => ({ gold: goldRule(), xp: xpRule() })
+export const GOLD_RULES: readonly GoldRule[] = ['first-pickup', 'party-split', 'nearby-split', 'contribution']
+export const XP_RULES: readonly XpRule[] = ['last-hit', 'contribution']
 /** Contribution window (ticks, 60 Hz): damage to enemies, effective heal/protect on others, block/parry, debuff, revive. */
 export const CONTRIBUTION_WINDOW = 1200
 /** Deterministic integer split: everyone gets floor(total/n), the remainder goes to the first id (picker or killer). */

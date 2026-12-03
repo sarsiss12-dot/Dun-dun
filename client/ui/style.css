@@ -405,3 +405,7 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .skill-bar [data-timer]:not([data-timer=""])::after{content:attr(data-timer);position:absolute;top:-1.1rem;left:50%;transform:translateX(-50%);
   font-size:.58rem;color:#e2b48a;white-space:nowrap;text-shadow:0 1px 2px #000}
 .skill-bar .skill-slot:active{background:#795a3a}
+/* Alpha.12 · party reward rule in the co-op lobby */
+.room-lobby .reward-rule{margin:.4rem 0;font-size:.82rem;opacity:.92}
+.room-lobby .reward-rule summary{cursor:pointer;font-weight:600}
+.room-lobby .reward-rule p{margin:.3rem 0 0;max-width:46ch;line-height:1.35}

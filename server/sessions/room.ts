@@ -1,7 +1,7 @@
 import { party, rewardable } from '../../shared/combat/summons.js'
 import { rollQuality } from '../../shared/rpg/loot-quality.js'
 import { bossRole } from '../../shared/combat/enemies.js'
-import { applyDepthScale, applyPartyScale, depthScale, reinforcements, shareOut, xpRule } from '../../shared/combat/tuning.js'
+import { applyDepthScale, applyPartyScale, depthScale, reinforcements, rewardPolicy, shareOut } from '../../shared/combat/tuning.js'
 import { activeSlots } from '../../shared/rpg/skills.js'
 import { lightProjectile } from '../../shared/combat/projectiles.js'
 import { bagCapacity, isConsumable, itemUnits, storeStack, takeStack, type Item } from '../../shared/rpg/items.js'
@@ -293,6 +293,8 @@ export class Room {
     if (this.simulation.lab.dungeon) this.simulation.reinforce(reinforcements(this.simulation.lab, this.members.size, undefined, depth))
     applyPartyScale(this.simulation.actors, this.members.size)
     this.simulation.hazardScale = applyDepthScale(this.simulation.actors, depth).trap
+    // Reward policy (option D since Alpha.12) is locked with the run; restore keeps the journaled policy.
+    this.simulation.rewards = rewardPolicy()
     for (const [memberId, member] of this.members) {
       member.inputs.length = 0
       member.held = undefined
@@ -427,14 +429,15 @@ export class Room {
           this.scored.add(target)
           const xp = Math.round((enemy.role ? ENEMIES[enemy.role].xp : XP_KILL[enemy.kind]) * (enemy.rewardScale ?? 1))
           const killer = this.simulation.actors.find(actor => actor.id === source)
-          // Experiment only: contribution split (total conserved, killer first). Shipped rule: last hit / summon owner.
-          if (xpRule() === 'contribution' && killer?.kind === 'human')
+          // Contribution split (shipped since Alpha.12, locked per run): killer first (summon kills credit the owner,
+          // see the death event), then everyone with a real contribution in the window. Total is conserved.
+          if (this.simulation.rewards.xp === 'contribution' && killer?.kind === 'human')
             for (const [player, amount] of shareOut(xp, this.simulation.contributors(killer))) this.award(player, amount, target)
           else this.award(source, xp, target)
         }
       }
       this.events.push({ id: ++this.eventID, type, x:eventPosition(x), y:y?eventPosition(y):undefined,
-        z:eventPosition(z), source, target, yaw:eventPosition(yaw), region, amount })
+        z:eventPosition(z), source, target, yaw:eventPosition(yaw), region, amount, ...(type==='loot'&&e.shares?{shares:e.shares}:{}) })
     }
     if (this.events.length > 36) this.events.splice(0, this.events.length - 36)
     this.tickMs = performance.now() - start

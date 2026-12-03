@@ -16,7 +16,7 @@ import { DungeonNavigation } from '../world/navigation.js'
 import type { Race } from '../rpg/races.js'
 import type { RootKit } from '../characters/kit.js'
 import { bossRole, ENEMIES, enemyRule, enemyShot, type EnemyRole } from './enemies.js'
-import { balanceProfile, CONTRIBUTION_WINDOW, goldRule, shareOut } from './tuning.js'
+import { balanceProfile, CONTRIBUTION_WINDOW, LEGACY_REWARDS, rewardPolicy, shareOut, type RewardPolicy } from './tuning.js'
 import { gravity, support } from '../world/ground.js'
 import { CONSUMABLES, type Consumable, type Item, type ItemKey } from '../rpg/items.js'
 import { HAZARDS } from '../world/hazards.js'
@@ -58,6 +58,8 @@ type Intake = (actor:Actor,drop:ItemDrop)=>boolean
 export interface CombatEvent extends Vec2 {
   type: 'boss-phase' | 'summon' | 'sever' | 'revive' | 'regenerate' | 'forceDoor' | 'fieldRepair' | 'ammo' | 'bossAlive' | 'disarm' | 'spell' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
   target?: string; source?: string; y?:number; yaw: number; region?: Region; amount?: number; item?: ItemKey; instance?: Item; lootId?: number
+  /** Loot: per-player gold split under the contribution rule (picker first). */
+  shares?: [string, number][]
 }
 const ROOT_WEAPON = { armor:'sword', farmer:'pitchfork', drifter:'dagger', student:'staff' } as const
 export const combatWeapon=(actor:Actor):MasteryKey=>actor.weaponFamily??actor.rpg?.weapon??ROOT_WEAPON[actor.swingKit]
@@ -112,6 +114,8 @@ export class Simulation {
   private readonly threatened = new Map<string, { id: string; until: number }>()
   /** Last tick each player made a real contribution (reward-share experiments; journaled with the run). */
   private readonly contribution = new Map<string, number>()
+  /** Party reward policy, locked when the simulation (expedition) starts and journaled; never changed mid-run. */
+  rewards: RewardPolicy = rewardPolicy()
   private readonly focuses = new Map<string, { id: string; until: number }>()
   private readonly navigation?: DungeonNavigation
   private readonly lostSight = new Map<string, { point: Vec2&{y?:number}; until: number }>()
@@ -141,7 +145,7 @@ export class Simulation {
       tick: this.tick, random: this.random.state(),
       actors: this.actors.map(actor => ({ ...actor, targets: [...actor.targets] })),
       broken: [...this.broken], open: [...this.open], keys: [...this.keys], escaped: [...this.escaped],
-      drops: this.drops, projectiles:this.projectiles, nextProjectile:this.nextProjectile, nextSummon:this.nextSummon, threatened: [...this.threatened], contribution: [...this.contribution], focuses: [...this.focuses], lostSight: [...this.lostSight], pursuit: [...this.pursuit], gateRevision:this.gateRevision
+      drops: this.drops, projectiles:this.projectiles, nextProjectile:this.nextProjectile, nextSummon:this.nextSummon, threatened: [...this.threatened], contribution: [...this.contribution], rewards: { ...this.rewards }, focuses: [...this.focuses], lostSight: [...this.lostSight], pursuit: [...this.pursuit], gateRevision:this.gateRevision
     })
   }
   /** Adds start-of-run party reinforcements (ids bone-r*) after the generated enemies. */
@@ -201,6 +205,8 @@ export class Simulation {
     for (const id of data.escaped) this.escaped.add(id)
     for (const [id,focus] of data.threatened) this.threatened.set(id, focus)
     for (const [id,tick] of data.contribution ?? []) this.contribution.set(id, tick)
+    // An Alpha.11 or older journal keeps the policy it started with (first pickup / last hit).
+    this.rewards = { ...(data.rewards ?? LEGACY_REWARDS) }
     for (const [id,focus] of data.focuses) this.focuses.set(id, focus)
     for (const [id,seen] of data.lostSight ?? []) this.lostSight.set(id,seen)
     for (const [id,path] of data.pursuit ?? []) this.pursuit.set(id,path)
@@ -755,9 +761,9 @@ export class Simulation {
           return
         }
         this.drops.splice(index, 1)
-        this.creditGold(actor, drop)
+        const shares = this.creditGold(actor, drop)
         if (drop.item && !intake) actor.bagSpace!--
-        this.events.push({ ...drop, type: drop.item ? 'item' : 'loot', source: actor.id, yaw: actor.yaw, lootId: drop.id })
+        this.events.push({ ...drop, type: drop.item ? 'item' : 'loot', source: actor.id, yaw: actor.yaw, lootId: drop.id, ...(shares ? { shares } : {}) })
       } else this.interact(actor)
     }
   }
@@ -771,15 +777,17 @@ export class Simulation {
     return [first.id, ...this.actors.filter(other => other.kind === 'human' && other.id !== first.id &&
       (this.contribution.get(other.id) ?? -Infinity) >= this.tick - CONTRIBUTION_WINDOW).map(other => other.id)]
   }
-  private creditGold(actor: Actor, drop: ItemDrop) {
-    const rule = goldRule()
+  /** Returns the per-player split when the coins were shared (contribution rule, more than one recipient). */
+  private creditGold(actor: Actor, drop: ItemDrop): [string, number][] | undefined {
+    const rule = this.rewards.gold
     if (!drop.amount || drop.item || rule === 'first-pickup') { actor.gold += drop.amount; return }
     if (rule === 'contribution') {
-      for (const [id, amount] of shareOut(drop.amount, this.contributors(actor))) {
+      const split = [...shareOut(drop.amount, this.contributors(actor))]
+      for (const [id, amount] of split) {
         const member = this.actors.find(other => other.id === id)
         if (member) member.gold += amount
       }
-      return
+      return split
     }
     // Experiment only (see shared/combat/tuning.ts); the shipped rule is first-pickup ownership.
     const members = this.actors.filter(other => other.kind === 'human' && (rule === 'party-split' ||

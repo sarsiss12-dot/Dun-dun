@@ -120,6 +120,7 @@ export class Shell {
         <section class="room-lobby" hidden>
           <h2>Co-op hazırlığı</h2><p class="room-code"></p>
           <div class="room-controls"><button data-action="ready">Hazırım</button><button data-action="start">Başlat</button><button data-action="copy-room">Kodu kopyala</button><button data-action="trade-nearby" hidden>Takas</button></div>
+          <details class="reward-rule"><summary>Ganimet paylaşımı</summary><p>Altın: bulan ve son 20 sn içinde düşmana hasar veren, başkasını iyileştiren, koruyan, vuruş bloklayan, düşmanı zayıflatan veya dirilten herkes eşit bölüşür. Öldürme XP'si aynı kuralla bölünür. Sefer sonu XP'si herkese. Eşyalar ilk alanın. Yalnız yakında durmak pay vermez.</p></details>
           <p class="portal-hint" hidden></p><ul class="room-members"></ul><div class="room-routes" hidden></div>
         </section>
         <div class="fps-reticle"  aria-hidden="true"></div><aside class="perf" hidden></aside>
