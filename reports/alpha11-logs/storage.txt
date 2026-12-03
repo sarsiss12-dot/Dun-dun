@@ -1,0 +1,21 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.11 test:storage
+> node tests/alpha5-storage.mjs
+
+(node:2276) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2287) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2276) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2296) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  successful: 4,
+  checks: [
+    'three profile slots, protected character listing, import cannot submit offline economy',
+    'persistent solo host, verified friend joins, cross-profile reject, duplicate lease reject, credential-bound reconnect',
+    'SQLite rollback after ledger insert, same reward retried once, concurrent duplicate ignored, level SP credited',
+    'real SIGTERM/restart with the same SQLite file, session rotation, live revocation and isolated world progress'
+  ]
+}

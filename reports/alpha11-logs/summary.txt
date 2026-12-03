@@ -1,0 +1,23 @@
+unit exit=0 8s
+skill-hud exit=0 14s
+skill-online exit=0 0s
+browser exit=0 226s
+coop exit=0 2s
+lobby exit=0 18s
+dungeon exit=0 17s
+camera exit=0 23s
+rpg exit=0 33s
+storage exit=0 1s
+economy exit=0 20s
+economy-crash exit=0 35s
+combat-browser exit=0 13s
+summon-coop exit=0 2s
+summon-browser exit=1 33s
+fullscreen exit=0 7s
+touch exit=0 38s
+death exit=0 23s
+rpg-ui exit=0 8s
+stat-ui exit=0 5s
+server-performance exit=0 9s
+ALLDONE
+summon-browser (rerun after selector update) exit=0

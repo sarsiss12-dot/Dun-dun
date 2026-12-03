@@ -1,0 +1,5 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.11 test:lobby
+> node tests/alpha3-lobby.mjs
+
+Two Chromium clients plus two wire peers, lobby, start and automatic reconnect passed

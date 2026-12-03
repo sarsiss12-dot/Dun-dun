@@ -51,3 +51,12 @@ Kök aktifler de rütbe 1–3. Yükseltme eşiği, SP bedeli ve Abyss koşulu ay
 ## Alpha.9
 
 Üç kök sekmesi, dört seviye katmanı ve 66 düğüm oyuncunun mevcut ve ilerleyen dalını gösterir. Seviye ile Abyss koşulu sağlanınca ayrı onay sunulur. Eğitim ekranındaki öğrenme ve slot atama gerçek `skillsFor` verisini ve mevcut otoriter işlemleri kullanır.
+
+## Alpha.11 · Yetenek erişimi
+
+Saha hatası düzeltildi: öğrenilen yeteneklerin butonu artık her zaman görünür. [Kök neden ve kanıt](../reports/ALPHA11-SKILL-HUD.md)
+
+- **Pasif ve aktif:** Her kökün ilk öğrenilebilen yeteneği pasiftir ve butonu yoktur. Öğretmen ekranı her satırda "Pasif · otomatik çalışır, buton gerekmez" veya aktifin bağlı olduğu tuşu (G, Z, X ya da "atanmadı") yazar. Öğrenme mesajı yeteneğin nasıl kullanılacağını söyler.
+- **Yetenek çubuğu:** Savaşta, saldırı tuşlarının yanında Teknik (G), Z, X ve Irk (B) butonları her zaman görünür. Çubuk HUD düzenleyicisinde "Yetenek çubuğu" olarak taşınır, boyutu ve opaklığı ayarlanır. Kendi katlama düğmesi (✦) hiçbir durumda kaybolmaz. Butonda bekleme süresi veya eksik mana/stamina yazar.
+- **Otomatik atama:** Öğrenilen sınıf aktifi ilk boş uyumlu Z/X yuvasına girer. Mevcut seçim ezilmez. İki yuva doluysa "Değiştir" ikinci dokunuşla onay ister ve çıkacak yeteneği gösterir. Kök aktif yalnız G'dedir. Hiç bağlama yapılmamış eski kayıtlarda boş yuva öğrenilmiş uyumlu aktifle dolar.
+- **Reddedilen basış:** Yerel oyunda ortak kuraldan gerçek neden bildirilir (kalkan gerekir, silah uymuyor, blok/parry sonrası açılır, bekleme, kaynak, yuva boş). Çevrimiçi kararı sunucu verir.

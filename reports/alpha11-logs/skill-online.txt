@@ -1,0 +1,10 @@
+(node:956) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:956) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[
+  'server learn passive + root active, idempotent replay charges SP once',
+  'server auto-binds learned class actives without overwriting',
+  'snapshot publishes learned skills and slots: ["shield-bash","riposte"]',
+  'server cast of G with authoritative cooldown'
+]

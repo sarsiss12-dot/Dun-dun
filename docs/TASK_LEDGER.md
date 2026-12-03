@@ -1,6 +1,6 @@
 # Görev defteri
 
-[Alpha.10 kapsam ve doğrulama](../reports/ALPHA10-SUMMARY.md) · [Alpha.9](../reports/ALPHA9-SUMMARY.md)
+[Alpha.11 kapsam ve doğrulama](../reports/ALPHA11-SUMMARY.md) · [Alpha.10](../reports/ALPHA10-SUMMARY.md) · [Alpha.9](../reports/ALPHA9-SUMMARY.md)
 
 Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekliyor**, **Kısmi**, **Planlandı**, **Bloke** veya **Regresyon**. Önceki aşama kimlikleri ve saha gözlemleri korunur. [Alpha.8 sonuçları](../reports/ALPHA8-SUMMARY.md) Alpha.7 ayrıntıları [sürüm raporunda](../reports/ALPHA7-SUMMARY.md). Alpha.6 çalışma kanıtı [sürüm raporunda](../reports/ALPHA6-SUMMARY.md). Alpha.5 geçmişi [önceki raporda](../reports/ALPHA5-SUMMARY.md). Kod bağlantısındaki **Alpha.5** geliştirme checkpoint’i `14347c1` commit’ini, **Alpha.4** doğrulanmış taban `517a297` commit’ini belirtir.
 
@@ -25,7 +25,7 @@ Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekli
 | DB-003 | Alpha.5 | Doğrulandı | 825f537 | İki worker, SQL rollback, işlem makbuzu, sert kayıp ve ganimet | İşlem türü başına tam ACK öncesi/sonrası hata enjeksiyonu | Hayır | Tüm ödeme ve sarf türlerinde crash matrisi |
 | RPG-001 | Alpha.4 | Doğrulandı | d06f717 | Üç yuva ve ayrı kayıtlarla çevrimiçi Creator | Mevcut karakteri güvenli güncelleme | Evet | Görünüm değişikliği ve 3 yuva saha testi |
 | RPG-002 | Alpha.5 | Doğrulandı | `11bbaa5` | aynı doğrulanmış gezgin, solo, ortak Abyss ve kayıtlı dünya | Fiziksel WAN ve production kalıcılığı | Evet | İki cihazdan kimlik ve gerçek koşu |
-| RPG-003 | Alpha.5 | Doğrulandı | 0b6aead | Abyss öğrenim, kök rütbeleri ve serbest aktif yuva | Üretim deposu ve seviye 30 tam sefer | Hayır | Doğal ilerlemeyle süreli denge |
+| RPG-003 | Alpha.5 | Doğrulandı | 0d665da | Abyss öğrenim, kök rütbeleri ve serbest aktif yuva. Alpha.11: öğrenilen aktif boş Z/X yuvasına otomatik atanır, pasif/aktif ve tuş açıklaması (UX-012) | Üretim deposu | Hayır | Doğal ilerlemeyle süreli denge |
 | RPG-004 | P8 | Kısmi | d06f717 | 36 ileri dal, 60 yeni yetenek, gerçek çağırma | Altı ırkın 24 özelliğinde uçtan uca matris | Evet | Irk etkileri ve ileri dal saha dengesi |
 | COM-002 | Alpha.5 | Saha bekliyor | 472ac77 | Analog germe, fiziksel mermi, iki el hedefi | Silah konumu ve ırk bazlı clipping | Evet | Yay/arbaleti FPS/TPS ve uzun WAN’da ölç |
 | ECON-001 | P7 | Kısmi | c52672a | Altın kaynağı/harcaması kişi bazında, ilk çanta 400 → 320 g ölçümü | Uzun dönem fiyat ve satış dengesi, derinlik eğrisi sonrası tekrar | Evet | İnsan seferinde ilk çanta süresi |
@@ -33,7 +33,7 @@ Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekli
 | ABYSS-001 | P6 | Doğrulandı | 472ac77 | Dört istemci, güvenli bölge, portal ve öğretmen | Tam öğretmen çevrimiçi UI saha matrisi | Evet | Ortak merkezde yetenek ve depo |
 | WORLD-001 | Alpha.3 | Doğrulandı | d06f717 | 8.000 v6 graph, altı biyom, 3–5 uyumu | Daha fazla kat ve kilit şablonu | Evet | Yeni seed ve eski checkpoint |
 | WORLD-002 | Alpha.4 | Saha bekliyor | d06f717 | Üç üst oda ve iki kat, v6 biyom düzeni | Çift merdiven, kat şablonu ve fiziksel cihaz | Evet | Merdiven, kat ve boss dönüşü |
-| AI-001 | Alpha.5 | Kısmi | d06f717 | İki istek/tick bileşik nav sorgusu, kat/görüş/kapı. Alpha.10 matrisinde AI kilidi gözlenmedi | Daha uzun dinamik takip, grup rolleri ve duyum arayüzü (Alpha.10’da başlanmadı) | Evet | Sayı yerine davranışla grup baskısı |
+| AI-001 | Alpha.5 | Kısmi | 7a0bf46 | İki istek/tick bileşik nav sorgusu, kat/görüş/kapı. Alpha.11 saldırı slotları dilimi (AI-002) | Uzun takip, kapı kuyruğu, arka hat/LOS, tehdit tablosu, şüphe/arama/alarm, 10/20/40/80 aktör ve video ([AI](../reports/ALPHA11-AI.md)) | Evet | Ranged/caster arka hat ve tehdit tablosu |
 | WORLD-003 | Alpha.5 | Doğrulandı | Alpha.5 | tuzak kapatma, tanık canı | Irksal sezgi ve arayüz | Evet | Pasif keşif ve uzaktan kırma |
 | ART-004 | Alpha.4 | Kısmi | 0b6aead | Esnek kol/bacak/kalça/el/ayak/kuyruk ve 6 rig deformasyonu | Tüm giyim ve ırk eklem klipleri, tam kaynak/fiyat matrisi | Evet | Clipping, retarget, termal ve iki el matrisi |
 | GORE-001 | P1 | Kısmi | 0b6aead | Tek/çift bacak pozu, tekme, kayıp maskesi ve restore | Detaylı alternatif gait ve dört cihaz sahası | Evet | Her gore seviyesinde uzak istemci |
@@ -52,9 +52,9 @@ Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekli
 | COM-004 | Alpha.7 | Doğrulandı | b9cfc9a | Diriltme rezervasyonu, checkpoint ve koruma | Canlı dört oyuncuda kesinti/diriltme | Evet | Eşzamanlı şifa ve kopma |
 | WORLD-005 | Alpha.7 | Doğrulandı | d06f717 | Altı v6 biyom motif ve fizik engeli, köprü, ayrı müzik | İkinci merdiven, uçurumdan düşüş/kurtarma | Evet | Altı üst oda çevre tehdidi |
 | SUM-001 | Alpha.8 | Doğrulandı | d06f717 | Dört WS, kota, 4 üretim görünümü ve SQLite süreç kaybında aynı yoldaş | Bekletme komutu, animasyon ve yoldaş yük testi | Evet | Yüksek aktör sayısı ve grup yoldaş testi |
-| UX-006 | Alpha.8 | Kısmi | 0b6aead | Katlanan palet, yerel ve sunucu timer | Palet konumu, HUD editörü ve standalone cihaz | Evet | Oyuncu dokunma ergonomisi |
-| BAL-001 | Alpha.8 | Kısmi | c52672a | Alpha.10 14 kollu matris, 1.791 sefer, A/B ve iki seed seti | Serseri solo, derinlik eğrisi ve insan oyunu | Evet | Saha listesiyle aynı seed üç kök |
-| FIELD-001 | Alpha.8 | Saha bekliyor | 85a9930 | Güncel iki cihaz saha adımları, iki bildirilen seed’in A/B kaydı | Kurulu PWA ve WAN ölçümü | Evet | Aynı sürümde cihaz/ısınma karşılaştırması |
+| UX-006 | Alpha.8 | Kısmi | 0d665da | Alpha.11: palet HUD öğesi `skills` olarak taşınabilir, her zaman görünür, kullanımdan sonra kapanmaz, 740/844/915 ve masaüstünde hit-test | Standalone cihaz ve fiziksel dokunma ergonomisi | Evet | Saha listesi adım 1 |
+| BAL-001 | Alpha.8 | Kısmi | 7a0bf46 | Alpha.11 matrisi: aynı bot v3 ile α10/α11/AI kapalı/doğrulama/acemi kolları, uzun solo 150 sefer ([solo/co-op](../reports/ALPHA11-SOLO-COOP.md)) | İnsan oyunu; bot altını ekipmana harcamıyor | Evet | Saha listesiyle aynı seed üç kök |
+| FIELD-001 | Alpha.8 | Saha bekliyor | 7a0bf46 | Alpha.11 iki telefon kontrol listesi: yetenek öğren/bağla/dokun, derinlik, Serseri, AI slotları ([saha](../reports/ALPHA11-FIELD-TEST.md)) | Kurulu PWA ve WAN ölçümü, Alpha.9 sonrası kullanıcı sahası yok | Evet | Aynı sürümde cihaz/ısınma karşılaştırması |
 | NET-004 | Alpha.8 | Doğrulandı | 85a9930 | Alpha.9 son kodla 30:38, 24 oda sıfırlaması ve 23 yeniden bağlantı | Çoklu tarayıcı, fiziksel WAN ve tüm ekonomi olaylarıyla uzun sefer | Evet | Ayrı iki Android ve iki masaüstü istemcisiyle sefer |
 | UX-007 | Alpha.9 | Doğrulandı | 85a9930 | Özgün SVG, 141 yetenek ve eşya anahtarları | Her yetenek için benzersiz el çizimi | Evet | Mobil ikon okunurluğu |
 | UX-008 | Alpha.9 | Doğrulandı | 85a9930 | Ortak ekipman/çanta, 100 depo, affix, stack ve açık onay | Tam fiziksel dokunma, sürükleme isteğe bağlı | Evet | İki telefonda takas ve dolu çanta |
@@ -66,9 +66,16 @@ Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekli
 | ANIM-004 | Alpha.9 | Saha bekliyor | 85a9930 | NPC ölüm pozu, 17,5 sn temizleme, bağımsız loot ve dekoratif silah | Her düşman, 80 ceset ve düşük GPU soak | Evet | Gore seviyeleri ve uzak istemci |
 | WORLD-006 | Alpha.9 | Kısmi | 85a9930 | Prosedürel meşale formu, kırık taş, kökler ve mühür | Yeni fiziksel kat bağlantıları ve uçurum düşme görevi | Evet | Her biyomda gerçek rota |
 | BAL-002 | Alpha.9 | Doğrulandı | c52672a | Alpha.9 58 rota birebir yeniden üretildi, olay izleyici ve dört bot politikası | Video kanıtı ve insan karşılaştırması | Evet | Bot ölümlerini saha ölümleriyle kıyasla |
-| BAL-003 | Alpha.10 | Kısmi | c52672a | `tuning.ts` alpha9/alpha10 profilleri, normal düşman ve boss için ayrı can/hasar, 3–4 kişide takviye, sefer başında kilit, checkpoint ve geri yükleme testleri | Fiziksel saha, kopma sonrası ağırlık | Evet | Üç ve dört kişilik sahada zorluk |
-| BAL-004 | Alpha.10 | Kısmi | c52672a | Kök adaleti ölçümü, Serseri hançeri 18/1,22 m | Serseri solo bot ölçümünde hâlâ 0 başarı | Evet | Serseri için silah/teknik kararı |
-| ECON-003 | Alpha.10 | Kısmi | c52672a | Bölüşüm, yakın bölüşüm, görgü ve AFK deneyleri; görünür paylaşım bildirimi | Kalıcı altın politikası kullanıcı onayı bekliyor | Evet | Seçenek A–D kararı |
+| BAL-003 | Alpha.10 | Kısmi | d693126 | `tuning.ts` alpha9/alpha10/alpha11 profilleri; parti ölçeği ve derinlik sefer başında kilitli, checkpoint/geri yükleme testleri | Fiziksel saha, kopma/AFK sonrası ağırlık | Evet | Üç ve dört kişilik sahada zorluk |
+| BAL-004 | Alpha.10 | Kısmi | f471980 | Serseri Gölge Adımı (dodge ile atlatılan vuruşta karşı saldırı penceresi ve 10 stamina). Tecrübeli bot solo 0/25 → 3/26, acemi bot 9/36 (en iyi acemi kök) | İnsan Serseri oyunu; bot politikası sınırı | Evet | Saha listesi adım 3 |
+| ECON-003 | Alpha.10 | Kısmi | f471980 | Bölüşüm, yakın bölüşüm, görgü ve AFK deneyleri; görünür paylaşım bildirimi. Alpha.11 katkı penceresi deneyi (ECON-004) | Kalıcı altın politikası kullanıcı onayı bekliyor; varsayılan ilk alan | Evet | Seçenek A–D kararı |
 | RPG-005 | Alpha.10 | Doğrulandı | c52672a | Çeviklik/Algı gerçek etkileri, duruş eşiği, eğitim kartı tarayıcı testi | İnsan oyuncunun stat değeri algısı | Evet | Eğitim kartını sahada oku |
-| RPG-006 | Alpha.10 | Kısmi | c52672a | Seviye 30 üç zincirde doğal yoldan; XP/SP modeli | Derinlik zorluk eğrisi, parti kill XP paylaşımı | Evet | Derinlik eğrisi prototipi |
+| RPG-006 | Alpha.10 | Kısmi | d693126 | Seviye 30 üç zincirde doğal yoldan (α11: 46/50/85. sefer). Derinlik eğrisi (BAL-005). Parti kill XP katkı deneyi (ECON-004) | Ekipman alan botla derinlik 20–50 ölçümü, insan sahası | Evet | Derinlik 20–30 bandı |
 | COM-005 | Alpha.10 | Doğrulandı | c52672a | Partide boss hazırlığı sendelemeyle kesilmez, duruş kırılınca sendeler; solo hariç | Okunurluk sahası | Evet | İkili boss savaşı |
+| UX-012 | Alpha.11 | Doğrulandı | 0d665da | P0 saha hatası "yetenek öğrendim, buton yok": kök neden (ilk kök yetenek pasif ve açıklamasız, palet kapalı ve her kullanımda kapanıyor, ileri aktifler yuvaya girmiyor, sessiz ezme ve sessiz ret). Önce 17 adımın 14'ü başarısız, sonra 20/20 geçti, önce/sonra WebM; sunucu yolu testi ([skill](../reports/ALPHA11-SKILL-HUD.md)) | İki tarayıcılı çevrimiçi öğrenim videosu, fiziksel telefon | Evet | Saha listesi adım 1 |
+| BAL-005 | Alpha.11 | Kısmi | d693126 | Sınırlı derinlik eğrisi (can/hasar/ödül/tuzak/tempo, elit ek düşman, boss duruşu), derinlik 100'de durur, sefer başında kilit, rota kartı satırı ([derinlik](../reports/ALPHA11-DEPTH-PROGRESSION.md)) | Boss derinlik varyantları, ekipmanlı 20–50 ölçümü | Evet | İnsan oyuncuda 10–30 derinlik |
+| BAL-006 | Alpha.11 | Kısmi | f471980 | Çürümenin Efendisi faz 2 minyon kotası solo 1 / parti 2; solo Efendi öldürme 3/17 → 11/12 (bot) | Saha okunurluğu | Evet | Solo boss sahası |
+| ECON-004 | Alpha.11 | Kısmi | f471980 | Katkı penceresi (20 sn) altın ve kill XP deney bayrakları; checkpoint'te, AFK payı %0–1, 3–4 kişide sıfır altın %0 ([ödül](../reports/ALPHA11-PARTY-REWARDS.md)) | Kullanıcı onayı; varsayılan değişmedi; oyun içi açıklama yok | Evet | B veya D kararı |
+| AI-002 | Alpha.11 | Kısmi | 7a0bf46 | Saldırı slotları: hedef başına iki yakın dövüşçü, diğerleri kanat halkasında bekler; deterministik, checkpoint dışı; ablasyon 3–4 kişide −7/−10 puan | İnsan okunurluğu, ranged/boss kapsamı | Evet | Saha listesi adım 5 |
+| RPG-007 | Alpha.11 | Doğrulandı | fdfd536 | Çeviklik/Algı etkili tavan 15; eğitim sunucuda ve yerelde reddedilir, kart tavanı gösterir | – | Hayır | – |
+| TEST-001 | Alpha.11 | Doğrulandı | fdfd536 | `test:browser` masaüstü kök neden: SwiftShader ~2 fps'de tek tuş karesi 30–60 adım; boyalı kısa tuş vuruşu ve yürüyüş, laboratuvar yeniden başlatma seçicisi. Bekleme süreleri gevşetilmedi, oyuncu dokunulmazlığı yok. Masaüstü + mobil geçti | Tekrar kararlılığı uzun koşuda | Hayır | – |

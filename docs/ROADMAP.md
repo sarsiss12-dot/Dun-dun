@@ -1,5 +1,9 @@
 # Yol haritası
 
+## Alpha.11 · Yetenek erişimi, derinlik ve parti
+
+Uygulandı: öğrenilmiş yetenekler için her zaman görünür ✦ yetenek çubuğu, otomatik Z/X ataması ve pasif/aktif açıklaması; sefer başında kilitlenen sınırlı derinlik eğrisi; Serseri Gölge Adımı; Çürümenin Efendisi solo minyon kotası; AI saldırı slotları; Çeviklik/Algı etkili tavanı; katkı penceresiyle altın/XP deneyi (varsayılan kapalı); masaüstü tarayıcı testi kök nedeni. Sırada: katkı ödülü kararı, AI-001 arka hat ve tehdit, boss derinlik varyantları, eşya karşılaştırma, vuruş geri bildirimi, sonra görsel/dungeon/yoldaş işleri. [Alpha.11 özeti](../reports/ALPHA11-SUMMARY.md)
+
 ## Alpha.10 · Denge ve sonraki adımlar
 
 Uygulandı: olay izlemeli rota botu ve A/B matrisi, parti ölçeği ve takviyeler, partide boss zırhı, Çeviklik/Algı etkileri ve gerçek duruş eşiği, ilk çanta 320 g, görünür ganimet paylaşımı. Sırada: derinlik zorluk eğrisi, Serseri solo dengesi, altın ve parti XP politikası kararı, AI-001 grup taktikleri, sonra P1-B görsel/animasyon ve P2 dungeon/yoldaş işleri. [Alpha.10 özeti](../reports/ALPHA10-SUMMARY.md)

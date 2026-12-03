@@ -1,0 +1,686 @@
+[
+  {
+    "arm": "A ilk alan",
+    "rules": "first-pickup/last-hit",
+    "afk": false,
+    "size": 2,
+    "runs": 17,
+    "success": 13,
+    "gold": {
+      "p10": 16,
+      "median": 69,
+      "p90": 149,
+      "zero": 0.059,
+      "perRun": 149
+    },
+    "xp": {
+      "p10": 172,
+      "median": 485,
+      "p90": 924,
+      "zero": 0,
+      "perRun": 1083
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 44,
+        "xp": 555
+      },
+      "drifter": {
+        "gold": 79,
+        "xp": 281
+      },
+      "student": {
+        "gold": 85,
+        "xp": 489
+      }
+    }
+  },
+  {
+    "arm": "A ilk alan",
+    "rules": "first-pickup/last-hit",
+    "afk": false,
+    "size": 3,
+    "runs": 17,
+    "success": 14,
+    "gold": {
+      "p10": 7,
+      "median": 59,
+      "p90": 111,
+      "zero": 0.078,
+      "perRun": 167
+    },
+    "xp": {
+      "p10": 140,
+      "median": 437,
+      "p90": 727,
+      "zero": 0.02,
+      "perRun": 1255
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 40,
+        "xp": 454
+      },
+      "drifter": {
+        "gold": 61,
+        "xp": 300
+      },
+      "student": {
+        "gold": 61,
+        "xp": 519
+      }
+    }
+  },
+  {
+    "arm": "A ilk alan",
+    "rules": "first-pickup/last-hit",
+    "afk": false,
+    "size": 4,
+    "runs": 18,
+    "success": 12,
+    "gold": {
+      "p10": 4,
+      "median": 33,
+      "p90": 87,
+      "zero": 0.097,
+      "perRun": 186
+    },
+    "xp": {
+      "p10": 90,
+      "median": 321,
+      "p90": 629,
+      "zero": 0.028,
+      "perRun": 1534
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 30,
+        "xp": 392
+      },
+      "drifter": {
+        "gold": 39,
+        "xp": 220
+      },
+      "student": {
+        "gold": 26,
+        "xp": 425
+      }
+    }
+  },
+  {
+    "arm": "B katkı altın",
+    "rules": "contribution/last-hit",
+    "afk": false,
+    "size": 2,
+    "runs": 17,
+    "success": 14,
+    "gold": {
+      "p10": 39,
+      "median": 73,
+      "p90": 116,
+      "zero": 0,
+      "perRun": 149
+    },
+    "xp": {
+      "p10": 172,
+      "median": 460,
+      "p90": 924,
+      "zero": 0,
+      "perRun": 998
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 73,
+        "xp": 555
+      },
+      "drifter": {
+        "gold": 55,
+        "xp": 256
+      },
+      "student": {
+        "gold": 80,
+        "xp": 437
+      }
+    }
+  },
+  {
+    "arm": "B katkı altın",
+    "rules": "contribution/last-hit",
+    "afk": false,
+    "size": 3,
+    "runs": 19,
+    "success": 15,
+    "gold": {
+      "p10": 39,
+      "median": 57,
+      "p90": 72,
+      "zero": 0,
+      "perRun": 170
+    },
+    "xp": {
+      "p10": 166,
+      "median": 410,
+      "p90": 709,
+      "zero": 0,
+      "perRun": 1294
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 59,
+        "xp": 420
+      },
+      "drifter": {
+        "gold": 51,
+        "xp": 250
+      },
+      "student": {
+        "gold": 59,
+        "xp": 434
+      }
+    }
+  },
+  {
+    "arm": "B katkı altın",
+    "rules": "contribution/last-hit",
+    "afk": false,
+    "size": 4,
+    "runs": 23,
+    "success": 19,
+    "gold": {
+      "p10": 36,
+      "median": 47,
+      "p90": 66,
+      "zero": 0,
+      "perRun": 192
+    },
+    "xp": {
+      "p10": 164,
+      "median": 382,
+      "p90": 668,
+      "zero": 0,
+      "perRun": 1587
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 51,
+        "xp": 422
+      },
+      "drifter": {
+        "gold": 45,
+        "xp": 219
+      },
+      "student": {
+        "gold": 47,
+        "xp": 440
+      }
+    }
+  },
+  {
+    "arm": "C katkı XP",
+    "rules": "first-pickup/contribution",
+    "afk": false,
+    "size": 2,
+    "runs": 23,
+    "success": 15,
+    "gold": {
+      "p10": 16,
+      "median": 63,
+      "p90": 120,
+      "zero": 0.065,
+      "perRun": 128
+    },
+    "xp": {
+      "p10": 207,
+      "median": 452,
+      "p90": 633,
+      "zero": 0,
+      "perRun": 902
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 40,
+        "xp": 501
+      },
+      "drifter": {
+        "gold": 74,
+        "xp": 353
+      },
+      "student": {
+        "gold": 72,
+        "xp": 516
+      }
+    }
+  },
+  {
+    "arm": "C katkı XP",
+    "rules": "first-pickup/contribution",
+    "afk": false,
+    "size": 3,
+    "runs": 14,
+    "success": 13,
+    "gold": {
+      "p10": 0,
+      "median": 55,
+      "p90": 111,
+      "zero": 0.119,
+      "perRun": 182
+    },
+    "xp": {
+      "p10": 351,
+      "median": 442,
+      "p90": 562,
+      "zero": 0,
+      "perRun": 1341
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 49,
+        "xp": 478
+      },
+      "drifter": {
+        "gold": 93,
+        "xp": 415
+      },
+      "student": {
+        "gold": 48,
+        "xp": 465
+      }
+    }
+  },
+  {
+    "arm": "C katkı XP",
+    "rules": "first-pickup/contribution",
+    "afk": false,
+    "size": 4,
+    "runs": 7,
+    "success": 5,
+    "gold": {
+      "p10": 0,
+      "median": 45,
+      "p90": 93,
+      "zero": 0.214,
+      "perRun": 192
+    },
+    "xp": {
+      "p10": 196,
+      "median": 347,
+      "p90": 439,
+      "zero": 0,
+      "perRun": 1380
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 14,
+        "xp": 336
+      },
+      "drifter": {
+        "gold": 53,
+        "xp": 347
+      },
+      "student": {
+        "gold": 45,
+        "xp": 347
+      }
+    }
+  },
+  {
+    "arm": "D ikisi",
+    "rules": "contribution/contribution",
+    "afk": false,
+    "size": 2,
+    "runs": 14,
+    "success": 12,
+    "gold": {
+      "p10": 53,
+      "median": 77,
+      "p90": 107,
+      "zero": 0,
+      "perRun": 162
+    },
+    "xp": {
+      "p10": 327,
+      "median": 544,
+      "p90": 735,
+      "zero": 0,
+      "perRun": 1094
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 79,
+        "xp": 548
+      },
+      "drifter": {
+        "gold": 55,
+        "xp": 388
+      },
+      "student": {
+        "gold": 80,
+        "xp": 546
+      }
+    }
+  },
+  {
+    "arm": "D ikisi",
+    "rules": "contribution/contribution",
+    "afk": false,
+    "size": 3,
+    "runs": 20,
+    "success": 15,
+    "gold": {
+      "p10": 39,
+      "median": 57,
+      "p90": 75,
+      "zero": 0,
+      "perRun": 180
+    },
+    "xp": {
+      "p10": 336,
+      "median": 429,
+      "p90": 662,
+      "zero": 0,
+      "perRun": 1334
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 58,
+        "xp": 446
+      },
+      "drifter": {
+        "gold": 56,
+        "xp": 401
+      },
+      "student": {
+        "gold": 59,
+        "xp": 475
+      }
+    }
+  },
+  {
+    "arm": "D ikisi",
+    "rules": "contribution/contribution",
+    "afk": false,
+    "size": 4,
+    "runs": 33,
+    "success": 25,
+    "gold": {
+      "p10": 35,
+      "median": 51,
+      "p90": 76,
+      "zero": 0,
+      "perRun": 208
+    },
+    "xp": {
+      "p10": 260,
+      "median": 400,
+      "p90": 553,
+      "zero": 0,
+      "perRun": 1694
+    },
+    "afkGoldShare": null,
+    "afkXpShare": null,
+    "roots": {
+      "farmer": {
+        "gold": 52,
+        "xp": 401
+      },
+      "drifter": {
+        "gold": 43,
+        "xp": 368
+      },
+      "student": {
+        "gold": 55,
+        "xp": 460
+      }
+    }
+  },
+  {
+    "arm": "A + AFK",
+    "rules": "first-pickup/last-hit",
+    "afk": true,
+    "size": 2,
+    "runs": 36,
+    "success": 1,
+    "gold": {
+      "p10": 0,
+      "median": 7,
+      "p90": 85,
+      "zero": 0.5,
+      "perRun": 74
+    },
+    "xp": {
+      "p10": 0,
+      "median": 38,
+      "p90": 555,
+      "zero": 0.486,
+      "perRun": 377
+    },
+    "afkGoldShare": 0,
+    "afkXpShare": 0.002,
+    "roots": {
+      "farmer": {
+        "gold": 7,
+        "xp": 38
+      },
+      "drifter": {
+        "gold": 65,
+        "xp": 315
+      },
+      "student": {
+        "gold": 62,
+        "xp": 394
+      }
+    }
+  },
+  {
+    "arm": "A + AFK",
+    "rules": "first-pickup/last-hit",
+    "afk": true,
+    "size": 3,
+    "runs": 21,
+    "success": 4,
+    "gold": {
+      "p10": 0,
+      "median": 14,
+      "p90": 91,
+      "zero": 0.365,
+      "perRun": 92
+    },
+    "xp": {
+      "p10": 0,
+      "median": 239,
+      "p90": 582,
+      "zero": 0.27,
+      "perRun": 572
+    },
+    "afkGoldShare": 0,
+    "afkXpShare": 0.013,
+    "roots": {
+      "farmer": {
+        "gold": 14,
+        "xp": 343
+      },
+      "drifter": {
+        "gold": 34,
+        "xp": 128
+      },
+      "student": {
+        "gold": 0,
+        "xp": 0
+      }
+    }
+  },
+  {
+    "arm": "A + AFK",
+    "rules": "first-pickup/last-hit",
+    "afk": true,
+    "size": 4,
+    "runs": 5,
+    "success": 1,
+    "gold": {
+      "p10": 0,
+      "median": 17,
+      "p90": 75,
+      "zero": 0.25,
+      "perRun": 78
+    },
+    "xp": {
+      "p10": 0,
+      "median": 175,
+      "p90": 405,
+      "zero": 0.2,
+      "perRun": 700
+    },
+    "afkGoldShare": 0,
+    "afkXpShare": 0.013,
+    "roots": {
+      "farmer": {
+        "gold": 17,
+        "xp": 350
+      },
+      "drifter": {
+        "gold": 14,
+        "xp": 111
+      },
+      "student": {
+        "gold": 17,
+        "xp": 239
+      }
+    }
+  },
+  {
+    "arm": "D + AFK",
+    "rules": "contribution/contribution",
+    "afk": true,
+    "size": 2,
+    "runs": 36,
+    "success": 1,
+    "gold": {
+      "p10": 0,
+      "median": 7,
+      "p90": 85,
+      "zero": 0.5,
+      "perRun": 74
+    },
+    "xp": {
+      "p10": 0,
+      "median": 38,
+      "p90": 555,
+      "zero": 0.486,
+      "perRun": 377
+    },
+    "afkGoldShare": 0,
+    "afkXpShare": 0.002,
+    "roots": {
+      "farmer": {
+        "gold": 7,
+        "xp": 38
+      },
+      "drifter": {
+        "gold": 65,
+        "xp": 315
+      },
+      "student": {
+        "gold": 62,
+        "xp": 394
+      }
+    }
+  },
+  {
+    "arm": "D + AFK",
+    "rules": "contribution/contribution",
+    "afk": true,
+    "size": 3,
+    "runs": 18,
+    "success": 1,
+    "gold": {
+      "p10": 0,
+      "median": 25,
+      "p90": 63,
+      "zero": 0.333,
+      "perRun": 58
+    },
+    "xp": {
+      "p10": 0,
+      "median": 175,
+      "p90": 509,
+      "zero": 0.315,
+      "perRun": 461
+    },
+    "afkGoldShare": 0,
+    "afkXpShare": 0.004,
+    "roots": {
+      "farmer": {
+        "gold": 30,
+        "xp": 287
+      },
+      "drifter": {
+        "gold": 25,
+        "xp": 174
+      },
+      "student": {
+        "gold": 0,
+        "xp": 0
+      }
+    }
+  },
+  {
+    "arm": "D + AFK",
+    "rules": "contribution/contribution",
+    "afk": true,
+    "size": 4,
+    "runs": 13,
+    "success": 1,
+    "gold": {
+      "p10": 0,
+      "median": 33,
+      "p90": 54,
+      "zero": 0.25,
+      "perRun": 125
+    },
+    "xp": {
+      "p10": 0,
+      "median": 311,
+      "p90": 390,
+      "zero": 0.231,
+      "perRun": 939
+    },
+    "afkGoldShare": 0,
+    "afkXpShare": 0.005,
+    "roots": {
+      "farmer": {
+        "gold": 40,
+        "xp": 315
+      },
+      "drifter": {
+        "gold": 26,
+        "xp": 208
+      },
+      "student": {
+        "gold": 42,
+        "xp": 328
+      }
+    }
+  }
+]

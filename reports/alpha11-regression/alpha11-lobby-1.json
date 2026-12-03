@@ -1,0 +1,99 @@
+{
+  "chromium": "158.0.8127.36",
+  "participants": 4,
+  "browserClients": 2,
+  "phases": [
+    {
+      "stage": "client-1-initialised",
+      "ms": 510
+    },
+    {
+      "stage": "client-2-initialised",
+      "ms": 4164
+    },
+    {
+      "stage": "host-room-created",
+      "ms": 5063
+    },
+    {
+      "stage": "second-browser-joined",
+      "ms": 6375
+    },
+    {
+      "stage": "second-browser-reconnected",
+      "ms": 16348
+    },
+    {
+      "stage": "host-resumed-old-protocol-rejected",
+      "ms": 17778
+    }
+  ],
+  "startup": [
+    {
+      "client": 1,
+      "endToEndMs": 510,
+      "marks": {
+        "abyss:start": 65,
+        "abyss:storage-ready": 66,
+        "abyss:shell-ready": 71,
+        "abyss:webgl-start": 84,
+        "abyss:webgl-ready": 97,
+        "abyss:hall-ready": 360,
+        "abyss:scene-ready": 382,
+        "abyss:interactive": 383
+      },
+      "assetRequests": [
+        {
+          "type": "script",
+          "durationMs": 17,
+          "transferBytes": 394559
+        },
+        {
+          "type": "link",
+          "durationMs": 11,
+          "transferBytes": 31734
+        },
+        {
+          "type": "other",
+          "durationMs": 18,
+          "transferBytes": 563198
+        }
+      ]
+    },
+    {
+      "client": 2,
+      "endToEndMs": 3643,
+      "marks": {
+        "abyss:start": 71,
+        "abyss:storage-ready": 72,
+        "abyss:shell-ready": 77,
+        "abyss:webgl-start": 97,
+        "abyss:webgl-ready": 111,
+        "abyss:hall-ready": 468,
+        "abyss:scene-ready": 569,
+        "abyss:interactive": 571
+      },
+      "assetRequests": [
+        {
+          "type": "script",
+          "durationMs": 16,
+          "transferBytes": 394559
+        },
+        {
+          "type": "other",
+          "durationMs": 17,
+          "transferBytes": 563198
+        },
+        {
+          "type": "link",
+          "durationMs": 11,
+          "transferBytes": 31734
+        }
+      ]
+    }
+  ],
+  "diagnosticsRedacted": true,
+  "hostGrace": true,
+  "oldProtocolRejected": true,
+  "connectedAfterResume": 4
+}

@@ -285,5 +285,9 @@
     "armor": "passive:",
     "shield-bash": "active:Z",
     "riposte": "active:X"
+  },
+  "video": {
+    "frames": 148,
+    "file": "skill-hud.webm"
   }
 }

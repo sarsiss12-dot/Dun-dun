@@ -1,5 +1,5 @@
 {
-  "build": "/home/user/Dun-dun",
+  "build": "/tmp/claude-0/-home-user-Dun-dun/9b76eba8-d80e-50d4-9188-04b6d05307b7/scratchpad/a10",
   "fixture": "Local IndexedDB dwarf Farmer, level 15, 12 SP, class Savaşçı (farmer-1), no skills. Learning, binding and casting use the normal production UI.",
   "steps": [
     {
@@ -33,8 +33,9 @@
       "detail": "sp=5"
     },
     {
-      "name": "actives auto-assigned to free slots",
-      "ok": false
+      "name": "teacher shows passive/active and the bound key",
+      "ok": false,
+      "detail": "{}"
     },
     {
       "name": "passive and active are labelled",
@@ -43,27 +44,27 @@
     {
       "name": "G button visible without opening anything",
       "ok": false,
-      "detail": "hidden"
+      "detail": "missing"
     },
     {
       "name": "Z button visible without opening anything",
       "ok": false,
-      "detail": "hidden"
+      "detail": "missing"
     },
     {
       "name": "X button visible without opening anything",
       "ok": false,
-      "detail": "hidden"
+      "detail": "missing"
     },
     {
       "name": "B button visible without opening anything",
       "ok": false,
-      "detail": "hidden"
+      "detail": "missing"
     },
     {
       "name": "palette button visible without opening anything",
-      "ok": true,
-      "detail": ""
+      "ok": false,
+      "detail": "missing"
     },
     {
       "name": "keyboard G casts Güçlü Savuruş",
@@ -72,116 +73,92 @@
     {
       "name": "740x360 skill buttons visible",
       "ok": false,
-      "detail": "hidden; hidden; hidden"
+      "detail": "missing; missing; missing; missing"
     },
     {
       "name": "915x412 skill buttons visible",
       "ok": false,
-      "detail": "hidden; hidden; hidden"
+      "detail": "missing; missing; missing; missing"
     },
     {
       "name": "1280x720 skill buttons visible",
       "ok": false,
-      "detail": "hidden; hidden; hidden"
+      "detail": "missing; missing; missing; missing"
     }
   ],
   "visibility": {
     "G": {
       "visible": false,
-      "reason": "hidden"
+      "reason": "missing"
     },
     "Z": {
       "visible": false,
-      "reason": "hidden"
+      "reason": "missing"
     },
     "X": {
       "visible": false,
-      "reason": "hidden"
+      "reason": "missing"
     },
     "B": {
       "visible": false,
-      "reason": "hidden"
+      "reason": "missing"
     },
     "palette": {
-      "visible": true,
-      "reason": "",
-      "box": {
-        "x": 65.1171875,
-        "y": 156.484375,
-        "w": 78.234375,
-        "h": 38
-      }
+      "visible": false,
+      "reason": "missing"
     },
     "740x360": [
       {
         "visible": false,
-        "reason": "hidden"
+        "reason": "missing"
       },
       {
         "visible": false,
-        "reason": "hidden"
+        "reason": "missing"
       },
       {
         "visible": false,
-        "reason": "hidden"
+        "reason": "missing"
       },
       {
-        "visible": true,
-        "reason": "",
-        "box": {
-          "x": 65.1171875,
-          "y": 156.484375,
-          "w": 78.234375,
-          "h": 38
-        }
+        "visible": false,
+        "reason": "missing"
       }
     ],
     "915x412": [
       {
         "visible": false,
-        "reason": "hidden"
+        "reason": "missing"
       },
       {
         "visible": false,
-        "reason": "hidden"
+        "reason": "missing"
       },
       {
         "visible": false,
-        "reason": "hidden"
+        "reason": "missing"
       },
       {
-        "visible": true,
-        "reason": "",
-        "box": {
-          "x": 65.1171875,
-          "y": 156.484375,
-          "w": 78.234375,
-          "h": 38
-        }
+        "visible": false,
+        "reason": "missing"
       }
     ],
     "1280x720": [
       {
         "visible": false,
-        "reason": "hidden"
+        "reason": "missing"
       },
       {
         "visible": false,
-        "reason": "hidden"
+        "reason": "missing"
       },
       {
         "visible": false,
-        "reason": "hidden"
+        "reason": "missing"
       },
       {
-        "visible": true,
-        "reason": "",
-        "box": {
-          "x": 69.1171875,
-          "y": 165.484375,
-          "w": 78.234375,
-          "h": 38
-        }
+        "visible": false,
+        "reason": "missing"
       }
     ]
   },
@@ -190,15 +167,21 @@
     "learn armor feedback: otomatik çalışır",
     "learn shield-bash feedback: Z yuvasına atandı",
     "learn riposte feedback: X yuvasına atandı",
-    "actives auto-assigned to free slots",
+    "teacher shows passive/active and the bound key: {}",
     "passive and active are labelled",
-    "G button visible without opening anything: hidden",
-    "Z button visible without opening anything: hidden",
-    "X button visible without opening anything: hidden",
-    "B button visible without opening anything: hidden",
-    "740x360 skill buttons visible: hidden; hidden; hidden",
-    "915x412 skill buttons visible: hidden; hidden; hidden",
-    "1280x720 skill buttons visible: hidden; hidden; hidden"
+    "G button visible without opening anything: missing",
+    "Z button visible without opening anything: missing",
+    "X button visible without opening anything: missing",
+    "B button visible without opening anything: missing",
+    "palette button visible without opening anything: missing",
+    "740x360 skill buttons visible: missing; missing; missing; missing",
+    "915x412 skill buttons visible: missing; missing; missing; missing",
+    "1280x720 skill buttons visible: missing; missing; missing; missing"
   ],
-  "issues": []
+  "issues": [],
+  "teacherSlots": {},
+  "video": {
+    "frames": 123,
+    "file": "skill-hud.webm"
+  }
 }
