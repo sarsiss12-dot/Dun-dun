@@ -1,0 +1,9 @@
+{
+  "fixture": "alpha9 archive fixture plus a longsword and plate armour in the bag",
+  "checks": [
+    "bag longsword: Kuşanılanla kıyas · Eski dirgenHafif vuruş hasarı · 19 → 31 ▲Ağır vuruş hasarı · 32 → 46 ▲Menzil · 1,74 m → 1,92 m ▲Ağır vuruş süresi · 1,17 sn → 1,23 sn ▼Ağır vuruş duruş hasarı · 44 → 46 ▲Hafif vuruş stamina · 20 → 18 ▲Hareket çarpanı · 1 → 0,92 ▼Kuşanılan ağırlık · 5,3 kg → 6,4 kg ▼Ustalık, kombo ve geçici etkiler dahil değil.",
+    "bag plate: Kuşanılanla kıyas · Yamalı paçavraFiziksel savunma · 0,6 → 3,6 ▲Hareket çarpanı · 1 → 0,92 ▼Kuşanılan ağırlık · 5,3 kg → 9 kg ▼Ustalık, kombo ve geçici etkiler dahil değil.",
+    "merchant stock buckler: Kuşanılanla kıyas · Ahşap kalkanÖlçülen değerlerde fark yok.Ustalık, kombo ve geçici etkiler dahil değil."
+  ],
+  "issues": []
+}

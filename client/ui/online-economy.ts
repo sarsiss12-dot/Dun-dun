@@ -8,7 +8,7 @@ import { activeSlots, canSlot, learnNotice, rankableSkill, rankPrice, skillRank,
 import { STATS } from '../../shared/rpg/progression.js'
 import { classTree } from './class-tree.js'
 import { icon } from './icons.js'
-import { confirmAction, equippedGrid, fillEmpty, gearJournal, itemCard, itemGrid, statCard } from './rpg-visuals.js'
+import { attachComparison, confirmAction, equippedGrid, fillEmpty, gearJournal, itemCard, itemGrid, statCard } from './rpg-visuals.js'
 import type { EconomyCommand, EconomyPacket, InventoryView, Operation, Service, TradeView } from '../../shared/protocol/economy.js'
 
 const titles:Record<Service|'expedition',string>={gear:'Çevrimiçi ekipman',merchant:'Tüccar',smith:'Demirci',stash:'Ortak depo',training:'Eğitim ve SP',teacher:'Büyü öğretmeni',expedition:'Sefer çantası'}
@@ -169,8 +169,8 @@ export class OnlineEconomy {
       }
     }else if(service==='merchant'){
       const store=itemGrid('Satın al'), sales=itemGrid('Sat')
-      for(const item of view.stock)if(buyPrice(item))store.append(itemCard(item,amountControls(itemTemplate(item).stack,
-        'Satın al',amount=>this.change({kind:'buy',item,amount})),gear,false,buyPrice(item)))
+      for(const item of view.stock)if(buyPrice(item))store.append(attachComparison(itemCard(item,amountControls(itemTemplate(item).stack,
+        'Satın al',amount=>this.change({kind:'buy',item,amount})),gear,false,buyPrice(item)),character,item))
       for(const item of character.bag)if(salePrice(item.template))sales.append(itemCard(item,amountControls(quantity(item),
         'Sat · '+salePrice(item.template),amount=>this.change({kind:'sell',item:item.id,amount}),quantity(item),'Satışı onayla'),gear,false,salePrice(item.template)))
       fields.append(store,sales)
@@ -194,7 +194,7 @@ export class OnlineEconomy {
         ...(slot!=='right'?[action('Çıkar',{kind:'unequip',slot})]:[]),
         ...(['torso','right','left'].includes(slot) ? [action(item.durability<100?'Tamir':'Geliştir',{kind:item.durability<100?'repair':'upgrade',item:item.id})]:[])
       ])
-      for(const item of character.bag)bag.append(itemCard(item,template(item).slot?[action('Kuşan',{kind:'equip',item:item.id})]:[],gear))
+      for(const item of character.bag)bag.append(attachComparison(itemCard(item,template(item).slot?[action('Kuşan',{kind:'equip',item:item.id})]:[],gear),character,item))
       fillEmpty(bag,bagCapacity(gear)-character.bag.length)
       fields.append(gearJournal(equipped,bag))
     }
