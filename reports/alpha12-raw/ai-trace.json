@@ -1,0 +1,2022 @@
+{
+ "summary": {
+  "ticks": 1800,
+  "switches": 5,
+  "rangedBand": [
+   2.84,
+   2.74,
+   2.69,
+   2.62,
+   3.13,
+   2.65,
+   3.07,
+   2.67,
+   3.07,
+   2.67,
+   3.21,
+   3.14,
+   3.33,
+   3.29,
+   3.33,
+   3.29,
+   3.33,
+   3.29,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52,
+   4.78,
+   4.52
+  ],
+  "meleeOnHealer": 7,
+  "meleeSamples": 90
+ },
+ "frames": [
+  {
+   "tick": 1,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.81,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 0
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.75,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 0
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.24,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 0
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 2.84,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 0
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 2.74,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 0
+     }
+    }
+   ]
+  },
+  {
+   "tick": 61,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.68,
+     "los": true,
+     "threat": {
+      "tank": 26.2,
+      "healer": 0
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.29,
+     "los": true,
+     "threat": {
+      "tank": 26.2,
+      "healer": 0
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.14,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 0
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 2.69,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 0
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 2.62,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 0
+     }
+    }
+   ]
+  },
+  {
+   "tick": 121,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.7,
+     "los": true,
+     "threat": {
+      "tank": 23.6,
+      "healer": 2.2
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "hit",
+     "target": "tank",
+     "distance": 1.14,
+     "los": true,
+     "threat": {
+      "tank": 51.1,
+      "healer": 2.2
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.22,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 2.2
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "tank",
+     "distance": 3.13,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 2.2
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.65,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 2.2
+     }
+    }
+   ]
+  },
+  {
+   "tick": 181,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.7,
+     "los": true,
+     "threat": {
+      "tank": 21.3,
+      "healer": 3.5
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.98,
+     "los": true,
+     "threat": {
+      "tank": 75.6,
+      "healer": 3.5
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.36,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 3.5
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 3.07,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 3.5
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 2.67,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 3.5
+     }
+    }
+   ]
+  },
+  {
+   "tick": 241,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.7,
+     "los": true,
+     "threat": {
+      "tank": 19.2,
+      "healer": 5.3
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.99,
+     "los": true,
+     "threat": {
+      "tank": 68.2,
+      "healer": 5.3
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.36,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 5.3
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "tank",
+     "distance": 3.07,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 5.3
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 2.67,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 5.3
+     }
+    }
+   ]
+  },
+  {
+   "tick": 301,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.83,
+     "los": true,
+     "threat": {
+      "tank": 17.3,
+      "healer": 6.3
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "stagger",
+     "target": "tank",
+     "distance": 0.83,
+     "los": true,
+     "threat": {
+      "tank": 91.3,
+      "healer": 6.3
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 6.3
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 3.21,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 6.3
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 3.14,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 6.3
+     }
+    }
+   ]
+  },
+  {
+   "tick": 361,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.84,
+     "los": true,
+     "threat": {
+      "tank": 15.6,
+      "healer": 10.2
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 112.2,
+      "healer": 10.2
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.66,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 10.2
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "tank",
+     "distance": 3.33,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 10.2
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 3.29,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 10.2
+     }
+    }
+   ]
+  },
+  {
+   "tick": 421,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.84,
+     "los": true,
+     "threat": {
+      "tank": 14.1,
+      "healer": 11.4
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 101.3,
+      "healer": 11.4
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.66,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 11.4
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 3.33,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 11.4
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 3.29,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 11.4
+     }
+    }
+   ]
+  },
+  {
+   "tick": 481,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.84,
+     "los": true,
+     "threat": {
+      "tank": 12.7,
+      "healer": 12.5
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.67,
+     "los": true,
+     "threat": {
+      "tank": 91.4,
+      "healer": 12.5
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "healer",
+     "distance": 3.71,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 12.5
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 3.33,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 12.5
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 3.29,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 12.5
+     }
+    }
+   ]
+  },
+  {
+   "tick": 541,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.91,
+     "los": true,
+     "threat": {
+      "tank": 39,
+      "healer": 15.7
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 110,
+      "healer": 15.7
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.31,
+     "los": true,
+     "threat": {
+      "tank": 27.5,
+      "healer": 15.7
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 15.7
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 15.7
+     }
+    }
+   ]
+  },
+  {
+   "tick": 601,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.51,
+     "los": true,
+     "threat": {
+      "tank": 35.2,
+      "healer": 16.4
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 127.3,
+      "healer": 16.4
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.25,
+     "los": true,
+     "threat": {
+      "tank": 52.8,
+      "healer": 16.4
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 16.4
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 16.4
+     }
+    }
+   ]
+  },
+  {
+   "tick": 661,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.51,
+     "los": true,
+     "threat": {
+      "tank": 31.7,
+      "healer": 17
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 114.8,
+      "healer": 17
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.25,
+     "los": true,
+     "threat": {
+      "tank": 47.7,
+      "healer": 17
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 17
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 17
+     }
+    }
+   ]
+  },
+  {
+   "tick": 721,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.51,
+     "los": true,
+     "threat": {
+      "tank": 28.6,
+      "healer": 19.8
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 133.4,
+      "healer": 19.8
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.19,
+     "los": true,
+     "threat": {
+      "tank": 72.8,
+      "healer": 19.8
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 19.8
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 19.8
+     }
+    }
+   ]
+  },
+  {
+   "tick": 781,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.51,
+     "los": true,
+     "threat": {
+      "tank": 25.8,
+      "healer": 20.1
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 120.4,
+      "healer": 20.1
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.19,
+     "los": true,
+     "threat": {
+      "tank": 65.7,
+      "healer": 20.1
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 20.1
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 20.1
+     }
+    }
+   ]
+  },
+  {
+   "tick": 841,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.5,
+     "los": true,
+     "threat": {
+      "tank": 23.3,
+      "healer": 20.3
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 136.2,
+      "healer": 20.3
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.13,
+     "los": true,
+     "threat": {
+      "tank": 86.8,
+      "healer": 20.3
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 20.3
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 20.3
+     }
+    }
+   ]
+  },
+  {
+   "tick": 901,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.5,
+     "los": true,
+     "threat": {
+      "tank": 21,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 150.9,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.08,
+     "los": true,
+     "threat": {
+      "tank": 107.8,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 22.8
+     }
+    }
+   ]
+  },
+  {
+   "tick": 961,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.5,
+     "los": true,
+     "threat": {
+      "tank": 19,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 136.2,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.08,
+     "los": true,
+     "threat": {
+      "tank": 97.3,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 22.8
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1021,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.51,
+     "los": true,
+     "threat": {
+      "tank": 17.1,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 149.1,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.03,
+     "los": true,
+     "threat": {
+      "tank": 114,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 22.8
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 22.8
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1081,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.51,
+     "los": true,
+     "threat": {
+      "tank": 15.4,
+      "healer": 25
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "stagger",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 162.1,
+      "healer": 25
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "stagger",
+     "target": "tank",
+     "distance": 0.98,
+     "los": true,
+     "threat": {
+      "tank": 130.4,
+      "healer": 25
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 25
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 25
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1141,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.51,
+     "los": true,
+     "threat": {
+      "tank": 13.9,
+      "healer": 24.8
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 175.7,
+      "healer": 24.8
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.94,
+     "los": true,
+     "threat": {
+      "tank": 147.1,
+      "healer": 24.8
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 24.8
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 24.8
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1201,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.51,
+     "los": true,
+     "threat": {
+      "tank": 12.5,
+      "healer": 24.6
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 158.6,
+      "healer": 24.6
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.94,
+     "los": true,
+     "threat": {
+      "tank": 132.8,
+      "healer": 24.6
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 24.6
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 24.6
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1261,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.5,
+     "los": true,
+     "threat": {
+      "tank": 11.3,
+      "healer": 26.6
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 169.3,
+      "healer": 26.6
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.9,
+     "los": true,
+     "threat": {
+      "tank": 146,
+      "healer": 26.6
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 26.6
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 26.6
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1321,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.52,
+     "los": true,
+     "threat": {
+      "tank": 10.2,
+      "healer": 26.2
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "hit",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 180.3,
+      "healer": 26.2
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.87,
+     "los": true,
+     "threat": {
+      "tank": 131.8,
+      "healer": 26.2
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 26.2
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 26.2
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1381,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "tank",
+     "distance": 2.52,
+     "los": true,
+     "threat": {
+      "tank": 9.2,
+      "healer": 25.9
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 162.7,
+      "healer": 25.9
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.87,
+     "los": true,
+     "threat": {
+      "tank": 145.1,
+      "healer": 25.9
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 25.9
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 25.9
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1441,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.07,
+     "los": true,
+     "threat": {
+      "tank": 8.3,
+      "healer": 27.8
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 146.8,
+      "healer": 27.8
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.87,
+     "los": true,
+     "threat": {
+      "tank": 130.9,
+      "healer": 27.8
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 27.8
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 27.8
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1501,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "healer",
+     "distance": 2.63,
+     "los": true,
+     "threat": {
+      "tank": 7.5,
+      "healer": 27.3
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 0.66,
+     "los": true,
+     "threat": {
+      "tank": 132.5,
+      "healer": 27.3
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 0.84,
+     "los": true,
+     "threat": {
+      "tank": 118.1,
+      "healer": 27.3
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 27.3
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 27.3
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1561,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 1.84,
+     "los": true,
+     "threat": {
+      "tank": 6.7,
+      "healer": 26.9
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.04,
+     "los": true,
+     "threat": {
+      "tank": 119.6,
+      "healer": 26.9
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.13,
+     "los": true,
+     "threat": {
+      "tank": 106.6,
+      "healer": 26.9
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 26.9
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 26.9
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1621,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 1.84,
+     "los": true,
+     "threat": {
+      "tank": 6.1,
+      "healer": 28.7
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.04,
+     "los": true,
+     "threat": {
+      "tank": 107.9,
+      "healer": 28.7
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.13,
+     "los": true,
+     "threat": {
+      "tank": 96.2,
+      "healer": 28.7
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 28.7
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 28.7
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1681,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "idle",
+     "target": "healer",
+     "distance": 1.84,
+     "los": true,
+     "threat": {
+      "tank": 5.5,
+      "healer": 28.1
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.04,
+     "los": true,
+     "threat": {
+      "tank": 97.4,
+      "healer": 28.1
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.13,
+     "los": true,
+     "threat": {
+      "tank": 86.8,
+      "healer": 28.1
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "idle",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 28.1
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 28.1
+     }
+    }
+   ]
+  },
+  {
+   "tick": 1741,
+   "enemies": [
+    {
+     "id": "bone-0",
+     "role": "brute",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 1.84,
+     "los": true,
+     "threat": {
+      "tank": 4.9,
+      "healer": 27.6
+     }
+    },
+    {
+     "id": "bone-1",
+     "role": "skeleton",
+     "action": "idle",
+     "target": "tank",
+     "distance": 1.04,
+     "los": true,
+     "threat": {
+      "tank": 87.9,
+      "healer": 27.6
+     }
+    },
+    {
+     "id": "bone-2",
+     "role": "skeleton",
+     "action": "enemy",
+     "target": "tank",
+     "distance": 1.13,
+     "los": true,
+     "threat": {
+      "tank": 78.3,
+      "healer": 27.6
+     }
+    },
+    {
+     "id": "bone-3",
+     "role": "archer",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.78,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 27.6
+     }
+    },
+    {
+     "id": "bone-4",
+     "role": "mage",
+     "action": "enemy",
+     "target": "healer",
+     "distance": 4.52,
+     "los": true,
+     "threat": {
+      "tank": 0,
+      "healer": 27.6
+     }
+    }
+   ]
+  }
+ ]
+}
