@@ -1,0 +1,42 @@
+{
+  "rows": [
+    {
+      "biome": "ash",
+      "checksum": "7f48dc87",
+      "expected": "7f48dc87",
+      "metrics": {}
+    },
+    {
+      "biome": "rot",
+      "checksum": "8d97e106",
+      "expected": "8d97e106",
+      "metrics": {}
+    },
+    {
+      "biome": "ritual",
+      "checksum": "53f7b09b",
+      "expected": "53f7b09b",
+      "metrics": {}
+    },
+    {
+      "biome": "frost",
+      "checksum": "259f1726",
+      "expected": "259f1726",
+      "metrics": {}
+    },
+    {
+      "biome": "mine",
+      "checksum": "08284b7c",
+      "expected": "08284b7c",
+      "metrics": {}
+    },
+    {
+      "biome": "scarlet",
+      "checksum": "9a1449dc",
+      "expected": "9a1449dc",
+      "metrics": {}
+    }
+  ],
+  "renderer": "SwiftShader (not a physical GPU)",
+  "fixture": "seed 31, normal, 2 floors, capture corridor location"
+}
