@@ -37,6 +37,10 @@ export interface BalanceProfile {
   bossMinions?: readonly number[]
   /** AI attack slots (Alpha.11): at most this many regular melee enemies swing at one player; the rest take flank positions. */
   aiSlots?: number
+  /** Alpha.12 AI-001: threat table targeting, ranged/caster back line and last-seen search. */
+  aiThreat?: boolean
+  aiBackline?: boolean
+  aiSearch?: boolean
   /** Party reward policy (Alpha.12, user-approved option D). Absent means first pickup / last hit. */
   rewards?: RewardPolicy
 }
@@ -110,7 +114,8 @@ BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11',
   // gold drops and kill XP: ×1.45 / ×1.85 / ×2.05 / ×2.30
   reward: [.05, .02, .01, .005], trap: [.03, .015, .008, .004],
   tempo: [.94, .9, .86], eliteExtra: 6, bossPosture: { from: 21, limit: 70 } } }
-BALANCE.alpha12 = { ...BALANCE.alpha11, id: 'alpha12', rewards: { gold: 'contribution', xp: 'contribution' } }
+BALANCE.alpha12 = { ...BALANCE.alpha11, id: 'alpha12', rewards: { gold: 'contribution', xp: 'contribution' },
+  aiThreat: true, aiBackline: true, aiSearch: true }
 export const DEFAULT_BALANCE: BalanceId = 'alpha12'
 let active: BalanceProfile = BALANCE[DEFAULT_BALANCE]
 /** Test and experiment hook. Production code never calls it, so the default profile is always used there. */

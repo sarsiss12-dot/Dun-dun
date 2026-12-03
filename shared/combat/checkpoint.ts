@@ -1,4 +1,5 @@
 import { GOLD_RULES, XP_RULES, type RewardPolicy } from './tuning.js'
+import { validThreat, type ThreatEntry } from './threat.js'
 import { PARTY_OWNER_LIMIT, SUMMON_LIMIT, SUMMONS } from './summons.js'
 import { validQuality } from '../rpg/loot-quality.js'
 import { WEAPON_MASTERY } from '../rpg/mastery.js'
@@ -35,7 +36,8 @@ export interface SimCheckpoint {
   contribution?: [string, number][]
   rewards?: RewardPolicy
   focuses: Focus[]
-  lostSight?: [string,{ point:Vec2; until:number }][]
+  lostSight?: [string,{ point:Vec2; until:number; searched?:number }][]
+  threat?: ThreatEntry[]
   pursuit?: [string,{ point?:Vec2; until:number; gates:number }][]
   gateRevision?: number
 }
@@ -75,7 +77,9 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
       (shot.extraPower===undefined||finite(shot.extraPower))))) return false
   if (s.gateRevision !== undefined && !integer(s.gateRevision)) return false
   if (s.lostSight !== undefined && (!Array.isArray(s.lostSight) || s.lostSight.length > 100+SUMMON_LIMIT ||
-    !s.lostSight.every(entry => Array.isArray(entry) && strings([entry[0]]) && point(entry[1]?.point) && integer(entry[1]?.until)))) return false
+    !s.lostSight.every(entry => Array.isArray(entry) && strings([entry[0]]) && point(entry[1]?.point) && integer(entry[1]?.until) &&
+      (entry[1].searched === undefined || integer(entry[1].searched, 2))))) return false
+  if (s.threat !== undefined && !validThreat(s.threat, 100 + SUMMON_LIMIT)) return false
   if (s.pursuit !== undefined && (!Array.isArray(s.pursuit) || s.pursuit.length > 100+SUMMON_LIMIT ||
     !s.pursuit.every(entry => Array.isArray(entry) && strings([entry[0]]) && integer(entry[1]?.until) &&
       integer(entry[1]?.gates) && (!entry[1].point || point(entry[1].point))))) return false
