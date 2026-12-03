@@ -50,7 +50,7 @@ async function boot(page, persist = false) {
 async function smoke() {
   const response = await fetch(server.url + '/health')
   assert.equal(response.status, 200)
-  assert.equal((await response.json()).version, '0.1.0-alpha.10')
+  assert.equal((await response.json()).version, '0.1.0-alpha.11')
   const result = await verifyCoop(server.url)
   result.test = result.checks
   return result
@@ -226,7 +226,9 @@ async function desktop() {
     await page.waitForTimeout(Number(process.env.ABYSS_SAMPLE_MS ?? 10000))
     const before = await state(page)
     samples.push({ tick: before.tick, ...await metrics(), renderer: before.memory })
-    await button(page, 'Yeniden başlat').click()
+    // The lab toolbar restart: on slow software rendering a 10 s idle sample can end on the defeat screen,
+    // which shows a second restart button; the endurance sample measures memory across restarts either way.
+    await page.locator('.lab-tools [data-action=restart]').click()
   }
   const final = await state(page)
   result.endurance = { seconds: (Date.now() - wallStart) / 1000, initial: initial.memory, final: final.memory, samples }
@@ -288,7 +290,7 @@ async function mobile() {
   assert.deepEqual(saved.individual.attack, { size: 1.12, opacity: .65 })
   assert.ok(saved.positions.attack.x < .92 && saved.positions.attack.y < .83, JSON.stringify(saved))
   await page.reload()
-  await check(page, () => window.abyss.state().prefs.hud.stickSize === 92)
+  await check(page, () => window.abyss?.state().prefs.hud.stickSize === 92)
   assert.deepEqual((await state(page)).prefs.hud, saved)
   await button(page, 'Grafik Laboratuvarı').click()
   const resized = await page.locator('.joystick').boundingBox()

@@ -97,3 +97,34 @@ test('a stat at its effective cap cannot take more SP; legacy values above it ar
   assert.equal(c.stats.perception, 18)
   assert.ok(trainable(c.stats, 'endurance'))
 })
+
+test('AI attack slots: at most two regular melee enemies swing at one player, the rest hold flank positions', () => {
+  const run = (profile: 'alpha10' | 'alpha11') => {
+    setBalanceProfile(profile)
+    try {
+      const sim = new Simulation(undefined, false)
+      const player = sim.addPlayer('p', { x: 0, z: 2 })
+      player.hp = player.maxHp = 99_999
+      for (const [i, [x, z]] of [[0, 3.4], [1.2, 3], [-1.2, 3], [0.9, 0.8], [-0.9, 0.8]].entries()) {
+        const enemy = createActor('e' + i, 'skeleton', { x, z })
+        enemy.alert = true
+        sim.actors.push(enemy)
+      }
+      let peak = 0, crowd = 0
+      const trace: string[] = []
+      for (let i = 0; i < 900; i++) {
+        sim.step(new Map())
+        const swinging = sim.actors.filter(a => a.kind !== 'human' && a.action === 'enemy').length
+        peak = Math.max(peak, swinging)
+        crowd += sim.actors.filter(a => a.kind !== 'human' && Math.hypot(a.x - player.x, a.z - player.z) < 1.25).length
+        if (i % 90 === 0) trace.push(sim.actors.map(a => a.action[0]).join(''))
+      }
+      return { peak, crowd: crowd / 900, trace: trace.join('|') }
+    } finally { setBalanceProfile(DEFAULT_BALANCE) }
+  }
+  const slotted = run('alpha11'), free = run('alpha10')
+  assert.ok(slotted.peak <= 2, JSON.stringify(slotted))
+  // Waiting enemies hold a flank ring instead of crowding the player.
+  assert.ok(slotted.crowd < free.crowd, JSON.stringify({ slotted, free }))
+  assert.equal(run('alpha11').trace, slotted.trace, 'deterministic')
+})

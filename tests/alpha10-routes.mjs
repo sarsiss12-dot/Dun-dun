@@ -43,6 +43,8 @@ let tuning
 try { tuning=await import('../dist/server/shared/combat/tuning.js') } catch { tuning=undefined }
 if(tuning)tuning.setBalanceProfile(balance)
 else if(balance!=='alpha9')throw Error('Balance profile '+balance+' needs shared/combat/tuning')
+// Ablation switch: ABYSS_AI_SLOTS=0 turns the Alpha.11 attack slots off inside the chosen profile.
+if(tuning&&process.env.ABYSS_AI_SLOTS!==undefined)tuning.BALANCE[balance].aiSlots=Number(process.env.ABYSS_AI_SLOTS)
 if(tuning?.setXpRule)tuning.setXpRule(xpShare)
 else if(xpShare!=='last-hit')throw Error('XP rule experiment needs shared/combat/tuning')
 if(tuning?.setGoldRule)tuning.setGoldRule(goldRule)
@@ -289,7 +291,7 @@ try{
   }))
   const output=process.env.ABYSS_TEST_OUTPUT??new URL('../reports/alpha10-routes.json',import.meta.url)
   await writeFile(output,JSON.stringify({
-    parameters:{seeds,groups,attempts,tickLimit,maxDepth,bot,prep:prepMode,balance,goldRule,xpRule:xpShare,race,afk:Boolean(process.env.ABYSS_AFK),loot:process.env.ABYSS_LOOT??'near',node:process.version,wallSeconds:Math.round((Date.now()-started_at)/1000)},
+    parameters:{aiSlots:tuning?.BALANCE?.[balance]?.aiSlots??null,seeds,groups,attempts,tickLimit,maxDepth,bot,prep:prepMode,balance,goldRule,xpRule:xpShare,race,afk:Boolean(process.env.ABYSS_AFK),loot:process.env.ABYSS_LOOT??'near',node:process.version,wallSeconds:Math.round((Date.now()-started_at)/1000)},
     method:'Real authoritative Room, portal input, graph-guided movement with telegraph-based defence, SQLite economy and terminal checkpoint. Bot timeout and stall leave the route incomplete and are not deaths.',
     summary,soloByRoot:byRoot,outcomes
   },null,2)+'\n')

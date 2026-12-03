@@ -16,7 +16,7 @@ import { DungeonNavigation } from '../world/navigation.js'
 import type { Race } from '../rpg/races.js'
 import type { RootKit } from '../characters/kit.js'
 import { bossRole, ENEMIES, enemyRule, enemyShot, type EnemyRole } from './enemies.js'
-import { CONTRIBUTION_WINDOW, goldRule, shareOut } from './tuning.js'
+import { balanceProfile, CONTRIBUTION_WINDOW, goldRule, shareOut } from './tuning.js'
 import { gravity, support } from '../world/ground.js'
 import { CONSUMABLES, type Consumable, type Item, type ItemKey } from '../rpg/items.js'
 import { HAZARDS } from '../world/hazards.js'
@@ -503,6 +503,8 @@ export class Simulation {
       return
     }
     if (profile && profile.retreat > distance && actor.cooldown > 12) return { x: -dx / distance, z: -dz / distance, targetYaw }
+    const waiting=this.attackSlot(actor,target,solids,targetYaw,profile?profile.approach:1.46)
+    if(waiting)return waiting
     if (distance > (profile ? profile.approach : 1.46)) return this.steer(actor,target,solids,targetYaw)
     if(actor.kind==='guard'&&(!actor.role||actor.role==='knight')&&actor.cooldown>10&&target.kind==='human'&&attackAction(target.action))
       return {x:0,z:0,block:true,targetYaw}
@@ -513,6 +515,29 @@ export class Simulation {
     }
     const guard = actor.kind === 'guard' && actor.cooldown > 8 && (!actor.role || actor.role === 'boss' || actor.role==='knight')
     return { x: 0, z: 0, block: guard, targetYaw, attack: actor.cooldown === 0 ? 'light' : undefined }
+  }
+  /** Attack slots (balance profile): beyond the slot limit a regular melee enemy holds a flank ring position
+   * around its target instead of swinging, then takes a free slot. Deterministic: rank by distance, then id. */
+  private attackSlot(actor:Actor,target:Actor,solids:readonly Solid[],targetYaw:number,approach:number):Command|undefined {
+    const slots=balanceProfile().aiSlots
+    if(!slots||target.kind!=='human'||enemyShot(actor.role)||bossRole(actor.role)||actor.summon||attackAction(actor.action))return
+    const reachOf=(other:Actor)=>(other.role?ENEMIES[other.role].approach:1.46)+.9
+    const gap=(other:Actor)=>Math.hypot(other.x-target.x,other.z-target.z)
+    const mine=gap(actor)
+    let ahead=0
+    for(const other of this.actors){
+      if(other===actor||party(other)||other.hp<=0||other.summon||enemyShot(other.role)||bossRole(other.role)||
+         Math.abs(other.y-actor.y)>.85||this.focuses.get(other.id)?.id!==target.id||gap(other)>reachOf(other)+.6)continue
+      const d=gap(other)
+      if(attackAction(other.action)||d<mine-1e-6||(Math.abs(d-mine)<1e-6&&other.id<actor.id))ahead++
+    }
+    if(ahead<slots)return
+    // Hold on the current bearing at the ring distance: back off if closer, otherwise wait facing the target.
+    const ring=approach+.9, mine2=Math.max(.001,mine)
+    const guard=actor.kind==='guard'&&(!actor.role||actor.role==='knight')
+    if(mine<ring-.25)return {x:(actor.x-target.x)/mine2,z:(actor.z-target.z)/mine2,targetYaw,block:false}
+    if(mine>ring+.4)return this.steer(actor,{x:target.x+(actor.x-target.x)/mine2*ring,z:target.z+(actor.z-target.z)/mine2*ring},solids,targetYaw)
+    return {x:0,z:0,targetYaw,block:guard}
   }
   private steer(actor:Actor,destination:Vec2,solids:readonly Solid[],aim?:number):Command|undefined {
     let stored=this.detours.get(actor.id)

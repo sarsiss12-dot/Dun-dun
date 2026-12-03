@@ -35,6 +35,8 @@ export interface BalanceProfile {
   drifterEvade?: { window: number; stamina: number }
   /** Rot King phase-two minions, indexed by party size 1–4 (Alpha.10 summoned two for everyone). */
   bossMinions?: readonly number[]
+  /** AI attack slots (Alpha.11): at most this many regular melee enemies swing at one player; the rest take flank positions. */
+  aiSlots?: number
 }
 /** Per-depth slopes for the bands 1–10, 10–30, 30–50 and 50–cap. Growth slows with depth and stops at `cap`. */
 export interface DepthCurve {
@@ -96,7 +98,7 @@ export const BALANCE: Record<BalanceId, BalanceProfile> = {
   alpha11: undefined as unknown as BalanceProfile
 }
 BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11',
-  drifterEvade: { window: 50, stamina: 10 }, bossMinions: [1, 2, 2, 2],
+  drifterEvade: { window: 50, stamina: 10 }, bossMinions: [1, 2, 2, 2], aiSlots: 2,
   depth: {
   cap: 100,
   // depth 10 / 30 / 50 / 100: HP ×1.36 / ×1.80 / ×2.04 / ×2.29, damage ×1.18 / ×1.42 / ×1.56 / ×1.71

@@ -22,6 +22,7 @@ const ARMS={
   'm-afk-party-split':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha10',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_AFK:'1',ABYSS_GOLD_RULE:'party-split'},
   // Alpha.11 arms (same bot and seeds; balance alpha11 = alpha10 + depth curve + drifter evade + Rot King minions)
   'q-alpha10-reference':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha10',ABYSS_SEEDS:reference},
+  'r0-alpha11-no-ai-slots':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference,ABYSS_AI_SLOTS:'0'},
   'r-alpha11-reference':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference},
   's-alpha11-validation':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:validation},
   't-alpha11-novice':{ABYSS_BOT:'novice',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference},

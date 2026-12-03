@@ -1,7 +1,7 @@
 // Alpha.11 P0 field bug: "I learned a skill but could not find a button to use it."
 // Real production UI: Abyss teacher → learn passive → learn actives → enter a dungeon → the
 // assigned skills are visible, hit-testable touch buttons → a real tap/key casts in the simulation.
-//   npm run build && node tests/alpha11-skill-hud.mjs   (ABYSS_SKILL_SHOTS=dir for screenshots)
+//   npm run build && node tests/alpha11-skill-hud.mjs   (ABYSS_SKILL_SHOTS=dir for screenshots, ABYSS_SKILL_VIDEO=1 for a WebM)
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { browser, production } from './browser-support.mjs'
@@ -12,7 +12,8 @@ const out = new URL(process.env.ABYSS_SKILL_SHOTS ?? '../reports/screenshots-alp
 await mkdir(out, { recursive: true })
 const result = { build: process.cwd(), fixture: 'Local IndexedDB dwarf Farmer, level 15, 12 SP, class Savaşçı (farmer-1), no skills. Learning, binding and casting use the normal production UI.', steps: [], visibility: {}, failures: [], issues: [] }
 const app = await production(process.cwd())
-const page = await chromium.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })
+const page = await chromium.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1,
+  ...(process.env.ABYSS_SKILL_VIDEO ? { recordVideo: { dir: new URL('video/', out).pathname, size: { width: 844, height: 390 } } } : {}) })
 page.on('pageerror', error => result.issues.push(error.message))
 const modal = page.locator('dialog.rpg-dialog:modal')
 const shot = name => page.screenshot({ path: new URL(name + '.png', out).pathname })
@@ -107,7 +108,9 @@ try {
   result.failures.push('exception: ' + error.message)
 } finally {
   await writeFile(new URL('result.json', out), JSON.stringify(result, null, 2) + '\n')
-  await page.close(); await app.stop(); await chromium.close()
+  await page.close()
+  if (process.env.ABYSS_SKILL_VIDEO) await page.video()?.saveAs(new URL('skill-hud.webm', out).pathname)
+  await app.stop(); await chromium.close()
 }
 console.log(JSON.stringify({ failures: result.failures, issues: result.issues }, null, 1))
 if (result.failures.length || result.issues.length) process.exitCode = 1
