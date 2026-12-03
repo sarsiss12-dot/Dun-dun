@@ -8,7 +8,11 @@
 
 ## Teslim
 
-<!-- TESLIM -->
+- Hedef dal `claude/abyss-depth-party0` oluşturuldu. Alpha.10 dalı `codex/abyss-gameplay-balance0` (`609e319`) üzerine kurulu, geçmiş yeniden yazılmadı.
+- Aynı commit'ler oturum dalı `ccr-8d493961-nl8hno` üzerinde de durur.
+- Taslak PR [#11](https://github.com/sarsiss12-dot/Dun-dun/pull/11): `claude/abyss-depth-party0` → `codex/abyss-gameplay-balance0`. Main'e merge yok.
+- Son işlevsel kod commit'i `7a0bf46` (AI slotları ve sürüm), test düzeltmesi `66f11e8`. Sonraki commit'ler yalnız rapor ve kanıt içerir.
+- `render.yaml` dalı `claude/abyss-depth-party0`, Node 22.22.0. Canlı Render servisi değiştirilmedi.
 
 ## Kısa sonuç
 
