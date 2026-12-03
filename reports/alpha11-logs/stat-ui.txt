@@ -1,0 +1,17 @@
+{
+ "fixture": "Prepared local IndexedDB character (alpha9 fixture). Navigation and training use the normal production UI.",
+ "cards": {
+  "strength": "Güç5Fiziksel hasar çarpanı 1 → 1,045Taşıma eşiği 15 → 18Yakın/menzilli fiziksel hasar ve taşıma eşiği; ağır yük hareket ve kaçınmayı yavaşlatır. Bedel: 1 SP, yalnız Abyss eğitmeninde.Geliştir · 1 SP",
+  "dexterity": "Çeviklik5Kaçınma mesafesi çarpanı 0,83 → 0,842Kaçınma stamina bedeli 26 → 25,7Kaçınma mesafesi ve kaçınma stamina bedeli. 15 üstü etkisizdir. Bedel: 1 SP, yalnız Abyss eğitmeninde.Geliştir · 1 SP",
+  "endurance": "Dayanıklılık5Can 116 → 120Dayanma gücü 100 → 105Fiziksel savunma 0,6 → 0,72Dayanma gücü yenilenmesi 0,49 → 0,51Duruş 55 → 57Can, stamina, stamina yenilenmesi, duruş ve fiziksel savunma. Bedel: 1 SP, yalnız Abyss eğitmeninde.Geliştir · 1 SP",
+  "intelligence": "Zekâ5Mana 44 → 50Büyü hasarı çarpanı 1 → 1,055Mana ve büyü hasarı. Bedel: 1 SP, yalnız Abyss eğitmeninde.Geliştir · 1 SP",
+  "willpower": "İrade5Büyü savunması 1 → 1,2Mana yenilenmesi 0,175 → 0,19Mana yenilenmesi ve büyü savunması. Bedel: 1 SP, yalnız Abyss eğitmeninde.Geliştir · 1 SP",
+  "perception": "Algı5Yay/arbalet hasarı çarpanı 1 → 1,02Tuzak hasarı azaltma 0 → 0,03Yay/arbalet hasarı, tuzak hasarı azaltma; 7 ve üstünde yakındaki düzenek ve gizli geçitleri sezersin. 15 üstü etkisizdir. Bedel: 1 SP, yalnız Abyss eğitmeninde.Geliştir · 1 SP"
+ },
+ "checks": [
+  "six stat cards show real derived before/after values, indirect effect note and 1 SP cost",
+  "a double tap on Perception spends exactly one SP, persists and the card advances to the next real value",
+  "training dialog fits 740×360"
+ ],
+ "issues": []
+}

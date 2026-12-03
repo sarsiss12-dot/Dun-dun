@@ -1,0 +1,352 @@
+{
+  "node": "v22.23.5",
+  "method": "Room.step() wall time on real generated routes driven by tactical bots; tick budget is 16.7 ms at 60 Hz.",
+  "summary": [
+    {
+      "profile": "alpha10",
+      "players": 1,
+      "actors": 11,
+      "p95Ms": 0.179,
+      "p99Ms": 0.431
+    },
+    {
+      "profile": "alpha10",
+      "players": 2,
+      "actors": 12,
+      "p95Ms": 0.269,
+      "p99Ms": 0.479
+    },
+    {
+      "profile": "alpha10",
+      "players": 3,
+      "actors": 15,
+      "p95Ms": 0.463,
+      "p99Ms": 0.714
+    },
+    {
+      "profile": "alpha10",
+      "players": 4,
+      "actors": 19,
+      "p95Ms": 0.62,
+      "p99Ms": 0.826
+    },
+    {
+      "profile": "alpha11",
+      "players": 1,
+      "actors": 9,
+      "p95Ms": 0.172,
+      "p99Ms": 0.37
+    },
+    {
+      "profile": "alpha11",
+      "players": 2,
+      "actors": 12,
+      "p95Ms": 0.335,
+      "p99Ms": 0.526
+    },
+    {
+      "profile": "alpha11",
+      "players": 3,
+      "actors": 15,
+      "p95Ms": 0.576,
+      "p99Ms": 0.704
+    },
+    {
+      "profile": "alpha11",
+      "players": 4,
+      "actors": 19,
+      "p95Ms": 0.571,
+      "p99Ms": 0.807
+    }
+  ],
+  "samples": [
+    {
+      "profile": "alpha10",
+      "seed": 23,
+      "players": 1,
+      "actors": 9,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.042,
+      "p95Ms": 0.179,
+      "p99Ms": 0.431,
+      "maxMs": 5.683
+    },
+    {
+      "profile": "alpha10",
+      "seed": 23,
+      "players": 2,
+      "actors": 10,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.064,
+      "p95Ms": 0.194,
+      "p99Ms": 0.351,
+      "maxMs": 67.826
+    },
+    {
+      "profile": "alpha10",
+      "seed": 23,
+      "players": 3,
+      "actors": 15,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.126,
+      "p95Ms": 0.361,
+      "p99Ms": 0.534,
+      "maxMs": 2.87
+    },
+    {
+      "profile": "alpha10",
+      "seed": 23,
+      "players": 4,
+      "actors": 19,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.211,
+      "p95Ms": 0.62,
+      "p99Ms": 0.781,
+      "maxMs": 3.611
+    },
+    {
+      "profile": "alpha10",
+      "seed": 91,
+      "players": 1,
+      "actors": 11,
+      "ticks": 4080,
+      "outcome": "failed",
+      "medianMs": 0.051,
+      "p95Ms": 0.14,
+      "p99Ms": 0.304,
+      "maxMs": 5.38
+    },
+    {
+      "profile": "alpha10",
+      "seed": 91,
+      "players": 2,
+      "actors": 12,
+      "ticks": 4410,
+      "outcome": "failed",
+      "medianMs": 0.095,
+      "p95Ms": 0.269,
+      "p99Ms": 0.479,
+      "maxMs": 2.091
+    },
+    {
+      "profile": "alpha10",
+      "seed": 91,
+      "players": 3,
+      "actors": 15,
+      "ticks": 4522,
+      "outcome": "success",
+      "medianMs": 0.152,
+      "p95Ms": 0.463,
+      "p99Ms": 0.714,
+      "maxMs": 4.179
+    },
+    {
+      "profile": "alpha10",
+      "seed": 91,
+      "players": 4,
+      "actors": 19,
+      "ticks": 4574,
+      "outcome": "success",
+      "medianMs": 0.217,
+      "p95Ms": 0.483,
+      "p99Ms": 0.678,
+      "maxMs": 2.245
+    },
+    {
+      "profile": "alpha10",
+      "seed": 134,
+      "players": 1,
+      "actors": 9,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.057,
+      "p95Ms": 0.132,
+      "p99Ms": 0.255,
+      "maxMs": 2.23
+    },
+    {
+      "profile": "alpha10",
+      "seed": 134,
+      "players": 2,
+      "actors": 10,
+      "ticks": 6918,
+      "outcome": "failed",
+      "medianMs": 0.098,
+      "p95Ms": 0.213,
+      "p99Ms": 0.404,
+      "maxMs": 0.855
+    },
+    {
+      "profile": "alpha10",
+      "seed": 134,
+      "players": 3,
+      "actors": 15,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.123,
+      "p95Ms": 0.351,
+      "p99Ms": 0.471,
+      "maxMs": 0.973
+    },
+    {
+      "profile": "alpha10",
+      "seed": 134,
+      "players": 4,
+      "actors": 19,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.249,
+      "p95Ms": 0.583,
+      "p99Ms": 0.826,
+      "maxMs": 4.063
+    },
+    {
+      "profile": "alpha11",
+      "seed": 23,
+      "players": 1,
+      "actors": 9,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.04,
+      "p95Ms": 0.105,
+      "p99Ms": 0.169,
+      "maxMs": 0.582
+    },
+    {
+      "profile": "alpha11",
+      "seed": 23,
+      "players": 2,
+      "actors": 10,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.07,
+      "p95Ms": 0.189,
+      "p99Ms": 0.339,
+      "maxMs": 1.361
+    },
+    {
+      "profile": "alpha11",
+      "seed": 23,
+      "players": 3,
+      "actors": 15,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.132,
+      "p95Ms": 0.358,
+      "p99Ms": 0.524,
+      "maxMs": 1.283
+    },
+    {
+      "profile": "alpha11",
+      "seed": 23,
+      "players": 4,
+      "actors": 19,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.202,
+      "p95Ms": 0.571,
+      "p99Ms": 0.778,
+      "maxMs": 5.245
+    },
+    {
+      "profile": "alpha11",
+      "seed": 91,
+      "players": 1,
+      "actors": 9,
+      "ticks": 4298,
+      "outcome": "success",
+      "medianMs": 0.066,
+      "p95Ms": 0.148,
+      "p99Ms": 0.241,
+      "maxMs": 0.864
+    },
+    {
+      "profile": "alpha11",
+      "seed": 91,
+      "players": 2,
+      "actors": 12,
+      "ticks": 4342,
+      "outcome": "failed",
+      "medianMs": 0.129,
+      "p95Ms": 0.335,
+      "p99Ms": 0.526,
+      "maxMs": 1.437
+    },
+    {
+      "profile": "alpha11",
+      "seed": 91,
+      "players": 3,
+      "actors": 15,
+      "ticks": 4522,
+      "outcome": "success",
+      "medianMs": 0.187,
+      "p95Ms": 0.576,
+      "p99Ms": 0.704,
+      "maxMs": 2.696
+    },
+    {
+      "profile": "alpha11",
+      "seed": 91,
+      "players": 4,
+      "actors": 19,
+      "ticks": 4586,
+      "outcome": "success",
+      "medianMs": 0.237,
+      "p95Ms": 0.569,
+      "p99Ms": 0.807,
+      "maxMs": 3.256
+    },
+    {
+      "profile": "alpha11",
+      "seed": 134,
+      "players": 1,
+      "actors": 9,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.073,
+      "p95Ms": 0.172,
+      "p99Ms": 0.37,
+      "maxMs": 1.027
+    },
+    {
+      "profile": "alpha11",
+      "seed": 134,
+      "players": 2,
+      "actors": 10,
+      "ticks": 6918,
+      "outcome": "failed",
+      "medianMs": 0.096,
+      "p95Ms": 0.22,
+      "p99Ms": 0.456,
+      "maxMs": 1.151
+    },
+    {
+      "profile": "alpha11",
+      "seed": 134,
+      "players": 3,
+      "actors": 15,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.14,
+      "p95Ms": 0.389,
+      "p99Ms": 0.653,
+      "maxMs": 5.961
+    },
+    {
+      "profile": "alpha11",
+      "seed": 134,
+      "players": 4,
+      "actors": 19,
+      "ticks": 7200,
+      "outcome": "active",
+      "medianMs": 0.207,
+      "p95Ms": 0.517,
+      "p99Ms": 0.778,
+      "maxMs": 3.613
+    }
+  ]
+}

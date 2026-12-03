@@ -1,4 +1,4 @@
-import { applyPartyScale } from '../shared/combat/tuning.js'
+import { applyDepthScale, applyPartyScale, reinforcements } from '../shared/combat/tuning.js'
 import { chosenQuantity, quantitySelect } from './ui/quantity.js'
 import { confirmAction, fillEmpty, itemCard, itemGrid } from './ui/rpg-visuals.js'
 import { party, rewardable } from '../shared/combat/summons.js'
@@ -6,6 +6,8 @@ import { explorationHint } from '../shared/world/senses.js'
 import { rollQuality } from '../shared/rpg/loot-quality.js'
 import { racialHint } from '../shared/combat/perception.js'
 import { ROOT_TECHNIQUE } from '../shared/rpg/skills.js'
+import { RACES } from '../shared/rpg/races.js'
+import { techniqueBlock } from '../shared/combat/technique-reason.js'
 import { OnlineEconomy } from './ui/online-economy.js'
 import { supplyCount, supplyLimit } from '../shared/rpg/economy.js'
 import { configureCharacter } from '../shared/combat/character.js'
@@ -119,7 +121,13 @@ async function main() {
     player = simulation.addPlayer(mode === 'online' || mode === 'lobby' ? onlineId : 'local', undefined, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit)
     if (mode === 'dungeon' && run) configureCharacter(player,run.character)
     // Local runs are always solo; the same start-of-run scale as an online party of one.
-    if (mode === 'dungeon') applyPartyScale(simulation.actors, 1)
+    if (mode === 'dungeon') {
+      // Same start-of-run rules as an online party of one; a restored run then overwrites them with its saved actors.
+      const depth = (run?.world.depth ?? 0) + 1
+      if (dungeon) simulation.reinforce(reinforcements(dungeon, 1, undefined, depth))
+      applyPartyScale(simulation.actors, 1)
+      simulation.hazardScale = applyDepthScale(simulation.actors, depth).trap
+    }
     if (mode === 'abyss' && campCharacter) updateCampAvatar(campCharacter)
     previous = new Map()
     timeline.clear()
@@ -146,7 +154,7 @@ async function main() {
     mode = next
     reset()
     shell.scene(mode)
-    shell.techniques(Boolean(run), Boolean(player.rpg?.technique), Boolean(run), player.rpg?.abilities)
+    shell.techniques(Boolean(run), Boolean(player.rpg?.technique), Boolean(run), player.rpg?.abilities, skillArt(run?.character))
     scene.setArt(mode === 'lab' ? prefs.style : 'B')
     scene.setOutfit(player.id, mode === 'lab' ? labOutfit : run?.character.root ?? campCharacter?.root ?? prefs.rootKit, run?.character ?? campCharacter)
     if (mode === 'abyss' && campCharacter) { shell.campTitle(); campProgress(campCharacter) }
@@ -464,7 +472,7 @@ async function main() {
         if (event.type === 'death' && event.target && !run.claimed.has(event.target)) {
           run.claimed.add(event.target)
           const target = simulation.actors.find(actor => actor.id === event.target)
-          if (target && rewardable(target) && target.kind !== 'human') run.xp += target.role ? ENEMIES[target.role].xp : XP_KILL[target.kind]
+          if (target && rewardable(target) && target.kind !== 'human') run.xp += Math.round((target.role ? ENEMIES[target.role].xp : XP_KILL[target.kind]) * (target.rewardScale ?? 1))
         }
         if(event.type==='item') syncAmmo()
         if(event.type==='ammo'){
@@ -513,7 +521,7 @@ async function main() {
     shell.updateLobby(packet, onlineId)
     const member = packet.members.find(m => m.id === onlineId)
     if (changed) {
-      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.activeSkills)
+      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.activeSkills,skillArt(member?.avatar))
       if (packet.stage === 'camp') shell.campTitle()
     }
     if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP',member.xp)
@@ -614,6 +622,7 @@ async function main() {
   let bloodTick = -1000
   let frozen = false
   let compareFrame = false
+  let lastRefusal = -999
   function frame(now: number) {
     const dt = (now - last) / 1000
     last = now
@@ -631,6 +640,11 @@ async function main() {
         command.aimPitch=Math.max(-.85,Math.min(.85,pitch))
       }
       if (scene.shoulder.mode === 'fps') command.facingYaw = scene.shoulder.yaw
+      // A refused G/Z/X/B press tells the player why (local rules mirror the simulation; online the server decides).
+      if (command.technique && mode !== 'online') {
+        const reason = techniqueBlock(player, command.technique, simulation.tick)
+        if (reason && simulation.tick - lastRefusal > 40) { shell.message(reason); lastRefusal = simulation.tick }
+      }
       for (const actor of simulation.actors) {
         const point = previous.get(actor.id)
         if (point) { point.x = actor.x; point.z = actor.z }
@@ -846,5 +860,8 @@ async function main() {
     if (e.persisted) return
     teardown()
   })
+}
+function skillArt(character?:{root:keyof typeof ROOT_TECHNIQUE;race:keyof typeof RACES}) {
+  return character ? { root: ROOT_TECHNIQUE[character.root], race: RACES[character.race].active[0] } : {}
 }
 void main()

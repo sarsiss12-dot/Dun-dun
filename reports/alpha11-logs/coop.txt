@@ -1,0 +1,31 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.11 test:coop
+> node tests/coop.mjs
+
+{
+  "checks": [
+    "1–4 named members, unknown room, fifth rejected, protocol version rejected",
+    "ready gate, host start, movement ACK and duplicate input",
+    "server break, shared drop, single pickup and ignored client damage",
+    "reconnect identity, single controller, current world, dodge ACK",
+    "departure and shared room reset"
+  ],
+  "samples": [
+    {
+      "bytes": 25142,
+      "snapshots": 28
+    },
+    {
+      "bytes": 25111,
+      "snapshots": 27
+    },
+    {
+      "bytes": 7845,
+      "snapshots": 4
+    },
+    {
+      "bytes": 21476,
+      "snapshots": 25
+    }
+  ]
+}

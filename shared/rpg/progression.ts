@@ -6,6 +6,10 @@ export const STATS = ['strength','dexterity','endurance','intelligence','willpow
 export type Stats = Record<typeof STATS[number], number>
 export const BASE_STATS: Stats = { strength: 5, dexterity: 5, endurance: 5, intelligence: 5, willpower: 5, perception: 5 }
 export const STAT_SOFT_CAP = 15
+/** Highest trained (base) value that still changes the game. Dexterity/Perception stop at the soft cap. */
+export const trainLimit = (stat: typeof STATS[number]) => stat === 'dexterity' || stat === 'perception' ? STAT_SOFT_CAP : 99
+/** A point is accepted only while the base stat is below its limit, so SP is never spent on a value with no effect. */
+export const trainable = (stats: Stats, stat: typeof STATS[number]) => stats[stat] < trainLimit(stat)
 const DODGE_COST = 26
 export const XP_KILL = { skeleton: 38, guard: 64 }
 export const XP_CLEAR = 90

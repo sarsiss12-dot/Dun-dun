@@ -1,4 +1,4 @@
-import { BIOME_NAMES, type Route } from '../../shared/rpg/routes.js'
+import { BIOME_NAMES, depthSummary, type Route } from '../../shared/rpg/routes.js'
 import type { DungeonOptions } from '../../shared/world/dungeon-options.js'
 import { glyphSvg } from './icons.js'
 
@@ -44,4 +44,11 @@ export function routeCard(biome:DungeonOptions['biome'], title:string, risk:stri
   return card
 }
 
-export const localRouteCard=(route:Route,button:HTMLButtonElement)=>routeCard(route.options.biome,route.title,route.risk,route.reward,button,route.options)
+export const localRouteCard=(route:Route,button:HTMLButtonElement)=>{
+  const card=routeCard(route.options.biome,route.title,route.risk,route.reward,button,route.options)
+  const depth=document.createElement('small')
+  depth.className='route-depth-scale'
+  depth.textContent=depthSummary(route.depth??1)
+  card.querySelector('.route-description')?.append(depth)
+  return card
+}

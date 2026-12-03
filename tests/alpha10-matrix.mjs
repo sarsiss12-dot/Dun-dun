@@ -20,10 +20,23 @@ const ARMS={
   'k-gold-fair-etiquette':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha10',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_LOOT:'fair'},
   'l-afk-first-pickup':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha10',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_AFK:'1'},
   'm-afk-party-split':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha10',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_AFK:'1',ABYSS_GOLD_RULE:'party-split'},
+  // Alpha.11 arms (same bot and seeds; balance alpha11 = alpha10 + depth curve + drifter evade + Rot King minions)
+  'q-alpha10-reference':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha10',ABYSS_SEEDS:reference},
+  'r0-alpha11-no-ai-slots':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference,ABYSS_AI_SLOTS:'0'},
+  'r-alpha11-reference':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference},
+  's-alpha11-validation':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:validation},
+  't-alpha11-novice':{ABYSS_BOT:'novice',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference},
+  'u-alpha11-deep-solo':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:'23,91',ABYSS_GROUPS:'1',ABYSS_ROUTE_ATTEMPTS:'150',ABYSS_MAX_DEPTH:'200'},
+  'v-reward-A-default':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4'},
+  'w-reward-B-gold':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_GOLD_RULE:'contribution'},
+  'x-reward-C-xp':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_XP_RULE:'contribution'},
+  'y-reward-D-both':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_GOLD_RULE:'contribution',ABYSS_XP_RULE:'contribution'},
+  'z1-reward-A-afk':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_AFK:'1'},
+  'z2-reward-D-afk':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha11',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_AFK:'1',ABYSS_GOLD_RULE:'contribution',ABYSS_XP_RULE:'contribution'},
   'n-afk-nearby-split':{ABYSS_BOT:'tactical',ABYSS_BALANCE:'alpha10',ABYSS_SEEDS:reference,ABYSS_GROUPS:'2,3,4',ABYSS_AFK:'1',ABYSS_GOLD_RULE:'nearby-split'}
 }
 const selected=process.argv.slice(2).length?process.argv.slice(2):Object.keys(ARMS)
-const dir=new URL('../reports/alpha10-raw/',import.meta.url)
+const dir=new URL(process.env.ABYSS_MATRIX_DIR??'../reports/alpha10-raw/',import.meta.url)
 await mkdir(dir,{recursive:true})
 const queue=[...selected], results={}
 async function worker(){

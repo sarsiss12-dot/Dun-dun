@@ -1,5 +1,5 @@
 import { JOYSTICK_MODES, type JoystickMode } from '../input/joystick.js'
-export const HUD_ITEMS = ['stick', 'attack', 'block', 'dodge', 'lock', 'interact', 'camera'] as const
+export const HUD_ITEMS = ['stick', 'attack', 'block', 'dodge', 'lock', 'interact', 'camera', 'skills'] as const
 export type HudItem = typeof HUD_ITEMS[number]
 export interface Position { x: number; y: number }
 export interface HudLayout {
@@ -14,7 +14,9 @@ export const HUD_DEFAULT: HudLayout = {
   deadzone: .12, joystickMode:'hybrid', catchRadius:1.85, individual: {},
   positions: {
     stick: { x: .093, y: .798 }, attack: { x: .94, y: .84 }, block: { x: .865, y: .771 },
-    dodge: { x: .861, y: .917 }, lock: { x: .934, y: .674 }, interact: { x: .791, y: .843 }, camera: { x: .33, y: .12 }
+    dodge: { x: .861, y: .917 }, lock: { x: .934, y: .674 }, interact: { x: .791, y: .843 }, camera: { x: .33, y: .12 },
+    // Alpha.11: learned skills sit on a bar above the joystick side of the action cluster. Older layouts get this default.
+    skills: { x: .58, y: .9 }
   },
   hidden: { lock: false, interact: false }
 }
@@ -45,14 +47,14 @@ export function normalizeHud(layout?: Partial<HudLayout>): HudLayout {
 }
 
 export function hudSize(id: HudItem, layout: HudLayout) {
-  return (id === 'stick' ? layout.stickSize : id === 'camera' ? 34 : layout.buttonSize * (id === 'attack' ? 1.1 : 1)) *
+  return (id === 'stick' ? layout.stickSize : id === 'camera' ? 34 : layout.buttonSize * (id === 'attack' ? 1.1 : id === 'skills' ? .95 : 1)) *
     layout.scale * (layout.individual[id]?.size ?? 1)
 }
 export function hudOverlap(layout: HudLayout, width: number, height: number) {
   const occupied = HUD_ITEMS.filter(id => (id !== 'lock' && id !== 'interact') || !layout.hidden[id])
   const center = (normalized: number, extent: number, radius: number) => Math.max(radius + 5, Math.min(extent - radius - 5, normalized * extent))
   return occupied.some((id, i) => occupied.slice(i + 1).some(other => {
-    const a = layout.positions[id], b = layout.positions[other], r = hudSize(id, layout) / 2, s = hudSize(other, layout) / 2
+    const a = layout.positions[id], b = layout.positions[other], r = hudSize(id, layout) * (id === 'skills' ? 2.6 : .5), s = hudSize(other, layout) * (other === 'skills' ? 2.6 : .5)
     return Math.hypot(center(a.x, width, r) - center(b.x, width, s), center(a.y, height, r) - center(b.y, height, s)) < r + s
   }))
 }

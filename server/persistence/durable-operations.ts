@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { SqlConnection } from './sql-connection.js'
 import { bagCapacity, equipItem, moveStack, storeStack, takeStack, unequipItem, type Item } from '../../shared/rpg/items.js'
 import { buy, sell, smith, stock } from '../../shared/rpg/economy.js'
-import { levelForXp, STATS, type Stats } from '../../shared/rpg/progression.js'
+import { levelForXp, STATS, type Stats, trainable } from '../../shared/rpg/progression.js'
 import { advanceClass, bindSkill, learnSkill, upgradeSkill } from '../../shared/rpg/skills.js'
 import type { Character, World } from '../../shared/rpg/save.js'
 import type { Offer, Operation } from '../../shared/protocol/economy.js'
@@ -82,7 +82,7 @@ export function durableOperations(db:SqlConnection, profileFor:(session:string)=
       }
       case 'train': {
         const key=operation.key as keyof Stats
-        if(!STATS.includes(key)||character.sp<1||character.stats[key]>=99) return false
+        if(!STATS.includes(key)||character.sp<1||!trainable(character.stats,key)) return false
         character.sp--
         character.stats[key]++
         return true

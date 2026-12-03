@@ -1,0 +1,25 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.11 test:economy
+> node tests/alpha6-economy.mjs
+
+(node:2318) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2329) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2318) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2318) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2345) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[
+  'server confirms distance, path, level, SP and no duplicate training',
+  'idempotent merchant purchase, bag capacity, smith upgrade, cross-character same-profile stash',
+  'two-sided trade, offer revision, reservation, idempotent replay and injected SQL rollback',
+  'two independent database workers replay one transaction with a single receipt and item location',
+  'purchase and sell with amount, partial stack trade and independent item ownership',
+  'verified ranged equipment and physical arrow share authoritative ammo and projectile data',
+  'SIGTERM/restart and previous checkpoint fallback',
+  'same run and roster, no duplicate dropped item or spent supply',
+  'only one of two restored clients can take the same item'
+]

@@ -1,0 +1,5 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.11 test:server-performance
+> node tests/server-performance.mjs
+
+24 room scenarios and 4 application lag scenarios passed

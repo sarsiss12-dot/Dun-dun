@@ -14,7 +14,7 @@ import { routeWalk, tacticalCommands, distance, flat } from './alpha10-bot.mjs'
 const roots=['farmer','drifter','student']
 const quantile=(values,p)=>values[Math.min(values.length-1,Math.floor(p*(values.length-1)+.5))]
 const samples=[]
-for(const profile of ['alpha9','alpha10'])for(const seed of [23,91,134])for(const size of [1,2,3,4]){
+for(const profile of (process.env.ABYSS_PROFILES??'alpha10,alpha11').split(','))for(const seed of [23,91,134])for(const size of [1,2,3,4]){
   setBalanceProfile(profile)
   const world={id:'w-'+seed,ownerId:'o',name:'Ölçüm',seed,depth:0,generator:6,options:{length:'normal',floors:2,biome:['ash','rot','ritual'][seed%3],difficulty:1,traps:1,encounters:1,treasure:1,secrets:true}}
   const room=new Room(false,true,undefined,true,{world,complete(){},release(){}})
@@ -44,7 +44,7 @@ for(const profile of ['alpha9','alpha10'])for(const seed of [23,91,134])for(cons
   room.dispose()
 }
 setBalanceProfile('alpha10')
-const summary=['alpha9','alpha10'].flatMap(profile=>[1,2,3,4].map(players=>{
+const summary=(process.env.ABYSS_PROFILES??'alpha10,alpha11').split(',').flatMap(profile=>[1,2,3,4].map(players=>{
   const rows=samples.filter(s=>s.profile===profile&&s.players===players)
   return {profile,players,actors:Math.max(...rows.map(r=>r.actors)),p95Ms:Math.max(...rows.map(r=>r.p95Ms)),p99Ms:Math.max(...rows.map(r=>r.p99Ms))}
 }))

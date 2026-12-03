@@ -1,0 +1,293 @@
+{
+  "build": "/home/user/Dun-dun",
+  "fixture": "Local IndexedDB dwarf Farmer, level 15, 12 SP, class Savaşçı (farmer-1), no skills. Learning, binding and casting use the normal production UI.",
+  "steps": [
+    {
+      "name": "learn farm-labor feedback",
+      "ok": true,
+      "detail": "otomatik çalışır"
+    },
+    {
+      "name": "learn farm-sweep feedback",
+      "ok": true,
+      "detail": "G|Teknik"
+    },
+    {
+      "name": "learn armor feedback",
+      "ok": true,
+      "detail": "otomatik çalışır"
+    },
+    {
+      "name": "learn shield-bash feedback",
+      "ok": true,
+      "detail": "Z yuvasına atandı"
+    },
+    {
+      "name": "learn riposte feedback",
+      "ok": true,
+      "detail": "X yuvasına atandı"
+    },
+    {
+      "name": "SP spent once per learn",
+      "ok": true,
+      "detail": "sp=5"
+    },
+    {
+      "name": "teacher shows passive/active and the bound key",
+      "ok": true,
+      "detail": "{\"farm-labor\":\"passive:\",\"farm-sweep\":\"active:G\",\"armor\":\"passive:\",\"shield-bash\":\"active:Z\",\"riposte\":\"active:X\"}"
+    },
+    {
+      "name": "passive and active are labelled",
+      "ok": true
+    },
+    {
+      "name": "G button visible without opening anything",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Z button visible without opening anything",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "X button visible without opening anything",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B button visible without opening anything",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "palette button visible without opening anything",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tap on Z casts Kalkan Darbesi",
+      "ok": true
+    },
+    {
+      "name": "cooldown shown on the button after cast",
+      "ok": true,
+      "detail": "timer=4 sn"
+    },
+    {
+      "name": "palette stays open after a cast",
+      "ok": true
+    },
+    {
+      "name": "keyboard G casts Güçlü Savuruş",
+      "ok": true
+    },
+    {
+      "name": "740x360 skill buttons visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "915x412 skill buttons visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 skill buttons visible",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "visibility": {
+    "G": {
+      "visible": true,
+      "reason": "",
+      "box": {
+        "x": 441.1953125,
+        "y": 351,
+        "w": 38,
+        "h": 38
+      }
+    },
+    "Z": {
+      "visible": true,
+      "reason": "",
+      "box": {
+        "x": 484.1953125,
+        "y": 351,
+        "w": 38,
+        "h": 38
+      }
+    },
+    "X": {
+      "visible": true,
+      "reason": "",
+      "box": {
+        "x": 527.1953125,
+        "y": 351,
+        "w": 38,
+        "h": 38
+      }
+    },
+    "B": {
+      "visible": true,
+      "reason": "",
+      "box": {
+        "x": 570.1953125,
+        "y": 351,
+        "w": 38,
+        "h": 38
+      }
+    },
+    "palette": {
+      "visible": true,
+      "reason": "",
+      "box": {
+        "x": 403.515625,
+        "y": 350.9921875,
+        "w": 27.359375,
+        "h": 27.359375
+      }
+    },
+    "740x360": [
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 380.8671875,
+          "y": 324,
+          "w": 38,
+          "h": 38
+        }
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 423.8671875,
+          "y": 324,
+          "w": 38,
+          "h": 38
+        }
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 466.8671875,
+          "y": 324,
+          "w": 38,
+          "h": 38
+        }
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 343.1875,
+          "y": 323.9921875,
+          "w": 27.359375,
+          "h": 27.359375
+        }
+      }
+    ],
+    "915x412": [
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 482.3671875,
+          "y": 370.796875,
+          "w": 38,
+          "h": 38
+        }
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 525.3671875,
+          "y": 370.796875,
+          "w": 38,
+          "h": 38
+        }
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 568.3671875,
+          "y": 370.796875,
+          "w": 38,
+          "h": 38
+        }
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 444.6875,
+          "y": 370.7890625,
+          "w": 27.359375,
+          "h": 27.359375
+        }
+      }
+    ],
+    "1280x720": [
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 694.0703125,
+          "y": 648,
+          "w": 38,
+          "h": 38
+        }
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 737.0703125,
+          "y": 648,
+          "w": 38,
+          "h": 38
+        }
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 780.0703125,
+          "y": 648,
+          "w": 38,
+          "h": 38
+        }
+      },
+      {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 656.390625,
+          "y": 647.9921875,
+          "w": 27.359375,
+          "h": 27.359375
+        }
+      }
+    ]
+  },
+  "failures": [],
+  "issues": [],
+  "teacherSlots": {
+    "farm-labor": "passive:",
+    "farm-sweep": "active:G",
+    "armor": "passive:",
+    "shield-bash": "active:Z",
+    "riposte": "active:X"
+  },
+  "video": {
+    "frames": 148,
+    "file": "skill-hud.webm"
+  }
+}

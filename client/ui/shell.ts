@@ -66,7 +66,7 @@ export class Shell {
   private readonly gold: HTMLElement
   private readonly prompt: HTMLElement
   private inspecting = false
-  private skillsOpen=false
+  private skillsOpen=true
   private cameraMode: CameraMode = 'tps'
   private currentHp = -1
   private currentStamina = -1
@@ -105,8 +105,7 @@ export class Shell {
             <div class="resource-line">${glyphSvg('stamina')}<div class="meter stamina" title="${tr.stamina}"><i></i></div></div>
             <div class="resource-line">${glyphSvg('mana')}<div class="meter mana" title="Mana" hidden><i></i></div></div>
             <div class="gold">${glyphSvg('gold')}<span>0</span> ${tr.gold}</div><small class="rpg-progress" hidden></small><div class="xp-meter" hidden><i></i></div>
-            <div class="quick-techniques" hidden><button data-action="skill-palette" aria-expanded="false" aria-controls="skill-actions">Yetenekler</button><button data-action="combat-bag" title="Sefer çantası · H">${glyphSvg('pack')}Çanta</button>
-              <div id="skill-actions" class="skill-actions" hidden><button data-action="skill-race" title="Irk yeteneği · B">Irk</button><button data-action="skill-class" title="Kök tekniği · G">Teknik</button><button data-action="skill-primary" hidden>I</button><button data-action="skill-secondary" hidden>II</button></div></div>
+            <div class="quick-techniques" hidden><button data-action="skill-palette" aria-expanded="true" aria-controls="skill-bar">Yetenekler</button><button data-action="combat-bag" title="Sefer çantası · H">${glyphSvg('pack')}Çanta</button></div>
           </div><canvas class="dungeon-map" hidden width="176" height="126" aria-label="Dungeon rota haritası"></canvas><button class="map-floor" data-action="map-floor" aria-label="Harita katını değiştir" hidden></button></div>
           <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-action="camp-return" class="camp-return" hidden>Abyss’e dön</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
         </div>
@@ -201,10 +200,6 @@ export class Shell {
       if(action==='trade-nearby')this.actions.trade()
       if (action === 'combat-bag') this.actions.inventory()
       if(action==='skill-palette')this.skillPalette(!this.skillsOpen)
-      if(action==='skill-race'||action==='skill-class'||action==='skill-primary'||action==='skill-secondary') {
-        this.actions.technique(action.slice(6) as Technique)
-        this.skillPalette(false)
-      }
       if (action === 'spectate') this.actions.spectate()
       if (action === 'mouse') {
         const canvas = this.host.querySelector('canvas')
@@ -478,38 +473,44 @@ export class Shell {
   }
   private skillPalette(open:boolean) {
     this.skillsOpen=open
-    this.hud.querySelector('[data-action=skill-palette]')?.setAttribute('aria-expanded',String(open))
-    this.hud.querySelector<HTMLElement>('#skill-actions')!.hidden=!open
+    for(const toggle of this.hud.querySelectorAll('[data-action=skill-palette],[data-skill-toggle]'))toggle.setAttribute('aria-expanded',String(open))
+    this.hud.querySelector<HTMLElement>('.skill-bar')?.classList.toggle('collapsed',!open)
   }
   showSkillReadiness(actor:Actor,tick:number, active?:readonly (string|null)[]) {
     if(!this.skillsOpen)return
     const remote=actor.skillTimers?.split('/').map(Number)
     for(const [key,index] of [['race',-2],['class',-1],['primary',0],['secondary',1]] as const){
-      const button=this.hud.querySelector<HTMLButtonElement>('[data-action=skill-'+key+']')!
+      const button=this.hud.querySelector<HTMLButtonElement>('.skill-bar [data-technique='+key+']')
+      if(!button||button.hidden)continue
       const rpg=actor.rpg,id=index>=0?(active??rpg?.abilities)?.[index]:undefined, skill=id?abilityAt(id):undefined
       const wait=Math.max(0, remote ? remote[index+2]-tick : index===-2?rpg?.raceCooldown??0:index===-1?rpg?.classCooldown??0:id?(rpg?.abilityReady?.[id]??0)-tick:0)
       const cost=skill?.mana?Math.ceil(skill.mana*(rpg?.gift==='runes'?.8:1)):0
-      const label=wait>0?Math.ceil(wait/60)+' sn':cost>(actor.mana??0)?cost+' mana':''
-      if(button.dataset.timer!==label)button.dataset.timer=label
+      const stamina=skill?.stamina??0
+      // The label is the reason the button would not fire right now (shared rules; the server stays authoritative).
+      const label=wait>0?Math.ceil(wait/60)+' sn':cost>(actor.mana??0)?cost+' mana':stamina>actor.stamina?Math.ceil(stamina)+' stamina':''
+      if(button.dataset.timer!==label){button.dataset.timer=label;button.classList.toggle('waiting',Boolean(label))}
     }
   }
-  techniques(enabled:boolean,classSkill:boolean,bag=false,skills:readonly (string|null)[] = []) {
+  techniques(enabled:boolean,classSkill:boolean,bag=false,skills:readonly (string|null)[] = [],art:{root?:string;race?:string}={}) {
     const panel = this.hud.querySelector<HTMLElement>('.quick-techniques')!
+    const bar = this.hud.querySelector<HTMLElement>('.skill-bar')!
     panel.hidden = !enabled
-    if(!enabled&&this.skillsOpen)this.skillPalette(false)
+    bar.hidden = !enabled
     panel.querySelector<HTMLButtonElement>('[data-action="combat-bag"]')!.hidden = !bag
-    panel.querySelector<HTMLButtonElement>('[data-action="skill-class"]')!.hidden = !classSkill
-    for (const [index,name,key] of [[1,'primary','Z'],[2,'secondary','X']] as const) {
-      const button=panel.querySelector<HTMLButtonElement>('[data-action="skill-'+name+'"]')!
-      const id=skills[index-1]
-      const label=id?(abilityAt(id)?.title??SKILLS.find(skill=>skill.id===id)?.name):undefined
+    const slotLabel=(id:string|null|undefined)=>id?(abilityAt(id)?.title??SKILLS.find(skill=>skill.id===id)?.name):undefined
+    const entries:[string,string|undefined,string|undefined][]=[
+      ['class',classSkill?slotLabel(art.root)??'Kök tekniği':undefined,art.root??'learn'],['primary',slotLabel(skills[0]),skills[0]??undefined],
+      ['secondary',slotLabel(skills[1]),skills[1]??undefined],['race',enabled?'Irk yeteneği':undefined,art.race??'learn']]
+    for (const [technique,label,art] of entries) {
+      const button=bar.querySelector<HTMLButtonElement>('[data-technique="'+technique+'"]')!
       button.hidden=!label
-      if(label) {
-        button.title=label+' · '+key
-        button.setAttribute('aria-label',label)
-        if(button.dataset.skill!==id){button.dataset.skill=id??'';button.innerHTML=glyphSvg(id??'learn')+'<small>'+key+'</small>'}
-      }
+      if(!label)continue
+      const key=button.dataset.key!
+      button.title=label+' · '+key
+      button.setAttribute('aria-label',label+' · '+key)
+      if(button.dataset.skill!==art){button.dataset.skill=art??'';button.innerHTML=glyphSvg(art??'learn')+'<small>'+key+'</small>'}
     }
+    this.skillPalette(this.skillsOpen)
   }
   hudFrame(player: Actor, nearDrop: boolean, victory: boolean, interaction?: string, art?:string) {
     if (player.hp !== this.currentHp) {

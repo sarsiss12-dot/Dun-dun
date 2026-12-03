@@ -1,0 +1,43 @@
+
+> dun-and-dun-abyss@0.1.0-alpha.11 test:soak
+> node tests/alpha5-soak.mjs
+
+{
+  requestedSeconds: 1800,
+  completedResets: 24,
+  snapshotImpairment: 'application-level delta skips',
+  seconds: 1809.0680794940001,
+  ticksInLastEpoch: 3534,
+  reconnects: [
+    { ms: 50.11244099999931, rtt: 0, jitter: 0 },
+    { ms: 99.38146099999722, rtt: 50, jitter: 12 },
+    { ms: 210.78742700000294, rtt: 100, jitter: 25 },
+    { ms: 331.31623799999943, rtt: 200, jitter: 55 },
+    { ms: 617.0705299999681, rtt: 400, jitter: 80 },
+    { ms: 73.34333800000604, rtt: 0, jitter: 0 },
+    { ms: 110.83052800002042, rtt: 50, jitter: 12 },
+    { ms: 223.6145569999935, rtt: 100, jitter: 25 },
+    { ms: 367.3340259999968, rtt: 200, jitter: 55 },
+    { ms: 610.5098759999964, rtt: 400, jitter: 80 },
+    { ms: 35.958488000091165, rtt: 0, jitter: 0 },
+    { ms: 98.80454000004102, rtt: 50, jitter: 12 },
+    { ms: 208.76940200000536, rtt: 100, jitter: 25 },
+    { ms: 365.90474099991843, rtt: 200, jitter: 55 },
+    { ms: 607.0849300001282, rtt: 400, jitter: 80 },
+    { ms: 36.47172000003047, rtt: 0, jitter: 0 },
+    { ms: 135.73937200009823, rtt: 50, jitter: 12 },
+    { ms: 197.03472200012766, rtt: 100, jitter: 25 },
+    { ms: 354.5193430001382, rtt: 200, jitter: 55 },
+    { ms: 585.2823009998538, rtt: 400, jitter: 80 },
+    { ms: 37.75221100007184, rtt: 0, jitter: 0 },
+    { ms: 134.36787099996582, rtt: 50, jitter: 12 },
+    { ms: 208.38531699986197, rtt: 100, jitter: 25 }
+  ],
+  world: '8d97e106',
+  clients: [
+    { snapshots: 36185, bytes: 49582950 },
+    { snapshots: 319, bytes: 3524181 },
+    { snapshots: 26, bytes: 298588 },
+    { snapshots: 3389, bytes: 4706775 }
+  ]
+}

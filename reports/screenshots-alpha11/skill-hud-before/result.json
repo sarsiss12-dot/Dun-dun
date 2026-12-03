@@ -1,0 +1,187 @@
+{
+  "build": "/tmp/claude-0/-home-user-Dun-dun/9b76eba8-d80e-50d4-9188-04b6d05307b7/scratchpad/a10",
+  "fixture": "Local IndexedDB dwarf Farmer, level 15, 12 SP, class Savaşçı (farmer-1), no skills. Learning, binding and casting use the normal production UI.",
+  "steps": [
+    {
+      "name": "learn farm-labor feedback",
+      "ok": false,
+      "detail": "otomatik çalışır"
+    },
+    {
+      "name": "learn farm-sweep feedback",
+      "ok": true,
+      "detail": "G|Teknik"
+    },
+    {
+      "name": "learn armor feedback",
+      "ok": false,
+      "detail": "otomatik çalışır"
+    },
+    {
+      "name": "learn shield-bash feedback",
+      "ok": false,
+      "detail": "Z yuvasına atandı"
+    },
+    {
+      "name": "learn riposte feedback",
+      "ok": false,
+      "detail": "X yuvasına atandı"
+    },
+    {
+      "name": "SP spent once per learn",
+      "ok": true,
+      "detail": "sp=5"
+    },
+    {
+      "name": "teacher shows passive/active and the bound key",
+      "ok": false,
+      "detail": "{}"
+    },
+    {
+      "name": "passive and active are labelled",
+      "ok": false
+    },
+    {
+      "name": "G button visible without opening anything",
+      "ok": false,
+      "detail": "missing"
+    },
+    {
+      "name": "Z button visible without opening anything",
+      "ok": false,
+      "detail": "missing"
+    },
+    {
+      "name": "X button visible without opening anything",
+      "ok": false,
+      "detail": "missing"
+    },
+    {
+      "name": "B button visible without opening anything",
+      "ok": false,
+      "detail": "missing"
+    },
+    {
+      "name": "palette button visible without opening anything",
+      "ok": false,
+      "detail": "missing"
+    },
+    {
+      "name": "keyboard G casts Güçlü Savuruş",
+      "ok": true
+    },
+    {
+      "name": "740x360 skill buttons visible",
+      "ok": false,
+      "detail": "missing; missing; missing; missing"
+    },
+    {
+      "name": "915x412 skill buttons visible",
+      "ok": false,
+      "detail": "missing; missing; missing; missing"
+    },
+    {
+      "name": "1280x720 skill buttons visible",
+      "ok": false,
+      "detail": "missing; missing; missing; missing"
+    }
+  ],
+  "visibility": {
+    "G": {
+      "visible": false,
+      "reason": "missing"
+    },
+    "Z": {
+      "visible": false,
+      "reason": "missing"
+    },
+    "X": {
+      "visible": false,
+      "reason": "missing"
+    },
+    "B": {
+      "visible": false,
+      "reason": "missing"
+    },
+    "palette": {
+      "visible": false,
+      "reason": "missing"
+    },
+    "740x360": [
+      {
+        "visible": false,
+        "reason": "missing"
+      },
+      {
+        "visible": false,
+        "reason": "missing"
+      },
+      {
+        "visible": false,
+        "reason": "missing"
+      },
+      {
+        "visible": false,
+        "reason": "missing"
+      }
+    ],
+    "915x412": [
+      {
+        "visible": false,
+        "reason": "missing"
+      },
+      {
+        "visible": false,
+        "reason": "missing"
+      },
+      {
+        "visible": false,
+        "reason": "missing"
+      },
+      {
+        "visible": false,
+        "reason": "missing"
+      }
+    ],
+    "1280x720": [
+      {
+        "visible": false,
+        "reason": "missing"
+      },
+      {
+        "visible": false,
+        "reason": "missing"
+      },
+      {
+        "visible": false,
+        "reason": "missing"
+      },
+      {
+        "visible": false,
+        "reason": "missing"
+      }
+    ]
+  },
+  "failures": [
+    "learn farm-labor feedback: otomatik çalışır",
+    "learn armor feedback: otomatik çalışır",
+    "learn shield-bash feedback: Z yuvasına atandı",
+    "learn riposte feedback: X yuvasına atandı",
+    "teacher shows passive/active and the bound key: {}",
+    "passive and active are labelled",
+    "G button visible without opening anything: missing",
+    "Z button visible without opening anything: missing",
+    "X button visible without opening anything: missing",
+    "B button visible without opening anything: missing",
+    "palette button visible without opening anything: missing",
+    "740x360 skill buttons visible: missing; missing; missing; missing",
+    "915x412 skill buttons visible: missing; missing; missing; missing",
+    "1280x720 skill buttons visible: missing; missing; missing; missing"
+  ],
+  "issues": [],
+  "teacherSlots": {},
+  "video": {
+    "frames": 123,
+    "file": "skill-hud.webm"
+  }
+}

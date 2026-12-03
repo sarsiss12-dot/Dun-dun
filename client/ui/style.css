@@ -386,3 +386,22 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 .route-grid:has(>.route-card:only-child) .route-card{grid-template-columns:minmax(95px,.48fr) minmax(0,1fr);align-items:center}
 .route-grid:has(>.route-card:only-child) .route-art{grid-row:1/4;align-self:stretch;min-height:84px;height:100%}
 @media(max-width:430px){.gear-journal{grid-template-columns:1fr}.gear-journal>section:last-child{grid-row:1}}
+/* Alpha.11 skill bar: learned actives (G/Z/X) and the race active (B) are always visible next to the action cluster. */
+@media (pointer:fine){
+  .hud .touch-buttons{display:block;position:absolute;inset:0;pointer-events:none}
+  .hud .touch-buttons [data-control]:not(.skill-bar){display:none}
+}
+.hud .touch-buttons .skill-bar{--bar-w:calc(var(--size) * 4.75 + 22px);width:auto;height:auto;border-radius:14px;border:1px solid #d0af7b55;
+  background:#11141bb8;padding:3px 5px;display:flex;gap:5px;align-items:center;pointer-events:auto;font-size:.8rem;
+  left:clamp(calc(var(--bar-w) / 2 + max(5px,env(safe-area-inset-left))),var(--x),calc(100% - var(--bar-w) / 2 - max(5px,env(safe-area-inset-right))))}
+.hud .touch-buttons .skill-bar[hidden],.skill-bar button[hidden]{display:none}
+.skill-bar button{position:relative;width:var(--size);height:var(--size);border-radius:50%;border:1px solid #d0af7b86;background:#171822e0;
+  color:#efd7a8;padding:0;display:grid;place-items:center;touch-action:none}
+.skill-bar button .abyss-icon{width:58%;height:58%}
+.skill-bar .skill-toggle{width:calc(var(--size) * .72);height:calc(var(--size) * .72);font-size:.9rem}
+.skill-bar button small{position:absolute;right:-3px;bottom:-4px;font-size:.6rem;line-height:1;background:#0d0f14;border:1px solid #d0af7b55;border-radius:5px;padding:1px 3px}
+.skill-bar.collapsed .skill-slot{display:none}
+.skill-bar .skill-slot.waiting{opacity:.58}
+.skill-bar [data-timer]:not([data-timer=""])::after{content:attr(data-timer);position:absolute;top:-1.1rem;left:50%;transform:translateX(-50%);
+  font-size:.58rem;color:#e2b48a;white-space:nowrap;text-shadow:0 1px 2px #000}
+.skill-bar .skill-slot:active{background:#795a3a}

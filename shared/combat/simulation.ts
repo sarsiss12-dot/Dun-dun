@@ -16,7 +16,7 @@ import { DungeonNavigation } from '../world/navigation.js'
 import type { Race } from '../rpg/races.js'
 import type { RootKit } from '../characters/kit.js'
 import { bossRole, ENEMIES, enemyRule, enemyShot, type EnemyRole } from './enemies.js'
-import { goldRule } from './tuning.js'
+import { balanceProfile, CONTRIBUTION_WINDOW, goldRule, shareOut } from './tuning.js'
 import { gravity, support } from '../world/ground.js'
 import { CONSUMABLES, type Consumable, type Item, type ItemKey } from '../rpg/items.js'
 import { HAZARDS } from '../world/hazards.js'
@@ -47,7 +47,7 @@ export interface Actor extends Vec2 {
   speed: number; motionX: number; motionZ: number; dodgeX: number; dodgeZ: number;
   combo?:number; chainUntil?:number; lastMove?:'light'|'heavy'|'dodge';
   attackYaw: number; gait: Gait; stride: number; targets: Set<string>
-  carrying?: ItemKey[]; bagSpace?: number; maxStamina?: number; staminaRate?: number; damageScale?: number; defense?: number; dodgeScale?: number; mobility?: number; dodgeCost?: number; rangedScale?: number; trapWard?: number; postureLimit?: number; steady?: number
+  carrying?: ItemKey[]; bagSpace?: number; maxStamina?: number; staminaRate?: number; damageScale?: number; defense?: number; dodgeScale?: number; mobility?: number; dodgeCost?: number; rangedScale?: number; trapWard?: number; postureLimit?: number; steady?: number; rewardScale?: number; tempo?: number; minions?: number; evadeWindow?: number; evadeStamina?: number
   weaponFamily?:keyof typeof FAMILIES; skillTimers?:string; drawTicks?:number; mana?: number; maxMana?: number; magicDefense?:number; protection?:Partial<Record<Region,number>>; effects?:Effects; counterUntil?:number; limbs?:number
   rpg?: { race: Race; technique?: RootKit; manaRate: number; spellPower: number;
     perkReady?:number; techniqueRank?:number; elfUntil?:number; curseReady?:number; repaired?:boolean; abilities?:(string|null)[]; ranks?:Record<string,number>; gift?:MasteryGift; elite?:EliteGift; passive?:Passive; shield?:boolean; weapon?:MasteryKey; mastery?:Mastery; ranged?:'bow'|'crossbow'; archer?:boolean; loaded?:boolean; ammo?:Partial<Record<Ammo,number>>; abilityReady?:Record<string,number>; pending?:{id:string; release:number; pitch:number}; aimPitch?:number; classCooldown: number; raceCooldown: number; empowered: boolean; souls: number; spark?: boolean; consuming?: Consumable; poison?: number; curse?: number; revival?:string }
@@ -110,12 +110,16 @@ export class Simulation {
   private obstacleTick = -1
   private immutableObstacles: Solid[] = []
   private readonly threatened = new Map<string, { id: string; until: number }>()
+  /** Last tick each player made a real contribution (reward-share experiments; journaled with the run). */
+  private readonly contribution = new Map<string, number>()
   private readonly focuses = new Map<string, { id: string; until: number }>()
   private readonly navigation?: DungeonNavigation
   private readonly lostSight = new Map<string, { point: Vec2&{y?:number}; until: number }>()
   private readonly pursuit = new Map<string, { point?: Vec2; until: number; gates: number }>()
   private readonly detours=new Map<string,{point:Vec2;goal:Vec2;until:number;gates:number}>()
   private pathBudget = 0
+  /** Depth trap multiplier, set when an expedition starts or is restored (Alpha.11 depth curve). */
+  hazardScale = 1
   private gateRevision = 0
   private readonly random: ReturnType<typeof seededRandom>
   tick = 0
@@ -137,7 +141,7 @@ export class Simulation {
       tick: this.tick, random: this.random.state(),
       actors: this.actors.map(actor => ({ ...actor, targets: [...actor.targets] })),
       broken: [...this.broken], open: [...this.open], keys: [...this.keys], escaped: [...this.escaped],
-      drops: this.drops, projectiles:this.projectiles, nextProjectile:this.nextProjectile, nextSummon:this.nextSummon, threatened: [...this.threatened], focuses: [...this.focuses], lostSight: [...this.lostSight], pursuit: [...this.pursuit], gateRevision:this.gateRevision
+      drops: this.drops, projectiles:this.projectiles, nextProjectile:this.nextProjectile, nextSummon:this.nextSummon, threatened: [...this.threatened], contribution: [...this.contribution], focuses: [...this.focuses], lostSight: [...this.lostSight], pursuit: [...this.pursuit], gateRevision:this.gateRevision
     })
   }
   /** Adds start-of-run party reinforcements (ids bone-r*) after the generated enemies. */
@@ -153,6 +157,11 @@ export class Simulation {
   restore(saved: SimCheckpoint) {
     if (!validCheckpoint(saved)) return false
     // Party reinforcements are not part of the generated lab; recreate the saved ones so the roster matches.
+    // and drop reinforcements this build would add but the saved run never had (older or shallower journal).
+    for (let i = this.actors.length - 1; i >= 0; i--) {
+      const actor = this.actors[i]
+      if (!actor.summon && actor.id.startsWith('bone-r') && !saved.actors.some(other => other.id === actor.id)) this.actors.splice(i, 1)
+    }
     const missing = saved.actors.filter(actor => !actor.summon && actor.id.startsWith('bone-r') && !this.actors.some(other => other.id === actor.id))
     if (missing.length > 16) return false
     for (const actor of missing) {
@@ -169,12 +178,14 @@ export class Simulation {
     this.actors.length=0
     this.events.length = this.drops.length = 0
     this.audible.clear()
-    for (const collection of [this.broken,this.open,this.keys,this.escaped,this.threatened,this.focuses,this.lostSight,this.pursuit,this.detours]) collection.clear()
+    for (const collection of [this.broken,this.open,this.keys,this.escaped,this.threatened,this.contribution,this.focuses,this.lostSight,this.pursuit,this.detours]) collection.clear()
     for (const actor of data.actors) {
       const existing=existingActors.get(actor.id)??createActor(actor.id,actor.kind,actor,actor.kit)
       if (!actor.summon) delete existing.summon
       this.actors.push(existing)
       const defaults=existing.rpg
+      // A restored run keeps exactly its saved scale: never inherit scale fields applied to a fresh roster.
+      if(existing.kind!=='human')for(const key of ['damageScale','rewardScale','tempo','steady','postureLimit'] as const)if(!(key in actor))delete existing[key]
       Object.assign(existing,actor,{targets:new Set(actor.targets)})
       if(actor.rpg&&defaults){
         existing.rpg={...defaults,...actor.rpg}
@@ -189,6 +200,7 @@ export class Simulation {
     for (const id of data.keys) this.keys.add(id)
     for (const id of data.escaped) this.escaped.add(id)
     for (const [id,focus] of data.threatened) this.threatened.set(id, focus)
+    for (const [id,tick] of data.contribution ?? []) this.contribution.set(id, tick)
     for (const [id,focus] of data.focuses) this.focuses.set(id, focus)
     for (const [id,seen] of data.lostSight ?? []) this.lostSight.set(id,seen)
     for (const [id,path] of data.pursuit ?? []) this.pursuit.set(id,path)
@@ -311,7 +323,7 @@ export class Simulation {
         if(trap.hazard==='frost')this.inflict(actor,actor,'slow',130,.43,true)
         if(trap.hazard==='scorch')this.inflict(actor,actor,'burn',180,3)
         if (actor.rpg && trap.hazard === 'curse') actor.rpg.curse = actor.rpg.race === 'human' ? 360 : 240
-        const damage = Math.round((hazard.damage + (this.lab.dungeon!.options.difficulty - 1) * 4) * (1 - (actor.trapWard ?? 0)))
+        const damage = Math.round((hazard.damage + (this.lab.dungeon!.options.difficulty - 1) * 4) * this.hazardScale * (1 - (actor.trapWard ?? 0)))
         actor.hp = Math.max(0, actor.hp - damage)
         begin(actor, actor.hp > 0 ? 'hit' : 'dead')
         this.events.push({ x: actor.x, z: actor.z, type: actor.kind === 'human' ? 'blood' : 'bone', target: actor.id, yaw: 0 })
@@ -418,7 +430,7 @@ export class Simulation {
     }
     if(actor.phase!==2 || (actor.phaseActionAt??Infinity)>this.tick)return
     if(actor.role==='rot-king'){
-      actor.phaseActionAt=this.tick+(this.spawnSummons(actor,'rot',2)?660:90)
+      actor.phaseActionAt=this.tick+(this.spawnSummons(actor,'rot',actor.minions??2)?660:90)
     }else if(actor.role==='high-priest'){
       const target=this.actors.find(other=>other.id===this.focuses.get(actor.id)?.id)
       if(!target||target.hp<=0||Math.abs(target.y-actor.y)>.83||Math.hypot(target.x-actor.x,target.z-actor.z)>6)return
@@ -491,6 +503,8 @@ export class Simulation {
       return
     }
     if (profile && profile.retreat > distance && actor.cooldown > 12) return { x: -dx / distance, z: -dz / distance, targetYaw }
+    const waiting=this.attackSlot(actor,target,solids,targetYaw,profile?profile.approach:1.46)
+    if(waiting)return waiting
     if (distance > (profile ? profile.approach : 1.46)) return this.steer(actor,target,solids,targetYaw)
     if(actor.kind==='guard'&&(!actor.role||actor.role==='knight')&&actor.cooldown>10&&target.kind==='human'&&attackAction(target.action))
       return {x:0,z:0,block:true,targetYaw}
@@ -501,6 +515,29 @@ export class Simulation {
     }
     const guard = actor.kind === 'guard' && actor.cooldown > 8 && (!actor.role || actor.role === 'boss' || actor.role==='knight')
     return { x: 0, z: 0, block: guard, targetYaw, attack: actor.cooldown === 0 ? 'light' : undefined }
+  }
+  /** Attack slots (balance profile): beyond the slot limit a regular melee enemy holds a flank ring position
+   * around its target instead of swinging, then takes a free slot. Deterministic: rank by distance, then id. */
+  private attackSlot(actor:Actor,target:Actor,solids:readonly Solid[],targetYaw:number,approach:number):Command|undefined {
+    const slots=balanceProfile().aiSlots
+    if(!slots||target.kind!=='human'||enemyShot(actor.role)||bossRole(actor.role)||actor.summon||attackAction(actor.action))return
+    const reachOf=(other:Actor)=>(other.role?ENEMIES[other.role].approach:1.46)+.9
+    const gap=(other:Actor)=>Math.hypot(other.x-target.x,other.z-target.z)
+    const mine=gap(actor)
+    let ahead=0
+    for(const other of this.actors){
+      if(other===actor||party(other)||other.hp<=0||other.summon||enemyShot(other.role)||bossRole(other.role)||
+         Math.abs(other.y-actor.y)>.85||this.focuses.get(other.id)?.id!==target.id||gap(other)>reachOf(other)+.6)continue
+      const d=gap(other)
+      if(attackAction(other.action)||d<mine-1e-6||(Math.abs(d-mine)<1e-6&&other.id<actor.id))ahead++
+    }
+    if(ahead<slots)return
+    // Hold on the current bearing at the ring distance: back off if closer, otherwise wait facing the target.
+    const ring=approach+.9, mine2=Math.max(.001,mine)
+    const guard=actor.kind==='guard'&&(!actor.role||actor.role==='knight')
+    if(mine<ring-.25)return {x:(actor.x-target.x)/mine2,z:(actor.z-target.z)/mine2,targetYaw,block:false}
+    if(mine>ring+.4)return this.steer(actor,{x:target.x+(actor.x-target.x)/mine2*ring,z:target.z+(actor.z-target.z)/mine2*ring},solids,targetYaw)
+    return {x:0,z:0,targetYaw,block:guard}
   }
   private steer(actor:Actor,destination:Vec2,solids:readonly Solid[],aim?:number):Command|undefined {
     let stored=this.detours.get(actor.id)
@@ -587,6 +624,7 @@ export class Simulation {
           begin(ally,'idle')
           applyStatus(ally,'guard',actor.id,this.tick,95,.68)
           this.events.push({...ally,type:'revive',source:actor.id,target:ally.id,yaw:actor.yaw})
+          this.contribute(actor)
         }
         begin(actor,'idle')
       }
@@ -656,7 +694,7 @@ export class Simulation {
           if (attack === 'enemy') {
             const phase2 = bossRole(actor.role) && actor.hp < actor.maxHp * .52
             actor.pattern = bossRole(actor.role) ? (phase2 ? (actor.strikes++ % 2) + 1 : actor.strikes++ % 3) : 0
-            const interval = actor.role ? ENEMIES[actor.role].cooldown : 82
+            const interval = Math.round((actor.role ? ENEMIES[actor.role].cooldown : 82) * (actor.tempo ?? 1))
             actor.cooldown = Math.round(interval * (phase2 ? .88 : 1)) + Math.floor(this.random() * 21)
           }
         }
@@ -724,9 +762,25 @@ export class Simulation {
     }
   }
 
+  private contribute(actor: Actor | undefined) {
+    const owner = actor?.summon && party(actor) ? this.actors.find(other => other.id === actor.summon!.owner) : actor
+    if (owner?.kind === 'human') this.contribution.set(owner.id, this.tick)
+  }
+  /** Players who contributed inside the window, the given player first (gets any remainder). */
+  contributors(first: Actor) {
+    return [first.id, ...this.actors.filter(other => other.kind === 'human' && other.id !== first.id &&
+      (this.contribution.get(other.id) ?? -Infinity) >= this.tick - CONTRIBUTION_WINDOW).map(other => other.id)]
+  }
   private creditGold(actor: Actor, drop: ItemDrop) {
     const rule = goldRule()
     if (!drop.amount || drop.item || rule === 'first-pickup') { actor.gold += drop.amount; return }
+    if (rule === 'contribution') {
+      for (const [id, amount] of shareOut(drop.amount, this.contributors(actor))) {
+        const member = this.actors.find(other => other.id === id)
+        if (member) member.gold += amount
+      }
+      return
+    }
     // Experiment only (see shared/combat/tuning.ts); the shipped rule is first-pickup ownership.
     const members = this.actors.filter(other => other.kind === 'human' && (rule === 'party-split' ||
       other.hp > 0 && Math.hypot(other.x-actor.x,other.z-actor.z) < 14 && Math.abs(other.y-actor.y) < 3))
@@ -778,6 +832,11 @@ export class Simulation {
   private evade(actor:Actor) {
     if(actor.action!=='dodge'||!withinTicks(actor.elapsed,DODGE.safeStart,DODGE.safeEnd)) return false
     if(actor.rpg?.race==='elf') actor.rpg.elfUntil=this.tick+65
+    // Drifter identity: a real evade opens one counter window (next swing is a combo-3 counter) and refunds stamina once.
+    if(actor.evadeWindow&&(actor.counterUntil??0)<this.tick){
+      actor.counterUntil=this.tick+actor.evadeWindow
+      actor.stamina=Math.min(actor.maxStamina??100,actor.stamina+(actor.evadeStamina??0))
+    }
     this.perk(actor,'evade')
     return true
   }
@@ -849,6 +908,7 @@ export class Simulation {
     }
   }
   private inflict(source:Actor,target:Actor,effect:NonNullable<Ability['effect']>,duration:number,power:number,cold=false) {
+    if(target.kind!=='human'&&party(source))this.contribute(source)
     const race = target.rpg?.race
     const adjusted = effect==='weak' && race==='human' ? power*1.25 : cold && effect==='slow' && race==='reptile' ? Math.min(.68,power*1.3) : power
     const gift=source.rpg?.gift
@@ -930,7 +990,9 @@ export class Simulation {
         if(ally.hp<ally.maxHp)this.perk(actor,'heal',{target:ally})
         const mercy=rpg.gift==='mercy'&&ally.hp<ally.maxHp*.39?1.3:1
         const recovery=(ability.power??1)*amplification*mercy*(ally.rpg?.race==='ashborn'?.72:1)
+        const healedFrom=ally.hp
         ally.hp=Math.min(ally.maxHp,ally.hp+Math.round(recovery))
+        if(ally!==actor&&ally.hp>healedFrom)this.contribute(actor)
         if(ally.limbs&&(ability.regenerate||rpg.passive==='faith'&&!ability.area)){
           const limbs=['rightArm','leftArm','rightLeg','leftLeg'] as const
           const limb=limbs.find(part=>ally.body[part].state==='lost')
@@ -938,6 +1000,7 @@ export class Simulation {
         }
       } else if(ability.kind==='protect'){
         this.inflict(actor,ally,'guard',Math.round((ability.duration??60)*(rpg.gift==='sanctuary'?1.32:1)),(ability.power??1)*amplification)
+        if(ally!==actor)this.contribute(actor)
       } else {
         if(ability.effect)this.inflict(actor,ally,ability.effect,ability.duration??60,ability.power??1)
         if(ability.restoreStamina)ally.stamina=Math.min(ally.maxStamina??100,ally.stamina+ability.restoreStamina)
@@ -1099,6 +1162,7 @@ export class Simulation {
       target.limbs=(target.limbs??0)|mask
     } else if (part.damage>=45 && part.state!=='lost') part.state='wounded'
     if(!periodic)this.perk(actor,'hit',{target,shot,region})
+    if(target.kind!=='human'&&party(actor))this.contribute(actor)
     target.hp = Math.max(0,target.hp-damage)
     if(!periodic)this.perk(target,'hurt',{target:actor,shot,region})
     this.threatened.set(target.id,{ id:actor.id,until:this.tick+150 })
@@ -1125,7 +1189,7 @@ export class Simulation {
       if(loot&&this.drops.length<248)this.drops.push({id:-1000-index,x:target.x+.27,z:target.z,y:target.y,amount:0,item:loot})
     }
     if (this.combatLoot && rewardable(target)) this.drops.push({
-      id: -(this.actors.indexOf(target) + 1), x:target.x, z:target.z, y:target.y, amount:target.role ? ENEMIES[target.role].gold : 7
+      id: -(this.actors.indexOf(target) + 1), x:target.x, z:target.z, y:target.y, amount:Math.round((target.role ? ENEMIES[target.role].gold : 7) * (target.rewardScale ?? 1))
     })
     return priorHp
   }
@@ -1144,6 +1208,7 @@ export class Simulation {
     target.regen=STAMINA_DELAY
     target.counterUntil=this.tick+65
     this.events.push({...target,type:'block',source:source.id,target:target.id,yaw:source.attackYaw})
+    if(!party(source))this.contribute(target)
     if(target.stamina>0)this.perk(target,'block',{target:source})
     return target.stamina>0
   }
@@ -1187,6 +1252,7 @@ export class Simulation {
         target.counterUntil=this.tick+(target.rpg?.gift==='parry'?125:80)
         this.perk(target,'parry',{target:actor})
         this.events.push({ ...target, type: 'parry', source: actor.id, target: target.id, yaw: actor.attackYaw })
+        if (!party(actor)) this.contribute(target)
         return
       }
       if (frontal && target.action==='block' && this.guard(actor,target,rule.posture)) continue
