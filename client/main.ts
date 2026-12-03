@@ -34,6 +34,7 @@ import { STEP, FixedClock } from '../shared/world/timestep.js'
 import { BrowserPresentation } from './platform/pwa.js'
 import type { Outfit } from './assets/starting-kit.js'
 import { LabAudio } from './audio/lab-audio.js'
+import { hitMaterial } from './audio/materials.js'
 import { Controls } from './input/controls.js'
 import { Connection } from './networking/connection.js'
 import { VERSION } from '../shared/configuration/version.js'
@@ -499,7 +500,11 @@ async function main() {
       if (event.type === 'key') shell.message('Demir anahtar bulundu.')
       if (event.type === 'chest') shell.message('Sandık açıldı.')
     }
-    audio.play(event, Math.hypot(player.x - event.x, player.z - event.z))
+    const struck = event.target ? simulation.actors.find(actor => actor.id === event.target) : undefined
+    audio.play(event, Math.hypot(player.x - event.x, player.z - event.z), event.type === 'block' ? 'metal' : struck && hitMaterial(struck))
+    // Cosmetic recoil: a blocked or parried swing kicks the attacker's arm; a solid hit gives a small kick.
+    if (event.source && (event.type === 'block' || event.type === 'parry' || event.type === 'blood' || event.type === 'bone'))
+      scene.recoil(event.source, event.type === 'parry' ? 1 : event.type === 'block' ? .7 : .25, event.source === player.id)
   }
   function applySnapshot(packet: Snapshot) {
     if ((!roomState || roomState.epoch !== packet.epoch) && packet.world.kind === 'dungeon') {

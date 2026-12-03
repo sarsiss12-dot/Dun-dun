@@ -12,6 +12,7 @@ const AMBIENCE = {
   camp: { filter:320, noise:.037, bass:49, upper:98, resonance:.022 }
 } as const
 type Mix={masterVolume:number;musicVolume:number;ambientVolume:number;effectsVolume:number;uiVolume:number}
+export type HitMaterial = 'metal' | 'bone' | 'leather' | 'flesh'
 export class LabAudio {
   private ctx?: AudioContext
   private master?: GainNode
@@ -82,7 +83,7 @@ export class LabAudio {
     }
     await this.ctx.resume()
   }
-  play(event: CombatEvent, distance: number) {
+  play(event: CombatEvent, distance: number, material?: HitMaterial) {
     if (event.type === 'bossAlive' || !this.ctx || !this.master || !this.noise || !this.enabled || distance > 17) return
     const c = this.ctx, now = c.currentTime
     const sound = {
@@ -109,6 +110,7 @@ export class LabAudio {
     noise.connect(filter).connect(gain)
     noise.start(now, (c.currentTime * .37) % 2)
     noise.stop(now + time)
+    if (material && (event.type === 'blood' || event.type === 'bone' || event.type === 'block')) this.impact(material, now, volume / (1 + distance * .32))
     if (event.type === 'parry' || event.type === 'block' || event.type === 'loot') {
       const tone = c.createOscillator()
       const softer = c.createGain()
@@ -119,6 +121,23 @@ export class LabAudio {
       tone.connect(softer).connect(gain)
       tone.start()
       tone.stop(now + time)
+    }
+  }
+  /** Alpha.12 material layer under a hit (procedural, cosmetic): metal rings, bone clicks, leather and flesh thud. */
+  private impact(material: HitMaterial, now: number, level: number) {
+    const c = this.ctx!
+    const [type, from, to, time, partial] = ({ metal: ['triangle', 2350, 1880, .32, 2.76], bone: ['square', 1650, 900, .07, 1.5],
+      leather: ['sine', 150, 74, .14, 0], flesh: ['sine', 104, 52, .17, 0] } as const)[material]
+    for (const ratio of partial ? [1, partial] : [1]) {
+      const tone = c.createOscillator(), level2 = c.createGain()
+      tone.type = type
+      tone.frequency.setValueAtTime(from * ratio, now)
+      tone.frequency.exponentialRampToValueAtTime(to * ratio, now + time)
+      level2.gain.setValueAtTime(Math.max(.002, level * (ratio === 1 ? .55 : .22) * (material === 'bone' ? .5 : 1)), now)
+      level2.gain.exponentialRampToValueAtTime(.001, now + time)
+      tone.connect(level2).connect(this.effectsBus ?? this.master!)
+      tone.start(now)
+      tone.stop(now + time + .02)
     }
   }
   scene(cue:Cue) {

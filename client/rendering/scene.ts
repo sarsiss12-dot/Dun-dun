@@ -146,6 +146,11 @@ export class LabScene {
     this.camera.updateProjectionMatrix()
   }
   /** A boss depth attack was committed: show its ground zone until it lands (line for the grave crack, disc otherwise). */
+  /** Cosmetic recoil on an actor's weapon arm (and the first-person hands for the local player). */
+  recoil(id: string, strength: number, local: boolean) {
+    this.models.get(id)?.recoil(strength)
+    if (local) this.hands?.recoil(strength)
+  }
   omen(event: { x: number; y?: number; z: number; yaw: number; amount?: number; region?: string }) {
     const reach = (event.amount ?? 20) / 10, line = event.region === 'leftLeg'
     this.omens.push({ x: event.x, y: event.y ?? 0, z: event.z, yaw: event.yaw, sx: (line ? .7 : reach) / .58, sz: (line ? reach / 2 : reach) / .58,
