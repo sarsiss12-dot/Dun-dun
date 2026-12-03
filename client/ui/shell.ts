@@ -2,7 +2,7 @@ import { levelForXp, xpForLevel } from '../../shared/rpg/progression.js'
 import { BIOME_NAMES } from '../../shared/rpg/routes.js'
 import { glyphSvg } from './icons.js'
 import { routeCard } from './route-card.js'
-import { SKILLS } from '../../shared/rpg/skills.js'
+import { ROOT_TECHNIQUE, SKILLS } from '../../shared/rpg/skills.js'
 import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import type { Technique } from '../../shared/combat/simulation.js'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
@@ -484,7 +484,8 @@ export class Shell {
       const button=this.hud.querySelector<HTMLButtonElement>('.skill-bar [data-technique='+key+']')
       if(!button||button.hidden)continue
       const rpg=actor.rpg,id=index>=0?(active??rpg?.abilities)?.[index]:undefined, skill=id?abilityAt(id):undefined
-      const wait=Math.max(0, remote ? remote[index+2]-tick : index===-2?rpg?.raceCooldown??0:index===-1?rpg?.classCooldown??0:id?(rpg?.abilityReady?.[id]??0)-tick:0)
+      const root=Boolean(id&&rpg?.technique&&id===ROOT_TECHNIQUE[rpg.technique])
+      const wait=Math.max(0, remote ? remote[index+2]-tick : index===-2?rpg?.raceCooldown??0:index===-1||root?rpg?.classCooldown??0:id?(rpg?.abilityReady?.[id]??0)-tick:0)
       const cost=skill?.mana?Math.ceil(skill.mana*(rpg?.gift==='runes'?.8:1)):0
       const stamina=skill?.stamina??0
       // The label is the reason the button would not fire right now (shared rules; the server stays authoritative).

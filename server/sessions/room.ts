@@ -2,7 +2,7 @@ import { party, rewardable } from '../../shared/combat/summons.js'
 import { rollQuality } from '../../shared/rpg/loot-quality.js'
 import { bossRole } from '../../shared/combat/enemies.js'
 import { applyDepthScale, applyPartyScale, depthScale, reinforcements, rewardPolicy, shareOut } from '../../shared/combat/tuning.js'
-import { activeSlots } from '../../shared/rpg/skills.js'
+import { activeSlots, ROOT_TECHNIQUE } from '../../shared/rpg/skills.js'
 import { lightProjectile } from '../../shared/combat/projectiles.js'
 import { bagCapacity, isConsumable, itemUnits, storeStack, takeStack, type Item } from '../../shared/rpg/items.js'
 import { supplyCount, supplyLimit } from '../../shared/rpg/economy.js'
@@ -459,7 +459,10 @@ export class Room {
       ...(actor.rpg ? {skillTimers:[actor.rpg.raceCooldown ? this.simulation.tick+actor.rpg.raceCooldown : 0,
         actor.rpg.classCooldown ? this.simulation.tick+actor.rpg.classCooldown : 0,
         ...[0,1].map(slot=>{
-          const id=actor.rpg?.abilities?.[slot], ready=id?actor.rpg?.abilityReady?.[id]??0:0
+          const id=actor.rpg?.abilities?.[slot]
+          // A root technique placed in Z/X shares the G cooldown; publish that timer for the slot too.
+          if(id&&actor.rpg?.technique&&id===ROOT_TECHNIQUE[actor.rpg.technique])return actor.rpg.classCooldown?this.simulation.tick+actor.rpg.classCooldown:0
+          const ready=id?actor.rpg?.abilityReady?.[id]??0:0
           return ready>this.simulation.tick?ready:0
         })].join('/')}:{}),
       ack: this.members.get(actor.id)?.ack ?? 0
