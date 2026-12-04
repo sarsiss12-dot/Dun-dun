@@ -79,7 +79,7 @@ async function capture(dir,reference){
       await page.screenshot({path:new URL('creator-random.png',shots).pathname})
       await click('save')
       await creator.waitFor({state:'hidden'})
-      assert.match(await page.locator('.rpg-dialog').innerText(),/Köz Gezgin/)
+      assert.match(await page.locator('dialog.rpg-dialog[open]').innerText(),/Köz Gezgin/)
     }
     assert.deepEqual(errors,[])
   }finally{await page.close();await server.stop()}

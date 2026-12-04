@@ -1,3 +1,4 @@
+import { multiplayerWizard, openAbyss } from './alpha13-ui-support.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -11,7 +12,7 @@ const temp = await mkdtemp(join(tmpdir(),'abyss-profile-ui-'))
 const app = await production(process.cwd(),{ABYSS_DB_PATH:join(temp,'worlds.db')})
 const chromium = await browser()
 const page = await chromium.newPage({viewport:{width:1000,height:560}})
-const base = new URL('../reports/screenshots-alpha9/expedition/',import.meta.url)
+const base = new URL('../reports/screenshots-alpha13/expedition/',import.meta.url)
 await mkdir(base,{recursive:true})
 const click = selector => page.locator(selector).filter({ visible:true }).first().evaluate(el=>el.click())
 const wait = (fn,arg) => page.waitForFunction(fn,arg,{timeout:30_000})
@@ -49,8 +50,7 @@ try {
   },'SQLite ready in browser test')
   await page.goto(app.url+'/?capture')
   await wait(()=>Boolean(window.abyss))
-  await click('[data-page=multiplayer]')
-  await page.locator('.online-profile details summary').click()
+  await multiplayerWizard(page,'create',true)
   await click('[data-profile=signup]')
   await wait(()=>Boolean(document.querySelector('[data-profile=character]')))
   const recovery = await page.locator('.online-profile code').textContent()
@@ -88,6 +88,7 @@ try {
   results.push('Profile creation, key use, logout, cookie renewal, character and separate world from production UI.')
   await click('[data-action=create-room]')
   await wait(()=>window.abyss.state()?.members?.[0]?.name==='Ayça')
+  await openAbyss(page)
   assert.match(await page.locator('.rpg-progress').textContent(),/Doğrulanmış/)
   assert.equal(await page.locator('.room-lobby').evaluate(el=>el.classList.contains('shared-camp')),true)
   await page.screenshot({path:new URL('14-verified-solo-abyss.png',base).pathname})
@@ -142,6 +143,6 @@ try {
   assert.equal((await worker.call('inventory',traveler,0)).character.gold,5)
   assert.equal((await worker.call('inventory',friend.character.id,0)).character.gold,25)
   results.push('Verified trade from production Chromium with a protocol companion and durable balance on both sides.')
-  await writeFile(new URL('../reports/alpha9-profile-browser.json',import.meta.url),JSON.stringify({results},null,2)+'\n')
+  await writeFile(new URL('../reports/alpha13-profile-browser.json',import.meta.url),JSON.stringify({results},null,2)+'\n')
   console.log(results.join(' '))
 } finally { companion?.socket.terminate(); await worker?.close(); await chromium.close(); await app.stop(); await rm(temp,{recursive:true,force:true}) }

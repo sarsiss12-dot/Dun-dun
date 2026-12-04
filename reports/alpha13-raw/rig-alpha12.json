@@ -1,0 +1,75 @@
+{
+  "rigs": [
+    {
+      "race": "human",
+      "height": 1.798,
+      "head": 0.301,
+      "eye": 1.66,
+      "shoulders": 0.18,
+      "hips": 0.232,
+      "arm": 0.564,
+      "leg": 0.75,
+      "skinnedVertices": 1242
+    },
+    {
+      "race": "elf",
+      "height": 1.933,
+      "head": 0.324,
+      "eye": 1.78,
+      "shoulders": 0.16,
+      "hips": 0.19,
+      "arm": 0.607,
+      "leg": 0.806,
+      "skinnedVertices": 1242
+    },
+    {
+      "race": "dwarf",
+      "height": 1.498,
+      "head": 0.339,
+      "eye": 1.35,
+      "shoulders": 0.209,
+      "hips": 0.318,
+      "arm": 0.458,
+      "leg": 0.608,
+      "skinnedVertices": 1242
+    },
+    {
+      "race": "orc",
+      "height": 1.954,
+      "head": 0.322,
+      "eye": 1.81,
+      "shoulders": 0.22,
+      "hips": 0.329,
+      "arm": 0.615,
+      "leg": 0.818,
+      "skinnedVertices": 1242
+    },
+    {
+      "race": "ashborn",
+      "height": 1.834,
+      "head": 0.307,
+      "eye": 1.69,
+      "shoulders": 0.169,
+      "hips": 0.212,
+      "arm": 0.576,
+      "leg": 0.765,
+      "skinnedVertices": 1242
+    },
+    {
+      "race": "reptile",
+      "height": 1.728,
+      "head": 0.291,
+      "eye": 1.59,
+      "shoulders": 0.187,
+      "hips": 0.235,
+      "arm": 0.542,
+      "leg": 0.72,
+      "skinnedVertices": 1413
+    }
+  ],
+  "actors": 40,
+  "samples": 260,
+  "median": 0.3010779999999613,
+  "p95": 0.8978179999999156,
+  "method": "Real Three.js procedural geometry and idle bone updates under Node. Canvas texture context stub. No WebGL rendering or GPU upload."
+}

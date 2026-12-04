@@ -1,3 +1,4 @@
+import { multiplayerWizard, openAbyss } from './alpha13-ui-support.mjs'
 // Alpha.12 P0 skill/HUD regression, real two-browser host/guest path on the verified (SQLite) server:
 // learn at the Abyss teacher → auto-bind → full-slot choice with a confirming tap → portal → touch tap →
 // authoritative effect and cooldown (server skillTimers) → socket drop → resume → slots and cast restored.
@@ -19,7 +20,7 @@ const temp = await mkdtemp(join(tmpdir(), 'abyss-a12-skill-'))
 const dbPath = join(temp, 'worlds.db')
 const app = await production(process.cwd(), { ABYSS_DB_PATH: dbPath })
 const chromium = await browser()
-const out = new URL(process.env.ABYSS_SKILL_SHOTS ?? '../reports/screenshots-alpha12/skill-two-browser/', import.meta.url)
+const out = new URL(process.env.ABYSS_SKILL_SHOTS ?? '../reports/screenshots-alpha13/skill-two-browser/', import.meta.url)
 await mkdir(out, { recursive: true })
 const result = { build: process.cwd(), fixture: 'Verified SQLite characters, level 15, 12 SP, class farmer-1, buckler. Everything else through the production UI.', steps: [], failures: [], issues: [], viewports: {} }
 const step = (name, ok, detail) => { result.steps.push({ name, ok: Boolean(ok), ...(detail ? { detail } : {}) }); if (!ok) result.failures.push(name + (detail ? ': ' + detail : '')) }
@@ -116,8 +117,7 @@ try {
   await until(() => { if (!health) void fetch(app.url + '/health').then(r => r.json()).then(p => { health = p.persistence === 'ready' }); return health }, 'SQLite ready')
   host = await open('Ece'); guest = await open('Mert')
   // Host: verified character + own world → shared Abyss camp room.
-  await host.page.locator('.menu [data-page=multiplayer]').first().click()
-  await host.page.locator('.online-profile details summary').click()
+  await multiplayerWizard(host.page,'create',true)
   await host.page.locator('[name=online-character]').selectOption(host.id)
   await host.page.locator('[name=online-world-name]').fill('Kül Yolu')
   await host.page.locator('[data-profile=world]').click()
@@ -126,16 +126,16 @@ try {
   await host.page.locator('[data-action=create-room]').evaluate(el => el.click())
   await host.page.waitForFunction(() => window.abyss.state().room && window.abyss.state().members?.length === 1, undefined, { timeout: 30_000 })
   const code = (await host.page.evaluate(() => window.abyss.state())).room
-  step('host opens a verified shared-camp room', await host.page.locator('.room-lobby').evaluate(el => el.classList.contains('shared-camp')))
+  step('host opens a verified shared-camp lobby', (await host.page.evaluate(()=>window.abyss.state())).mode==='lobby')
   // Guest joins with their own verified character.
-  await guest.page.locator('.menu [data-page=multiplayer]').first().click()
-  await guest.page.locator('.online-profile details summary').click()
+  await multiplayerWizard(guest.page,'join',true)
   await guest.page.locator('[name=online-character]').selectOption(guest.id)
-  await guest.page.locator('dialog.information[open] input[name=room]').fill(code)
+  await guest.page.locator('dialog.multiplayer-dialog[open] input[name=room]').fill(code)
   await guest.page.locator('[data-action=connect]').evaluate(el => el.click())
   await host.page.waitForFunction(() => window.abyss.state().members?.length === 2, undefined, { timeout: 30_000 })
   step('guest joins the host room with a verified character', true)
 
+  await openAbyss(host.page,guest.page)
   // Teacher: learn passive + root active + class actives; actives auto-bind to free Z/X.
   for (const player of [host, guest]) {
     await walkTo(player.page, 5.2, 5.5)

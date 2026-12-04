@@ -1,6 +1,6 @@
 # Görev defteri
 
-[Alpha.12 kapsam ve doğrulama](../reports/ALPHA12-SUMMARY.md) · [Alpha.11](../reports/ALPHA11-SUMMARY.md) · [Alpha.10](../reports/ALPHA10-SUMMARY.md) · [Alpha.9](../reports/ALPHA9-SUMMARY.md)
+[Alpha.13 kapsam ve doğrulama](../reports/ALPHA13-SUMMARY.md) · [Alpha.12 kapsam ve doğrulama](../reports/ALPHA12-SUMMARY.md) · [Alpha.11](../reports/ALPHA11-SUMMARY.md) · [Alpha.10](../reports/ALPHA10-SUMMARY.md) · [Alpha.9](../reports/ALPHA9-SUMMARY.md)
 
 Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekliyor**, **Kısmi**, **Planlandı**, **Bloke** veya **Regresyon**. Önceki aşama kimlikleri ve saha gözlemleri korunur. [Alpha.8 sonuçları](../reports/ALPHA8-SUMMARY.md) Alpha.7 ayrıntıları [sürüm raporunda](../reports/ALPHA7-SUMMARY.md). Alpha.6 çalışma kanıtı [sürüm raporunda](../reports/ALPHA6-SUMMARY.md). Alpha.5 geçmişi [önceki raporda](../reports/ALPHA5-SUMMARY.md). Kod bağlantısındaki **Alpha.5** geliştirme checkpoint’i `14347c1` commit’ini, **Alpha.4** doğrulanmış taban `517a297` commit’ini belirtir.
 
@@ -85,3 +85,9 @@ Durumlar **Doğrulandı** (uygulandı ve otomasyonla doğrulandı), **Saha bekli
 | WORLD-007 | Alpha.12 | Kısmi | 1d65fb3 | Altı biyom koridor motifi, render-only, checksum testi | Oda ölçeği mimari, ikinci merdiven, düşme/kurtarma, buz/çökme/lanet tehlikesi | Evet | Altı biyom video |
 | NPC-001 | Alpha.12 | Kısmi | aec14cf | Beş kamp NPC'sine kısa ipucu kartı: D ödülü, yükseltme, SP, teknik yuvası, derin boss | Bağlamsal diyalog akışı ve görsel kart | Evet | Yeni oyuncuyla okunurluk |
 | BAL-007 | Alpha.12 | Kısmi | 51cc5b5 | Harcayan bot ve eski/yeni bot, D/ilk alan, AI açık/kapalı, α11/α12 A/B ([denge](../reports/ALPHA12-BALANCE.md)) | İnsan oyunu; derinlik 20–50 ekipmanlı karşılaşma | Evet | Saha seferi ile karşılaştır |
+
+| NET-005 | Alpha.13 | Saha bekliyor | 1b985eb | İki üretim tarayıcısında oda aç/katıl, ayrı profiller, lobi ve ortak portal | Fiziksel WAN ve kurulu PWA | Evet | İki telefonla ilk rota |
+| RPG-008 | Alpha.13 | Doğrulandı | 05a3c6a | 18 ırk/meslek sunucu doğuşu ve geçici şablon; RAM sefer sonucu ve kişisel depo | Üretim kalıcı ekonomi ayrı | Evet | İki farklı ırk ve yeni seed |
+| NET-006 | Alpha.13 | Saha bekliyor | 9a9c6a7 | Yerel Abyss’ten davet, kayıtlı dünya seçenekleri ve geri dönüş | Aktif online join kuyruğu, ev sahibi çıkarma | Evet | Kopma ve dönüş |
+| ART-009 | Alpha.13 | Saha bekliyor | 05a3c6a | Altı özgün yüz yüzeyi, A/B ön/profil/üç çeyrek/tam boy | Kullanıcı görsel kabulü, tüm ekipman retarget | Evet | İkili oynanışta altı ırk |
+| UX-014 | Alpha.13 | Doğrulandı | 05a3c6a | Ortak Creator’da kozmetik zar, tek adım geri alma ve 180 birim varyasyon | Fiziksel Creator etkileşimi | Evet | Yanlışlıkla tekrar basma ve geri al |

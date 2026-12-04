@@ -49,3 +49,7 @@ Eş koşullu Alpha.7 ve Alpha.8 karşılaştırması dört oyuncu, seed 31, jene
 İkonlar aynı vektör tanımlarını kullanır ve envanter hücreleri için sürekli WebGL açmaz. Ekipman, rota, depo ve eğitimde sürekli 3D gezgin önizlemesi kaldırıldı. Aktör model temizliği kimlik kümesi kullanır. Yerleşmiş NPC ölümü tekrar poz hesaplamaz ve sonunda Three.js kaynakları serbest kalır.
 
 Alpha.9 kıyasında Kül Mahzeni sabit durumu 844×390 DPR 1 ile her profil ve kamera için 30 saniye örneklendi. Düşük profilde ek tekrarlar var. Sunucu tezgâhında 48 eş koşullu senaryo kaydedildi. Ölçümler gerçek Android GPU hedeflerinden ayrı izlenir. [Ölçüm koşulları ve ham kare süreleri](../reports/ALPHA9-PERFORMANCE.md)
+
+## Alpha.13
+
+Rastgele Görünüş mevcut tek Creator WebGL bağlamında çalışır. Önceki önizleme modeli ve malzemeleri değişim sırasında serbest bırakılır. Alpha.13 ağ, görsel ve ölçüm sınırları teslimat raporunda. [Teslimat ve doğrulama](../reports/ALPHA13-SUMMARY.md)

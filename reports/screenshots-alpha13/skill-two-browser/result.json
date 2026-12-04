@@ -1,0 +1,362 @@
+{
+  "build": "/workspace/abyss-alpha13",
+  "fixture": "Verified SQLite characters, level 15, 12 SP, class farmer-1, buckler. Everything else through the production UI.",
+  "steps": [
+    {
+      "name": "host opens a verified shared-camp lobby",
+      "ok": true
+    },
+    {
+      "name": "guest joins the host room with a verified character",
+      "ok": true
+    },
+    {
+      "name": "Ece: passive labelled, root on G, actives auto-bound to Z then X",
+      "ok": true,
+      "detail": "{\"farm-labor\":{\"kind\":\"passive\",\"slot\":\"\"},\"farm-sweep\":{\"kind\":\"active\",\"slot\":\"G\"},\"armor\":{\"kind\":\"passive\",\"slot\":\"\"},\"shield-bash\":{\"kind\":\"active\",\"slot\":\"Z\"},\"riposte\":{\"kind\":\"active\",\"slot\":\"X\"}}"
+    },
+    {
+      "name": "Ece: server charged SP once per learn and stored the skills",
+      "ok": true,
+      "detail": "sp=5"
+    },
+    {
+      "name": "Mert: passive labelled, root on G, actives auto-bound to Z then X",
+      "ok": true,
+      "detail": "{\"farm-labor\":{\"kind\":\"passive\",\"slot\":\"\"},\"farm-sweep\":{\"kind\":\"active\",\"slot\":\"G\"},\"armor\":{\"kind\":\"passive\",\"slot\":\"\"},\"shield-bash\":{\"kind\":\"active\",\"slot\":\"Z\"},\"riposte\":{\"kind\":\"active\",\"slot\":\"X\"}}"
+    },
+    {
+      "name": "Mert: server charged SP once per learn and stored the skills",
+      "ok": true,
+      "detail": "sp=5"
+    },
+    {
+      "name": "full X slot offers an explicit replace naming the current skill",
+      "ok": true
+    },
+    {
+      "name": "first tap does not overwrite (confirmation pending)",
+      "ok": true
+    },
+    {
+      "name": "confirming tap binds X on the server, Z kept",
+      "ok": true,
+      "detail": "[\"shield-bash\",\"farm-sweep\"]"
+    },
+    {
+      "name": "portal start puts both players in the dungeon with the skill bar shown",
+      "ok": true
+    },
+    {
+      "name": "host bar shows the auto-bound skills",
+      "ok": true,
+      "detail": "{\"class\":\"farm-sweep\",\"primary\":\"shield-bash\",\"secondary\":\"riposte\",\"race\":\"second-wind\"}"
+    },
+    {
+      "name": "guest bar shows the chosen replacement",
+      "ok": true,
+      "detail": "{\"class\":\"farm-sweep\",\"primary\":\"shield-bash\",\"secondary\":\"farm-sweep\",\"race\":\"second-wind\"}"
+    },
+    {
+      "name": "host Z: primary button hit-testable",
+      "ok": true
+    },
+    {
+      "name": "host Z: tap casts on the server",
+      "ok": true
+    },
+    {
+      "name": "host Z: authoritative cooldown on the button",
+      "ok": true,
+      "detail": "timer=3 sn"
+    },
+    {
+      "name": "guest X (root on X): secondary button hit-testable",
+      "ok": true
+    },
+    {
+      "name": "guest X (root on X): tap casts on the server",
+      "ok": true
+    },
+    {
+      "name": "guest X (root on X): authoritative cooldown on the button",
+      "ok": true,
+      "detail": "timer=5 sn"
+    },
+    {
+      "name": "root technique on X shares the G cooldown",
+      "ok": true,
+      "detail": "G timer=5 sn"
+    },
+    {
+      "name": "after resume the guest keeps the same slots",
+      "ok": true,
+      "detail": "{\"class\":\"farm-sweep\",\"primary\":\"shield-bash\",\"secondary\":\"farm-sweep\",\"race\":\"second-wind\"}"
+    },
+    {
+      "name": "guest Z after resume: primary button hit-testable",
+      "ok": true
+    },
+    {
+      "name": "guest Z after resume: tap casts on the server",
+      "ok": true
+    },
+    {
+      "name": "guest Z after resume: authoritative cooldown on the button",
+      "ok": true,
+      "detail": "timer=4 sn"
+    },
+    {
+      "name": "fullscreen entered from the settings button",
+      "ok": true
+    },
+    {
+      "name": "740x360 fullscreen: G/Z/X/B and toggle visible and hit-testable",
+      "ok": true
+    },
+    {
+      "name": "844x390 fullscreen: G/Z/X/B and toggle visible and hit-testable",
+      "ok": true
+    },
+    {
+      "name": "915x412 fullscreen: G/Z/X/B and toggle visible and hit-testable",
+      "ok": true
+    },
+    {
+      "name": "new profile uses the hybrid joystick",
+      "ok": true
+    },
+    {
+      "name": "three fingers: joystick moves and camera turns together",
+      "ok": true
+    },
+    {
+      "name": "three fingers: skill tap casts with server cooldown while both other fingers stay down",
+      "ok": true
+    },
+    {
+      "name": "three fingers: the joystick finger is not stolen by the skill tap",
+      "ok": true
+    }
+  ],
+  "failures": [],
+  "issues": [],
+  "viewports": {
+    "740x360": {
+      "class": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 380.8671875,
+          "y": 324,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "primary": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 423.8671875,
+          "y": 324,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "secondary": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 466.8671875,
+          "y": 324,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "race": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 509.8671875,
+          "y": 324,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "toggle": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 343.1875,
+          "y": 323.9921875,
+          "w": 27.359375,
+          "h": 27.359375
+        }
+      }
+    },
+    "844x390": {
+      "class": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 441.1953125,
+          "y": 351,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "primary": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 484.1953125,
+          "y": 351,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "secondary": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 527.1953125,
+          "y": 351,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "race": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 570.1953125,
+          "y": 351,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "toggle": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 403.515625,
+          "y": 350.9921875,
+          "w": 27.359375,
+          "h": 27.359375
+        }
+      }
+    },
+    "915x412": {
+      "class": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 482.3671875,
+          "y": 370.796875,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "primary": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 525.3671875,
+          "y": 370.796875,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "secondary": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 568.3671875,
+          "y": 370.796875,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "race": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 611.3671875,
+          "y": 370.796875,
+          "w": 38,
+          "h": 38
+        }
+      },
+      "toggle": {
+        "visible": true,
+        "reason": "",
+        "box": {
+          "x": 444.6875,
+          "y": 370.7890625,
+          "w": 27.359375,
+          "h": 27.359375
+        }
+      }
+    }
+  },
+  "EceLearned": {
+    "farm-labor": {
+      "kind": "passive",
+      "slot": ""
+    },
+    "farm-sweep": {
+      "kind": "active",
+      "slot": "G"
+    },
+    "armor": {
+      "kind": "passive",
+      "slot": ""
+    },
+    "shield-bash": {
+      "kind": "active",
+      "slot": "Z"
+    },
+    "riposte": {
+      "kind": "active",
+      "slot": "X"
+    }
+  },
+  "MertLearned": {
+    "farm-labor": {
+      "kind": "passive",
+      "slot": ""
+    },
+    "farm-sweep": {
+      "kind": "active",
+      "slot": "G"
+    },
+    "armor": {
+      "kind": "passive",
+      "slot": ""
+    },
+    "shield-bash": {
+      "kind": "active",
+      "slot": "Z"
+    },
+    "riposte": {
+      "kind": "active",
+      "slot": "X"
+    }
+  },
+  "bars": {
+    "host": {
+      "class": "farm-sweep",
+      "primary": "shield-bash",
+      "secondary": "riposte",
+      "race": "second-wind"
+    },
+    "guest": {
+      "class": "farm-sweep",
+      "primary": "shield-bash",
+      "secondary": "farm-sweep",
+      "race": "second-wind"
+    }
+  },
+  "pwa": "display-mode: standalone emulated",
+  "pwaMatches": false
+}

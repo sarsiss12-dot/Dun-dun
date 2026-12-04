@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "Connection failure leaves the selected solo character and position in Abyss",
+    "Second guest joins, host locks invites, existing guest reconnects, chosen appearance reaches the peer",
+    "Return to local Abyss and open Friends during an active local run without leaving it"
+  ],
+  "seed": 134,
+  "draftAfterFirstRoll": 0,
+  "savedFace": 1,
+  "frames": 100
+}

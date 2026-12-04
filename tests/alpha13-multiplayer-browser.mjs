@@ -136,9 +136,17 @@ try{
   await guest.locator('[data-technique=race]').click()
   await check(guest,()=>document.querySelector('[data-technique=race]').classList.contains('waiting'))
   await shot(guest,prefix+'expedition')
+  const rectangles=await host.evaluate(()=>{
+    const box=selector=>document.querySelector(selector).getBoundingClientRect().toJSON()
+    return {map:box('.dungeon-map'),joystick:box('.joystick')}
+  })
+  const {map,joystick}=rectangles
+  assert.ok(map.width>0&&joystick.width>0)
+  assert.ok(map.bottom<=joystick.top||map.right<=joystick.left||map.left>=joystick.right||map.top>=joystick.bottom,JSON.stringify(rectangles))
+  await shot(host,prefix+'740-minimap')
   assert.deepEqual(errors,[])
   const result={before,verified,health,viewports:[[740,360],[844,390]],world:first.world,avatars:first.members.map(({name,avatar})=>({name,race:avatar.race,root:avatar.root,look:avatar.look,weapon:avatar.gear.right.template})),
-    checks:['wrong code and retry','lobby readiness','copied invite','shared Abyss','walked portal','matching graph','race action','no page errors']}
+    checks:['wrong code and retry','lobby readiness','copied invite','shared Abyss','walked portal','matching graph','race action','740px HUD clearance','no page errors']}
   await writeFile(new URL('../reports/alpha13-'+prefix+'flow.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
   console.log(result)
 }finally{await engine.close();await server.stop();if(path)await rm(path,{recursive:true,force:true})}

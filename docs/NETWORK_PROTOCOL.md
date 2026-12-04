@@ -55,3 +55,7 @@ Aktör delta listesine çağırma bağlantısı, düşman alarm durumu ve boss f
 ## Alpha.9
 
 Alpha.9 protokol 7'yi sürdürür. NPC görsel ömrü snapshot'taki mevcut `action` ve `elapsed` alanlarını kullanır. Yerdeki eşya durumu `drops` üzerinden otoriter gelir. Yeni kamera, joystick ve görsel efektler ağdan model durumu taşımaz.
+
+## Alpha.13
+
+Protokol 8 istekte isteğe bağlı `guest` ve `setup`, snapshot/delta içinde `roomInfo` ve `temporaryRpg` taşır. Eski sürüm anlaşılır güncelleme hatası alır. Yeni katılımı kapatma yetkisi ev sahibindedir. Mevcut reconnect anahtarı davet URL’sinden ayrı tutulur. Katılma, lobi ve Abyss aşamalarına açıktır. [Teslimat ve doğrulama](../reports/ALPHA13-SUMMARY.md)

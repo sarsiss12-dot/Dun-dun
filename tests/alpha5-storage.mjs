@@ -129,7 +129,7 @@ try {
   await until(() => solo.socket.readyState === 3,'revoked socket closed')
   checks.push('real SIGTERM/restart with the same SQLite file, session rotation, live revocation and isolated world progress')
   const result = { successful:checks.length, checks }
-  await writeFile(new URL('../reports/alpha9-storage-tests.json',import.meta.url), JSON.stringify(result,null,2)+'\n')
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha13-raw/storage.json',import.meta.url), JSON.stringify(result,null,2)+'\n')
   console.log(result)
 } finally {
   for (const socket of sockets) socket.terminate()

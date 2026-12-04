@@ -142,3 +142,7 @@ Mevcut 66 sınıf düğümünün 36 ileri dalında etkin çiftler var. Mızrakla
 ## Alpha.9
 
 Görsel RPG günlüğü, eğitimde bir puanın gerçek türetilmiş etkilerini ve 66 sınıf düğümünü gösterir. Yetenek inceleme kaynak harcamaz. NPC ölüm görseli kısa sürede zemine yerleşir ve sonra temizlenir. Yetkili ganimet yerde kalır. Yeni profillerde hareket çubuğunun çevresinde ilk dokunuşu yakalayan görünmez alan bulunur.
+
+## Alpha.13
+
+Geçici gezgin seçilen yerel görünüş ve kökle yeni başlar. İlk sefer derinliği 1. Oda içinde biriken ilerleme ve dünya rotası sunucu ömrü boyunca korunur. Doğrulanmış gezgin ve dünya ayrı kayıt alanıdır. [Teslimat ve doğrulama](../reports/ALPHA13-SUMMARY.md)

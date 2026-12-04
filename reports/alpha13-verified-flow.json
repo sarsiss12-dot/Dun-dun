@@ -1,0 +1,65 @@
+{
+  "verified": true,
+  "health": {
+    "status": "ok",
+    "version": "0.1.0-alpha.13",
+    "protocol": 8,
+    "persistence": "ready"
+  },
+  "viewports": [
+    [
+      740,
+      360
+    ],
+    [
+      844,
+      390
+    ]
+  ],
+  "world": {
+    "seed": 870832638,
+    "checksum": "4344390a"
+  },
+  "avatars": [
+    {
+      "name": "Taş Gezgin",
+      "race": "dwarf",
+      "root": "farmer",
+      "look": {
+        "build": 0,
+        "skin": 2,
+        "face": 0,
+        "hair": 1,
+        "hairColor": 0,
+        "beard": 1,
+        "eyes": 3
+      },
+      "weapon": "pitchfork"
+    },
+    {
+      "name": "Pul Gezgin",
+      "race": "reptile",
+      "root": "student",
+      "look": {
+        "build": 0,
+        "skin": 2,
+        "face": 0,
+        "hair": 0,
+        "hairColor": 0,
+        "beard": 0,
+        "eyes": 3
+      },
+      "weapon": "staff"
+    }
+  ],
+  "checks": [
+    "wrong code and retry",
+    "lobby readiness",
+    "copied invite",
+    "shared Abyss",
+    "walked portal",
+    "matching graph",
+    "race action",
+    "no page errors"
+  ]
+}

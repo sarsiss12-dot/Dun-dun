@@ -1,0 +1,146 @@
+{
+  "requestedSeconds": 1800,
+  "completedResets": 24,
+  "snapshotImpairment": "application-level delta skips",
+  "seconds": 1837.649425835,
+  "ticksInLastEpoch": 3530,
+  "reconnects": [
+    {
+      "ms": 51.781951000000845,
+      "rtt": 0,
+      "jitter": 0
+    },
+    {
+      "ms": 143.43179799999052,
+      "rtt": 50,
+      "jitter": 12
+    },
+    {
+      "ms": 241.26487099999213,
+      "rtt": 100,
+      "jitter": 25
+    },
+    {
+      "ms": 361.1214059999911,
+      "rtt": 200,
+      "jitter": 55
+    },
+    {
+      "ms": 584.0316840000451,
+      "rtt": 400,
+      "jitter": 80
+    },
+    {
+      "ms": 49.1340429999982,
+      "rtt": 0,
+      "jitter": 0
+    },
+    {
+      "ms": 134.1051199999638,
+      "rtt": 50,
+      "jitter": 12
+    },
+    {
+      "ms": 171.73706900002435,
+      "rtt": 100,
+      "jitter": 25
+    },
+    {
+      "ms": 366.406115999911,
+      "rtt": 200,
+      "jitter": 55
+    },
+    {
+      "ms": 605.9151100000599,
+      "rtt": 400,
+      "jitter": 80
+    },
+    {
+      "ms": 48.174520000000484,
+      "rtt": 0,
+      "jitter": 0
+    },
+    {
+      "ms": 111.57275299995672,
+      "rtt": 50,
+      "jitter": 12
+    },
+    {
+      "ms": 169.89535200002138,
+      "rtt": 100,
+      "jitter": 25
+    },
+    {
+      "ms": 326.6904420000501,
+      "rtt": 200,
+      "jitter": 55
+    },
+    {
+      "ms": 581.4598509999923,
+      "rtt": 400,
+      "jitter": 80
+    },
+    {
+      "ms": 61.393830000190064,
+      "rtt": 0,
+      "jitter": 0
+    },
+    {
+      "ms": 135.1546710000839,
+      "rtt": 50,
+      "jitter": 12
+    },
+    {
+      "ms": 207.45182999991812,
+      "rtt": 100,
+      "jitter": 25
+    },
+    {
+      "ms": 366.4986430001445,
+      "rtt": 200,
+      "jitter": 55
+    },
+    {
+      "ms": 619.8853879999369,
+      "rtt": 400,
+      "jitter": 80
+    },
+    {
+      "ms": 36.99661999987438,
+      "rtt": 0,
+      "jitter": 0
+    },
+    {
+      "ms": 109.54338599997573,
+      "rtt": 50,
+      "jitter": 12
+    },
+    {
+      "ms": 181.8938339999877,
+      "rtt": 100,
+      "jitter": 25
+    }
+  ],
+  "world": "8d97e106",
+  "clients": [
+    {
+      "snapshots": 36756,
+      "bytes": 50579332
+    },
+    {
+      "snapshots": 318,
+      "bytes": 3505172
+    },
+    {
+      "snapshots": 34,
+      "bytes": 333996
+    },
+    {
+      "snapshots": 3386,
+      "bytes": 4668731
+    }
+  ],
+  "soakCode": "05a3c6af33a77d9c74c3d48bef02851b55408f6a",
+  "identicalCompiledServerAt": "ae0b75c058360f517534ce9ece34b3bf03dea8ad",
+  "compiledServerManifestSha256": "a12513a074fbc49517436253526964836e8e690d1f7ce02f6b77877f3422a891"
+}

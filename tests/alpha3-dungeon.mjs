@@ -6,7 +6,7 @@ import { generateDungeon } from '../dist/server/shared/world/dungeon.js'
 
 const app = await production()
 const engine = await browser()
-const evidence = new URL('../reports/screenshots-alpha9/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha13/dungeon/', import.meta.url)
 const page = await engine.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 })
 const errors = [], geometry = [], network = []
 const state = () => page.evaluate(() => window.abyss.state())
@@ -72,6 +72,6 @@ try {
   } finally { one.socket.terminate(); two.socket.terminate() }
   assert.deepEqual(errors, [])
   const result = { renderer: 'ANGLE SwiftShader', geometry, network, checks: ['10 production scenes', 'player walking', 'FPS corridor', 'map', 'resources after menu', '2 clients share generator version and checksum'] }
-  await writeFile(new URL('../reports/alpha9-dungeon-tests.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  await writeFile(new URL('../reports/alpha13-raw/dungeon.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
   console.log(result.checks.join(', '))
 } finally { await engine.close(); await app.stop() }

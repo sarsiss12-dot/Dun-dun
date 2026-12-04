@@ -8,5 +8,5 @@ try {
   assert.deepEqual(health, { status: 'ok', version: '0.1.0-alpha.13', protocol: 8, persistence: 'temporary' })
   const result = await verifyCoop(server.url)
   console.log(JSON.stringify(result, null, 2))
-  await writeFile(new URL('../reports/alpha9-coop-tests.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha13-raw/coop.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
 } finally { assert.deepEqual(await server.stop(), [0, null]) }
