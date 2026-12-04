@@ -1,0 +1,116 @@
+{
+  "node": "v22.23.5",
+  "note": "Cloud container, Node, no rendering. Step time includes the whole simulation, not only AI.",
+  "rows": [
+    {
+      "profile": "alpha11",
+      "actors": 10,
+      "ticks": 1800,
+      "p50": 0.194,
+      "p95": 0.484,
+      "p99": 0.711,
+      "max": 2.465,
+      "threatRows": 0,
+      "hash": 1320478467
+    },
+    {
+      "profile": "alpha12",
+      "actors": 10,
+      "ticks": 1800,
+      "p50": 0.196,
+      "p95": 0.407,
+      "p99": 0.542,
+      "max": 0.859,
+      "threatRows": 4,
+      "hash": 2645174986
+    },
+    {
+      "profile": "alpha11",
+      "actors": 20,
+      "ticks": 1800,
+      "p50": 0.501,
+      "p95": 0.714,
+      "p99": 0.866,
+      "max": 2.109,
+      "threatRows": 0,
+      "hash": 277421001
+    },
+    {
+      "profile": "alpha12",
+      "actors": 20,
+      "ticks": 1800,
+      "p50": 0.5,
+      "p95": 0.7,
+      "p99": 0.964,
+      "max": 1.327,
+      "threatRows": 14,
+      "hash": 3373106938
+    },
+    {
+      "profile": "alpha11",
+      "actors": 40,
+      "ticks": 1800,
+      "p50": 1.16,
+      "p95": 1.861,
+      "p99": 2.154,
+      "max": 2.416,
+      "threatRows": 0,
+      "hash": 1431545483
+    },
+    {
+      "profile": "alpha12",
+      "actors": 40,
+      "ticks": 1800,
+      "p50": 1.403,
+      "p95": 2.507,
+      "p99": 3.013,
+      "max": 5.363,
+      "threatRows": 21,
+      "hash": 1137681386
+    },
+    {
+      "profile": "alpha11",
+      "actors": 80,
+      "ticks": 1800,
+      "p50": 2.967,
+      "p95": 4.926,
+      "p99": 5.236,
+      "max": 5.811,
+      "threatRows": 0,
+      "hash": 4008309256
+    },
+    {
+      "profile": "alpha12",
+      "actors": 80,
+      "ticks": 1800,
+      "p50": 2.824,
+      "p95": 3.612,
+      "p99": 4.294,
+      "max": 6.777,
+      "threatRows": 48,
+      "hash": 3155517231
+    },
+    {
+      "profile": "alpha12 (slots off, measurement)",
+      "actors": 40,
+      "ticks": 1800,
+      "p50": 1.283,
+      "p95": 2.052,
+      "p99": 2.328,
+      "max": 3.218,
+      "threatRows": 28,
+      "hash": 3727666577
+    },
+    {
+      "profile": "alpha12 (slots off, measurement)",
+      "actors": 80,
+      "ticks": 1800,
+      "p50": 3.327,
+      "p95": 5.573,
+      "p99": 6.344,
+      "max": 9.798,
+      "threatRows": 41,
+      "hash": 3948323090
+    }
+  ]
+}

@@ -7,8 +7,12 @@ import { dungeonLab } from '../shared/world/dungeon.js'
 import { routePreview, routesFor } from '../shared/rpg/routes.js'
 import { dungeonOptions } from '../shared/world/dungeon-options.js'
 
-test('alpha11 is the default and depth 1 is exactly Alpha.10', () => {
-  assert.equal(DEFAULT_BALANCE, 'alpha11')
+test('the default (alpha12 since Alpha.12) keeps the alpha11 depth curve (plus boss tiers) and depth 1 is exactly Alpha.10', () => {
+  assert.equal(DEFAULT_BALANCE, 'alpha12')
+  // Same numeric curve; Alpha.12 only adds the boss depth-attack tiers (11/21/31).
+  const { bossVariant, ...curve } = BALANCE.alpha12.depth!
+  assert.deepEqual(curve, BALANCE.alpha11.depth)
+  assert.deepEqual(bossVariant, [11, 21, 31])
   const one = depthScale(1)
   assert.deepEqual([one.hp, one.damage, one.reward, one.trap, one.tempo, one.eliteExtra, one.bossPosture], [1, 1, 1, 1, 1, false, undefined])
   const lab = dungeonLab(23, { length: 'normal' })

@@ -1,5 +1,27 @@
 # Yol haritası
 
+## Alpha.12 · AI, boss, karşılaştırma ve onaylı D ödülü
+
+Uygulandı:
+- Kullanıcı onaylı D ödülü (katkı altını ve XP'si) üretim varsayılanı oldu.
+- İki tarayıcıda gerçek SQLite ile yetenek regresyon testi yapıldı.
+- AI tehdit tablosu, ranged arka hat ve son görülen konum araması eklendi (`alpha12` profili).
+- Derinlik 11/21/31 için üç boss varyantı ve telegraph eklendi.
+- Kozmetik silah geri tepmesi ve malzeme vuruş sesi eklendi.
+- Gerçek değerlerle eşya karşılaştırma kartı eklendi.
+- Biyoma özgü koridor motifleri eklendi (yalnız render).
+- Kamp NPC ipucu kartları eklendi.
+- Botlar artık ekipman alıyor, yükseltiyor ve SP eğitiyor.
+
+Sırada:
+- 3D item silüetleri ve rarity detayı.
+- Karakter oranları ve kıyafet skinning'i.
+- Oda ölçeğinde biyom mimarisi, ikinci merdiven, düşme ve kurtarma.
+- Yoldaş bekle/takip komutu.
+- Fiziksel Android/WAN ve üretim PostgreSQL.
+
+[Alpha.12 özeti](../reports/ALPHA12-SUMMARY.md)
+
 ## Alpha.11 · Yetenek erişimi, derinlik ve parti
 
 Uygulandı: öğrenilmiş yetenekler için her zaman görünür ✦ yetenek çubuğu, otomatik Z/X ataması ve pasif/aktif açıklaması; sefer başında kilitlenen sınırlı derinlik eğrisi; Serseri Gölge Adımı; Çürümenin Efendisi solo minyon kotası; AI saldırı slotları; Çeviklik/Algı etkili tavanı; katkı penceresiyle altın/XP deneyi (varsayılan kapalı); masaüstü tarayıcı testi kök nedeni. Sırada: katkı ödülü kararı, AI-001 arka hat ve tehdit, boss derinlik varyantları, eşya karşılaştırma, vuruş geri bildirimi, sonra görsel/dungeon/yoldaş işleri. [Alpha.11 özeti](../reports/ALPHA11-SUMMARY.md)

@@ -58,7 +58,10 @@ export class Animator {
   private breathingPhase?: number
   private exertion = 0
   settled=false
+  /** Alpha.12 cosmetic hit feedback: a decaying weapon-arm kick (blocked/parried swing, solid impact). */
+  private kick = 0
   constructor(readonly rig: CharacterRig, private viewmodel = false, private fpsSway = 0) {}
+  recoil(strength: number) { this.kick = Math.min(1, Math.max(this.kick, strength)) }
   setSway(value: number) { this.fpsSway = value }
   update(actor: Actor, dt: number, ground?: readonly Ground[]) {
     const { root, hips, torso, chest, head, arms, legs, cloak, blade, ranged, race, tail, tailMiddle, tailTip, eyelids, neck, bowString, supportGrip } = this.rig
@@ -211,6 +214,7 @@ export class Animator {
     off.clavicle.rotation.z = blend(off.clavicle.rotation.z,idle.shoulder*sway)
     off.fingers.rotation.x = blend(off.fingers.rotation.x,idle.balance*sway*1.2)
     const limp=(['leftLeg','rightLeg'] as const).map(leg=>actor.body[leg].state==='wounded'?.085:actor.body[leg].state==='lost'?.18:0)
+    if (this.kick > .01) { swordX += this.kick * .62; this.kick *= Math.exp(-dt * 9) } else this.kick = 0
     main.upper.rotation.x = blend(main.upper.rotation.x, swordX)
     main.upper.rotation.z = blend(main.upper.rotation.z, -swordZ)
     main.upper.rotation.y = blend(main.upper.rotation.y, -swordY)

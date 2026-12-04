@@ -14,6 +14,13 @@ try {
   const wait = fn => page.waitForFunction(fn, null, {timeout: 30000})
   const click = q => page.locator(q).first().evaluate(e => e.click())
   const shot = name => page.screenshot({path: fileURLToPath(new URL(name + '.png', evidence))})
+  // The lab is live: idle, its enemies defeat the player after ~559 simulation ticks in every balance profile.
+  // On slow software rendering a section can outlast that, so each timed section starts from a fresh lab.
+  // No immunity and no longer timeouts: the restart is the lab toolbar's own button.
+  const restartLab = async () => {
+    await click('.lab-tools [data-action=restart]')
+    await wait(() => { const s = window.abyss.state(); return s.tick < 240 && s.player.hp > 0 && s.player.action === 'idle' })
+  }
   await wait(() => Boolean(window.abyss))
   assert.equal((await (await fetch(app.url + '/manifest.webmanifest')).json()).orientation, 'landscape')
   assert.equal((await fetch(app.url + '/sw.js')).status, 200)
@@ -47,6 +54,7 @@ try {
   await wait(() => window.abyss.state().cameraBlend <= .01)
   const moved = await page.evaluate(() => window.abyss.state())
   assert.ok(moved.player.z < fps.player.z - .1)
+  await restartLab()
   const armed = await page.evaluate(() => window.abyss.state())
   await page.keyboard.press('v')
   await page.keyboard.press('f')
@@ -62,8 +70,14 @@ try {
   assert.equal(action.player.attackYaw, armed.yaw)
   tests.push('TPS/FPS FOV, eyes, movement, rapid reversal and committed attack')
   await wait(() => window.abyss.state().player.action === 'idle')
+  await restartLab()
   await page.keyboard.press('q')
-  await wait(() => Boolean(window.abyss.state().lock))
+  try { await wait(() => Boolean(window.abyss.state().lock)) }
+  catch (error) {
+    // Diagnostic only: what the player and nearby enemies looked like when no lock was acquired.
+    console.error('No lock', JSON.stringify(await page.evaluate(() => { const s = window.abyss.state(); return { player: s.player, tick: s.tick, mode: s.mode, actors: s.actors ?? s.enemies } })).slice(0, 2000))
+    throw error
+  }
   const locked = await page.evaluate(() => window.abyss.state().lock)
   await page.keyboard.press('Space')
   await wait(() => window.abyss.state().player.action === 'dodge')

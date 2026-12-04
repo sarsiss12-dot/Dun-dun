@@ -1,3 +1,5 @@
+import { GOLD_RULES, XP_RULES, type RewardPolicy } from './tuning.js'
+import { validThreat, type ThreatEntry } from './threat.js'
 import { PARTY_OWNER_LIMIT, SUMMON_LIMIT, SUMMONS } from './summons.js'
 import { validQuality } from '../rpg/loot-quality.js'
 import { WEAPON_MASTERY } from '../rpg/mastery.js'
@@ -32,8 +34,10 @@ export interface SimCheckpoint {
   drops: Simulation['drops']
   threatened: Focus[]
   contribution?: [string, number][]
+  rewards?: RewardPolicy
   focuses: Focus[]
-  lostSight?: [string,{ point:Vec2; until:number }][]
+  lostSight?: [string,{ point:Vec2; until:number; searched?:number }][]
+  threat?: ThreatEntry[]
   pursuit?: [string,{ point?:Vec2; until:number; gates:number }][]
   gateRevision?: number
 }
@@ -43,7 +47,7 @@ const strings = (value: unknown, max = 100) => Array.isArray(value) && value.len
 const ids = (value: unknown) => Array.isArray(value) && value.length <= 256 && value.every(id => integer(id, 10_000)) && new Set(value).size === value.length
 const points = ['x','z','y','fall','yaw','hp','maxHp','stamina','posture','speed','motionX','motionZ','dodgeX','dodgeZ','attackYaw'] as const
 const timers = ['pattern','strikes','elapsed','regen','cooldown','gold'] as const
-const optional = ['bagSpace','maxStamina','staminaRate','damageScale','defense','dodgeScale','mobility','mana','maxMana','dodgeCost','rangedScale','trapWard','postureLimit','steady','rewardScale','tempo','minions','evadeWindow','evadeStamina'] as const
+const optional = ['bagSpace','maxStamina','staminaRate','damageScale','defense','dodgeScale','mobility','mana','maxMana','dodgeCost','rangedScale','trapWard','postureLimit','steady','rewardScale','tempo','minions','evadeWindow','evadeStamina','sealBreak'] as const
 const actions = ['idle','light','heavy','enemy','dodge','block','parry','hit','stagger','cast','consume','dead']
 const gaits = ['idle','walk','run','sprint','combat','strafe']
 const isKit = (value: unknown) => value === 'armor' || isRootKit(value)
@@ -59,6 +63,8 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
       !strings(s.escaped) || !focusList(s.threatened) || !focusList(s.focuses)) return false
   if (s.contribution !== undefined && !(Array.isArray(s.contribution) && s.contribution.length <= 8 &&
     s.contribution.every(entry => Array.isArray(entry) && entry.length === 2 && strings([entry[0]]) && integer(entry[1])))) return false
+  if (s.rewards !== undefined && !(typeof s.rewards === 'object' && s.rewards !== null && Object.keys(s.rewards).length === 2 &&
+    GOLD_RULES.includes(s.rewards.gold) && XP_RULES.includes(s.rewards.xp))) return false
   if (s.nextSummon !== undefined && !integer(s.nextSummon)) return false
   if (s.nextProjectile !== undefined && !integer(s.nextProjectile)) return false
   if (s.projectiles !== undefined && (!Array.isArray(s.projectiles) || s.projectiles.length>PROJECTILE_LIMIT ||
@@ -71,7 +77,9 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
       (shot.extraPower===undefined||finite(shot.extraPower))))) return false
   if (s.gateRevision !== undefined && !integer(s.gateRevision)) return false
   if (s.lostSight !== undefined && (!Array.isArray(s.lostSight) || s.lostSight.length > 100+SUMMON_LIMIT ||
-    !s.lostSight.every(entry => Array.isArray(entry) && strings([entry[0]]) && point(entry[1]?.point) && integer(entry[1]?.until)))) return false
+    !s.lostSight.every(entry => Array.isArray(entry) && strings([entry[0]]) && point(entry[1]?.point) && integer(entry[1]?.until) &&
+      (entry[1].searched === undefined || integer(entry[1].searched, 2))))) return false
+  if (s.threat !== undefined && !validThreat(s.threat, 100 + SUMMON_LIMIT)) return false
   if (s.pursuit !== undefined && (!Array.isArray(s.pursuit) || s.pursuit.length > 100+SUMMON_LIMIT ||
     !s.pursuit.every(entry => Array.isArray(entry) && strings([entry[0]]) && integer(entry[1]?.until) &&
       integer(entry[1]?.gates) && (!entry[1].point || point(entry[1].point))))) return false
@@ -94,7 +102,8 @@ export function validCheckpoint(value: unknown): value is SimCheckpoint {
       (a.weaponFamily===undefined||Object.hasOwn(FAMILIES,a.weaponFamily)) && (a.role===undefined||Object.hasOwn(ENEMIES,a.role)) && optional.every(key => a[key] === undefined || finite(a[key])) && finite(a.stride) && a.hp >= 0 && a.hp <= a.maxHp &&
       a.stamina >= -1 && actions.includes(a.action) && gaits.includes(a.gait) && isKit(a.kit) && isKit(a.swingKit) &&
       (a.protection===undefined||a.protection&&Object.entries(a.protection).every(([region,value])=>REGIONS.some(key=>key===region)&&finite(value))) &&
-      (a.phase===undefined||a.phase===2) && (a.phaseActionAt===undefined||integer(a.phaseActionAt)) &&
+      (a.phase===undefined||a.phase===2) && (a.variant===undefined||integer(a.variant,3)&&a.variant>=1&&a.kind!=='human') &&
+      (a.marks===undefined||Array.isArray(a.marks)&&a.marks.length<=2&&a.marks.every(mark=>point(mark))) && (a.phaseActionAt===undefined||integer(a.phaseActionAt)) &&
       (a.drawTicks===undefined||integer(a.drawTicks,55)&&a.action==='cast'&&a.rpg?.ranged==='bow') &&
       (a.combo===undefined||integer(a.combo,3)) && (a.chainUntil===undefined||integer(a.chainUntil)) &&
       (a.lastMove===undefined||['light','heavy','dodge'].includes(a.lastMove)) &&

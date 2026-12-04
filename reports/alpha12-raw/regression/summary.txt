@@ -1,0 +1,30 @@
+build exit 0
+unit exit 0 6s
+browser exit 0 205s
+coop exit 0 2s
+lobby exit 0 18s
+dungeon exit 0 16s
+camera exit 1 51s
+rpg exit 0 33s
+storage exit 0 1s
+economy exit 0 21s
+economy-crash exit 0 34s
+combat-browser exit 0 12s
+server-performance exit 0 9s
+expedition exit 0 27s
+profile exit 0 43s
+a7-fullscreen exit 0 7s
+a7-world exit 0 15s
+a8-summon-coop exit 0 1s
+a8-summon-browser exit 0 21s
+a11-skill-hud exit 0 13s
+a11-skill-online exit 0 0s
+a12-skill-two exit 0 46s
+a12-compare-ui exit 0 32s
+a12-corridors exit 0 16s
+a9-death exit 0 24s
+a9-touch exit 0 37s
+a9-rpg-ui exit 0 9s
+a10-stat-ui exit 0 7s
+DONE
+camera retry after fix 15e1001: 4/4 exit 0

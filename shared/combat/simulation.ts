@@ -15,8 +15,9 @@ import { traceRegions } from './regions.js'
 import { DungeonNavigation } from '../world/navigation.js'
 import type { Race } from '../rpg/races.js'
 import type { RootKit } from '../characters/kit.js'
-import { bossRole, ENEMIES, enemyRule, enemyShot, type EnemyRole } from './enemies.js'
-import { balanceProfile, CONTRIBUTION_WINDOW, goldRule, shareOut } from './tuning.js'
+import { BOSS_SPECIAL, bossRole, ENEMIES, enemyRule, enemyShot, SEAL_BREAK, specialEvery, type EnemyRole } from './enemies.js'
+import { THREAT, ThreatTable } from './threat.js'
+import { balanceProfile, CONTRIBUTION_WINDOW, LEGACY_REWARDS, rewardPolicy, shareOut, type RewardPolicy } from './tuning.js'
 import { gravity, support } from '../world/ground.js'
 import { CONSUMABLES, type Consumable, type Item, type ItemKey } from '../rpg/items.js'
 import { HAZARDS } from '../world/hazards.js'
@@ -28,7 +29,7 @@ import { generateLab, type Lab, type Solid, type Vec2 } from '../world/lab.js'
 import { validCheckpoint, type SimCheckpoint } from './checkpoint.js'
 import { seededRandom } from '../world/random.js'
 import { GAITS, gaitFor, type Gait } from './locomotion.js'
-import { weaponRule, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack } from './rules.js'
+import { weaponRule, DODGE, PARRY, STAMINA_DELAY, angleDelta, heading, withinTicks, type Attack, type WeaponRule } from './rules.js'
 
 export type Ammo = 'arrow' | 'bolt'
 const RANGED = ['bow-aim','bow-power','crossbow-load','crossbow-fire'] as const
@@ -42,6 +43,8 @@ export interface Command {
 export type Action = 'idle' | Attack | 'dodge' | 'block' | 'parry' | 'hit' | 'stagger' | 'cast' | 'consume' | 'dead'
 export interface Actor extends Vec2 {
   y: number; fall: number; role?: EnemyRole; summon?: SummonLink; phase?: 2; phaseActionAt?:number; pattern: number; strikes: number
+  /** Alpha.12 boss depth variant tier (1–3), set at run start; `marks` are rot pool centres; `sealBreak` damage taken while sealing. */
+  variant?: number; marks?: Vec2[]; sealBreak?: number
   id: string; kit: Kit; swingKit: Kit; kind: 'human' | 'skeleton' | 'guard'; yaw: number; hp: number; maxHp: number
   stamina: number; posture: number; action: Action; elapsed: number; regen: number
   speed: number; motionX: number; motionZ: number; dodgeX: number; dodgeZ: number;
@@ -56,8 +59,10 @@ export interface Actor extends Vec2 {
 export type ItemDrop = Vec2 & { id:number; amount:number; item?:ItemKey; instance?:Item; y?:number }
 type Intake = (actor:Actor,drop:ItemDrop)=>boolean
 export interface CombatEvent extends Vec2 {
-  type: 'boss-phase' | 'summon' | 'sever' | 'revive' | 'regenerate' | 'forceDoor' | 'fieldRepair' | 'ammo' | 'bossAlive' | 'disarm' | 'spell' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
+  type: 'boss-phase' | 'omen' | 'summon' | 'sever' | 'revive' | 'regenerate' | 'forceDoor' | 'fieldRepair' | 'ammo' | 'bossAlive' | 'disarm' | 'spell' | 'swing' | 'blood' | 'bone' | 'block' | 'parry' | 'break' | 'loot' | 'step' | 'death' | 'door' | 'key' | 'chest' | 'exit' | 'item' | 'bagfull'
   target?: string; source?: string; y?:number; yaw: number; region?: Region; amount?: number; item?: ItemKey; instance?: Item; lootId?: number
+  /** Loot: per-player gold split under the contribution rule (picker first). */
+  shares?: [string, number][]
 }
 const ROOT_WEAPON = { armor:'sword', farmer:'pitchfork', drifter:'dagger', student:'staff' } as const
 export const combatWeapon=(actor:Actor):MasteryKey=>actor.weaponFamily??actor.rpg?.weapon??ROOT_WEAPON[actor.swingKit]
@@ -112,9 +117,13 @@ export class Simulation {
   private readonly threatened = new Map<string, { id: string; until: number }>()
   /** Last tick each player made a real contribution (reward-share experiments; journaled with the run). */
   private readonly contribution = new Map<string, number>()
+  /** Party reward policy, locked when the simulation (expedition) starts and journaled; never changed mid-run. */
+  rewards: RewardPolicy = rewardPolicy()
   private readonly focuses = new Map<string, { id: string; until: number }>()
   private readonly navigation?: DungeonNavigation
-  private readonly lostSight = new Map<string, { point: Vec2&{y?:number}; until: number }>()
+  private readonly lostSight = new Map<string, { point: Vec2&{y?:number}; until: number; searched?: number }>()
+  /** Alpha.12 AI-001 threat table (balance profile `aiThreat`), journaled with the run. */
+  readonly threat = new ThreatTable()
   private readonly pursuit = new Map<string, { point?: Vec2; until: number; gates: number }>()
   private readonly detours=new Map<string,{point:Vec2;goal:Vec2;until:number;gates:number}>()
   private pathBudget = 0
@@ -141,7 +150,7 @@ export class Simulation {
       tick: this.tick, random: this.random.state(),
       actors: this.actors.map(actor => ({ ...actor, targets: [...actor.targets] })),
       broken: [...this.broken], open: [...this.open], keys: [...this.keys], escaped: [...this.escaped],
-      drops: this.drops, projectiles:this.projectiles, nextProjectile:this.nextProjectile, nextSummon:this.nextSummon, threatened: [...this.threatened], contribution: [...this.contribution], focuses: [...this.focuses], lostSight: [...this.lostSight], pursuit: [...this.pursuit], gateRevision:this.gateRevision
+      drops: this.drops, projectiles:this.projectiles, nextProjectile:this.nextProjectile, nextSummon:this.nextSummon, threatened: [...this.threatened], contribution: [...this.contribution], rewards: { ...this.rewards }, focuses: [...this.focuses], lostSight: [...this.lostSight], pursuit: [...this.pursuit], gateRevision:this.gateRevision, ...(this.threat.size ? { threat: this.threat.save() } : {})
     })
   }
   /** Adds start-of-run party reinforcements (ids bone-r*) after the generated enemies. */
@@ -185,7 +194,7 @@ export class Simulation {
       this.actors.push(existing)
       const defaults=existing.rpg
       // A restored run keeps exactly its saved scale: never inherit scale fields applied to a fresh roster.
-      if(existing.kind!=='human')for(const key of ['damageScale','rewardScale','tempo','steady','postureLimit'] as const)if(!(key in actor))delete existing[key]
+      if(existing.kind!=='human')for(const key of ['damageScale','rewardScale','tempo','steady','postureLimit','variant','marks','sealBreak'] as const)if(!(key in actor))delete existing[key]
       Object.assign(existing,actor,{targets:new Set(actor.targets)})
       if(actor.rpg&&defaults){
         existing.rpg={...defaults,...actor.rpg}
@@ -201,9 +210,12 @@ export class Simulation {
     for (const id of data.escaped) this.escaped.add(id)
     for (const [id,focus] of data.threatened) this.threatened.set(id, focus)
     for (const [id,tick] of data.contribution ?? []) this.contribution.set(id, tick)
+    // An Alpha.11 or older journal keeps the policy it started with (first pickup / last hit).
+    this.rewards = { ...(data.rewards ?? LEGACY_REWARDS) }
     for (const [id,focus] of data.focuses) this.focuses.set(id, focus)
     for (const [id,seen] of data.lostSight ?? []) this.lostSight.set(id,seen)
     for (const [id,path] of data.pursuit ?? []) this.pursuit.set(id,path)
+    this.threat.restore(data.threat)
     this.gateRevision = data.gateRevision ?? 0
     this.drops.push(...data.drops)
     this.projectiles.splice(0,this.projectiles.length,...data.projectiles??[])
@@ -366,6 +378,7 @@ export class Simulation {
         Math.hypot(owner.x-actor.x, owner.y-actor.y, owner.z-actor.z)<PARTY_TETHER) continue
       this.actors.splice(i,1)
       for (const cache of [this.threatened,this.focuses,this.lostSight,this.pursuit,this.detours]) cache.delete(actor.id)
+      this.threat.forget(actor.id)
     }
   }
   private allyCommand(actor:Actor, solids:readonly Solid[]):Command|undefined {
@@ -392,6 +405,7 @@ export class Simulation {
   }
   step(commands: ReadonlyMap<string, Command>, intake?:Intake) {
     this.tick++
+    if (this.threat.size) this.threat.tick(this.tick)
     this.events.length = 0
     this.expireSummons()
     this.pathBudget=2
@@ -442,6 +456,7 @@ export class Simulation {
   }
   private enemyCommand(actor:Actor,solids:readonly Solid[]):Command|undefined {
     const profile = actor.role && ENEMIES[actor.role]
+    const ai = balanceProfile()
     const threat = this.threatened.get(actor.id)
     const focus = this.focuses.get(actor.id)
     let target: Actor | undefined
@@ -463,7 +478,7 @@ export class Simulation {
         const view=Math.abs(angleDelta(heading(other.x-actor.x,other.z-actor.z),actor.yaw))
         if(gap>3.7&&(view>1.5||veiled||crouched)) continue
       }
-      const score = gap - (focus && focus.id === other.id && this.tick < focus.until ? 1.7 : 0) -
+      const score = ai.aiThreat ? this.threatScore(actor,other,gap,focus) : gap - (focus && focus.id === other.id && this.tick < focus.until ? 1.7 : 0) -
         (threat && threat.id === other.id && this.tick < threat.until ? 3.4 : 0)
       if (score >= best || clipSegment({ x: actor.x, z: actor.z, y: actor.y + 1.45 },
         { x: other.x, z: other.z, y: other.y + 1.45 }, otherHeight>.82 ? this.cameraSolids : this.walls, 0) < 1) continue
@@ -478,6 +493,11 @@ export class Simulation {
       const spotted = this.lostSight.get(actor.id)
       if (!actor.alert || !spotted || this.tick > spotted.until) { actor.alert = false; return }
       const distance = Math.hypot(spotted.point.x-actor.x,spotted.point.z-actor.z)
+      // Alpha.12 last-seen search: at the last known point, check two nearby spots before giving up.
+      if (ai.aiSearch && distance < .45 && (spotted.searched ?? 0) < 2) {
+        const probe = this.searchPoint(actor, spotted.point, (spotted.searched ?? 0) + 1, solids)
+        if (probe) { this.lostSight.set(actor.id, { point: probe, until: this.tick + 110, searched: (spotted.searched ?? 0) + 1 }); this.pursuit.delete(actor.id); return }
+      }
       if (distance < .45 || distance > 20) { actor.alert = false; return }
       let route = this.pursuit.get(actor.id)
       if (!route || route.until < this.tick || route.gates !== this.gateRevision) {
@@ -502,7 +522,10 @@ export class Simulation {
       if(point)return this.steer(actor,point,solids)
       return
     }
-    if (profile && profile.retreat > distance && actor.cooldown > 12) return { x: -dx / distance, z: -dz / distance, targetYaw }
+    if (ai.aiBackline && profile && enemyShot(actor.role) && !bossRole(actor.role)) {
+      const line = this.backLine(actor, target, distance, targetYaw, profile)
+      if (line) return line
+    } else if (profile && profile.retreat > distance && actor.cooldown > 12) return { x: -dx / distance, z: -dz / distance, targetYaw }
     const waiting=this.attackSlot(actor,target,solids,targetYaw,profile?profile.approach:1.46)
     if(waiting)return waiting
     if (distance > (profile ? profile.approach : 1.46)) return this.steer(actor,target,solids,targetYaw)
@@ -515,6 +538,48 @@ export class Simulation {
     }
     const guard = actor.kind === 'guard' && actor.cooldown > 8 && (!actor.role || actor.role === 'boss' || actor.role==='knight')
     return { x: 0, z: 0, block: guard, targetYaw, attack: actor.cooldown === 0 ? 'light' : undefined }
+  }
+  /** Alpha.12 AI-001 target score (lower is better): distance minus capped threat, minus hysteresis for the
+   * current target. Beasts finish wounded prey; support threat is split, so healers are not mobbed by everyone. */
+  private threatScore(actor: Actor, other: Actor, gap: number, focus: { id: string; until: number } | undefined) {
+    const held = focus && focus.id === other.id && this.tick < focus.until ? THREAT.hold : 0
+    const prey = (actor.role === 'bonebeast' || actor.role === 'venomkin') && other.hp < other.maxHp * .5 ? 1.2 : 0
+    return gap - this.threat.metres(actor.id, other.id) - held - prey
+  }
+  /** Ranged/caster back line: keep the band between `retreat + 1` and the attack reach with line of sight. Steps back
+   * or sideways only in bounded windows (no endless kiting), never into a wall, and opens a lane past a front-liner. */
+  private backLine(actor: Actor, target: Actor, distance: number, targetYaw: number, profile: { retreat: number; approach: number }): Command | undefined {
+    if (attackAction(actor.action) || actor.action === 'cast') return
+    const inner = profile.retreat + 1
+    const seed = actor.id.charCodeAt(actor.id.length - 1)
+    const side = seed % 2 ? 1 : -1
+    const clear = (yaw: number, length: number) => clipSegment({ x: actor.x, z: actor.z, y: actor.y + .9 },
+      { x: actor.x + Math.sin(yaw) * length, z: actor.z + Math.cos(yaw) * length, y: actor.y + .9 }, this.walls, .25) === 1
+    // heading(dx, dz) = atan2(dx, dz): a yaw's direction is (sin, cos); "away" from the target is yaw + π.
+    const away = targetYaw + Math.PI
+    const vector = (yaw: number) => ({ x: Math.sin(yaw), z: Math.cos(yaw) })
+    const window = (this.tick + seed * 37) % 240 < 80
+    if (distance < inner && actor.cooldown > 6 && window) {
+      for (const yaw of [away, away + side * .9, away - side * .9, targetYaw + side * Math.PI / 2])
+        if (clear(yaw, 1.3)) return { ...vector(yaw), targetYaw }
+    }
+    if (distance <= profile.approach && actor.cooldown > 10) {
+      // A front-liner on the firing line: side-step to open the lane instead of shooting through an ally.
+      const blocker = this.actors.find(other => other !== actor && !party(other) && other.hp > 0 && !enemyShot(other.role) &&
+        Math.hypot(other.x - actor.x, other.z - actor.z) < distance - .6 &&
+        Math.abs(angleDelta(heading(other.x - actor.x, other.z - actor.z), targetYaw)) < .22)
+      if (blocker) { const yaw = targetYaw + side * Math.PI / 2; if (clear(yaw, 1.1)) return { ...vector(yaw), targetYaw } }
+      return { x: 0, z: 0, targetYaw }
+    }
+  }
+  /** Deterministic search probes around the last seen point that are reachable in a straight line. */
+  private searchPoint(actor: Actor, around: Vec2 & { y?: number }, step: number, _solids: readonly Solid[]) {
+    const base = actor.yaw + (step === 1 ? .8 : -1.6) * (actor.id.charCodeAt(actor.id.length - 1) % 2 ? 1 : -1)
+    for (const turn of [0, 1.2, -1.2, Math.PI]) {
+      const yaw = base + turn
+      const probe = { x: around.x + Math.sin(yaw) * 2.2, z: around.z + Math.cos(yaw) * 2.2, y: around.y }
+      if (clipSegment({ x: actor.x, z: actor.z, y: actor.y + .9 }, { x: probe.x, z: probe.z, y: actor.y + .9 }, this.walls, .3) === 1) return probe
+    }
   }
   /** Attack slots (balance profile): beyond the slot limit a regular melee enemy holds a flank ring position
    * around its target instead of swinging, then takes a free slot. Deterministic: rank by distance, then id. */
@@ -625,6 +690,7 @@ export class Simulation {
           applyStatus(ally,'guard',actor.id,this.tick,95,.68)
           this.events.push({...ally,type:'revive',source:actor.id,target:ally.id,yaw:actor.yaw})
           this.contribute(actor)
+          this.spreadThreat(actor,ally,THREAT.revive)
         }
         begin(actor,'idle')
       }
@@ -693,7 +759,10 @@ export class Simulation {
           }
           if (attack === 'enemy') {
             const phase2 = bossRole(actor.role) && actor.hp < actor.maxHp * .52
-            actor.pattern = bossRole(actor.role) ? (phase2 ? (actor.strikes++ % 2) + 1 : actor.strikes++ % 3) : 0
+            const strike = actor.strikes++
+            const special = bossRole(actor.role) && (actor.variant ?? 0) > 0 && strike > 0 && strike % specialEvery(actor.variant!) === 0
+            actor.pattern = bossRole(actor.role) ? (special ? BOSS_SPECIAL : phase2 ? (strike % 2) + 1 : strike % 3) : 0
+            if (special) this.omen(actor)
             const interval = Math.round((actor.role ? ENEMIES[actor.role].cooldown : 82) * (actor.tempo ?? 1))
             actor.cooldown = Math.round(interval * (phase2 ? .88 : 1)) + Math.floor(this.random() * 21)
           }
@@ -755,13 +824,89 @@ export class Simulation {
           return
         }
         this.drops.splice(index, 1)
-        this.creditGold(actor, drop)
+        const shares = this.creditGold(actor, drop)
         if (drop.item && !intake) actor.bagSpace!--
-        this.events.push({ ...drop, type: drop.item ? 'item' : 'loot', source: actor.id, yaw: actor.yaw, lootId: drop.id })
+        this.events.push({ ...drop, type: drop.item ? 'item' : 'loot', source: actor.id, yaw: actor.yaw, lootId: drop.id, ...(shares ? { shares } : {}) })
       } else this.interact(actor)
     }
   }
 
+  /** Commit of a boss depth attack: lock the aim and announce the danger zone (telegraph) to every client. */
+  private omen(actor: Actor) {
+    const target = this.actors.find(other => other.id === this.focuses.get(actor.id)?.id)
+    actor.attackYaw = target ? heading(target.x - actor.x, target.z - actor.z) : actor.yaw
+    actor.sealBreak = 0
+    actor.marks = undefined
+    const rule = enemyRule(actor.role, BOSS_SPECIAL)
+    const zone = (x: number, z: number, radius: number, yaw = actor.attackYaw) =>
+      this.events.push({ type: 'omen', x, z, y: actor.y, yaw, source: actor.id, amount: Math.round(radius * 10), region: actor.role === 'boss' ? 'leftLeg' : 'torso' })
+    if (actor.role === 'rot-king') {
+      const at = target ?? actor
+      const marks: Vec2[] = [{ x: at.x, z: at.z }]
+      // Tier 3: a second pool behind the target cuts off the easy retreat.
+      if ((actor.variant ?? 0) >= 3) marks.push({ x: at.x + Math.sin(actor.attackYaw) * 2.6, z: at.z + Math.cos(actor.attackYaw) * 2.6 })
+      actor.marks = marks
+      for (const mark of marks) zone(mark.x, mark.z, rule.reach)
+    } else if (actor.role === 'boss') {
+      const yaws = (actor.variant ?? 0) >= 3 ? [actor.attackYaw - .45, actor.attackYaw, actor.attackYaw + .45] : [actor.attackYaw]
+      for (const yaw of yaws) zone(actor.x + Math.sin(yaw) * rule.reach / 2, actor.z + Math.cos(yaw) * rule.reach / 2, rule.reach, yaw)
+    } else zone(actor.x, actor.z, rule.reach)
+  }
+  /** Release of a boss depth attack (single resolution tick). Dodge i-frames avoid the crack and the pool. */
+  private releaseSpecial(actor: Actor, rule: WeaponRule) {
+    const damage = (target: Actor) => Math.max(1, Math.round(rule.damage * (actor.damageScale ?? 1) - (target.defense ?? 0)))
+    const hit = (target: Actor) => {
+      if (this.evade(target)) return
+      this.harm(actor, target, damage(target), rule.posture, 'torso')
+    }
+    const victims = this.actors.filter(target => party(target) && target.hp > 0 && Math.abs(target.y - actor.y) < .85)
+    if (actor.role === 'boss') {
+      const yaws = (actor.variant ?? 0) >= 3 ? [actor.attackYaw - .45, actor.attackYaw, actor.attackYaw + .45] : [actor.attackYaw]
+      for (const target of victims) {
+        const dx = target.x - actor.x, dz = target.z - actor.z
+        const inLine = yaws.some(yaw => { const along = dx * Math.sin(yaw) + dz * Math.cos(yaw), side = Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw)); return along > -.3 && along < rule.reach && side < rule.arc })
+        if (!inLine || clipSegment({ x: actor.x, y: actor.y + .4, z: actor.z }, { x: target.x, y: actor.y + .4, z: target.z }, this.walls, 0) < 1) continue
+        const frontal = Math.abs(angleDelta(heading(actor.x - target.x, actor.z - target.z), target.yaw)) < 1.35
+        if (frontal && target.action === 'block' && this.guard(actor, target, rule.posture)) continue
+        hit(target)
+      }
+      this.events.push({ ...actor, type: 'break', source: actor.id, yaw: actor.attackYaw })
+    } else if (actor.role === 'rot-king') {
+      for (const mark of actor.marks ?? []) for (const target of victims) {
+        if (Math.hypot(target.x - mark.x, target.z - mark.z) > rule.reach) continue
+        if (this.evade(target)) continue
+        this.harm(actor, target, damage(target), rule.posture, 'leftLeg')
+        if (target.hp > 0) this.inflict(actor, target, 'poison', 240, 3)
+      }
+      actor.marks = undefined
+    } else if (actor.role === 'high-priest') {
+      for (const target of victims) {
+        if (Math.hypot(target.x - actor.x, target.z - actor.z) > rule.reach ||
+          clipSegment({ x: actor.x, y: actor.y + 1.4, z: actor.z }, { x: target.x, y: target.y + 1.4, z: target.z }, this.walls, 0) < 1) continue
+        this.harm(actor, target, damage(target), 0, 'torso')
+        if (target.hp > 0) { this.inflict(actor, target, 'weak', 240, .3); this.inflict(actor, target, 'slow', 150, .3) }
+      }
+      this.events.push({ ...actor, type: 'spell', source: actor.id, yaw: actor.attackYaw })
+      // Tier 3: a completed seal is followed by a blink away from the nearest player.
+      if ((actor.variant ?? 0) >= 3) actor.phaseActionAt = Math.min(actor.phaseActionAt ?? Infinity, this.tick + 30)
+    }
+  }
+  /** Threat from a real result against one enemy. A summon keeps its own threat; its owner gets a share. */
+  private noteThreat(enemy: Actor, source: Actor, amount: number) {
+    if (!balanceProfile().aiThreat || !(amount > 0) || enemy.summon) return
+    if (enemy.hp <= 0) { this.threat.forget(enemy.id); return }
+    const owner = source.summon ? this.actors.find(other => other.id === source.summon!.owner) : undefined
+    this.threat.add(enemy.id, source.id, owner ? amount * (1 - THREAT.ownerShare) : amount)
+    if (owner) this.threat.add(enemy.id, owner.id, amount * THREAT.ownerShare)
+  }
+  /** Support threat (heal, guard, revive) is split between the enemies engaged with the helped player. */
+  private spreadThreat(source: Actor, helped: Actor, amount: number) {
+    if (!balanceProfile().aiThreat || !(amount > 0)) return
+    const engaged = this.actors.filter(enemy => !party(enemy) && enemy.hp > 0 && enemy.alert && !enemy.summon &&
+      Math.abs(enemy.y - helped.y) < 1.5 && Math.hypot(enemy.x - helped.x, enemy.z - helped.z) < THREAT.engage &&
+      (this.focuses.get(enemy.id)?.id === helped.id || this.focuses.get(enemy.id)?.id === source.id || this.threat.value(enemy.id, helped.id) > 0))
+    this.threat.spread(engaged.map(enemy => enemy.id), source.id, amount)
+  }
   private contribute(actor: Actor | undefined) {
     const owner = actor?.summon && party(actor) ? this.actors.find(other => other.id === actor.summon!.owner) : actor
     if (owner?.kind === 'human') this.contribution.set(owner.id, this.tick)
@@ -771,15 +916,17 @@ export class Simulation {
     return [first.id, ...this.actors.filter(other => other.kind === 'human' && other.id !== first.id &&
       (this.contribution.get(other.id) ?? -Infinity) >= this.tick - CONTRIBUTION_WINDOW).map(other => other.id)]
   }
-  private creditGold(actor: Actor, drop: ItemDrop) {
-    const rule = goldRule()
+  /** Returns the per-player split when the coins were shared (contribution rule, more than one recipient). */
+  private creditGold(actor: Actor, drop: ItemDrop): [string, number][] | undefined {
+    const rule = this.rewards.gold
     if (!drop.amount || drop.item || rule === 'first-pickup') { actor.gold += drop.amount; return }
     if (rule === 'contribution') {
-      for (const [id, amount] of shareOut(drop.amount, this.contributors(actor))) {
+      const split = [...shareOut(drop.amount, this.contributors(actor))]
+      for (const [id, amount] of split) {
         const member = this.actors.find(other => other.id === id)
         if (member) member.gold += amount
       }
-      return
+      return split
     }
     // Experiment only (see shared/combat/tuning.ts); the shipped rule is first-pickup ownership.
     const members = this.actors.filter(other => other.kind === 'human' && (rule === 'party-split' ||
@@ -909,6 +1056,7 @@ export class Simulation {
   }
   private inflict(source:Actor,target:Actor,effect:NonNullable<Ability['effect']>,duration:number,power:number,cold=false) {
     if(target.kind!=='human'&&party(source))this.contribute(source)
+    if(!party(target)&&party(source)&&target.hp>0)this.noteThreat(target,source,THREAT.cc)
     const race = target.rpg?.race
     const adjusted = effect==='weak' && race==='human' ? power*1.25 : cold && effect==='slow' && race==='reptile' ? Math.min(.68,power*1.3) : power
     const gift=source.rpg?.gift
@@ -993,6 +1141,7 @@ export class Simulation {
         const healedFrom=ally.hp
         ally.hp=Math.min(ally.maxHp,ally.hp+Math.round(recovery))
         if(ally!==actor&&ally.hp>healedFrom)this.contribute(actor)
+        if(ally.hp>healedFrom)this.spreadThreat(actor,ally,(ally.hp-healedFrom)*THREAT.heal)
         if(ally.limbs&&(ability.regenerate||rpg.passive==='faith'&&!ability.area)){
           const limbs=['rightArm','leftArm','rightLeg','leftLeg'] as const
           const limb=limbs.find(part=>ally.body[part].state==='lost')
@@ -1000,7 +1149,7 @@ export class Simulation {
         }
       } else if(ability.kind==='protect'){
         this.inflict(actor,ally,'guard',Math.round((ability.duration??60)*(rpg.gift==='sanctuary'?1.32:1)),(ability.power??1)*amplification)
-        if(ally!==actor)this.contribute(actor)
+        if(ally!==actor){this.contribute(actor);this.spreadThreat(actor,ally,THREAT.protect)}
       } else {
         if(ability.effect)this.inflict(actor,ally,ability.effect,ability.duration??60,ability.power??1)
         if(ability.restoreStamina)ally.stamina=Math.min(ally.maxStamina??100,ally.stamina+ability.restoreStamina)
@@ -1163,7 +1312,19 @@ export class Simulation {
     } else if (part.damage>=45 && part.state!=='lost') part.state='wounded'
     if(!periodic)this.perk(actor,'hit',{target,shot,region})
     if(target.kind!=='human'&&party(actor))this.contribute(actor)
+    const before=target.hp
     target.hp = Math.max(0,target.hp-damage)
+    // Kara mühür: enough real damage during the cast breaks it (stagger, no curse).
+    if (target.role==='high-priest' && target.action==='enemy' && target.pattern===BOSS_SPECIAL && party(actor) &&
+        target.elapsed < combatRule(target,'enemy').windup) {
+      target.sealBreak = (target.sealBreak ?? 0) + (before - target.hp)
+      if (target.sealBreak >= SEAL_BREAK && target.hp > 0) {
+        // Break the cast through the normal posture path below (stagger), not a flinch.
+        target.posture = target.postureLimit ?? 55; target.sealBreak = 0
+        this.events.push({ ...target, type: 'break', source: actor.id, target: target.id, yaw: actor.attackYaw })
+      }
+    }
+    if(!party(target)&&party(actor))this.noteThreat(target,actor,before-target.hp)
     if(!periodic)this.perk(target,'hurt',{target:actor,shot,region})
     this.threatened.set(target.id,{ id:actor.id,until:this.tick+150 })
     target.posture += posture*(gift==='impact'&&!periodic&&Math.hypot(actor.x-target.x,actor.z-target.z)<1.7?1.16:1)
@@ -1174,7 +1335,8 @@ export class Simulation {
       if (actor.rpg?.race === 'orc') actor.stamina = Math.min(actor.maxStamina ?? 100,actor.stamina+8)
     }
     // Party boss armor (set at run start, carried in checkpoints): a committed swing survives a flinch, not a posture break.
-    const armored = !stagger && target.hp > 0 && target.action === 'enemy' && Boolean(target.steady)
+    // Boss depth attacks are committed with super armour: only a posture break (or a broken seal) stops them.
+    const armored = !stagger && target.hp > 0 && target.action === 'enemy' && (Boolean(target.steady) || target.pattern === BOSS_SPECIAL && bossRole(target.role))
     if ((!periodic || target.hp<=0) && !armored) begin(target,target.hp <= 0 ? 'dead' : stagger ? 'stagger' : 'hit')
     this.events.push({ ...target,type:target.kind === 'human' ? 'blood' : 'bone',source:actor.id,target:target.id,region,yaw:actor.attackYaw })
     if (target.hp > 0) return priorHp-target.hp
@@ -1209,6 +1371,7 @@ export class Simulation {
     target.counterUntil=this.tick+65
     this.events.push({...target,type:'block',source:source.id,target:target.id,yaw:source.attackYaw})
     if(!party(source))this.contribute(target)
+    if(!party(source)&&party(target))this.noteThreat(source,target,THREAT.block)
     if(target.stamina>0)this.perk(target,'block',{target:source})
     return target.stamina>0
   }
@@ -1217,6 +1380,7 @@ export class Simulation {
     const rule = combatRule(actor,actor.action)
     if (!withinTicks(actor.elapsed, rule.windup, rule.windup + rule.active)) return
     if (actor.elapsed === rule.windup) this.events.push({ ...actor, type: 'swing', source: actor.id })
+    if (actor.pattern === BOSS_SPECIAL && bossRole(actor.role)) { if (actor.elapsed === rule.windup) this.releaseSpecial(actor, rule); return }
     const shot=enemyShot(actor.role,actor.pattern)
     if (shot) {
       if (actor.elapsed===rule.windup) {
@@ -1253,6 +1417,7 @@ export class Simulation {
         this.perk(target,'parry',{target:actor})
         this.events.push({ ...target, type: 'parry', source: actor.id, target: target.id, yaw: actor.attackYaw })
         if (!party(actor)) this.contribute(target)
+        if (!party(actor)&&party(target)) this.noteThreat(actor,target,THREAT.parry)
         return
       }
       if (frontal && target.action==='block' && this.guard(actor,target,rule.posture)) continue

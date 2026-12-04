@@ -1,7 +1,8 @@
 // Alpha.10 full-route balance matrix: real authoritative Room, real portal input, real SQLite
 // economy and terminal checkpoint. Bot policy, game balance profile and preparation are separate
 // switches so their contributions can be compared with the same seeds.
-//   ABYSS_BOT=alpha9|novice|guarded|tactical  ABYSS_BALANCE=alpha9|alpha10  ABYSS_PREP=alpha9|alpha10
+//   ABYSS_BOT=alpha9|novice|guarded|tactical  ABYSS_BALANCE=alpha9..alpha12  ABYSS_PREP=alpha9|alpha10|alpha12
+//   (alpha12 prep also buys role gear by measured comparison, upgrades at the smith and trains spare SP)
 //   ABYSS_SEEDS=23,91,134  ABYSS_GROUPS=1,2,3,4  ABYSS_ROUTE_ATTEMPTS=14  ABYSS_TICK_LIMIT=14400
 //   ABYSS_GOLD_RULE=first-pickup|<experiment>  ABYSS_RACE=human  ABYSS_TEST_OUTPUT=path.json
 import assert from 'node:assert/strict'
@@ -21,8 +22,10 @@ import { bagCapacity, isConsumable, quantity, template, GEAR_SLOTS } from '../di
 import { levelForXp } from '../dist/server/shared/rpg/progression.js'
 import { CLASSES } from '../dist/server/shared/rpg/classes.js'
 import { ROOT_TECHNIQUE, skillsFor } from '../dist/server/shared/rpg/skills.js'
-import { BAGS, buyPrice, supplyCount, supplyLimit } from '../dist/server/shared/rpg/economy.js'
+import { BAGS, buyPrice, stock, supplyCount, supplyLimit } from '../dist/server/shared/rpg/economy.js'
 import { CAMP_POINTS } from '../dist/server/shared/rpg/camp.js'
+import { compareItem } from '../dist/server/shared/rpg/compare.js'
+import { trainable } from '../dist/server/shared/rpg/progression.js'
 import { alpha9Commands, tacticalCommands, routeWalk, distance, flat, Trace } from './alpha10-bot.mjs'
 
 const list=(value,fallback)=>(value??fallback).split(',').map(x=>x.trim()).filter(Boolean)
@@ -31,8 +34,9 @@ const groups=list(process.env.ABYSS_GROUPS,'1,2,3,4').map(Number)
 const bot=process.env.ABYSS_BOT??'tactical'
 const prepMode=process.env.ABYSS_PREP??(bot==='alpha9'?'alpha9':'alpha10')
 const balance=process.env.ABYSS_BALANCE??'alpha10'
-const goldRule=process.env.ABYSS_GOLD_RULE??'first-pickup'
-const xpShare=process.env.ABYSS_XP_RULE??'last-hit'
+// Unset = the balance profile's own policy (alpha12: contribution gold + XP, older profiles: first pickup / last hit).
+let goldRule=process.env.ABYSS_GOLD_RULE
+let xpShare=process.env.ABYSS_XP_RULE
 const race=process.env.ABYSS_RACE??'human'
 const attempts=Math.max(1,Math.min(200,Number(process.env.ABYSS_ROUTE_ATTEMPTS)||12))
 const tickLimit=Number(process.env.ABYSS_TICK_LIMIT)||14_400
@@ -45,21 +49,78 @@ if(tuning)tuning.setBalanceProfile(balance)
 else if(balance!=='alpha9')throw Error('Balance profile '+balance+' needs shared/combat/tuning')
 // Ablation switch: ABYSS_AI_SLOTS=0 turns the Alpha.11 attack slots off inside the chosen profile.
 if(tuning&&process.env.ABYSS_AI_SLOTS!==undefined)tuning.BALANCE[balance].aiSlots=Number(process.env.ABYSS_AI_SLOTS)
+// Ablation switch: ABYSS_AI12=0 turns the Alpha.12 threat table, ranged back line and last-seen search off.
+if(tuning&&process.env.ABYSS_AI12==='0')Object.assign(tuning.BALANCE[balance],{aiThreat:false,aiBackline:false,aiSearch:false})
 if(tuning?.setXpRule)tuning.setXpRule(xpShare)
-else if(xpShare!=='last-hit')throw Error('XP rule experiment needs shared/combat/tuning')
+else if(xpShare&&xpShare!=='last-hit')throw Error('XP rule experiment needs shared/combat/tuning')
 if(tuning?.setGoldRule)tuning.setGoldRule(goldRule)
-else if(goldRule!=='first-pickup')throw Error('Gold rule experiment needs shared/combat/tuning')
+else if(goldRule&&goldRule!=='first-pickup')throw Error('Gold rule experiment needs shared/combat/tuning')
+goldRule=tuning?.goldRule?.()??goldRule??'first-pickup'
+xpShare=tuning?.xpRule?.()??xpShare??'last-hit'
 
 const dir=await mkdtemp(join(tmpdir(),'abyss-alpha10-routes-'))
 const db=new Database(join(dir,'worlds.sqlite'))
 const outcomes=[]
 const roomName=i=>'B'+String(i).padStart(5,'0')
 
+// Alpha.12 bot economy: only real merchant/smith/train/equip operations. Gear is chosen with the same
+// measured comparison the player sees (compareItem), restricted to the root's weapon line; ranged weapons are
+// left out because the tactical bot fights in melee. A reserve covers repairs and supplies for the next run.
+const ROLE_WEAPONS={farmer:['spear','mace','longsword','hammer'],drifter:['sword','longsword','axe','mace'],student:['warstaff','runestaff']}
+const TRAIN={farmer:['endurance','strength','willpower'],drifter:['dexterity','strength','endurance'],student:['intelligence','willpower','endurance']}
+const VALUE={light:1,heavy:.45,reach:5,lightTime:-30,heavyTime:-8,posture:.15,staminaCost:-.4,defense:2.6,protection:.22,mobility:70,hp:.35,stamina:.12,bag:0,weight:0}
+const gearValue=comparison=>comparison.rows.reduce((sum,row)=>sum+(VALUE[row.key]??0)*(row.next-row.now),0)
+async function spend(character,run,ledger,depth){
+  const reserve=70+Math.min(120,depth*6)
+  for(let round=0;round<5;round++){
+    let best
+    for(const key of stock(depth)){
+      const t=template({template:key}),price=buyPrice(key)
+      if(!t.slot||t.slot==='bag'||isConsumable(key)||['arrow','bolt','bow','longbow','crossbow'].includes(key))continue
+      if(t.slot==='right'&&!ROLE_WEAPONS[character.root].includes(key))continue
+      if(t.slot==='left'&&character.root!=='farmer')continue
+      if(character.gold<price+reserve||character.gear[t.slot]?.template===key)continue
+      const comparison=compareItem(character,{id:'candidate',template:key,durability:100})
+      if(!comparison)continue
+      const value=gearValue(comparison)
+      if(value>2&&(!best||value/price>best.value/best.price))best={key,price,value,slot:t.slot}
+    }
+    if(!best)break
+    const purchase=await run({kind:'buy',item:best.key})
+    const item=purchase?.character.bag.find(item=>item.template===best.key)
+    if(!item)break
+    const previous=purchase.character.gear[best.slot]
+    const worn=await run({kind:'equip',item:item.id})
+    character=worn?.character??purchase.character
+    ledger.gear+=best.price
+    ledger.bought.push({item:best.key,price:best.price,value:Math.round(best.value*10)/10})
+    // The replaced piece goes back to the merchant (root starter weapons have no sale price and are kept).
+    if(worn&&previous){
+      const sold=await run({kind:'sell',item:previous.id})
+      if(sold){ledger.sold+=sold.character.gold-character.gold;character=sold.character}
+    }
+  }
+  for(const slot of ['right','torso','left']){
+    for(let i=0;i<3;i++){
+      const item=character.gear[slot]
+      if(!item||item.durability!==100||(item.rank??0)>=3)break
+      const price=60*((item.rank??0)+1)
+      if(character.gold<price+reserve)break
+      const upgraded=await run({kind:'upgrade',item:item.id})
+      if(!upgraded)break
+      character=upgraded.character
+      ledger.upgrades.push({slot,rank:character.gear[slot].rank,price})
+    }
+  }
+  ledger.kept=character.gold
+  return character
+}
+
 async function prepare(account,depth){
   const run=operation=>db.call('economy',account.id,depth,randomUUID(),operation)
   let {character}=await db.call('inventory',account.id,depth)
   const initial=character.gold
-  const ledger={repair:0,supplies:0,bag:0,gear:0,sold:0,bagBought:undefined}
+  const ledger={repair:0,supplies:0,bag:0,gear:0,sold:0,bagBought:undefined,...(prepMode==='alpha12'?{bought:[],upgrades:[],trained:[],kept:0}:{})}
   const right=character.gear.right
   if (right.durability<76) {
     const repaired=await run({kind:'repair',item:right.id})
@@ -119,6 +180,7 @@ async function prepare(account,depth){
       if(equipped)character=equipped.character
     }
   }
+  if(prepMode==='alpha12')character=await spend(character,run,ledger,depth)
   const level=levelForXp(character.xp)
   const eligible=CLASSES.find(node=>node.parent===character.classId&&node.level<=level)
   if(eligible){
@@ -133,6 +195,20 @@ async function prepare(account,depth){
   if(character.skills.includes(ROOT_TECHNIQUE[character.root])){
     const ranked=await run({kind:'rank',key:ROOT_TECHNIQUE[character.root]})
     if(ranked)character=ranked.character
+  }
+  if(prepMode==='alpha12'){
+    // Spare SP into the root's primary stat first, then the next one once a stat is capped (Dexterity and
+    // Perception stop at 15), always keeping enough SP for the next unlearned technique.
+    const keep=Math.max(0,...skillsFor(character).filter(skill=>!character.skills.includes(skill.id)).map(skill=>skill.sp))
+    const order=TRAIN[character.root]
+    for(let i=0;character.sp>keep&&i<24;i++){
+      const key=order.find(stat=>trainable(character.stats,stat))
+      if(!key)break
+      const trained=await run({kind:'train',key})
+      if(!trained)break
+      character=trained.character
+      ledger.trained.push(key)
+    }
   }
   const final=await db.call('inventory',account.id,depth)
   return { ...final, ledger, spent:initial-final.character.gold, jammed:right.durability===0&&!ledger.repair }
@@ -291,7 +367,7 @@ try{
   }))
   const output=process.env.ABYSS_TEST_OUTPUT??new URL('../reports/alpha10-routes.json',import.meta.url)
   await writeFile(output,JSON.stringify({
-    parameters:{aiSlots:tuning?.BALANCE?.[balance]?.aiSlots??null,seeds,groups,attempts,tickLimit,maxDepth,bot,prep:prepMode,balance,goldRule,xpRule:xpShare,race,afk:Boolean(process.env.ABYSS_AFK),loot:process.env.ABYSS_LOOT??'near',node:process.version,wallSeconds:Math.round((Date.now()-started_at)/1000)},
+    parameters:{aiSlots:tuning?.BALANCE?.[balance]?.aiSlots??null,ai12:Boolean(tuning?.BALANCE?.[balance]?.aiThreat),seeds,groups,attempts,tickLimit,maxDepth,bot,prep:prepMode,balance,goldRule,xpRule:xpShare,race,afk:Boolean(process.env.ABYSS_AFK),loot:process.env.ABYSS_LOOT??'near',node:process.version,wallSeconds:Math.round((Date.now()-started_at)/1000)},
     method:'Real authoritative Room, portal input, graph-guided movement with telegraph-based defence, SQLite economy and terminal checkpoint. Bot timeout and stall leave the route incomplete and are not deaths.',
     summary,soloByRoot:byRoot,outcomes
   },null,2)+'\n')

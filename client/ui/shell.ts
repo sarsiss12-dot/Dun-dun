@@ -2,7 +2,7 @@ import { levelForXp, xpForLevel } from '../../shared/rpg/progression.js'
 import { BIOME_NAMES } from '../../shared/rpg/routes.js'
 import { glyphSvg } from './icons.js'
 import { routeCard } from './route-card.js'
-import { SKILLS } from '../../shared/rpg/skills.js'
+import { ROOT_TECHNIQUE, SKILLS } from '../../shared/rpg/skills.js'
 import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import type { Technique } from '../../shared/combat/simulation.js'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
@@ -120,6 +120,7 @@ export class Shell {
         <section class="room-lobby" hidden>
           <h2>Co-op hazırlığı</h2><p class="room-code"></p>
           <div class="room-controls"><button data-action="ready">Hazırım</button><button data-action="start">Başlat</button><button data-action="copy-room">Kodu kopyala</button><button data-action="trade-nearby" hidden>Takas</button></div>
+          <details class="reward-rule"><summary>Ganimet paylaşımı</summary><p>Altın: bulan ve son 20 sn içinde düşmana hasar veren, başkasını iyileştiren, koruyan, vuruş bloklayan, düşmanı zayıflatan veya dirilten herkes eşit bölüşür. Öldürme XP'si aynı kuralla bölünür. Sefer sonu XP'si herkese. Eşyalar ilk alanın. Yalnız yakında durmak pay vermez.</p></details>
           <p class="portal-hint" hidden></p><ul class="room-members"></ul><div class="room-routes" hidden></div>
         </section>
         <div class="fps-reticle"  aria-hidden="true"></div><aside class="perf" hidden></aside>
@@ -483,7 +484,8 @@ export class Shell {
       const button=this.hud.querySelector<HTMLButtonElement>('.skill-bar [data-technique='+key+']')
       if(!button||button.hidden)continue
       const rpg=actor.rpg,id=index>=0?(active??rpg?.abilities)?.[index]:undefined, skill=id?abilityAt(id):undefined
-      const wait=Math.max(0, remote ? remote[index+2]-tick : index===-2?rpg?.raceCooldown??0:index===-1?rpg?.classCooldown??0:id?(rpg?.abilityReady?.[id]??0)-tick:0)
+      const root=Boolean(id&&rpg?.technique&&id===ROOT_TECHNIQUE[rpg.technique])
+      const wait=Math.max(0, remote ? remote[index+2]-tick : index===-2?rpg?.raceCooldown??0:index===-1||root?rpg?.classCooldown??0:id?(rpg?.abilityReady?.[id]??0)-tick:0)
       const cost=skill?.mana?Math.ceil(skill.mana*(rpg?.gift==='runes'?.8:1)):0
       const stamina=skill?.stamina??0
       // The label is the reason the button would not fire right now (shared rules; the server stays authoritative).

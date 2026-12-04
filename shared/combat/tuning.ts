@@ -10,7 +10,7 @@ const BOSSES: ReadonlySet<string> = new Set(['boss', 'rot-king', 'high-priest'])
 const SHOOTERS: ReadonlySet<string> = new Set(['archer', 'mage', 'warlock', 'high-priest'])
 type WeaponOverride = Partial<Record<'light' | 'heavy', Partial<WeaponRule>>>
 
-export type BalanceId = 'alpha9' | 'alpha10' | 'alpha11'
+export type BalanceId = 'alpha9' | 'alpha10' | 'alpha11' | 'alpha12'
 export interface PartyScale { hp: number; damage: number }
 export interface BalanceProfile {
   id: BalanceId
@@ -37,6 +37,12 @@ export interface BalanceProfile {
   bossMinions?: readonly number[]
   /** AI attack slots (Alpha.11): at most this many regular melee enemies swing at one player; the rest take flank positions. */
   aiSlots?: number
+  /** Alpha.12 AI-001: threat table targeting, ranged/caster back line and last-seen search. */
+  aiThreat?: boolean
+  aiBackline?: boolean
+  aiSearch?: boolean
+  /** Party reward policy (Alpha.12, user-approved option D). Absent means first pickup / last hit. */
+  rewards?: RewardPolicy
 }
 /** Per-depth slopes for the bands 1–10, 10–30, 30–50 and 50–cap. Growth slows with depth and stops at `cap`. */
 export interface DepthCurve {
@@ -45,6 +51,8 @@ export interface DepthCurve {
   damage: readonly [number, number, number, number]
   reward: readonly [number, number, number, number]
   trap: readonly [number, number, number, number]
+  /** Alpha.12: depths at which bosses gain their depth attack (tier 1) and use it more often / in a wider form (tiers 2, 3). */
+  bossVariant?: readonly [number, number, number]
   /** Enemy attack interval multiplier reached at depth 11, 21 and 31 (lower = more aggressive). */
   tempo: readonly [number, number, number]
   /** From this depth elite rooms get one extra regular enemy for every party size. */
@@ -59,7 +67,7 @@ function curve(depth: number, slopes: readonly number[], cap: number) {
   for (const [index, [from, to]] of BANDS.entries()) value += slopes[index] * Math.max(0, Math.min(d, to) - from)
   return Math.round(value * 1000) / 1000
 }
-export interface DepthScale { depth: number; hp: number; damage: number; reward: number; trap: number; tempo: number; eliteExtra: boolean; bossPosture?: number }
+export interface DepthScale { depth: number; hp: number; damage: number; reward: number; trap: number; tempo: number; eliteExtra: boolean; bossPosture?: number; bossTier?: number }
 /** Depth multipliers for an expedition (1-based depth). Deterministic, bounded and capped. */
 export function depthScale(depth: number, profile: BalanceProfile = active): DepthScale {
   const d = Math.max(1, Math.floor(depth) || 1)
@@ -67,7 +75,8 @@ export function depthScale(depth: number, profile: BalanceProfile = active): Dep
   if (!c) return { depth: d, hp: 1, damage: 1, reward: 1, trap: 1, tempo: 1, eliteExtra: false }
   return { depth: d, hp: curve(d, c.hp, c.cap), damage: curve(d, c.damage, c.cap), reward: curve(d, c.reward, c.cap), trap: curve(d, c.trap, c.cap),
     tempo: d >= 31 ? c.tempo[2] : d >= 21 ? c.tempo[1] : d >= 11 ? c.tempo[0] : 1, eliteExtra: d >= c.eliteExtra,
-    bossPosture: d >= c.bossPosture.from ? c.bossPosture.limit : undefined }
+    bossPosture: d >= c.bossPosture.from ? c.bossPosture.limit : undefined,
+    ...(c.bossVariant && d >= c.bossVariant[0] ? { bossTier: d >= c.bossVariant[2] ? 3 : d >= c.bossVariant[1] ? 2 : 1 } : {}) }
 }
 const sizes = (rows: PartyScale[]) => rows
 export const BALANCE: Record<BalanceId, BalanceProfile> = {
@@ -95,7 +104,9 @@ export const BALANCE: Record<BalanceId, BalanceProfile> = {
     // the 0.99 reach dagger kept him inside every enemy's reach.
     rootWeapons: { drifter: { light: { damage: 18, reach: 1.22 }, heavy: { damage: 30, reach: 1.36 } } } },
   // Alpha.11: Alpha.10 party rules plus a bounded depth curve. Depth 1 is exactly Alpha.10.
-  alpha11: undefined as unknown as BalanceProfile
+  alpha11: undefined as unknown as BalanceProfile,
+  // Alpha.12: Alpha.11 plus the user-approved contribution rewards (option D) as the shipped policy.
+  alpha12: undefined as unknown as BalanceProfile
 }
 BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11',
   drifterEvade: { window: 50, stamina: 10 }, bossMinions: [1, 2, 2, 2], aiSlots: 2,
@@ -106,7 +117,10 @@ BALANCE.alpha11 = { ...BALANCE.alpha10, id: 'alpha11',
   // gold drops and kill XP: ×1.45 / ×1.85 / ×2.05 / ×2.30
   reward: [.05, .02, .01, .005], trap: [.03, .015, .008, .004],
   tempo: [.94, .9, .86], eliteExtra: 6, bossPosture: { from: 21, limit: 70 } } }
-export const DEFAULT_BALANCE: BalanceId = 'alpha11'
+BALANCE.alpha12 = { ...BALANCE.alpha11, id: 'alpha12', rewards: { gold: 'contribution', xp: 'contribution' },
+  depth: { ...BALANCE.alpha11.depth!, bossVariant: [11, 21, 31] },
+  aiThreat: true, aiBackline: true, aiSearch: true }
+export const DEFAULT_BALANCE: BalanceId = 'alpha12'
 let active: BalanceProfile = BALANCE[DEFAULT_BALANCE]
 /** Test and experiment hook. Production code never calls it, so the default profile is always used there. */
 export function setBalanceProfile(id: BalanceId) {
@@ -132,7 +146,7 @@ export function applyPartyScale(actors: Scalable[], players: number, profile: Ba
   return band + 1
 }
 
-interface DepthActor extends Scalable { rewardScale?: number; tempo?: number; postureLimit?: number }
+interface DepthActor extends Scalable { rewardScale?: number; tempo?: number; postureLimit?: number; variant?: number }
 /** Applies the start-of-run depth scale to generated enemies (after the party scale). Locked like the party scale. */
 export function applyDepthScale(actors: DepthActor[], depth: number, profile: BalanceProfile = active) {
   const scale = depthScale(depth, profile)
@@ -145,6 +159,7 @@ export function applyDepthScale(actors: DepthActor[], depth: number, profile: Ba
     if (scale.reward !== 1) actor.rewardScale = scale.reward
     if (scale.tempo !== 1) actor.tempo = scale.tempo
     if (scale.bossPosture && BOSSES.has(actor.role ?? '')) actor.postureLimit = scale.bossPosture
+    if (scale.bossTier && BOSSES.has(actor.role ?? '')) actor.variant = scale.bossTier
   }
   return scale
 }
@@ -168,15 +183,17 @@ export function reinforcements(lab: Spawnable, players: number, profile: Balance
   })
 }
 
-// Gold pickup experiments. The approved default is first-pickup ownership; the others exist only for
-// side-by-side simulation (tests/alpha10-routes.mjs ABYSS_GOLD_RULE) and need user approval to ship.
+// Gold pickup rule. Since Alpha.12 the shipped rule comes from the balance profile: 'contribution'
+// (user-approved option D). Items, gear, ammo and supplies always stay with whoever picks them up.
+// The other rules exist only for side-by-side simulation (tests/alpha10-routes.mjs ABYSS_GOLD_RULE).
 export type GoldRule = 'first-pickup' | 'party-split' | 'nearby-split' | 'contribution'
-let gold: GoldRule = 'first-pickup'
-export function setGoldRule(rule: GoldRule) {
-  if (rule !== 'first-pickup' && rule !== 'party-split' && rule !== 'nearby-split' && rule !== 'contribution') throw new Error('Unknown gold rule ' + rule)
+let gold: GoldRule | undefined
+/** Test/experiment override; production never calls it. `undefined` returns to the profile policy. */
+export function setGoldRule(rule: GoldRule | undefined) {
+  if (rule !== undefined && rule !== 'first-pickup' && rule !== 'party-split' && rule !== 'nearby-split' && rule !== 'contribution') throw new Error('Unknown gold rule ' + rule)
   gold = rule
 }
-export const goldRule = () => gold
+export const goldRule = (): GoldRule => gold ?? active.rewards?.gold ?? 'first-pickup'
 
 const merged = new Map<string, WeaponRule>()
 /** Root weapon rule with the active profile's override, cached per profile. */
@@ -192,15 +209,23 @@ export function rootWeapon(kit: RootKit, attack: 'light' | 'heavy', base: Weapon
 /** Merchant price with the active profile's override. */
 export const priceOverride = (item: string) => active.prices[item]
 
-// Kill XP experiment (Alpha.11). The shipped rule stays last-hit (summon kills credit the owner).
-// 'contribution' splits a kill's XP over party members who contributed in the window; total is conserved.
+// Kill XP rule. 'contribution' (shipped since Alpha.12) splits a kill's XP over the killer (summon kills
+// credit the owner) and party members who contributed in the window; the total is conserved.
+// 'last-hit' is the Alpha.11 rule, kept for old journals and rollback tests.
 export type XpRule = 'last-hit' | 'contribution'
-let xp: XpRule = 'last-hit'
-export function setXpRule(rule: XpRule) {
-  if (rule !== 'last-hit' && rule !== 'contribution') throw new Error('Unknown XP rule ' + rule)
+let xp: XpRule | undefined
+export function setXpRule(rule: XpRule | undefined) {
+  if (rule !== undefined && rule !== 'last-hit' && rule !== 'contribution') throw new Error('Unknown XP rule ' + rule)
   xp = rule
 }
-export const xpRule = () => xp
+export const xpRule = (): XpRule => xp ?? active.rewards?.xp ?? 'last-hit'
+export interface RewardPolicy { gold: GoldRule; xp: XpRule }
+/** Policy a journal without a recorded policy was started under (Alpha.11 and older). */
+export const LEGACY_REWARDS: RewardPolicy = Object.freeze({ gold: 'first-pickup', xp: 'last-hit' })
+/** Policy a new expedition locks at its start. */
+export const rewardPolicy = (): RewardPolicy => ({ gold: goldRule(), xp: xpRule() })
+export const GOLD_RULES: readonly GoldRule[] = ['first-pickup', 'party-split', 'nearby-split', 'contribution']
+export const XP_RULES: readonly XpRule[] = ['last-hit', 'contribution']
 /** Contribution window (ticks, 60 Hz): damage to enemies, effective heal/protect on others, block/parry, debuff, revive. */
 export const CONTRIBUTION_WINDOW = 1200
 /** Deterministic integer split: everyone gets floor(total/n), the remainder goes to the first id (picker or killer). */

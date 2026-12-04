@@ -2,6 +2,7 @@ import { itemTemplate, itemName, quantity, template, GEAR_SLOTS, type Gear, type
 import { AFFIX_LABELS, RARITY_NAMES, type Affix } from '../../shared/rpg/loot-quality.js'
 import { statsFor, trainable, trainLimit, type Stats } from '../../shared/rpg/progression.js'
 import type { Character } from '../../shared/rpg/save.js'
+import { compareItem } from '../../shared/rpg/compare.js'
 import { glyphSvg, icon, slotGlyph } from './icons.js'
 
 export const SLOT_NAMES: Record<Slot,string> = {
@@ -140,6 +141,40 @@ export function itemCard(item: Item | ItemKey, actions: readonly HTMLElement[], 
     control.append(...actions)
     card.append(control)
   }
+  return card
+}
+
+/** Alpha.12: selected item vs the equipped one in that slot, real values from the game's own rules. */
+export function attachComparison(card: HTMLElement, character: Character, item: Item | ItemKey) {
+  const candidate: Item = typeof item === 'string' ? { id: 'preview-' + item, template: item, durability: 100 } : item
+  const result = compareItem(character, candidate)
+  if (!result || character.gear[result.slot as Slot]?.id === candidate.id) return card
+  const box = document.createElement('section')
+  box.className = 'item-compare'
+  const head = document.createElement('h4')
+  head.textContent = result.equipped ? 'Kuşanılanla kıyas · ' + itemName(result.equipped) : 'Kıyas · ' + SLOT_NAMES[result.slot as Slot] + ' boş'
+  box.append(head)
+  if (!result.rows.length) {
+    const same = document.createElement('p')
+    same.textContent = 'Ölçülen değerlerde fark yok.'
+    box.append(same)
+  }
+  const fmt = (value: number, unit?: string) => value.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + (unit ? ' ' + unit : '')
+  for (const row of result.rows) {
+    const line = document.createElement('div')
+    line.dataset.compare = row.key
+    line.dataset.better = String(row.better)
+    const name = document.createElement('span'), value = document.createElement('b')
+    name.textContent = row.label + ' · '
+    value.textContent = fmt(row.now, row.unit) + ' → ' + fmt(row.next, row.unit) + (row.better ? ' ▲' : ' ▼')
+    line.append(name, value)
+    box.append(line)
+  }
+  const note = document.createElement('small')
+  note.textContent = 'Ustalık, kombo ve geçici etkiler dahil değil.'
+  box.append(note)
+  ;(card.querySelector('.item-facts') ?? card).append(box)
+  card.dataset.compared = String(result.rows.length)
   return card
 }
 

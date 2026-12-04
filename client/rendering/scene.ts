@@ -1,7 +1,7 @@
 import { GroundLoot } from './ground-loot.js'
 import { corpseLife } from '../animation/death.js'
 import { SUMMONS } from '../../shared/combat/summons.js'
-import { bossRole, enemyShot } from '../../shared/combat/enemies.js'
+import { BOSS_SPECIAL, bossRole, enemyShot } from '../../shared/combat/enemies.js'
 import { PROJECTILE_LIMIT, type ProjectileView } from '../../shared/combat/projectiles.js'
 import { buildCamp } from './camp-view.js'
 import { support } from '../../shared/world/ground.js'
@@ -55,6 +55,8 @@ export class LabScene {
   private readonly loot: GroundLoot
   private readonly actorIds = new Set<string>()
   private readonly telegraphs: T.InstancedMesh
+  /** Alpha.12 boss depth attacks: ground zones announced at commit, shown until release (seconds, performance clock). */
+  private omens: { x: number; y: number; z: number; yaw: number; sx: number; sz: number; until: number }[] = []
   private readonly shadows = contactShadows()
   private readonly ring: T.Mesh
   private readonly hemi = new T.HemisphereLight(0xb4ceec, 0x847776, 2.05)
@@ -113,7 +115,7 @@ export class LabScene {
     this.projectileMesh.count=0
     this.scene.add(this.projectileMesh)
     this.telegraphs = new T.InstancedMesh(new T.TorusGeometry(.58, .026, 7, 38).rotateX(-Math.PI / 2),
-      new T.MeshBasicMaterial({ color: 0xff9255, transparent: true, opacity: .75, depthWrite: false }), 8)
+      new T.MeshBasicMaterial({ color: 0xff9255, transparent: true, opacity: .75, depthWrite: false }), 14)
     this.telegraphs.frustumCulled = false
     this.telegraphs.count = 0
     this.scene.add(this.telegraphs, this.shadows)
@@ -142,6 +144,18 @@ export class LabScene {
     this.composer.setSize(width, height)
     this.camera.aspect = width / height
     this.camera.updateProjectionMatrix()
+  }
+  /** A boss depth attack was committed: show its ground zone until it lands (line for the grave crack, disc otherwise). */
+  /** Cosmetic recoil on an actor's weapon arm (and the first-person hands for the local player). */
+  recoil(id: string, strength: number, local: boolean) {
+    this.models.get(id)?.recoil(strength)
+    if (local) this.hands?.recoil(strength)
+  }
+  omen(event: { x: number; y?: number; z: number; yaw: number; amount?: number; region?: string }) {
+    const reach = (event.amount ?? 20) / 10, line = event.region === 'leftLeg'
+    this.omens.push({ x: event.x, y: event.y ?? 0, z: event.z, yaw: event.yaw, sx: (line ? .7 : reach) / .58, sz: (line ? reach / 2 : reach) / .58,
+      until: performance.now() / 1000 + 1.2 })
+    if (this.omens.length > 6) this.omens.shift()
   }
   setArt(style: Style) {
     this.style = style
@@ -313,10 +327,22 @@ export class LabScene {
       }
       if (playing && telegraphCount < 8 && actor.action === 'enemy' && actor.elapsed < combatRule(actor,'enemy').windup) {
         this.dummy.position.set(actor.x, actor.y + .036, actor.z)
-        this.dummy.scale.setScalar((bossRole(actor.role) ? (actor.pattern === 1 ? 4.7 : 2.4) : enemyShot(actor.role) ? 1.5 : 1) * (1 + Math.sin(time * 17) * .12))
+        const special = bossRole(actor.role) && actor.pattern === BOSS_SPECIAL
+        this.dummy.scale.setScalar((special ? (actor.role === 'high-priest' ? 9 / .58 : 1.6) : bossRole(actor.role) ? (actor.pattern === 1 ? 4.7 : 2.4) : enemyShot(actor.role) ? 1.5 : 1) * (1 + Math.sin(time * 17) * .12))
         this.dummy.updateMatrix()
         this.telegraphs.setMatrixAt(telegraphCount++, this.dummy.matrix)
       }
+    }
+    const clock = performance.now() / 1000
+    this.omens = this.omens.filter(omen => omen.until > clock)
+    for (const omen of this.omens) {
+      if (!playing || telegraphCount >= 14) break
+      this.dummy.position.set(omen.x, omen.y + .045, omen.z)
+      this.dummy.rotation.set(0, omen.yaw, 0)
+      const pulse = 1 + Math.sin(time * 11) * .05
+      this.dummy.scale.set(omen.sx * pulse, 1, omen.sz * pulse)
+      this.dummy.updateMatrix()
+      this.telegraphs.setMatrixAt(telegraphCount++, this.dummy.matrix)
     }
     this.shadows.count = shadowCount
     this.shadows.instanceMatrix.needsUpdate = true

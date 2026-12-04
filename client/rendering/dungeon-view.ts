@@ -90,8 +90,12 @@ export class DungeonView {
         mesh(chunk.group,new T.CylinderGeometry(.051,.106,1.94,7),this.surface.iron,x,y+.91,z)
         this.sources.push(fire.position)
       }
-      const arch = new T.TorusGeometry(1.48, .13, 6, 16, Math.PI)
-      chunk.batch.solid(paint(arch, .7), this.surface.trim, hall.x, 1.57 + floor.y, hall.z, 0, east ? Math.PI / 2 : 0)
+      if (dungeon.options.biome === 'mine') this.timberFrame(chunk, hall, floor.y, east)
+      else {
+        const arch = new T.TorusGeometry(1.48, .13, 6, 16, Math.PI)
+        chunk.batch.solid(paint(arch, .7), this.surface.trim, hall.x, 1.57 + floor.y, hall.z, 0, east ? Math.PI / 2 : 0)
+      }
+      this.corridorMotif(chunk, hall, floor.y, east, i)
     }
     this.group.add(torchSpill(this.sources,2.65,2.11))
     for (const wall of dungeon.walls) this.masonry(this.nearest(wall), wall)
@@ -135,6 +139,74 @@ export class DungeonView {
       const tile = slab(w * wr - .019, d * dr - .023, .12, .019, this.random, { axis: 2, direction: 1 })
       tile.rotateX(-Math.PI / 2)
       chunk.batch.solid(tile, this.surface.floor, xx, heightOn(floor,xx,zz) - .064, zz, pitch, 0, roll)
+    }
+  }
+  /** Mine corridors are timbered: two raked posts and a lintel replace the stone arch (render only, no collision). */
+  private timberFrame(chunk: Chunk, hall: Vec2, y: number, east: boolean) {
+    const at = (lateral: number) => east ? { x: hall.x, z: hall.z + lateral } : { x: hall.x + lateral, z: hall.z }
+    for (const side of [-1, 1]) {
+      const p = at(side * 1.32)
+      chunk.batch.solid(slab(.24, 2.95, .26, .03, this.random), this.surface.wood, p.x, y + 1.47, p.z, 0, east ? Math.PI / 2 : 0, side * .05)
+      const brace = at(side * 1.02)
+      chunk.batch.solid(slab(.13, .82, .14, .02, this.random), this.surface.wood, brace.x, y + 2.62, brace.z, east ? side * .75 : 0, 0, east ? 0 : -side * .75)
+    }
+    chunk.batch.solid(slab(3.05, .27, .3, .02, this.random), this.surface.wood, hall.x, y + 3.02, hall.z, 0, east ? Math.PI / 2 : 0)
+    for (const side of [-1, 1]) { const b = at(side * .7); chunk.batch.solid(new T.IcosahedronGeometry(.05, 0), this.surface.iron, b.x, y + 3.02, b.z) }
+  }
+  /**
+   * Alpha.12 WORLD-007: every biome dresses its corridors with its own silhouette, kept against the walls or
+   * above head height so movement, camera and line of sight are unchanged. Purely cosmetic: the dungeon graph,
+   * generator version and checksums do not change. The per-corridor index varies the combination.
+   */
+  private corridorMotif(chunk: Chunk, hall: Vec2 & { width: number; depth: number }, y: number, east: boolean, index: number) {
+    const biome = this.dungeon.options.biome, m = this.surface, b = chunk.batch
+    const length = (east ? hall.width : hall.depth) / 2 - .35
+    const at = (along: number, lateral: number) => east ? { x: hall.x + along, z: hall.z + lateral } : { x: hall.x + lateral, z: hall.z + along }
+    const yaw = east ? Math.PI / 2 : 0
+    const variant = index % 3
+    if (biome === 'ash') {
+      // Lahit nişi: a low sarcophagus lid against one wall and a cracked keystone over the arch.
+      const side = index % 2 ? 1 : -1, p = at((variant - 1) * length * .45, side * 1.18)
+      b.solid(slab(1.32, .38, .52, .05, this.random), m.stone, p.x, y + .19, p.z, 0, yaw)
+      b.solid(slab(1.4, .09, .58, .03, this.random), m.trim, p.x, y + .42, p.z, 0, yaw + .04)
+      b.solid(new T.SphereGeometry(.11, 7, 5).scale(1, .8, .9), m.bone, p.x, y + .52, p.z)
+      b.solid(slab(.36, .44, .3, .03, this.random), m.trim, hall.x, y + 3.02, hall.z, 0, yaw)
+    } else if (biome === 'rot') {
+      // Roots: arcs hang from the ceiling edge on both walls and pool into a stained floor patch.
+      for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+        const p = at((i - 1) * length * .55 + side * .2, side * 1.24)
+        b.solid(new T.TorusGeometry(.42 + i * .08, .045, 5, 10, Math.PI * .9), m.wood, p.x, y + 2.55 - i * .12, p.z, 0, yaw + (east ? 0 : Math.PI / 2), side * .4)
+      }
+      const s = at(0, (index % 2 ? 1 : -1) * .95)
+      b.solid(new T.CylinderGeometry(.48, .48, .012, 9), this.stain, s.x, y + .008, s.z)
+    } else if (biome === 'ritual') {
+      // Seal: a flat engraved ring on the floor (no height) and rune plates on both piers.
+      const c = at((variant - 1) * length * .4, 0)
+      b.solid(new T.TorusGeometry(.62, .016, 4, 22), m.gold, c.x, y + .012, c.z, -Math.PI / 2)
+      for (let i = 0; i < 3; i++) { const t = i * Math.PI * 2 / 3 + index; b.solid(new T.BoxGeometry(.04, .01, .38), m.iron, c.x + Math.sin(t) * .42, y + .016, c.z + Math.cos(t) * .42, 0, t) }
+      for (const side of [-1, 1]) { const p = at(0, side * 1.33); b.solid(new T.OctahedronGeometry(.11).scale(.5, 1.6, .5), m.magic, p.x, y + 1.95, p.z) }
+    } else if (biome === 'frost') {
+      // Icicles under the arch and a frozen sheet along one wall.
+      for (let i = 0; i < 7; i++) {
+        // Hung from the arch's underside so they follow its curve and stay above head height.
+        const lateral = (i / 6 - .5) * 2.3, h = .22 + ((i * 37 + index * 11) % 7) / 14
+        const p = at(0, lateral), top = 1.57 + Math.sqrt(Math.max(0, 1.35 ** 2 - lateral ** 2))
+        b.solid(new T.ConeGeometry(.07, h, 5), m.trim, p.x, y + top - h / 2, p.z, Math.PI)
+      }
+      const p = at((variant - 1) * length * .5, (index % 2 ? 1 : -1) * 1.15)
+      b.solid(slab(1.3, .03, .5, .02, this.random), m.trim, p.x, y + .016, p.z, 0, yaw)
+    } else if (biome === 'mine') {
+      // Ore cart remains and a support jack against the wall; rails stay in the rooms.
+      const side = index % 2 ? 1 : -1, p = at((variant - 1) * length * .5, side * 1.1)
+      b.solid(slab(.72, .42, .5, .03, this.random), m.wood, p.x, y + .3, p.z, 0, yaw)
+      for (const dx of [-.24, .24]) { const w = at((variant - 1) * length * .5 + dx, side * 1.1); b.solid(new T.TorusGeometry(.1, .03, 5, 9), m.iron, w.x, y + .1, w.z, 0, yaw + Math.PI / 2) }
+      for (let i = 0; i < 3; i++) b.solid(new T.IcosahedronGeometry(.09, 0), m.gold, p.x + (i - 1) * .1, y + .55, p.z)
+    } else if (biome === 'scarlet') {
+      // Red crystal clusters at the pier feet, leaning off the wall.
+      for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+        const p = at((i - 1) * .32 + (variant - 1) * .5, side * (1.22 - i * .05))
+        b.solid(new T.OctahedronGeometry(.13 + i * .04).scale(.6, 2.1, .6), this.stain, p.x, y + .26 + i * .05, p.z, 0, i, side * .32)
+      }
     }
   }
   private riftBridge(chunk:Chunk,floor:Ground,east:boolean) {

@@ -4,6 +4,7 @@ import { confirmAction, fillEmpty, itemCard, itemGrid } from './ui/rpg-visuals.j
 import { party, rewardable } from '../shared/combat/summons.js'
 import { explorationHint } from '../shared/world/senses.js'
 import { rollQuality } from '../shared/rpg/loot-quality.js'
+import { goldMessage, goldSplit } from './ui/gold-share.js'
 import { racialHint } from '../shared/combat/perception.js'
 import { ROOT_TECHNIQUE } from '../shared/rpg/skills.js'
 import { RACES } from '../shared/rpg/races.js'
@@ -33,6 +34,7 @@ import { STEP, FixedClock } from '../shared/world/timestep.js'
 import { BrowserPresentation } from './platform/pwa.js'
 import type { Outfit } from './assets/starting-kit.js'
 import { LabAudio } from './audio/lab-audio.js'
+import { hitMaterial } from './audio/materials.js'
 import { Controls } from './input/controls.js'
 import { Connection } from './networking/connection.js'
 import { VERSION } from '../shared/configuration/version.js'
@@ -444,8 +446,20 @@ async function main() {
       })
     }
   })
+  const goldNote={found:0,mine:0,finds:0,legacy:false,people:new Set<string>(),timer:0}
+  function noteGold(event: CombatEvent) {
+    const split=goldSplit(event,player.id)
+    goldNote.found+=split.found; goldNote.mine+=split.mine; goldNote.finds++; goldNote.legacy||=split.legacy
+    for(const id of split.people)goldNote.people.add(id)
+    if(!goldNote.timer)goldNote.timer=window.setTimeout(()=>{
+      const {found,mine,finds,people,legacy}=goldNote
+      shell.message(goldMessage(found,mine,people.size,finds,player.gold,legacy))
+      Object.assign(goldNote,{found:0,mine:0,finds:0,legacy:false,timer:0}); people.clear()
+    },900)
+  }
   function playEvent(event: CombatEvent) {
     scene.effects.onEvent(event, prefs.quality, player.id)
+    if (event.type === 'omen') scene.omen(event)
     if (event.type === 'blood' && event.target === player.id) {
       bloodTick = simulation.tick
       if (prefs.vibration) navigator.vibrate?.(25)
@@ -454,19 +468,13 @@ async function main() {
     if(event.type==='revive'&&(event.source===player.id||event.target===player.id)) shell.message('Bir gezgin ayağa kaldırıldı.',true)
     if(event.type==='regenerate'&&event.target===player.id) shell.message('Yaralı uzuv yeniden oluştu.',true)
     if(event.type==='forceDoor'&&event.source===player.id) shell.message('Kaba Kuvvet · Geçit açıldı.',true)
-    // Shared-loot visibility: first pickup still owns the coins; teammates see who took them and who has none yet.
-    if(event.type==='loot'&&event.amount&&event.source&&event.source!==player.id&&mode==='online'){
-      const name=roomState?.members.find(member=>member.id===event.source)?.name
-      if(name)shell.message(name+' · +'+event.amount+' altın')
-    }
+    // Party gold (option D): the finder and everyone with a real contribution in the last 20 s share the coins.
+    // Messages are merged for a short moment so a burst of pickups gives one line, not a notification storm.
+    if(event.type==='loot'&&event.amount&&event.source&&mode==='online')noteGold(event)
     if (event.source === player.id) {
       if(event.type==='item'&&event.item&&event.lootId!==undefined)
         shell.message((event.instance?itemName(event.instance):itemTemplate(event.item).name)+' · Çantaya alındı',true)
-      if(event.type==='loot'&&event.amount){
-        const behind=mode==='online'?simulation.actors.filter(actor=>actor.kind==='human'&&actor.id!==player.id&&actor.hp>0&&actor.gold===0)
-          .map(actor=>roomState?.members.find(member=>member.id===actor.id)?.name).filter(Boolean):[]
-        shell.message('+'+event.amount+' altın · Seferde '+player.gold+(behind.length?' · Henüz altın almayan: '+behind.join(', '):''))
-      }
+      if(event.type==='loot'&&event.amount&&mode!=='online')shell.message('+'+event.amount+' altın · Seferde '+player.gold)
       if(event.type==='bagfull'&&!run)shell.message('Çanta dolu · Eşya yerde kaldı',true)
       if (run && !run.finished) {
         if (event.type === 'death' && event.target && !run.claimed.has(event.target)) {
@@ -492,7 +500,11 @@ async function main() {
       if (event.type === 'key') shell.message('Demir anahtar bulundu.')
       if (event.type === 'chest') shell.message('Sandık açıldı.')
     }
-    audio.play(event, Math.hypot(player.x - event.x, player.z - event.z))
+    const struck = event.target ? simulation.actors.find(actor => actor.id === event.target) : undefined
+    audio.play(event, Math.hypot(player.x - event.x, player.z - event.z), event.type === 'block' ? 'metal' : struck && hitMaterial(struck))
+    // Cosmetic recoil: a blocked or parried swing kicks the attacker's arm; a solid hit gives a small kick.
+    if (event.source && (event.type === 'block' || event.type === 'parry' || event.type === 'blood' || event.type === 'bone'))
+      scene.recoil(event.source, event.type === 'parry' ? 1 : event.type === 'block' ? .7 : .25, event.source === player.id)
   }
   function applySnapshot(packet: Snapshot) {
     if ((!roomState || roomState.epoch !== packet.epoch) && packet.world.kind === 'dungeon') {
