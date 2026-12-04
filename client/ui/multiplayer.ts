@@ -30,7 +30,7 @@ export class MultiplayerPanel {
     connect:(request:RoomRequest)=>void; cancel:()=>void; access:(accepting:boolean)=>void;
     leave:()=>void; returnSolo:()=>void; canReturn:()=>boolean; clear:()=>void
   }) {
-    this.dialog.className = 'multiplayer-dialog settings'
+    this.dialog.className = 'multiplayer-dialog'
     root.append(this.dialog)
     this.dialog.addEventListener('close',()=>{
       if (!this.pending || this.connected) return
