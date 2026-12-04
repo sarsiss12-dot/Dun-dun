@@ -1,0 +1,12 @@
+newbot-a12 exit 0
+oldbot-a12 exit 0
+newbot-a12-noai exit 0
+newbot-a11 exit 0
+deep-newbot-a11 exit 0
+deep-newbot-a12 exit 0
+deep-newbot-a12-noai exit 0
+deep-oldbot-a12 exit 0
+party-firstpickup exit 0
+party-d-afk exit 0
+party-d exit 0
+party-a11 exit 0
