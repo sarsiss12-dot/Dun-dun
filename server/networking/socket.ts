@@ -1,3 +1,4 @@
+import { newCharacter } from '../../shared/rpg/save.js'
 import { ExpeditionJournal } from '../sessions/journal.js'
 import { TradeDesk } from '../economy/trade.js'
 import { stationFor, type Service } from '../../shared/protocol/economy.js'
@@ -7,7 +8,7 @@ import type { Snapshot } from '../../shared/protocol/messages.js'
 import type { Server } from 'node:http'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { WebSocket, WebSocketServer } from 'ws'
-import { MAX_PEERS, PROTOCOL, ROOM_GRACE_MS, SNAPSHOT_HZ, decode, type ErrorCode, type ServerMessage } from '../../shared/protocol/messages.js'
+import { PROTOCOL, ROOM_GRACE_MS, SNAPSHOT_HZ, decode, type ErrorCode, type ServerMessage } from '../../shared/protocol/messages.js'
 import { dungeonLab } from '../../shared/world/dungeon.js'
 import { Room } from '../sessions/room.js'
 import type { Database, StoredCharacter, StoredWorld } from '../persistence/database.js'
@@ -108,7 +109,7 @@ export function sockets(server: Server, database?: Database) {
       if (now - period > 1000) { period = now; received = 0 }
       if (++received > 140 || binary) { reject('input'); return }
       const command = decode(data.toString())
-      if (!command) { if (++bad >= 6) reject('input'); return }
+      if (!command) { if (!session || ++bad >= 6) reject('input'); return }
       if (!session) {
         if (command.type !== 'join') { reject('session'); return }
         if (command.v !== PROTOCOL) { reject('protocol'); return }
@@ -180,20 +181,25 @@ export function sockets(server: Server, database?: Database) {
             const persisted = world?.world
             const lab = (command.world === 'dungeon' || command.world === 'camp') ?
               dungeonLab(persisted?.seed ?? command.seed ?? randomBytes(4).readUInt32LE(),persisted?.options ?? command.options) : undefined
-            rooms.set(code,sessionFor(new Room(false,true,lab,command.world==='camp',persisted&&historyFor(persisted))))
+            rooms.set(code,sessionFor(new Room(false,true,lab,command.world==='camp',persisted&&historyFor(persisted),command.setup)))
           } else if (!/^[A-Z0-9-]{1,16}$/.test(code)) { reject('room'); return }
           if(!session){
             const existing=rooms.get(code)
             if(!existing || existing.parking){reject('room');return}
-            if(existing.room.size>=MAX_PEERS){reject('full');return}
-            if(existing.room.stage==='playing'||(existing.room.verifiedWorld&&!stored)){reject('room');return}
+            if(existing.room.size>=existing.room.capacity){reject('full');return}
+            if(!existing.room.acceptingGuests){reject('private');return}
+            if(existing.room.stage==='playing'){reject('active');return}
+            if((existing.room.verifiedWorld&&!stored) || (existing.room.temporaryRpg&&!command.guest) ||
+              (command.guest&&!existing.room.temporaryRpg) || (stored&&existing.room.temporaryRpg)){reject('selection');return}
             id=randomUUID()
             token=randomUUID()
             session=existing
             const character=stored?.character
+            const template=command.guest
+            const guest=template&&newCharacter(randomUUID(), randomUUID(), template.name, template.race, template.root, template.look)
             if(character&&credential)sessionCredentials.set(token,credential)
-            session.room.add(id,character?.name??(command.name.trim().slice(0,24)||'Gezgin'),character?.root??command.kit,
-              token,character&&progressFor(session,character,token))
+            session.room.add(id,(character??guest)?.name??(command.name.trim().slice(0,24)||'Gezgin'),(character??guest)?.root??command.kit,
+              token,character&&progressFor(session,character,token),guest)
           }
 
         }
@@ -211,9 +217,23 @@ export function sockets(server: Server, database?: Database) {
         if (!session.durableWrite && !session.journal?.blocked) sendSnapshot(ws, room.snapshot(code), true)
       }
       if (command.type === 'input' && !session.journal?.blocked) room.input(id, command)
+      if (command.type === 'access' && !room.changeAccess(id, command.accepting)) send(ws,{type:'error',code:'host'})
       if(command.type==='inventory'||command.type==='economy'||command.type==='trade'){
         const active=session,character=room.character(id)
         const fail=(message:string,request?:string)=>send(ws,{type:'economy-result',request,ok:false,message})
+        if(room.temporaryRpg && command.type!=='trade') {
+          const request = command.type==='economy' ? command.request : undefined
+          if (command.type==='inventory' && command.service!=='expedition') {fail('Bu istasyon kalıcı profil gerektirir.');return}
+          if (command.type==='inventory') active.services.set(id,'expedition')
+          else if (active.services.get(id)!=='expedition' || !room.expeditionOperation(id,command.request,command.operation)) {
+            fail('Sefer eşyası kullanılamadı.',request);return
+          }
+          const view=room.expeditionView(id)
+          if(!view){fail('Geçici sefer çantası kullanılamıyor.',request);return}
+          send(ws,{type:'inventory',service:'expedition',view})
+          if(request)send(ws,{type:'economy-result',request,ok:true,message:'Geçici sefer eşyası güncellendi.'})
+          return
+        }
         if(!database?.available||!character){fail('Bu işlem doğrulanmış kalıcı profil gerektirir.');return}
         if(command.type==='trade'){
           if(!await active.trade?.command(id,command.action)) fail('Takas koşulları sağlanmadı.')
@@ -283,7 +303,7 @@ export function sockets(server: Server, database?: Database) {
         if(session.busy.size||session.trade?.active){send(ws,{type:'error',code:'ready'});return}
         const error = room.start(id, command.type === 'reset')
         if (error) send(ws, { type:'error',code:error })
-        else if(room.expedition&&database){
+        else if(room.expedition&&!room.temporaryRpg&&database){
           session.journal=new ExpeditionJournal(database,owner)
           void save(code,session)
         }

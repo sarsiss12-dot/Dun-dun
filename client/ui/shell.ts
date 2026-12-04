@@ -6,11 +6,11 @@ import { ROOT_TECHNIQUE, SKILLS } from '../../shared/rpg/skills.js'
 import { abilityAt } from '../../shared/rpg/class-abilities.js'
 import type { Technique } from '../../shared/combat/simulation.js'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
-import { loadOnlineProfile } from './online-profile.js'
+import { RACES } from '../../shared/rpg/races.js'
 import { dungeonOptions, type DungeonOptions } from '../../shared/world/dungeon-options.js'
 import { DungeonMap } from './dungeon-map.js'
 import type { Dungeon } from '../../shared/world/dungeon.js'
-import type { Join, Snapshot } from '../../shared/protocol/messages.js'
+import type { Snapshot } from '../../shared/protocol/messages.js'
 import { ROOT_KITS, isRootKit } from '../../shared/characters/kit.js'
 import { CAMERA_KEYS, type CameraMode } from '../camera/settings.js'
 import { applyHudLayout, combatButtons, HudEditor } from './hud-editor.js'
@@ -41,7 +41,7 @@ const select = (key: string, label: string, values: [unknown, string][]) => `<la
 export interface ShellActions {
   presentation: (kind: 'camera' | 'fullscreen' | 'install') => void; clearInput: () => void;
   enter: (lab: boolean) => void; explore: (seed: number, options?: DungeonOptions) => void; menu: () => void; restart: () => void
-  settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; connect: (request: Omit<Join, 'type' | 'v' | 'token'>) => void
+  settings: (preferences: Preferences) => void; outfit: (outfit: Outfit) => void; inspect: (active: boolean) => void; multiplayer: () => void
   trade:()=>void; inventory: () => void; technique: (kind: Technique) => void; spectate: () => void; rpg: (mode: 'slots' | 'worlds') => void; roomAction: (action: 'ready' | 'start' | 'reset' | 'camp-return' | 'route', index?: number) => void
 }
 export class Shell {
@@ -107,7 +107,7 @@ export class Shell {
             <div class="gold">${glyphSvg('gold')}<span>0</span> ${tr.gold}</div><small class="rpg-progress" hidden></small><div class="xp-meter" hidden><i></i></div>
             <div class="quick-techniques" hidden><button data-action="skill-palette" aria-expanded="true" aria-controls="skill-bar">Yetenekler</button><button data-action="combat-bag" title="Sefer çantası · H">${glyphSvg('pack')}Çanta</button></div>
           </div><canvas class="dungeon-map" hidden width="176" height="126" aria-label="Dungeon rota haritası"></canvas><button class="map-floor" data-action="map-floor" aria-label="Harita katını değiştir" hidden></button></div>
-          <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-action="camp-return" class="camp-return" hidden>Abyss’e dön</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
+          <div class="hud-actions"><button class="mouse-lock" data-action="mouse">${tr.mouseCapture}</button><button data-action="reset-room" class="room-reset" hidden>Odayı yenile</button><button data-action="camp-return" class="camp-return" hidden>Abyss’e dön</button><button class="friends-button" data-page="multiplayer">Arkadaşlar</button><button data-page="settings">${tr.settings}</button><button data-action="menu">${tr.back}</button></div>
         </div>
         <div class="lab-tools">
           <button data-action="restart">${tr.restart}</button>
@@ -192,6 +192,7 @@ export class Shell {
         this.settings.showModal()
       }
       else if (page === 'characters') this.actions.rpg('slots')
+      else if (page === 'multiplayer') this.actions.multiplayer()
       else if (page) this.showPage(page)
       if (action === 'rpg-worlds') { this.dialog.close(); this.actions.rpg('worlds') }
       if (action === 'fullscreen' || action === 'install') this.actions.presentation(action)
@@ -219,20 +220,6 @@ export class Shell {
       if (action === 'perf') { this.perf.hidden = !this.perf.hidden; this.settings.close() }
       if (style) this.change('style', style)
       if (close !== undefined) button.closest('dialog')?.close()
-      if (action === 'connect' || action === 'create-room') {
-        const code = this.dialog.querySelector<HTMLInputElement>('[name=room]')!
-        const name = this.dialog.querySelector<HTMLInputElement>('[name=traveller]')!
-        if (name.reportValidity() && (action === 'create-room' || code.reportValidity())) {
-          const characterId = this.dialog.querySelector<HTMLSelectElement>('[name="online-character"]')?.value || undefined
-          const worldId = action === 'create-room' && characterId ?
-            this.dialog.querySelector<HTMLSelectElement>('[name="online-world"]')?.value || undefined : undefined
-          this.dialog.close()
-          this.actions.connect({ mode: action === 'create-room' ? 'create' : 'join', room: code.value, name: name.value, kit: this.value.rootKit,
-            world: worldId || this.dialog.querySelector<HTMLInputElement>('[name=shared-camp]')?.checked ? 'camp' :
-              this.dialog.querySelector<HTMLInputElement>('[name=procedural]')?.checked ? 'dungeon' : 'lab',
-            characterId, worldId })
-        }
-      }
       if (action === 'explore') {
         const seed = this.dialog.querySelector<HTMLInputElement>('[name=seed]')!
         if (seed.reportValidity()) {
@@ -275,12 +262,7 @@ export class Shell {
   private showPage(page: string) {
     const name = page === 'worlds' ? 'Prosedürel Keşif' : tr[page as 'characters' | 'worlds' | 'multiplayer' | 'notes']
     this.dialog.innerHTML = `<div class="dialog-head"><h2>${name}</h2><button data-close>${tr.close}</button></div>` +
-      (page === 'multiplayer'
-        ? '<div class="online-profile"><output aria-live="polite"></output><code hidden></code><details hidden></details></div>' +
-          '<label>Gezgin adı <input name="traveller" value="Gezgin" maxlength="24" required></label>' +
-          '<label>Oda kodu <input name="room" maxlength="16" autocomplete="off" required></label>' +
-          '<label><input type="checkbox" name="procedural"> Prosedürel oda</label><label><input type="checkbox" name="shared-camp"> Ortak Abyss’ten başla</label><button data-action="create-room">Oda oluştur</button> <button data-action="connect">Odaya katıl</button>'
-        : page === 'worlds'
+      (page === 'worlds'
           ? '<p>Her seed aynı mahzeni üretir. Boş bırakırsan yeni bir seed seçilir.</p>' +
             '<form><label>Seed <input type="number" name="seed" min="0" max="4294967295" step="1" inputmode="numeric"></label>' +
             '<label>Uzunluk <select name="length"><option value="short">Kısa</option><option value="normal">Normal</option><option value="long">Uzun</option></select></label>' +
@@ -290,11 +272,6 @@ export class Shell {
             '<button type="button" data-action="explore">Mahzene in</button> <button data-action="rpg-worlds">Kayıtlı dünyalar</button>'
           : `<p>${page === 'notes' ? tr.notesText : tr.stage}</p>`)
     this.dialog.showModal()
-    const online = this.dialog.querySelector<HTMLElement>('.online-profile')
-    if (online) void loadOnlineProfile(online,(room,characterId)=>{
-      this.dialog.close()
-      this.actions.connect({mode:'join',room,characterId,kit:this.value.rootKit,name:'Gezgin'})
-    })
   }
   private change(key: string, raw: string) {
     const next = { ...this.value, quality: { ...this.value.quality } }
@@ -358,6 +335,11 @@ export class Shell {
   updateLobby(packet: Snapshot, self: string) {
     this.roomCode = packet.room
     const section = this.hud.querySelector<HTMLElement>('.room-lobby')!
+    let title=section.querySelector<HTMLElement>('.mp-world-summary')
+    if(!title){title=document.createElement('p');title.className='mp-world-summary';section.prepend(title)}
+    title.hidden=!packet.roomInfo
+    const label=packet.roomInfo?packet.roomInfo.name+' · '+packet.roomInfo.worldName+' · '+(packet.roomInfo.verified?'Kalıcı':'Geçici'):''
+    if(title.textContent!==label)title.textContent=label
     section.hidden = packet.stage === 'playing'
     section.classList.toggle('shared-camp',packet.stage === 'camp')
     this.hud.classList.toggle('camp-mode',packet.stage === 'camp')
@@ -393,11 +375,12 @@ export class Shell {
     reset.hidden ||= section.dataset.campRoom === packet.room
     const ready = section.querySelector<HTMLButtonElement>('[data-action=ready]')!
     const mine = packet.members.find(member => member.id === self)
-    section.querySelector<HTMLButtonElement>('[data-action=trade-nearby]')!.hidden=packet.stage!=='camp'||!mine?.avatar
+    section.querySelector<HTMLButtonElement>('[data-action=trade-nearby]')!.hidden=packet.stage!=='camp'||(!mine?.avatar||Boolean(packet.temporaryRpg))
     ready.textContent = mine?.ready ? 'Hazır değilim' : 'Hazırım'
     const start = section.querySelector<HTMLButtonElement>('[data-action=start]')!
     const peer = packet.peers.find(actor => actor.id === self), portal = CAMP_POINTS[0]
     const near = packet.stage !== 'camp' || Boolean(peer && Math.hypot(peer.x-portal.x,peer.z-portal.z) <= 1.65)
+    if(packet.roomInfo) start.textContent=packet.stage==='lobby'?'Abyss’i aç':'Portalın mührünü aç'
     start.disabled = !near || packet.host !== self || packet.members.some(member => !member.ready || !member.connected)
     const hint = section.querySelector<HTMLElement>('.portal-hint')!
     hint.hidden = packet.stage !== 'camp'
@@ -405,7 +388,7 @@ export class Shell {
       const text = packet.host !== self ? 'Ev sahibi portalı açar.' : near ? 'Portalın yanındasın.' : 'Başlatmak için portala yaklaş.'
       if (hint.textContent !== text) hint.textContent = text
     }
-    const description = 'Oda ' + packet.room + ' · ' + packet.members.length + '/4'
+    const description = 'Oda ' + packet.room + ' · ' + packet.members.length + '/' + (packet.roomInfo?.capacity??4)
     section.querySelector('.room-code')!.textContent = description
     const members = section.querySelector<HTMLUListElement>('.room-members')!
     const signature = JSON.stringify(packet.members)
@@ -413,7 +396,7 @@ export class Shell {
     members.dataset.signature = signature
     members.replaceChildren(...packet.members.map(member => {
       const line = document.createElement('li')
-      line.textContent = member.name + ' · ' + tr.outfit[member.kit] + ' · ' +
+      line.textContent = member.name + ' · ' + (member.avatar?RACES[member.avatar.race].name+' · ':'') + tr.outfit[member.kit] + ' · Sv. '+member.level + ' · ' +
         (!member.connected ? 'Bağlantısı kesildi' : member.ready ? 'Hazır' : 'Bekliyor') +
         (member.id === packet.host ? ' · Oda sahibi' : '')
       return line

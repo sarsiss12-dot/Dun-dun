@@ -13,11 +13,19 @@ export const HAIR = [0x342532, 0x62402d, 0x9e967b, 0x281e25] as const
 export const EYES = [0x606f5d, 0x588192, 0x8d684e, 0xcb9e54] as const
 export interface Appearance { build: number; skin: number; face: number; hair: number; hairColor: number; beard: number; eyes: number }
 export const DEFAULT_LOOK: Appearance = { build: 0, skin: 0, face: 0, hair: 1, hairColor: 0, beard: 1, eyes: 0 }
+export const APPEARANCE_LIMITS = { build:2, skin:3, face:2, hair:4, hairColor:3, beard:3, eyes:3 } as const
 export function appearance(value: unknown): Appearance {
   const input = value && typeof value === 'object' ? value as Record<string, unknown> : {}
   return Object.fromEntries(Object.entries(DEFAULT_LOOK).map(([key, fallback]) => {
     const n = input[key]
-    const max = key === 'hair' ? 4 : key === 'hairColor' || key === 'eyes' || key === 'skin' || key === 'beard' ? 3 : 2
+    const max = APPEARANCE_LIMITS[key as keyof Appearance]
     return [key, typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= max ? n : fallback]
   })) as unknown as Appearance
+}
+
+export function raceAppearance(race: Race, value: unknown): Appearance {
+  const look = appearance(value)
+  if (race === 'elf' || race === 'reptile') look.beard = 0
+  if (race === 'reptile') look.hair = look.hairColor = 0
+  return look
 }

@@ -1,3 +1,4 @@
+import type { RoomSetup } from '../../shared/rpg/guest.js'
 import { party, rewardable } from '../../shared/combat/summons.js'
 import { rollQuality } from '../../shared/rpg/loot-quality.js'
 import { bossRole } from '../../shared/combat/enemies.js'
@@ -50,6 +51,8 @@ export class Room {
   simulation: Simulation
   private readonly repository = new MemoryCharacters()
   private readonly worldId: string
+  private readonly guests = new Map<string, Character>()
+  private accepting = true
   private readonly persistent = new Map<string, Progress>()
   private runId:string = randomUUID()
   private readonly expeditionBags=new Map<string,Item[]>()
@@ -70,12 +73,21 @@ export class Room {
   private routeCache?: { depth:number; routes:ReturnType<typeof routesFor> }
   host = ''
   stage: Snapshot['stage']
-  constructor(playing = true, private enemies = false, private lab?: Lab, private sharedCamp = false, private history?: WorldProgress) {
+  constructor(playing = true, private enemies = false, private lab?: Lab, private sharedCamp = false, private history?: WorldProgress, private setup?: RoomSetup) {
     this.worldId = history?.world.id ?? randomUUID()
     this.depth = history?.world.depth ?? 0
-    this.stage = sharedCamp ? 'camp' : playing ? 'playing' : 'lobby'
+    this.stage = sharedCamp ? (setup ? 'lobby' : 'camp') : playing ? 'playing' : 'lobby'
     this.simulation = new Simulation(undefined, !sharedCamp && enemies, !sharedCamp && enemies, sharedCamp ? undefined : lab)
   }
+  get temporaryRpg() { return Boolean(this.setup && !this.history) }
+  get capacity() { return this.setup?.capacity ?? 4 }
+  get acceptingGuests() { return this.accepting }
+  changeAccess(id: string, accepting: boolean) {
+    if (id !== this.host || !this.setup) return false
+    this.accepting = accepting
+    return true
+  }
+  private avatar(id: string) { return this.character(id) ?? this.guests.get(id) }
   get run() { return this.runId }
   get verifiedWorld() { return this.history?.world }
   get hasVerifiedRoster(){return this.members.size>0 && this.members.size===this.persistent.size}
@@ -107,7 +119,7 @@ export class Room {
     }
   }
   expeditionView(id:string):InventoryView|undefined {
-    const character=this.character(id),bag=this.expeditionBags.get(id)
+    const character=this.avatar(id),bag=this.expeditionBags.get(id)
     if(!character||!bag||this.result!=='active') return
     return {character:{...character,bag:bag.slice(),gold:this.position(id)?.gold??0},revision:0,stash:[],stock:[]}
   }
@@ -194,12 +206,13 @@ export class Room {
   }
   get actorIds(){return [...this.members.keys()]}
   get size() { return this.members.size }
-  add(id: string, name = 'Gezgin', kit: Kit = 'armor', token = id, progress?: Progress) {
+  add(id: string, name = 'Gezgin', kit: Kit = 'armor', token = id, progress?: Progress, guest?: Character) {
     let slot = 0
     const taken = new Set([...this.members.values()].map(m => m.slot))
     while (taken.has(slot)) slot++
-    const identity = { sessionId: randomUUID(), characterId: progress?.character.id ?? randomUUID(), worldId: this.worldId }
+    const identity = { sessionId: randomUUID(), characterId: progress?.character.id ?? guest?.id ?? randomUUID(), worldId: this.worldId }
     if (progress) this.persistent.set(id, progress)
+    if (guest) this.guests.set(id, guest)
     this.repository.put({ id: identity.characterId, ownerId: id, xp: progress?.character.xp ?? 0 })
     this.repository.acquire(identity.characterId, id, identity.sessionId)
     this.members.set(id, { identity, id, name, kit, slot, ack: 0, seen: 0, last: 0, inputs: [], ready: false, connected: true, expires: 0, token })
@@ -211,7 +224,7 @@ export class Room {
   private spawn(id: string, slot: number, kit: Kit) {
     const spawn = this.simulation.lab.spawn
     const actor = this.simulation.addPlayer(id, { x: spawn.x + (slot % 2) * 2.2, z: spawn.z - Math.floor(slot / 2) * 1.6 }, kit)
-    const character = this.persistent.get(id)?.character
+    const character = this.avatar(id)
     if (character) {
       configureCharacter(actor,character)
       if(this.stage==='camp') actor.gold=character.gold
@@ -223,7 +236,7 @@ export class Room {
   }
   private routes() {
     if (this.routeCache?.depth === this.depth) return this.routeCache.routes
-    const world = this.history?.world ?? { v:1,id:this.worldId,name:'Abyss',seed:this.lab?.seed ?? 0,
+    const world = this.history?.world ?? { v:1,id:this.worldId,name:this.setup?.worldName ?? 'Abyss',seed:this.lab?.seed ?? 0,
       generator:this.lab?.dungeon?.version??DUNGEON_VERSION,options:this.lab?.dungeon?.options ?? dungeonOptions({}),wins:this.depth }
     const routes = routesFor({ ...world,depth:this.depth })
     this.routeCache = {depth:this.depth,routes}
@@ -241,6 +254,9 @@ export class Room {
     if (id !== this.host) return 'host' as const
     if (!this.sharedCamp || this.stage !== 'playing' || this.result === 'active') return 'ready' as const
     if (this.result === 'success') { this.depth++; this.choice = 0 }
+    this.enterCamp()
+  }
+  private enterCamp() {
     this.stage = 'camp'
     this.expeditionBags.clear()
     this.gained.clear()
@@ -263,6 +279,7 @@ export class Room {
     if (id !== this.host) return 'host' as const
     if (!reset && ((this.stage !== 'lobby' && this.stage !== 'camp') || [...this.members.values()].some(m => !m.ready || !m.connected))) return 'ready' as const
     if (reset && (this.stage !== 'playing' || this.sharedCamp || (this.persistent.size && this.result === 'active'))) return 'ready' as const
+    if (this.stage === 'lobby' && this.setup) { this.enterCamp(); return }
     if (this.stage === 'camp') {
       const portal = CAMP_POINTS[0], host = this.simulation.actors.find(actor => actor.id === id)
       if (!host || Math.hypot(host.x-portal.x,host.z-portal.z) > 1.65) return 'ready' as const
@@ -286,6 +303,7 @@ export class Room {
     this.important=true
     this.lastConnected=Date.now()
     if(this.history) for(const [id,{character}] of this.persistent) this.expeditionBags.set(id,structuredClone(character.bag))
+    for (const [id, character] of this.guests) this.expeditionBags.set(id, structuredClone(character.bag))
     this.simulation = new Simulation(undefined, this.enemies, this.enemies, nextLab, this.expedition)
     // Party size is locked here; checkpoints carry the scaled actors through reconnects and restarts.
     // Depth (1-based) is locked with the party: a failed run repeats the same depth and scale.
@@ -308,6 +326,7 @@ export class Room {
     if (member) this.repository.release(member.identity.characterId, member.identity.sessionId)
     this.persistent.get(id)?.release()
     this.persistent.delete(id)
+    this.guests.delete(id)
     this.members.delete(id)
     const i = this.simulation.actors.findIndex(a => a.id === id)
     if (i >= 0) this.simulation.actors.splice(i, 1)
@@ -338,7 +357,12 @@ export class Room {
     return true
   }
   prune(now: number) {
-    if(this.expedition)return
+    if(this.expedition){
+      const current = this.members.get(this.host)
+      if(this.temporaryRpg && current && !current.connected && current.expires <= now)
+        this.host = [...this.members.values()].find(member=>member.connected)?.id ?? this.host
+      return
+    }
     for (const [id, member] of this.members) if (!member.connected && member.expires <= now) this.remove(id)
   }
   dispose() { for (const id of this.members.keys()) this.remove(id); this.history?.release() }
@@ -372,7 +396,7 @@ export class Room {
       commands.set(id, this.stage === 'camp' ? held : { ...held, attack: frame.attack, draw:frame.draw, dodge: frame.dodge, parry: frame.parry, technique: frame.technique, aimPitch:frame.aimPitch, interact: frame.interact })
     }
     this.simulation.step(commands,(actor,drop)=>{
-      const bag=this.expeditionBags.get(actor.id), character=this.character(actor.id)
+      const bag=this.expeditionBags.get(actor.id), character=this.avatar(actor.id)
       if(!bag||!character||!drop.item)return false
       const instance=drop.instance??rollQuality({id:this.runId+':'+drop.id,template:drop.item,durability:100},
         this.simulation.lab.seed,drop.id,this.depth)
@@ -439,6 +463,18 @@ export class Room {
       this.events.push({ id: ++this.eventID, type, x:eventPosition(x), y:y?eventPosition(y):undefined,
         z:eventPosition(z), source, target, yaw:eventPosition(yaw), region, amount, ...(type==='loot'&&e.shares?{shares:e.shares}:{}) })
     }
+    if (this.temporaryRpg && this.result !== 'active') for (const human of humans) {
+      const character = this.guests.get(human.id), bag = this.expeditionBags.get(human.id)
+      if (!character || !bag) continue
+      const priorLevel = levelForXp(character.xp)
+      character.xp = Math.min(100_000_000, character.xp + (this.gained.get(human.id) ?? 0))
+      character.sp += (levelForXp(character.xp) - priorLevel) * 2
+      character.gold = Math.min(100_000_000, character.gold + (this.result === 'success' ? human.gold : Math.floor(human.gold / 2)))
+      character.bag = bag.slice()
+      if (human.rpg?.mastery) character.mastery = structuredClone(human.rpg.mastery)
+      const weapon = character.gear.right
+      if (weapon) weapon.durability = Math.max(0, weapon.durability - (this.wear.get(human.id) ?? 0))
+    }
     if (this.events.length > 36) this.events.splice(0, this.events.length - 36)
     this.tickMs = performance.now() - start
   }
@@ -472,10 +508,11 @@ export class Room {
     const { dungeon, seed } = this.simulation.lab
     const camp = this.stage === 'camp' ? { depth:this.depth,selected:this.choice,
       options:this.routes().map(route => ({title:route.title, preview:routePreview(route)})) } : undefined
-    return { type: 'snapshot', camp, durable:this.expedition, runId:this.expedition?this.runId:undefined, result: this.result, sequence: ++this.sequence, tick: this.simulation.tick, epoch: this.epoch, room,
+    const roomInfo = this.setup && {...this.setup, worldName:this.history?.world.name ?? this.setup.worldName, verified:Boolean(this.history), depth:this.depth, accepting:this.accepting}
+    return { type: 'snapshot', camp, roomInfo, temporaryRpg:this.temporaryRpg, durable:this.expedition && !this.temporaryRpg, runId:this.expedition?this.runId:undefined, result: this.result, sequence: ++this.sequence, tick: this.simulation.tick, epoch: this.epoch, room,
       stage: this.stage, host: this.host, members: [...this.members.values()].map(({ id, name, kit, ready, connected, identity }) => {
         const xp = this.repository.load(identity.characterId)?.xp ?? 0
-        const character = this.persistent.get(id)?.character
+        const character = this.avatar(id)
         const avatar = character && { race: character.race, look: character.look, gear: character.gear, root: character.root }
         return { id, name, kit: kit === 'armor' ? 'farmer' : kit, ready, connected, xp, level: levelForXp(xp), skills:character?.skills, activeSkills:character?activeSlots(character):undefined, avatar }
       }),
