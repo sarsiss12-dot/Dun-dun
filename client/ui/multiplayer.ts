@@ -149,13 +149,13 @@ export class MultiplayerPanel {
   }
   private worldPreset() {
     const form=this.dialog.querySelector('form')!
-    const fields=form.elements as unknown as Record<string,HTMLInputElement>
-    const world=this.save().worlds.find(row=>row.id===fields['local-world'].value)
+    const field=(name:string)=>form.elements.namedItem(name) as HTMLInputElement|HTMLSelectElement
+    const world=this.save().worlds.find(row=>row.id===field('local-world').value)
     if(!world)return
-    fields['world-name'].value=world.name
-    fields.seed.value=String(world.seed)
-    fields.length.value=world.options.length
-    fields.biome.value=world.options.biome
+    field('world-name').value=world.name
+    field('seed').value=String(world.seed)
+    field('length').value=world.options.length
+    field('biome').value=world.options.biome
   }
   private accountMode() {
     const verified=this.dialog.querySelector<HTMLSelectElement>('[name=account-mode]')!.value==='verified'
