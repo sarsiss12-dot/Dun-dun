@@ -39,3 +39,13 @@ Alım, satış, depo, kuşanma ve takas eski işlem kurallarını sürdürür. S
 ## Alpha.10
 
 Gezgin çantası 320 g (önceki 400). Diğer çantalar ve fiyatlar aynı. Fiyat geçersiz kılmaları `shared/combat/tuning.ts` profilindedir. Altın ilk alanındır. Çevrimiçi partide toplayan kişi ve henüz altın almamış takım arkadaşları bildirimde görünür. Parti/yakın bölüşüm yalnız deney bayrağıdır ve kullanıcı onayı bekler. [Ekonomi ölçümü](../reports/ALPHA10-ECONOMY.md)
+
+## Alpha.12 · D ödülü varsayılan ve harcayan bot
+Kullanıcı D seçeneğini açıkça onayladı. `alpha12` profilinde parti altını ve kill XP'si son 20 sn katkıya göre bölünür:
+- Katkı: gerçek hasar, etkili şifa, koruma ve diriltme.
+- Kural sefer başında kilitlenir ve checkpoint'e yazılır. Eski seferler eski kuralla biter.
+- İlk alan item sahipliği, 50/100 sonuç kuralı ve Run ID transaction'ı değişmedi.
+- AFK pay almaz. Yoldaş katkısı sahibine bir kez yazılır.
+
+Bot (`ABYSS_PREP=alpha12`) yalnız gerçek tüccar, kuşanma, satış, demirci ve eğitim işlemleriyle harcar. Ekipmanı oyuncunun gördüğü `compareItem` ölçümüyle seçer ve onarım/sarf rezervi tutar. Ayrıntı: [Alpha.12 denge](../reports/ALPHA12-BALANCE.md), [parti ödülü](../reports/ALPHA12-PARTY-REWARDS.md).
+

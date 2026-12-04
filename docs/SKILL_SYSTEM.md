@@ -60,3 +60,14 @@ Saha hatası düzeltildi: öğrenilen yeteneklerin butonu artık her zaman gör�
 - **Yetenek çubuğu:** Savaşta, saldırı tuşlarının yanında Teknik (G), Z, X ve Irk (B) butonları her zaman görünür. Çubuk HUD düzenleyicisinde "Yetenek çubuğu" olarak taşınır, boyutu ve opaklığı ayarlanır. Kendi katlama düğmesi (✦) hiçbir durumda kaybolmaz. Butonda bekleme süresi veya eksik mana/stamina yazar.
 - **Otomatik atama:** Öğrenilen sınıf aktifi ilk boş uyumlu Z/X yuvasına girer. Mevcut seçim ezilmez. İki yuva doluysa "Değiştir" ikinci dokunuşla onay ister ve çıkacak yeteneği gösterir. Kök aktif yalnız G'dedir. Hiç bağlama yapılmamış eski kayıtlarda boş yuva öğrenilmiş uyumlu aktifle dolar.
 - **Reddedilen basış:** Yerel oyunda ortak kuraldan gerçek neden bildirilir (kalkan gerekir, silah uymuyor, blok/parry sonrası açılır, bekleme, kaynak, yuva boş). Çevrimiçi kararı sunucu verir.
+
+## Alpha.12 · İki tarayıcı regresyonu
+İki Chromium ve gerçek doğrulanmış SQLite ile uçtan uca test yapıldı. Kapsam:
+- öğrenme, SP'nin bir kez düşmesi, Z/X otomatik bağlama;
+- dolu yuvada onaylı değiştirme;
+- portal sonrası dokunuş ve sunucu cooldown'u;
+- yeniden bağlanma;
+- 740/844/915 tam ekran ve üç parmak.
+
+Düzeltilen hata: Z/X'e bağlanan kök teknik artık G ile aynı sınıf cooldown'unu yayınlar ve gösterir. Öğretmen Mira'nın ipucu kartı otomatik yuva davranışını anlatır. [Rapor](../reports/ALPHA12-SKILL-REGRESSION.md)
+

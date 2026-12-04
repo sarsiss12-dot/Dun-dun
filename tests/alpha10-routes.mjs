@@ -197,11 +197,12 @@ async function prepare(account,depth){
     if(ranked)character=ranked.character
   }
   if(prepMode==='alpha12'){
-    // Spare SP into role stats, always keeping enough for the next unlearned technique.
+    // Spare SP into the root's primary stat first, then the next one once a stat is capped (Dexterity and
+    // Perception stop at 15), always keeping enough SP for the next unlearned technique.
     const keep=Math.max(0,...skillsFor(character).filter(skill=>!character.skills.includes(skill.id)).map(skill=>skill.sp))
     const order=TRAIN[character.root]
     for(let i=0;character.sp>keep&&i<24;i++){
-      const key=order.find((stat,j)=>trainable(character.stats,stat)&&character.stats[stat]<=Math.min(...order.slice(0,j+1).map(s=>character.stats[s])))??order.find(stat=>trainable(character.stats,stat))
+      const key=order.find(stat=>trainable(character.stats,stat))
       if(!key)break
       const trained=await run({kind:'train',key})
       if(!trained)break
