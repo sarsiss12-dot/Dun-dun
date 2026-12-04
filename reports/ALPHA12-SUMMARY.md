@@ -13,7 +13,7 @@
 
 ## Teslim
 - Geliştirme dalı `claude/abyss-ai-combat-art0`, Alpha.11 HEAD `ca1cd13` üzerine kurulu. Geçmiş yeniden yazılmadı, force push yok. Aynı commit'ler oturum dalı `ccr-8d493961-nl8hno` üzerinde de var.
-- Taslak PR: `claude/abyss-ai-combat-art0` → `claude/abyss-depth-party0` (PR_LINE). Main'e merge yok.
+- Taslak PR: `claude/abyss-ai-combat-art0` → `claude/abyss-depth-party0` ([#12](https://github.com/sarsiss12-dot/Dun-dun/pull/12)). Main'e merge yok.
 - Son işlevsel ürün commit'i `fc783c9` (sürüm). Son ürün kodu değişikliği `aec14cf`. `15e1001` yalnız test düzeltmesidir. Sonraki commit'ler rapor ve kanıttır. Son test hash'i: `ee612d8` (30 dk soak bu commit üzerinde; ürün kodu `fc783c9` ile aynı).
 - `render.yaml`: dal `claude/abyss-ai-combat-art0`, Node 22.22.0, `npm ci && npm run build`, `npm start`, `/health`. Canlı Render (https://dun-and-dun-abyss.onrender.com) **değiştirilmedi ve deploy edilmedi.**
 
