@@ -29,3 +29,13 @@ export function raceAppearance(race: Race, value: unknown): Appearance {
   if (race === 'reptile') look.hair = look.hairColor = 0
   return look
 }
+
+/** The caller supplies cosmetic entropy. Gameplay seed streams never enter this path. */
+export function randomAppearance(race: Race, previous: Appearance, random: () => number): Appearance {
+  const picked = Object.fromEntries(Object.entries(APPEARANCE_LIMITS).map(([key,limit])=>[key,Math.floor(random()*(limit+1))]))
+  const look = raceAppearance(race,picked)
+  const before = raceAppearance(race,previous)
+  if (Object.keys(look).every(key=>look[key as keyof Appearance]===before[key as keyof Appearance]))
+    look.face=(look.face+1)%(APPEARANCE_LIMITS.face+1)
+  return look
+}

@@ -91,7 +91,7 @@ export class MultiplayerPanel {
     this.choice=undefined
     this.frame('<div class="mp-options"><button data-mp="create">'+glyphSvg('portal')+'<strong>Oda oluştur</strong><small>Gezginini ve dünyanı seç</small></button>'+
       '<button data-mp="join">'+glyphSvg('dagger')+'<strong>Odaya katıl</strong><small>Gezginini seç ve arkadaşının kodunu gir</small></button></div>'+
-      '<p class="mp-mode" role="status"></p><details class="mp-technical"><summary>Bağlantı ayrıntıları</summary><p>Ağ protokolü '+PROTOCOL+'</p></details>')
+      '<section data-mp="recovery" hidden></section><p class="mp-mode" role="status"></p><details class="mp-technical"><summary>Bağlantı ayrıntıları</summary><p>Ağ protokolü '+PROTOCOL+'</p></details>')
     if(context==='camp') this.status('Abyss’teki yerel gezginin korunur. Geçici oda başlangıç donanımıyla açılır.')
     void this.health()
     if(invite&&/^[A-Z0-9]{8}$/.test(invite)) {
@@ -111,7 +111,18 @@ export class MultiplayerPanel {
     const verified=this.dialog.querySelector<HTMLOptionElement>('[value=verified]')
     if(verified) verified.disabled=this.persistence!=='ready'
     const reconnect=this.dialog.querySelector<HTMLElement>('[data-mp=recovery]')
-    if(reconnect&&this.persistence==='ready') this.loadProfile(reconnect)
+    if(reconnect&&this.persistence==='ready') {
+      const profile=await fetch('/api/profile',{cache:'no-store'}).then(r=>r.ok?r.json():undefined).catch(()=>undefined)
+      if(probe!==this.attempt || !reconnect.isConnected || !profile?.expeditions?.length) return
+      reconnect.hidden=false
+      for(const run of profile.expeditions as {room:string;character:string}[]){
+        const button=document.createElement('button')
+        const character=profile.characters?.find((row:{character:{id:string;name:string}})=>row.character.id===run.character)?.character
+        button.textContent='Oyununa devam et'+(character?' · '+character.name:'')
+        button.addEventListener('click',()=>this.connect({mode:'join',room:run.room,characterId:run.character,kit:'farmer',name:'Gezgin'}))
+        reconnect.append(button)
+      }
+    }
   }
   private select(choice:Choice) {
     this.choice=choice
@@ -160,6 +171,7 @@ export class MultiplayerPanel {
   private loadProfile(panel:HTMLElement) {
     if(panel.dataset.requested)return
     panel.dataset.requested='yes'
+    panel.querySelector('details')!.open=true
     void loadOnlineProfile(panel,(room,characterId)=>this.connect({mode:'join',room,characterId,kit:'farmer',name:'Gezgin'}))
   }
   private create() {

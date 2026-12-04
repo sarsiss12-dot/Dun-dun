@@ -1,3 +1,4 @@
+import { trainInAbyss } from '../../shared/rpg/training.js'
 import type { RoomSetup } from '../../shared/rpg/guest.js'
 import { party, rewardable } from '../../shared/combat/summons.js'
 import { rollQuality } from '../../shared/rpg/loot-quality.js'
@@ -5,9 +6,9 @@ import { bossRole } from '../../shared/combat/enemies.js'
 import { applyDepthScale, applyPartyScale, depthScale, reinforcements, rewardPolicy, shareOut } from '../../shared/combat/tuning.js'
 import { activeSlots, ROOT_TECHNIQUE } from '../../shared/rpg/skills.js'
 import { lightProjectile } from '../../shared/combat/projectiles.js'
-import { bagCapacity, isConsumable, itemUnits, storeStack, takeStack, type Item } from '../../shared/rpg/items.js'
+import { bagCapacity, equipItem, unequipItem, moveStack, isConsumable, itemUnits, storeStack, takeStack, type Item } from '../../shared/rpg/items.js'
 import { supplyCount, supplyLimit } from '../../shared/rpg/economy.js'
-import type { InventoryView, Operation, Station } from '../../shared/protocol/economy.js'
+import type { InventoryView, Operation, Station, Service } from '../../shared/protocol/economy.js'
 import type { ExpeditionState, RecoveredExpedition } from '../persistence/expedition-state.js'
 import { CAMP_POINTS } from '../../shared/rpg/camp.js'
 import { routesFor, routePreview } from '../../shared/rpg/routes.js'
@@ -52,7 +53,9 @@ export class Room {
   private readonly repository = new MemoryCharacters()
   private readonly worldId: string
   private readonly guests = new Map<string, Character>()
+  private readonly guestStashes = new Map<string, Item[]>()
   private accepting = true
+  private readonly campReceipts = new Map<string,string>()
   private readonly persistent = new Map<string, Progress>()
   private runId:string = randomUUID()
   private readonly expeditionBags=new Map<string,Item[]>()
@@ -100,7 +103,7 @@ export class Room {
   position(id:string){return this.simulation.actors.find(actor=>actor.id===id)}
   station(id:string, station:Station){
     const actor=this.position(id),point=CAMP_POINTS.find(point=>point.id===station)
-    return Boolean(this.stage==='camp' && this.members.get(id)?.connected && this.character(id) && actor && point &&
+    return Boolean(this.stage==='camp' && this.members.get(id)?.connected && this.avatar(id) && actor && point &&
       Math.hypot(actor.x-point.x,actor.z-point.z)<=1.72)
   }
   nearbyPair(a:string,b:string){
@@ -117,6 +120,31 @@ export class Room {
       const actor=this.position(id)
       if(actor){configureCharacter(actor,character);actor.gold=character.gold}
     }
+  }
+  temporaryService(id: string, service: Service, operation?: Operation, request?: string): InventoryView | undefined {
+    const character = this.guests.get(id), actor = this.position(id)
+    if (!character || !actor || !this.station(id, service==='gear'?'smith':service) || !['training','teacher','smith','gear','stash'].includes(service)) return
+    const stash=this.guestStashes.get(id)!
+    const view = () => ({character,revision:0,stash:service==='stash'?stash:[],stock:[]})
+    if (!operation || !request) return view()
+    const receipt=id+':'+request, fingerprint=JSON.stringify(operation)
+    const previous=this.campReceipts.get(receipt)
+    if (previous !== undefined) return previous===fingerprint ? view() : undefined
+    if (this.campReceipts.size>=4096) return
+    let applied=false
+    if(service==='training'||service==='teacher') applied=trainInAbyss(character,operation)
+    else if(service==='stash'&&(operation.kind==='deposit'||operation.kind==='withdraw')) {
+      const deposit=operation.kind==='deposit'
+      applied=moveStack(deposit?character.bag:stash,deposit?stash:character.bag,operation.item,deposit?100:bagCapacity(character.gear),operation.amount,randomUUID())
+    } else if(service==='gear'||service==='smith') {
+      applied=operation.kind==='equip' ? equipItem(character.gear,character.bag,operation.item) :
+        operation.kind==='unequip' && operation.slot!=='right' && unequipItem(character.gear,character.bag,operation.slot)
+    }
+    if (!applied) return
+    this.campReceipts.set(receipt,fingerprint)
+    configureCharacter(actor,character)
+    actor.gold = character.gold
+    return view()
   }
   expeditionView(id:string):InventoryView|undefined {
     const character=this.avatar(id),bag=this.expeditionBags.get(id)
@@ -212,7 +240,7 @@ export class Room {
     while (taken.has(slot)) slot++
     const identity = { sessionId: randomUUID(), characterId: progress?.character.id ?? guest?.id ?? randomUUID(), worldId: this.worldId }
     if (progress) this.persistent.set(id, progress)
-    if (guest) this.guests.set(id, guest)
+    if (guest) { this.guests.set(id, guest); this.guestStashes.set(id,[]) }
     this.repository.put({ id: identity.characterId, ownerId: id, xp: progress?.character.xp ?? 0 })
     this.repository.acquire(identity.characterId, id, identity.sessionId)
     this.members.set(id, { identity, id, name, kit, slot, ack: 0, seen: 0, last: 0, inputs: [], ready: false, connected: true, expires: 0, token })
@@ -286,6 +314,7 @@ export class Room {
     }
     if(this.history && (!this.hasVerifiedRoster || [...this.persistent.values()].some(({character})=>supplyCount(character)>supplyLimit(character))))
       return 'ready' as const
+    if ([...this.guests.values()].some(character=>supplyCount(character)>supplyLimit(character))) return 'ready' as const
     this.stage = 'playing'
     this.epoch++
     this.runId = randomUUID()
@@ -327,6 +356,7 @@ export class Room {
     this.persistent.get(id)?.release()
     this.persistent.delete(id)
     this.guests.delete(id)
+    this.guestStashes.delete(id)
     this.members.delete(id)
     const i = this.simulation.actors.findIndex(a => a.id === id)
     if (i >= 0) this.simulation.actors.splice(i, 1)

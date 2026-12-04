@@ -454,3 +454,14 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 @media(max-width:450px) {
   .mp-options,.mp-fields {grid-template-columns:1fr}
 }
+
+.creator-random {display:flex;gap:.3rem;align-items:stretch;position:sticky;top:0;z-index:1;background:#181a21;padding-bottom:.2rem}
+.creator-random button {min-height:31px;line-height:1.1}
+.creator-random [data-rpg=random-look] {display:flex;align-items:center;gap:.25rem;flex:1;color:#edcc91}
+.creator-random svg {width:1.1rem;height:1.1rem;flex:none}
+.creator .rpg-orbit {bottom:0;left:0;right:0;height:38px;align-items:center;gap:3px;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:thin}
+.creator .rpg-orbit button {flex:none;white-space:nowrap;padding:4px 5px;min-height:25px;font-size:clamp(.62rem,1.15vw,.76rem)}
+.creator .race-notes h3 {position:sticky;top:0;background:#11141c;overflow-wrap:anywhere;z-index:1;padding:.15rem 0}
+@media (pointer:coarse) and (max-height:420px) and (orientation:landscape) {
+  .hud .dungeon-map {width:min(100px,25dvh);margin-top:3px}
+}

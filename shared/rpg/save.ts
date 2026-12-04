@@ -7,7 +7,7 @@ import { canSlot } from './skills.js'
 import { classNode } from './classes.js'
 import { bagCapacity, GEAR_SLOTS, ITEMS, STARTER_WEAPON, moveStack, template, validQuantity, type Gear, type Item } from './items.js'
 import { BASE_STATS, levelForXp, STATS, type Stats } from './progression.js'
-import { appearance, RACES, type Appearance, type Race } from './races.js'
+import { appearance, raceAppearance, RACES, type Appearance, type Race } from './races.js'
 
 export const SAVE_VERSION = 2
 export const CHARACTER_SLOTS = 3
@@ -52,7 +52,7 @@ export function blankSave(profileId: string): Save {
 }
 export function newCharacter(id: string, profileId: string, name: string, race: Race, root: RootKit, look: Appearance, now = Date.now()): Character {
   if (!validName(name) || !Object.hasOwn(RACES, race) || !isRootKit(root)) throw new Error('Geçersiz karakter bilgisi.')
-  return { v: 1, id, profileId, name: name.trim(), race, root, classId: root, look: appearance(look), xp: 0, sp: 0, gold: 0,
+  return { v: 1, id, profileId, name: name.trim(), race, root, classId: root, look: raceAppearance(race,look), xp: 0, sp: 0, gold: 0,
     stats: { ...BASE_STATS }, bag: [], skills: [], playSeconds: 0, updated: now, gear: {
       torso: { id: id + ':rags', template: 'rags', durability: 100 },
       right: { id: id + ':weapon', template: STARTER_WEAPON[root], durability: 100 },

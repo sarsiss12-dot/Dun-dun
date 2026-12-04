@@ -223,15 +223,16 @@ export function sockets(server: Server, database?: Database) {
         const fail=(message:string,request?:string)=>send(ws,{type:'economy-result',request,ok:false,message})
         if(room.temporaryRpg && command.type!=='trade') {
           const request = command.type==='economy' ? command.request : undefined
-          if (command.type==='inventory' && command.service!=='expedition') {fail('Bu istasyon kalıcı profil gerektirir.');return}
-          if (command.type==='inventory') active.services.set(id,'expedition')
-          else if (active.services.get(id)!=='expedition' || !room.expeditionOperation(id,command.request,command.operation)) {
+          const service = command.type==='inventory' ? command.service : active.services.get(id)
+          if(!service){fail('Önce ilgili istasyonu veya çantayı aç.',request);return}
+          if (service==='expedition' && command.type==='economy' && !room.expeditionOperation(id,command.request,command.operation)) {
             fail('Sefer eşyası kullanılamadı.',request);return
           }
-          const view=room.expeditionView(id)
-          if(!view){fail('Geçici sefer çantası kullanılamıyor.',request);return}
-          send(ws,{type:'inventory',service:'expedition',view})
-          if(request)send(ws,{type:'economy-result',request,ok:true,message:'Geçici sefer eşyası güncellendi.'})
+          const view=service==='expedition' ? room.expeditionView(id) : room.temporaryService(id,service,command.type==='economy'?command.operation:undefined,request)
+          if(!view){fail('Geçici oda, istasyon veya işlem koşulları sağlanmadı.',request);return}
+          active.services.set(id,service)
+          send(ws,{type:'inventory',service,view})
+          if(request)send(ws,{type:'economy-result',request,ok:true,message:'Geçici oda işlemi tamamlandı.'})
           return
         }
         if(!database?.available||!character){fail('Bu işlem doğrulanmış kalıcı profil gerektirir.');return}

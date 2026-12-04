@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 import type { SqlConnection } from './sql-connection.js'
 import { bagCapacity, equipItem, moveStack, storeStack, takeStack, unequipItem, type Item } from '../../shared/rpg/items.js'
 import { buy, sell, smith, stock } from '../../shared/rpg/economy.js'
-import { levelForXp, STATS, type Stats, trainable } from '../../shared/rpg/progression.js'
-import { advanceClass, bindSkill, learnSkill, upgradeSkill } from '../../shared/rpg/skills.js'
+import { levelForXp } from '../../shared/rpg/progression.js'
+import { trainInAbyss } from '../../shared/rpg/training.js'
 import type { Character, World } from '../../shared/rpg/save.js'
 import type { Offer, Operation } from '../../shared/protocol/economy.js'
 import type { DatabaseOperations, StoredCharacter, StoredWorld } from './database.js'
@@ -80,18 +80,7 @@ export function durableOperations(db:SqlConnection, profileFor:(session:string)=
         const deposit=operation.kind==='deposit', source=deposit?character.bag:stash, dest=deposit?stash:character.bag
         return moveStack(source,dest,operation.item,deposit?100:bagCapacity(character.gear),operation.amount,randomUUID())
       }
-      case 'train': {
-        const key=operation.key as keyof Stats
-        if(!STATS.includes(key)||character.sp<1||!trainable(character.stats,key)) return false
-        character.sp--
-        character.stats[key]++
-        return true
-      }
-      case 'advance': return advanceClass(character,operation.key,true)
-      case 'learn': return learnSkill(character,operation.key,true)
-      case 'rank': return upgradeSkill(character,operation.key,true)
-      case 'bind': return bindSkill(character,operation.key,true)
-      default:return false
+      default: return trainInAbyss(character,operation)
     }
   }
   return {

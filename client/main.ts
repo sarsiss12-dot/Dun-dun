@@ -695,7 +695,7 @@ async function main() {
         if(roomState?.stage==='camp' && command.interact){
           const station=campNearby()
           if(station && station.id!=='portal'){
-            if(roomState.temporaryRpg) shell.message('Bu istasyon kalıcı gezgin gerektirir.',true)
+            if(roomState.temporaryRpg&&station.id==='merchant') shell.message('Bu istasyon kalıcı gezgin gerektirir.',true)
             else onlineEconomy.open(station.id)
           }
         }
