@@ -1,3 +1,4 @@
+import { guestTemplate, roomSetup, type GuestTemplate, type RoomSetup } from '../rpg/guest.js'
 import type { ProjectileView } from '../combat/projectiles.js'
 import { economyCommand, type EconomyCommand, type EconomyPacket } from './economy.js'
 import type { Character } from '../rpg/save.js'
@@ -6,11 +7,11 @@ import type { Delta } from './delta.js'
 import { isRootKit, type RootKit } from '../characters/kit.js'
 import type { Actor, CombatEvent, Command, Simulation } from '../combat/simulation.js'
 
-export const PROTOCOL = 7
+export const PROTOCOL = 8
 export const MAX_PEERS = 4
 export const SNAPSHOT_HZ = 20
 export const ROOM_GRACE_MS = 30_000
-export interface Join { type: 'join'; v: number; room: string; mode: 'create' | 'join' | 'resume'; name: string; kit: RootKit; token?: string; characterId?: string; worldId?: string; world?: WorldKind; seed?: number; options?: DungeonOptions }
+export interface Join { type: 'join'; v: number; room: string; mode: 'create' | 'join' | 'resume'; name: string; kit: RootKit; token?: string; characterId?: string; worldId?: string; world?: WorldKind; seed?: number; options?: DungeonOptions; guest?: GuestTemplate; setup?: RoomSetup }
 export interface Move extends Omit<Command, 'targetYaw'> {
   type: 'input'; sequence: number; epoch?: number; snapshotAck?: number; targetId?: string
 }
@@ -24,6 +25,8 @@ export interface WorldDescriptor { kind: WorldKind; seed: number; generator: num
 export type RunResult = 'active' | 'success' | 'failed'
 export interface Snapshot {
   projectiles?:ProjectileView[]
+  roomInfo?: RoomSetup & { verified: boolean; depth: number; accepting: boolean }
+  temporaryRpg?:boolean
   durable?:boolean
   runId?:string
   result: RunResult
@@ -32,7 +35,7 @@ export interface Snapshot {
   stage: 'lobby' | 'camp' | 'playing'; host: string; members: Member[]; peers: Peer[]
   world: WorldDescriptor; open: number[]; keys: number[]; escaped: string[]; broken: number[]; drops: Simulation['drops']; events: EventEnvelope[]; tickMs: number
 }
-export type ErrorCode = 'protocol' | 'room' | 'full' | 'capacity' | 'session' | 'host' | 'ready' | 'input' | 'storage'
+export type ErrorCode = 'protocol' | 'room' | 'full' | 'capacity' | 'session' | 'host' | 'ready' | 'input' | 'storage' | 'selection' | 'active' | 'private'
 export interface GuestIdentity { sessionId: string; characterId: string; worldId: string }
 export type ServerMessage =
   | { type: 'welcome'; v: number; id: string; room: string; token: string; identity: GuestIdentity }
@@ -40,7 +43,7 @@ export type ServerMessage =
   | { type: 'error'; code: ErrorCode }
   | { type: 'pong'; nonce: number; tick: number }
 export type ClientMessage = Join | Move | EconomyCommand | { type: 'ready'; ready: boolean } | { type: 'start' } | { type: 'reset' } |
-  { type: 'camp-return' } | { type: 'route'; index: number } | { type: 'leave' } | { type: 'ping'; nonce: number } | { type: 'resync' }
+  { type: 'access'; accepting: boolean } | { type: 'camp-return' } | { type: 'route'; index: number } | { type: 'leave' } | { type: 'ping'; nonce: number } | { type: 'resync' }
 
 const sequence = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 const coordinate = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1.001
@@ -56,7 +59,10 @@ export function decode(input: string): ClientMessage | undefined {
         (v.world !== undefined && v.world !== 'lab' && v.world !== 'dungeon' && v.world !== 'camp') ||
         (v.seed !== undefined && (!sequence(v.seed) || v.seed > 0xffffffff)) ||
         (v.mode === 'resume' && (typeof v.token !== 'string' || !/^[a-f0-9-]{36}$/.test(v.token))))) return
-      return { type: 'join', v: v.v, room: v.room.trim().toUpperCase(), mode: v.mode, name: v.name, kit: v.kit, token: v.token, characterId: v.characterId, worldId: v.worldId, world: v.world, seed: v.seed, options: v.options === undefined ? undefined : dungeonOptions(v.options) }
+      const guest = guestTemplate(v.guest), setup = roomSetup(v.setup)
+      if (v.v === PROTOCOL && v.mode !== 'resume' && ((v.guest !== undefined && (!guest || v.characterId || v.worldId || (v.mode === 'create' && !setup))) ||
+        (v.setup !== undefined && (!setup || v.mode !== 'create' || v.world !== 'camp' || (!guest && !v.worldId))))) return
+      return { type: 'join', v: v.v, room: v.room.trim().toUpperCase(), mode: v.mode, name: v.name, kit: v.kit, token: v.token, characterId: v.characterId, worldId: v.worldId, world: v.world, seed: v.seed, options: v.options === undefined ? undefined : dungeonOptions(v.options), guest, setup }
     }
     if (v?.type === 'input' && sequence(v.sequence) && v.sequence > 0 && sequence(v.epoch) && coordinate(v.x) && coordinate(v.z)) {
       if ((v.snapshotAck !== undefined && !sequence(v.snapshotAck)) ||
@@ -70,6 +76,7 @@ export function decode(input: string): ClientMessage | undefined {
       return { type: 'input', sequence: v.sequence, epoch: v.epoch, snapshotAck: v.snapshotAck, targetId: v.targetId, x: v.x, z: v.z,
         facingYaw: v.facingYaw, aimPitch:v.aimPitch, technique: v.technique, attack: v.attack, draw:v.draw, sprint: v.sprint, walk: v.walk, block: v.block, dodge: v.dodge, parry: v.parry, interact: v.interact }
     }
+    if (v?.type === 'access' && typeof v.accepting === 'boolean') return { type:'access', accepting:v.accepting }
     if (v?.type === 'route' && [0,1,2].includes(v.index)) return { type: 'route', index: v.index }
     if (v?.type === 'ready' && typeof v.ready === 'boolean') return { type: 'ready', ready: v.ready }
     if (v?.type === 'start' || v?.type === 'reset' || v?.type === 'leave' || v?.type === 'camp-return' || v?.type === 'resync') return { type: v.type }

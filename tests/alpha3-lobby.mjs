@@ -1,3 +1,4 @@
+import { temporaryGuest, multiplayerWizard, draftGuest } from './alpha13-ui-support.mjs'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { writeFile } from 'node:fs/promises'
@@ -9,7 +10,7 @@ const started=performance.now()
 const checkpoint=stage=>phases.push({stage,ms:Math.round(performance.now()-started)})
 const label=process.env.ALPHA7_LOBBY_RUN??'1'
 const startup=[]
-const evidence = new URL('../reports/screenshots-alpha9/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha13/', import.meta.url)
 const state = page => page.evaluate(() => window.abyss.state())
 const wait = (page, fn, input) => page.waitForFunction(fn, input, { timeout: 35_000, polling: 100 })
 async function open() {
@@ -36,30 +37,24 @@ try {
   const p1 = await open()
   const p2 = await open()
   await p1.bringToFront()
-  await click(p1,'[data-page=multiplayer]')
+  await multiplayerWizard(p1,'create')
+  await draftGuest(p1,'Taş Sınama')
   await shot(p1,'05-oda-ac-katil')
   await click(p1,'[data-action=create-room]')
   await wait(p1, () => Boolean(window.abyss.state().room))
   const code = (await state(p1)).room
   checkpoint('host-room-created')
   await p2.bringToFront()
-  await click(p2,'.menu [data-page=multiplayer]')
-  await wait(p2,()=>document.querySelector('dialog.information').open).catch(async error=>{
-    console.error(await p2.evaluate(()=>({mode:window.abyss.state().mode,modals:[...document.querySelectorAll('dialog[open]')].map(dialog=>dialog.className),
-      display:getComputedStyle(document.querySelector('.menu')).display,hidden:document.querySelector('.menu').hidden})))
-    throw error
-  })
-  await p2.locator('dialog.information[open] input[name=room]').evaluate((element,value)=>{
-    element.value=value
-    element.dispatchEvent(new Event('input',{bubbles:true}))
-  },code)
+  await multiplayerWizard(p2,'join')
+  await draftGuest(p2,'Köz Sınama')
+  await p2.locator('[name=room]').fill(code)
   await click(p2,'[data-action=connect]')
   await wait(p2, () => Boolean(window.abyss.state().room)).catch(async error => {
     console.error(await p2.locator('.screen-status').textContent(), errors, await p2.locator('input[name=room]').inputValue())
     throw error
   })
   checkpoint('second-browser-joined')
-  for (const name of ['Mira','Eren']) wires.push(await wire(app.url,{room:code,name}))
+  for (const name of ['Mira','Eren']) wires.push(await wire(app.url,{room:code,name,guest:temporaryGuest(name)}))
   await wait(p1, () => window.abyss.state().members.length === 4)
   await shot(p1,'06-dort-kisilik-lobi')
   for (const page of pages) {
@@ -73,6 +68,14 @@ try {
   await wait(p1, () => !document.querySelector('[data-action=start]').disabled)
   await click(p1,'[data-action=start]')
   await wait(p2, () => window.abyss.state().mode === 'online')
+  await until(() => wires[0].latest?.stage === 'camp','Abyss opened')
+  for(const page of pages){await page.bringToFront();await click(page,'[data-action=ready]')}
+  for(const peer of wires)peer.send({type:'ready',ready:true})
+  await p1.bringToFront()
+  await p1.keyboard.down('w')
+  try {await wait(p1,()=>!document.querySelector('.room-lobby [data-action=start]').disabled)}
+  finally {await p1.keyboard.up('w')}
+  await click(p1,'[data-action=start]')
   await until(() => wires[0].latest?.stage === 'playing','room started')
   await shot(p1,'07-coop-savunma')
   await click(p1,'.hud [data-page=settings]')
@@ -107,7 +110,7 @@ try {
   wires.push(older)
   assert.equal(older.error,'protocol')
   checkpoint('host-resumed-old-protocol-rejected')
-  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha9-lobby-'+label+'.json', import.meta.url), JSON.stringify({
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha13-lobby-'+label+'.json', import.meta.url), JSON.stringify({
     chromium: chrome.version(), participants: 4, browserClients: 2, phases, startup, diagnosticsRedacted:true, hostGrace:true, oldProtocolRejected:true, connectedAfterResume: (await state(p1)).members.filter(m => m.connected).length
   }, null, 2) + '\n')
   console.log('Two Chromium clients plus two wire peers, lobby, start and automatic reconnect passed')

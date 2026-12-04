@@ -80,7 +80,7 @@ try{
   await worker.call('award',companion.id,'fixture:ready',1200,100)
   const a=await open(owner,{mode:'create',world:'camp',worldId:world.id}), code=a.welcome.room
   const b=await open(companion,{room:code})
-  assert.equal((await open(undefined,{room:code})).error,'room')
+  assert.equal((await open(undefined,{room:code})).error,'selection')
   assert.equal(await inspect(a,'merchant'),undefined)
   await go(a,2.65,4.2)
   assert.ok(await inspect(a,'training'))

@@ -1,0 +1,34 @@
+{
+  "checksum": "36db5f94",
+  "hp": [
+    [
+      116,
+      100,
+      44
+    ],
+    [
+      116,
+      100,
+      44
+    ],
+    [
+      116,
+      100,
+      44
+    ],
+    [
+      116,
+      100,
+      44
+    ]
+  ],
+  "seed": 32,
+  "players": 4,
+  "checks": [
+    "explicit avatar, no progression import",
+    "host-only privacy, existing member resume",
+    "capacity",
+    "matching authoritative portal graph",
+    "temporary room ends after real restart"
+  ]
+}

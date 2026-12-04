@@ -14,6 +14,7 @@ export class Connection {
   private token?: string
   private timer?: number
   private dialNotice?: number
+  private dialDeadline?: number
   private retryAt = 0
   private retry = 0
   private disposed = false
@@ -42,6 +43,7 @@ export class Connection {
     this.diagnostics.mark(this.token ? 'reconnect' : 'dial')
     const socket = this.socket = new WebSocket(url)
     if (!this.token) this.dialNotice = window.setTimeout(() => this.state('waiting'), 5000)
+    this.dialDeadline = window.setTimeout(() => socket.close(4000, 'Connection timeout'), 24_000)
     socket.onopen = () => {
       if (socket !== this.socket || this.disposed) return
       this.diagnostics.mark('open')
@@ -62,7 +64,7 @@ export class Connection {
         }
         packet = snapshot
       }
-      if (packet.type === 'welcome' || packet.type === 'error') window.clearTimeout(this.dialNotice)
+      if (packet.type === 'welcome' || packet.type === 'error') {window.clearTimeout(this.dialNotice);window.clearTimeout(this.dialDeadline)}
       if (packet.type === 'welcome') {
         if (packet.v !== PROTOCOL) { this.dispose(); return }
         this.diagnostics.mark(this.token ? 'resumed' : 'welcome')
@@ -96,6 +98,7 @@ export class Connection {
     }
     socket.onclose = event => {
       window.clearTimeout(this.dialNotice)
+      window.clearTimeout(this.dialDeadline)
       if (this.disposed || socket !== this.socket) return
       this.pending.length = 0
       this.diagnostics.mark('disconnect')
@@ -138,6 +141,7 @@ export class Connection {
     this.send({ type: 'leave' })
     window.clearTimeout(this.timer)
     window.clearTimeout(this.dialNotice)
+    window.clearTimeout(this.dialDeadline)
     window.clearInterval(this.heartbeat)
     if (this.socket?.readyState === WebSocket.OPEN || this.socket?.readyState === WebSocket.CONNECTING) this.socket.close()
   }

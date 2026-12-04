@@ -13,7 +13,7 @@ import type { RootKit } from '../../shared/characters/kit.js'
 import { DUNGEON_VERSION } from '../../shared/world/dungeon.js'
 import { dungeonOptions } from '../../shared/world/dungeon-options.js'
 import type { RpgStore } from '../persistence/rpg-store.js'
-import { creationControls, shiftCreationControl, syncCreationControls, creationNotes, readCreation } from './creation-controls.js'
+import { changeAppearance, creationControls, shiftCreationControl, syncCreationControls, creationNotes, readCreation } from './creation-controls.js'
 import { CharacterPreview } from './character-preview.js'
 import { glyphSvg, icon } from './icons.js'
 import { classTree } from './class-tree.js'
@@ -360,6 +360,7 @@ export class RpgPanel {
     }, 'İşlem kaydedildi.', true)
     if (action === 'close') this.dialog.close()
     if (action === 'choice') shiftCreationControl(button)
+    if(this.view==='create'&&(action==='random-look'||action==='undo-look'))changeAppearance(this.dialog.querySelector('form')!,action==='undo-look')
     if (action === 'portrait' || action === 'bust') this.preview?.frameOn(action === 'portrait' ? 'face' : 'torso')
     if(action==='preview-scale')button.setAttribute('aria-pressed',String(this.preview?.toggleScale()??false))
     if(action==='preview-weapon')button.setAttribute('aria-pressed',String(this.preview?.toggleWeapon()??false))

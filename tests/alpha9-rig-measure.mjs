@@ -44,5 +44,5 @@ for(let frame=0;frame<320;frame++){
 times.sort((a,b)=>a-b)
 const report={rigs,actors:40,samples:times.length,median:times[Math.floor(times.length*.5)],p95:times[Math.floor(times.length*.95)],
   method:'Real Three.js procedural geometry and idle bone updates under Node. Canvas texture context stub. No WebGL rendering or GPU upload.'}
-await writeFile(new URL('../reports/alpha9-rig-measure.json',import.meta.url),JSON.stringify(report,null,2)+'\n')
+await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha13-raw/rig.json',import.meta.url),JSON.stringify(report,null,2)+'\n')
 console.log(report)

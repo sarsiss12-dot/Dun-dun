@@ -48,7 +48,7 @@ try{
   finally { await incompatible.close(); await admin.query('UPDATE abyss_schema SET version=1') }
   checks.push('incompatible schema fails closed without resetting existing rows')
   const result={version:fixture.version,lockWaitMs:+lockWaitMs.toFixed(1),checks}
-  await writeFile(new URL('../reports/alpha9-postgres-recovery.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha13-raw/postgres-recovery.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
   console.log(result)
 }finally{
   await backend.close()

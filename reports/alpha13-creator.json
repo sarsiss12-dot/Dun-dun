@@ -1,0 +1,87 @@
+{
+  "coverage": [
+    "alpha12-human-body",
+    "alpha12-human-front",
+    "alpha12-human-three-quarter",
+    "alpha12-human-profile",
+    "alpha12-elf-body",
+    "alpha12-elf-front",
+    "alpha12-elf-three-quarter",
+    "alpha12-elf-profile",
+    "alpha12-dwarf-body",
+    "alpha12-dwarf-front",
+    "alpha12-dwarf-three-quarter",
+    "alpha12-dwarf-profile",
+    "alpha12-orc-body",
+    "alpha12-orc-front",
+    "alpha12-orc-three-quarter",
+    "alpha12-orc-profile",
+    "alpha12-ashborn-body",
+    "alpha12-ashborn-front",
+    "alpha12-ashborn-three-quarter",
+    "alpha12-ashborn-profile",
+    "alpha12-reptile-body",
+    "alpha12-reptile-front",
+    "alpha12-reptile-three-quarter",
+    "alpha12-reptile-profile",
+    "alpha13-human-body",
+    "alpha13-human-front",
+    "alpha13-human-three-quarter",
+    "alpha13-human-profile",
+    "alpha13-elf-body",
+    "alpha13-elf-front",
+    "alpha13-elf-three-quarter",
+    "alpha13-elf-profile",
+    "alpha13-dwarf-body",
+    "alpha13-dwarf-front",
+    "alpha13-dwarf-three-quarter",
+    "alpha13-dwarf-profile",
+    "alpha13-orc-body",
+    "alpha13-orc-front",
+    "alpha13-orc-three-quarter",
+    "alpha13-orc-profile",
+    "alpha13-ashborn-body",
+    "alpha13-ashborn-front",
+    "alpha13-ashborn-three-quarter",
+    "alpha13-ashborn-profile",
+    "alpha13-reptile-body",
+    "alpha13-reptile-front",
+    "alpha13-reptile-three-quarter",
+    "alpha13-reptile-profile"
+  ],
+  "rolls": 180,
+  "viewports": [
+    {
+      "width": 740,
+      "height": 360,
+      "preview": [
+        344,
+        164
+      ]
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "preview": [
+        396,
+        191
+      ]
+    },
+    {
+      "width": 915,
+      "height": 412,
+      "preview": [
+        431,
+        211
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "preview": [
+        528,
+        509
+      ]
+    }
+  ]
+}

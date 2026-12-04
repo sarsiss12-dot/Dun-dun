@@ -107,3 +107,7 @@ Ekonomik değerler, XP/SP kuralları, bütün ırk yetenekleri, sınıf ağacı,
 ## Alpha.9
 
 Görsel RPG günlüğü, sınıf ağı, üç joystick modu, yeni omuz çerçevesi, NPC ölüm/ganimet ayrımı ve görsel biyom ayrıntıları Alpha.9 sahne kapsamıdır. Fiziksel Android, kurulu PWA ve WAN, tam esnek giyim ve retarget, dinamik AI taktikleri ve çoklu web işçisi açık.
+
+## Alpha.13
+
+P0 Multiplayer V2 ve altı özgün yüz profili uygulandı. Geçici oda, yerel Abyss daveti ve Rastgele Görünüş ana kabul akışları. Güvenli aktif sefer katılım kuyruğu, tam ekipman retarget ve yeni oda mimarisi açık. [Teslimat ve doğrulama](../reports/ALPHA13-SUMMARY.md)

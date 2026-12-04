@@ -1,3 +1,4 @@
+import { temporaryGuest, multiplayerWizard } from './alpha13-ui-support.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { devices } from 'playwright-core'
@@ -5,7 +6,7 @@ import { browser, production } from './browser-support.mjs'
 import { wire } from './coop-support.mjs'
 
 const app = await production(), chrome = await browser()
-const evidence = new URL('../reports/screenshots-alpha9/expedition/', import.meta.url)
+const evidence = new URL('../reports/screenshots-alpha13/expedition/', import.meta.url)
 const output = { checks:[], viewport:{width:844,height:390}, driver:'ANGLE SwiftShader', evidenceMode:'Expedition navigation relocates to named set pieces. Interaction, checkpoint, settlement, drop and pickup are normal gameplay.' }
 await mkdir(evidence,{ recursive:true })
 const context = await chrome.newContext({ ...devices['Pixel 7'],viewport:output.viewport,deviceScaleFactor:1 })
@@ -111,13 +112,17 @@ try {
   await click(rpg('[data-rpg=close]'))
   output.checks.push('Abyss return produces three ordered route choices, merchant stock and buy, smith services, two root techniques and two cross-study choices.')
   await menu()
-  await click('[data-page=multiplayer]')
-  await a.locator('[name=shared-camp]').check()
+  await multiplayerWizard(a,'create')
   await click('[data-action=create-room]')
-  await wait(()=>window.abyss.state().members?.length===1 && document.querySelector('.room-lobby')?.classList.contains('shared-camp'))
+  await wait(()=>window.abyss.state().members?.length===1)
   const { room } = await state()
-  for (let i=2; i<=4;i++) peers.push(await wire(app.url,{room,name:'Deneme '+i}))
+  for (let i=2; i<=4;i++) peers.push(await wire(app.url,{room,name:'Deneme '+i,guest:temporaryGuest('Deneme '+i)}))
   await wait(()=>window.abyss.state().members?.length===4)
+  await click('.room-lobby [data-action=ready]')
+  for (const peer of peers) peer.send({type:'ready',ready:true})
+  await wait(()=>window.abyss.state().members?.every(member=>member.ready))
+  await click('.room-lobby [data-action=start]')
+  await wait(()=>document.querySelector('.room-lobby')?.classList.contains('shared-camp'))
   await shot('11-four-in-online-abyss')
   await click('.room-lobby [data-action=ready]')
   for (const peer of peers) peer.send({type:'ready',ready:true})
@@ -136,7 +141,7 @@ try {
   assert.ok(peers.every(peer=>peer.latest.world.checksum===online.world.checksum))
   output.checks.push('Four clients in shared Abyss, ready gate, portal distance, movement into dungeon and matching authoritative graph.')
   assert.deepEqual(errors,[])
-  await writeFile(new URL('../reports/alpha9-browser-expedition.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha13-browser-expedition.json',import.meta.url),JSON.stringify(output,null,2)+'\n')
   console.log(JSON.stringify(output))
 } finally {
   for (const peer of peers) peer.socket.terminate()

@@ -50,3 +50,7 @@ SQL kayıt, ekonomi ve journal işlemleri ortak transaction sözleşmesinden ça
 ## Alpha.9
 
 UI ikonları, RPG kartları ve sınıf grafiği `client/ui` altında ortak veriyle çizilir. Envanter işlemleri eski store ve oda komutlarını kullanır. Viewport teması ve ceset ömrü istemcidedir. Protokol 7, jeneratör 6 ve depolama şemaları korunur. Eski joystick tercihi IndexedDB tercih şeması 5'e taşınır.
+
+## Alpha.13
+
+Multiplayer V2, `MultiplayerPanel` ile tarayıcı seçimini `Room` otoritesinden ayırır. `GuestTemplate` yalnız ad, ırk, kök ve görünüş alır. Yeni geçici gezgin ve kişisel depo oda ömrüyle sınırlı. `Room.character` doğrulanmış otoriteyi döndürür, görsel avatar sorgusu iki oda türünü destekler. [Teslimat ve doğrulama](../reports/ALPHA13-SUMMARY.md)

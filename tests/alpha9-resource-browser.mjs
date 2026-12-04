@@ -63,6 +63,6 @@ try {
   assert.deepEqual(errors,[])
   const result = { cycles:20, releasedPreviewContexts:releases, samples,
     method:'Production Chromium, prepared local save, six Creator races, alternating real equipment. CDP GC after every five closed panels. GPU memory excluded.' }
-  await writeFile(new URL('../reports/alpha9-resource-browser.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
+  await writeFile(new URL('../reports/alpha13-raw/creator-resources.json',import.meta.url),JSON.stringify(result,null,2)+'\n')
   console.log(result)
 } finally { await engine.close(); await server.stop() }

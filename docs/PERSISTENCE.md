@@ -46,3 +46,7 @@ PostgreSQL işlemleri bir bağlantıda READ COMMITTED ve transaction advisory lo
 ## Alpha.9
 
 Alpha.9 yerel arşiv 2, SQLite 3 ve PostgreSQL 1 şemalarını korur. Kayıt işlemleri ve aktif sefer journal'ı değişmedi. Yalnız görünüm tercihleri şema 5'e taşındı. Yetkili production PostgreSQL bağlantısı ve dağıtık geçiş bu fazda açık kalır.
+
+## Alpha.13
+
+Geçici şablon alımı yerel seviye, eşya, SP veya dünya derinliğini içe aktarmaz. Oda RAM’inde sefer sonucu ve ayrı kişisel depo vardır. Yerel Abyss’ten oda açarken önce yerel kayıt işlemi denetlenir ve ilk geçerli snapshot gelene kadar solo durum korunur. SQLite 3, PostgreSQL 1 ve yerel arşiv 2 kullanılır. [Teslimat ve doğrulama](../reports/ALPHA13-SUMMARY.md)

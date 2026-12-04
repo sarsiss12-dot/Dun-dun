@@ -1,6 +1,6 @@
 import { ACTOR_FIELDS, type Peer, type Snapshot } from './messages.js'
 
-const metadata = ['stage', 'host', 'members', 'world', 'open', 'keys', 'escaped', 'broken', 'drops', 'result', 'camp', 'durable', 'runId', 'projectiles'] as const
+const metadata = ['stage', 'host', 'members', 'world', 'open', 'keys', 'escaped', 'broken', 'drops', 'result', 'camp', 'durable', 'temporaryRpg', 'roomInfo', 'runId', 'projectiles'] as const
 type Metadata = Pick<Snapshot, typeof metadata[number]>
 const peerFields = [...ACTOR_FIELDS.slice(1), 'ack'] as readonly Exclude<keyof Peer, 'id'>[]
 const peerBits=peerFields.map((_,i)=>2 ** i)

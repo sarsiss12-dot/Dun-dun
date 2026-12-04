@@ -35,7 +35,7 @@ async function connect(payload, cookie) {
 }
 try {
   await start()
-  assert.deepEqual(health, { status:'ok', version:'0.1.0-alpha.12', protocol:7, persistence:'ready' })
+  assert.deepEqual(health, { status:'ok', version:'0.1.0-alpha.13', protocol:8, persistence:'ready' })
   const a = await request('profile','POST'), b = await request('profile','POST')
   assert.equal(a.status,201); assert.equal(b.status,201)
   assert.match(a.headers.get('set-cookie'),/HttpOnly; SameSite=Strict/)
@@ -129,7 +129,7 @@ try {
   await until(() => solo.socket.readyState === 3,'revoked socket closed')
   checks.push('real SIGTERM/restart with the same SQLite file, session rotation, live revocation and isolated world progress')
   const result = { successful:checks.length, checks }
-  await writeFile(new URL('../reports/alpha9-storage-tests.json',import.meta.url), JSON.stringify(result,null,2)+'\n')
+  await writeFile(process.env.ABYSS_TEST_OUTPUT ?? new URL('../reports/alpha13-raw/storage.json',import.meta.url), JSON.stringify(result,null,2)+'\n')
   console.log(result)
 } finally {
   for (const socket of sockets) socket.terminate()

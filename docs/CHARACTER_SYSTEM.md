@@ -15,3 +15,7 @@ Altı ırkın passif, aktif ID ve zayıflık bilgisinden sadece belirli modifier
 **Uygulandı.** Seviye 5/15/30’da Abyss sınıf geçişi, seviye 2 kök yeteneği ve SP koşulları oynanabilir. Üç meslek ve tüm onaylı 66 düğüm korunur.
 
 **Kısmen uygulandı veya planlandı.** Geniş uzmanlık yetenekleri ve tam ırksal pasifler açık. [Yetenekler](SKILL_SYSTEM.md).
+
+## Alpha.13
+
+Altı ayrı anatomik yüz profili, ırka uygun saç ve sakal kuralları ortak Creator ve oyun görünümünde kullanılır. Rastgele Görünüş yalnız kozmetik seçenekleri değiştirir. Yeni ırk, meslek veya isim seçimi mevcut görünüş zarından bağımsızdır. [Teslimat ve doğrulama](../reports/ALPHA13-SUMMARY.md)

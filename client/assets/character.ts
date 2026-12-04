@@ -1,8 +1,9 @@
+import { sculptPortrait, skinTone } from './portrait.js'
 import { BODY_PROPORTIONS } from '../animation/body-proportions.js'
 import { isSpecialtyWeapon, isTwoHanded } from '../../shared/combat/weapon-families.js'
 import { jointBands, shirtWeights, weightedCloth } from './humanoid-skin.js'
 import type { EnemyRole } from '../../shared/combat/enemies.js'
-import { DEFAULT_LOOK, EYES, HAIR, SKIN, type Race, type Appearance } from '../../shared/rpg/races.js'
+import { DEFAULT_LOOK, type Race } from '../../shared/rpg/races.js'
 import { template } from '../../shared/rpg/items.js'
 import type { Character } from '../../shared/rpg/save.js'
 import { jointSkin } from './joint-skin.js'
@@ -90,149 +91,26 @@ function makeCloak(parent: T.Object3D, m: T.Material, border: T.Material, torn =
   return bones
 }
 
-function face(parent: T.Object3D, undead: boolean, detail: T.Object3D, race: Race = 'human', look: Appearance = DEFAULT_LOOK) {
+function skeletonFace(parent: T.Object3D, detail: T.Bone) {
   const eyelids: T.Bone[] = []
-  const marked = { human: SKIN[look.skin], elf: SKIN[look.skin], dwarf: SKIN[look.skin], orc: [0x817b5f,0x625f50,0x929178,0x535644][look.skin],
-    ashborn: [0xafa9a0,0x827d90,0xc4b6ad,0x656677][look.skin], reptile: [0x889456,0x5a775e,0x9c9e6a,0x536758][look.skin] }
-  const skin = surface(undead ? 0xd4c4a4 : marked[race])
-  const skinShade = surface(undead ? 0xa5a187 : new T.Color(marked[race]).multiplyScalar(.72).getHex())
-  const hair = surface(HAIR[look.hairColor])
-  const hairLight = surface(new T.Color(HAIR[look.hairColor]).multiplyScalar(1.42).getHex())
-  const dark = surface(0x332a35)
-  const eye = surface(0xcfd4be)
-  const iris = new T.MeshStandardMaterial({ color: undead ? 0xffa765 : EYES[look.eyes], emissive: undead ? 0xc75127 : 0x000000, emissiveIntensity: .5 })
-  const skull: [number, number, number, number][] = [[-.036,.045,.052,.027],[-.007,.072,.075,.028],[.03,.093,.09,.009],
+  const bone = surface(0xd4c4a4), shade = surface(0xa5a187), dark = surface(0x332a35)
+  const iris = new T.MeshStandardMaterial({color:0xffa765, emissive:0xc75127, emissiveIntensity:.5})
+  mesh(parent,loft([[-.036,.045,.052,.027],[-.007,.072,.075,.028],[.03,.093,.09,.009],
     [.067,.104,.089,.005],[.102,.108,.097,.002],[.135,.101,.087,-.006],[.164,.109,.092,0],
-    [.204,.097,.088,-.003],[.239,.058,.064,-.008],[.25,.002,.005,-.022]]
-  const jaw = { human: 1, elf: .75, dwarf: 1.16, orc: 1.33, ashborn: .78, reptile: .87 }[race]
-  const brow = { human: 1, elf: .95, dwarf: 1.14, orc: 1.16, ashborn: 1.01, reptile: 1.04 }[race]
-  if (!undead) for (const ring of skull) {
-    const lower = 1 - T.MathUtils.smoothstep(ring[0], .035, .135)
-    ring[1] *= T.MathUtils.lerp(brow, jaw + look.face * .06, lower)
-    ring[2] *= T.MathUtils.lerp(1, jaw, lower)
-    if (race === 'orc') ring[3] += lower * .026
-    if (race === 'ashborn' && ring[0] < .16) ring[3] -= .008
+    [.204,.097,.088,-.003],[.239,.058,.064,-.008],[.25,.002,.005,-.022]],30,true),bone)
+  for (const side of [-1,1]) {
+    ellipsoid(parent,bone,[side*.107,.106,-.003],[.021,.037,.019])
+    ellipsoid(detail,shade,[side*.12,.105,.009],[.008,.022,.009])
+    const x=side*.045
+    ellipsoid(parent,dark,[x,.132,.076],[.028,.024,.009])
+    const eye=joint(detail,'eyelid',x,.132,.076)
+    eyelids.push(eye)
+    ellipsoid(eye,iris,[-side*.002,0,.013],[.012,.01,.002])
+    mesh(detail,tube([[side*.02,.157,.083],[x,.159,.086],[side*.071,.151,.074]],.005,5),shade)
+    for(let i=-3;i<=3;i++)ellipsoid(detail,bone,[i*.012,.052+side*.008,.104-Math.abs(i)*.004],[.0056,.009,.007],8)
   }
-  mesh(parent, loft(skull, 30, true), skin)
-  for (const side of [-1, 1]) {
-    if (!undead && race === 'elf') {
-      const ear = loft([[-.037,.005,.006,0],[-.021,.019,.011,0],[.006,.025,.015,-.004],[.038,.014,.009,-.008],[.077,.001,.001,-.024]], 9)
-      const tip = mesh(parent, ear, skin, side * .113, .133, -.005)
-      tip.rotation.z = -side * .82
-      tip.rotation.x = -.52
-      ellipsoid(detail, skinShade, [side*.128,.14,.006],[.013,.021,.006], 9).rotation.z = -side*.7
-    } else {
-      ellipsoid(parent, skin, [side*.107*brow,.106,-.003],[.021,.037,.019])
-      ellipsoid(detail, skinShade, [side*.12*brow,.105,.009],[.008,.022,.009])
-    }
-    if (!undead && race === 'orc') {
-      const tusk=mesh(parent,tube([[0,0,0],[side*.005,.024,.008],[side*.003,.046,.002]],.011,6),eye,side*.067,.036,.119)
-      tusk.rotation.z=side*.12
-      ellipsoid(detail,skinShade,[side*.067,.056,.105],[.022,.035,.025],9)
-    }
-    const depth = race === 'dwarf' || race === 'orc' ? .085 : .076
-    if(!undead){
-      const temple = race==='dwarf'? .047 : .039
-      ellipsoid(detail,skin,[side*.067*brow,.106,.068],[temple,.032,.025],11)
-      ellipsoid(detail,skin,[side*.045*brow,.151,.077],[.029,.014,.017],10).rotation.z=side*-.1
-    }
-    const eyeX = side * .045 * brow
-    const shape = race === 'reptile' ? 1.12 : race === 'elf' ? .79 : 1
-    ellipsoid(parent, dark, [eyeX,.132,depth],[undead ? .028 : .022,undead ? .024 : .009*shape,.009])
-    const eyeRig = joint(detail, 'eyelid', eyeX, .132, depth)
-    eyelids.push(eyeRig)
-    if (!undead) ellipsoid(eyeRig, eye, [0,0,.008],[.016,.0054*shape,.005])
-    ellipsoid(eyeRig, iris, [-side*.002,0,.013],[undead ? .012 : race === 'reptile' ? .003 : .005,undead ? .01 : .0055,.002])
-    const eyebrow=undead?.005:race==='dwarf'?.008:.005
-    mesh(detail,tube([[side*.02,.157,depth+.007],[side*.046*brow,.159,depth+.010],[side*.071*brow,.151,depth-.002]],eyebrow,5),undead?skinShade:hair)
-    if (!undead) ellipsoid(detail, skinShade, [side * .02, .089, .099], [.011, .008, .01])
-  }
-  if (undead) {
-    ellipsoid(parent, dark, [0, .091, .091], [.017, .018, .01])
-    for (const sign of [-1, 1]) for (let i = -3; i <= 3; i++) {
-      ellipsoid(detail, skin, [i * .012, .052 + sign * .008, .104 - Math.abs(i) * .004], [.0056, .009, .007], 8)
-    }
-    mesh(parent, tube([[-.049, .05, .093], [0, .055, .102], [.049, .05, .093]], .009, 5), dark)
-    return eyelids
-  }
-  const nose = race === 'dwarf' ? 1.27 : race === 'elf' ? .88 : 1
-  const snout=race==='dwarf'?.024:race==='elf'?.006:.014
-  mesh(parent, loft([[.079,.008,.008,.101],[.092,.019,.024,.106+snout],[.112,.014,.022,.099+snout*.6],
-    [.136,.011,.013,.082+snout*.42],[.158,.006,.006,.077]],14).scale(nose,1,1),skin)
-  if(race!=='reptile')for(const side of [-1,1])
-    ellipsoid(detail,skinShade,[side*.012*nose,.091,.121+snout],[.0085,.004,.003],8)
-  mesh(parent, tube([[-.034, .052, .091], [0, .055, .106], [.034, .052, .091]], .004, 5), dark)
-  mesh(detail, tube([[-.029, .045, .097], [0, .043, .107], [.029, .045, .097]], .005, 5), skinShade)
-  if (race === 'reptile') {
-    ellipsoid(parent, skin, [0,.094,.114], [.079,.058,.091])
-    ellipsoid(parent, skinShade, [0,.046,.13], [.071,.028,.075])
-    mesh(parent, tube([[-.063,.069,.143],[0,.066,.204],[.063,.069,.143]], .003, 5), dark)
-    for (let i = 0; i < 5; i++) mesh(parent, new T.ConeGeometry(.015,.04,5), skinShade, 0, .25 - i*.019, -.048 - i*.012).rotation.x = -.58
-    return eyelids
-  }
-  if (race === 'ashborn') mesh(parent, tube([[-.072,.197,.065],[-.059,.174,.077],[-.075,.158,.067],[-.052,.144,.08]], .0026, 4), surface(0x5a437d))
-  if (look.beard === 3) mesh(detail,tube([[-.039,.046,.104],[-.022,.061,.117],[0,.057,.116],[.022,.061,.117],[.039,.046,.104]],.006,6),hair)
-  if (look.beard === 1 || look.beard === 2) {
-    const broad=race==='dwarf'?1.16:1
-    const long=look.beard===2||race==='dwarf'
-    const beardGrowth=loft([[long?-.086:-.036,.041,.066,.065],[-.019,.077*broad,.089,.068],[.024,.092*broad,.092,.027],
-      [.061,.095*broad,.091,.01]],25)
-    const positions=beardGrowth.getAttribute('position')
-    for(let i=positions.count-26;i<positions.count;i++){
-      const edge=Math.abs(positions.getX(i))/(.095*broad)
-      positions.setY(i,.028+.061*edge**2.3+Math.sin(i*2.4)*.007)
-    }
-    beardGrowth.computeVertexNormals()
-    mesh(parent,beardGrowth,hair)
-    for(let i=-4;i<=4;i++){
-      const x=i*.016
-      mesh(detail,tube([[x,.039,.11+(1-Math.abs(i/4))*.014],[x*.88,-.001,.147-Math.abs(i)*.005],
-        [x*.69,long?-.075:-.024,.119-Math.abs(i)*.004]],.0035,5),hairLight)
-    }
-  }
-  if (race === 'dwarf' && look.beard === 2) for (const side of [-1,1]) {
-    for (let strand=0; strand<3; strand++) {
-      const x = side * .038
-      const points: [number,number,number][] = []
-      for (let k=0; k<9; k++) {
-        const angle = k * 1.23 + strand * Math.PI * 2 / 3
-        points.push([x + Math.sin(angle)*.008, .035-k*.017, .114+Math.cos(angle)*.008-k*.0015])
-      }
-      mesh(detail,tube(points,.0065,5),strand===1 ? hairLight : hair)
-    }
-    ellipsoid(detail,hairLight,[side*.038,-.108,.10],[.012,.008,.012],8)
-  }
-  if (!look.hair) return eyelids
-  const hairCrown = joint(parent, 'hairCrown', 0,0,0)
-  if (look.hair === 2) ellipsoid(hairCrown, hair, [0,.115,-.11], [.073,.115,.038])
-  if (look.hair === 3) {
-    mesh(hairCrown, tube([[0,.184,-.11],[0,.147,-.159],[.014,.071,-.177],[.029,-.008,-.15]],.028,8),hair)
-    ellipsoid(hairCrown,hairLight,[0,.154,-.155],[.032,.011,.027],9)
-  }
-  if (look.hair === 4) for (let i=0; i<6; i++) {
-    const x=(i-2.5)*.032
-    mesh(hairCrown,tube([[x*.66,.227,.027],[x*.85,.28-i%2*.025,.072],[x+.015,.207,.117],[x+.021,.154+i%3*.015,.091]],.014,5),i%2?hair:hairLight)
-  }
-  const cap=loft([[.127,.084,.06,-.035],[.156,.112,.093,-.024],[.2,.115,.107,-.01],
-    [.233,.101,.089,-.004],[.254,.071,.067,-.017],[.265,.009,.013,-.031]],26)
-  const hairline=cap.getAttribute('position')
-  for(let i=0;i<54;i++) {
-    const side=hairline.getX(i)
-    if(hairline.getZ(i)>0) hairline.setY(i,hairline.getY(i)+.025+.014*Math.sin(side*32)+.02*Math.cos(side*17))
-  }
-  cap.computeVertexNormals()
-  mesh(hairCrown,cap,hair)
-  ellipsoid(hairCrown, hair, [0, .146, -.067], [.097, .072, .046])
-  for (let i = 0; i < 13; i++) {
-    const x = (i - 6) * .0165
-    const y = .226 - Math.abs(i - 6) * .004
-    mesh(hairCrown, tube([[x * .91, y - .026, .077 - Math.abs(x) * .32],
-      [x * .83 + .014, y + .019, .071 - Math.abs(x) * .38], [x * .63 + .02, y + .026, -.031],
-      [x * .7, y - .088 + Math.abs(x) * .29, -.106]], .0065, 4), i % 3 === 0 ? hairLight : hair)
-  }
-  for (const x of [-.088, .088]) {
-    ellipsoid(hairCrown, hair, [x, .154, .037], [.021, .054, .029])
-  }
+  ellipsoid(parent,dark,[0,.091,.091],[.017,.018,.01])
+  mesh(parent,tube([[-.049,.05,.093],[0,.055,.102],[.049,.05,.093]],.009,5),dark)
   return eyelids
 }
 
@@ -291,9 +169,12 @@ export function makeCharacter(kind: 'human' | 'skeleton' | 'guard', outfit: Outf
   }
   const under = surface(cloth?.base ?? 0x303d4a, .98, 0, clothTexture)
   const cloakMat = new T.MeshStandardMaterial({ color: 0x305d75, roughness: .96, map: clothTexture, side: T.DoubleSide })
-  const eyelids = face(head, undead, detail, race, look)
-  if(!undead&&race==='dwarf')head.scale.set(.92,1.19,1.04)
-  if(!undead&&race==='orc')head.scale.set(1.06,.98,1.13)
+  const eyelids = undead ? skeletonFace(head,detail) : sculptPortrait(head,detail,race,look)
+  if(!undead) {
+    const throat = loft([[-.052,.067,.059,.005],[-.021,.060,.053,.008],[.026,.049,.048,.005],[.074,.052,.050,.011]],18)
+    throat.scale(anatomy.neck,1,anatomy.neck)
+    mesh(neck,throat,surface(skinTone(race,look.skin),.91))
+  }
   const tail = race === 'reptile' && !undead ? joint(hips, 'tail', 0,0,-.085) : undefined
   const tailMiddle=tail&&unified ? joint(tail,'tailMiddle',.031,-.249,-.34) : undefined
   const tailTip=tailMiddle ? joint(tailMiddle,'tailTip',.081,-.111,-.24) : undefined

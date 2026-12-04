@@ -42,3 +42,7 @@ B / Painted Fantasy Grimdark ana gidiş yönü. Esnek kol, avuç, bacak, kalça,
 ## Alpha.9
 
 Taş/metal RPG günlüğünde çizimler prosedürel vektördür. Altı rota görseli ayrı mimari silüet kullanır. Cüce baş oranı, omuz ve el hacmi ile ork çene, boyun ve dişleri revize edildi. Mezarlık kökü ve Kül Mahzeni kırık lahitleri sahneye özgün iz ekler. Dungeon meşalesi ortak geometriyle daha dar, hareketli silüet kullanır.
+
+## Alpha.13
+
+Özgün yüz kesitleri ırka göre kafatası, alın, çene, göz ve burun/ağız oranı taşır. Elmacık kemiği ana yüzeyin parçasıdır. Önizleme ve oyunda aynı model üretilir. Kanıtlar Alpha.12 ve Alpha.13 üretim Chromium sürümlerinden çekildi. [Teslimat ve doğrulama](../reports/ALPHA13-SUMMARY.md)

@@ -4,7 +4,16 @@
 
 İkonlu RPG günlüğü ekipman, çanta, statlar ve rota kartlarını gösterir. Çiftçi, Serseri ve Öğrenci sekmelerinden 66 sınıf düğümünü gez. Mobilde HUD Düzenle ekranında Sabit, Dinamik ve Hibrit joystick seçenekleri bulunur. Karakter oluşturucu yatay üç panelde görünüm, canlı 3D model ve ırk özelliklerini gösterir. Abyss’te Eğitim veya Büyü Öğretmeni üzerinden uzmanlık öğren, aktiflerin rütbesini yükselt ve Z/X yuvalarını değiştir. Tüccar, depo ve takasta mühimmat ile sarf miktarları ayarlanabilir. Bir ok destesi 25, arbalet oku destesi 20 birim taşır. Çevrimiçi kalıcı işlemler doğrulanmış SQLite veya PostgreSQL oturumu gerektirir.
 
-**0.1.0-alpha.12** · Türkçe 3D Soulslike prototipi. Ana menüde Karakterler’e gir ve üç yuvadan birini seç. Altı ırktan bir karakter yarat ve bağımsız bir dünya kaydet. Seçili karakter olmadan Oyuna Gir solo Kül Mahzeni’ni açar. Grafik Laboratuvarı Painted Fantasy Grimdark B, deneysel A/C ve üç kök görünümü sunar. Prosedürel Keşif ile bir seed seçip yeni mahzene in. Multiplayer menüsünden 1–4 kişilik otoriter savaş odası aç veya kodla katıl. TPS varsayılandır ve oyun sırasında FPS’ye geçilebilir.
+**0.1.0-alpha.13** · Türkçe 3D Soulslike prototipi. Ana menüde Karakterler’e gir ve üç yuvadan birini seç. Altı ırktan bir karakter yarat ve bağımsız bir dünya kaydet. Seçili karakter olmadan Oyuna Gir solo Kül Mahzeni’ni açar. Grafik Laboratuvarı Painted Fantasy Grimdark B, deneysel A/C ve üç kök görünümü sunar. Prosedürel Keşif ile bir seed seçip yeni mahzene in. Multiplayer menüsünden 1–4 kişilik otoriter savaş odası aç veya kodla katıl. TPS varsayılandır ve oyun sırasında FPS’ye geçilebilir.
+
+## Arkadaşlarla oynama
+
+1. Ana menüde **Multiplayer**, yerel Abyss’te **Arkadaşlar** menüsünü aç. **Oda oluştur** veya **Odaya katıl** seç.
+2. Bir gezgin seç veya yarat. Geçici oda seçilen ad, görünüş, ırk ve kök meslekle seviye 1’den başlar. Yerel gezginin seviyesi, altını ve eşyaları cihazındaki kayıtta kalır. **Rastgele Görünüş** yalnız görünüşü değiştirir. **Geri Al** son görünüşe döner.
+3. Odayı kuran kişi bir dünya şablonu veya yeni seed seçer. Arkadaşın kendi gezginiyle oda kodunu girer. İkiniz **Hazırım** deyince ev sahibi **Abyss’i aç** düğmesine basar.
+4. Ortak Abyss’te rota seçip yeniden hazır olun. Ev sahibi portala yürür ve **Portalın mührünü aç** düğmesine basar. Devam eden seferin yeni üyeleri sonraki Abyss’e kadar bekler. Kısa kopmada mevcut üyeler yeniden bağlanabilir.
+
+Geçici odada sefer kazancı, eğitim, ekipman ve kişisel depo o sunucu sürecinde yaşar. Doğrulanmış profillerin ortak deposu ve ticareti kalıcı kurulumda kullanılabilir. Kalıcı odayı açan kullanıcı kendi doğrulanmış dünyasını seçer, arkadaşlar kendi doğrulanmış gezginleriyle katılır. [Saha kılavuzu](reports/ALPHA13-FIELD-TEST.md) · [Teslimat](reports/ALPHA13-SUMMARY.md) · [Taslak PR #13](https://github.com/sarsiss12-dot/Dun-dun/pull/13)
 
 ## Çalıştırma
 
@@ -41,7 +50,7 @@ ABYSS_SOAK_SECONDS=1800 npm run test:soak
 npm run test:dungeon
 ```
 
-Test sunucusu bağımsız bir geçici port kullanır. Tarayıcı testi varsayılan olarak Chromium SwiftShader ile tekrarlanabilir yazılım render’ı kullanır. Görselleri ve ölçümleri `reports/` altına yazar. Eş koşullu sürüm karşılaştırması için Alpha.8 çalışma ağacında production build al ve `ABYSS_BASELINE_DIR=/mutlak/alpha8/yolu ABYSS_PERF_SAMPLE_MS=30000 npm run test:performance` çalıştır. `npm run record:gameplay` iki tarayıcılı oda kontrolünü çalıştırır ve oynanış WebM’i alır. Oyun istemcisi normal tarayıcının WebGL sürücüsünü kullanır.
+Test sunucusu bağımsız bir geçici port kullanır. Tarayıcı testi varsayılan olarak Chromium SwiftShader ile tekrarlanabilir yazılım render’ı kullanır. Görselleri ve ölçümleri `reports/` altına yazar. Eş koşullu sürüm karşılaştırması için Alpha.12 çalışma ağacında production build al ve `ABYSS_BASELINE_DIR=/mutlak/alpha12/yolu ABYSS_PERF_SAMPLE_MS=30000 npm run test:performance` çalıştır. `npm run record:gameplay` iki tarayıcılı oda kontrolünü çalıştırır ve oynanış WebM’i alır. Oyun istemcisi normal tarayıcının WebGL sürücüsünü kullanır.
 
 ## RPG ve kayıtlar
 
@@ -88,17 +97,17 @@ Co-op için bir oyuncu oda kurar, diğerleri kod ile katılır. Herkes hazır ol
 
 ## Render
 
-1. Render Dashboard’da mevcut **dun-and-dun-abyss** Web Service ayarlarında `sarsiss12-dot/Dun-dun` deposuna bağlı dalı `codex/abyss-immersion-polish0` olarak seç. Root Directory boş kalsın.
+1. Render Dashboard’da mevcut **dun-and-dun-abyss** Web Service ayarlarında `sarsiss12-dot/Dun-dun` deposuna bağlı dalı `codex/abyss-multiplayer-creator0` olarak seç. Root Directory boş kalsın.
 2. Service Name `dun-and-dun-abyss`, Runtime **Node**, Region **Frankfurt**, Instance **Free**. Environment'a `NODE_VERSION=22.22.0` ve `NPM_CONFIG_INCLUDE=dev` ekle. Bu ayar build sırasında TypeScript ve Vite’ı kurar.
 3. Build Command `npm ci && npm run build`, Start Command `npm start`, Health Check Path `/health`. İstersen aynı değerler için repodaki `render.yaml` dosyasını belirterek Blueprint kullan.
-4. Deploy sonrası HTTPS sayfasını ve `/health` yanıtını aç. `version=0.1.0-alpha.12` ve `protocol=7` beklenir. Free yapılandırmasında `persistence=temporary` beklenir. İki sekmede aynı odayı aç, hazır olup ortak bir kırılabilir nesne ve ganimeti doğrula. Sunucu Render’ın `PORT` değerini kullanır ve `0.0.0.0` üzerinde dinler. Tarayıcı HTTPS üzerinden `wss://<servis>/ws` kullanır.
+4. Deploy sonrası HTTPS sayfasını ve `/health` yanıtını aç. `version=0.1.0-alpha.13` ve `protocol=8` beklenir. Free yapılandırmasında `persistence=temporary` beklenir. İki sekmede aynı odayı aç, hazır olup ortak bir kırılabilir nesne ve ganimeti doğrula. Sunucu Render’ın `PORT` değerini kullanır ve `0.0.0.0` üzerinde dinler. Tarayıcı HTTPS üzerinden `wss://<servis>/ws` kullanır.
 5. Sunucu oda durumu bellektedir. Tarayıcı tercihleri ve solo RPG arşivi ayrı IndexedDB veritabanlarında tutulur. Render diski üzerinde kalıcı karakter veya dünya kaydı tutulmaz.
 
-Alpha.11 yapılandırması repoda hazır (`render.yaml` dalı `claude/abyss-depth-party0`, Node 22.22.0). Canlı Render dağıtımı bu teslimatta yapılmadı. Free yeniden başlatması RAM’deki odaları sonlandırır.
+Alpha.13 yapılandırması repoda hazır (`render.yaml` dalı `codex/abyss-multiplayer-creator0`, Node 22.22.0). Canlı Render dağıtımı bu teslimatta yapılmadı. Free yeniden başlatması RAM’deki odaları sonlandırır.
 
 ## Codex Cloud
 
-Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değerlerle değiştir. Ortam düzenleyicisinde repo dalını seçemiyorsan kurulumdan önce çalışma ağacında `git fetch origin` ve `git switch --track origin/codex/abyss-immersion-polish0` çalıştır.
+Eski statik HTML serve ve setup komutlarını yeni dal için aşağıdaki değerlerle değiştir. Ortam düzenleyicisinde repo dalını seçemiyorsan kurulumdan önce çalışma ağacında `git fetch origin` ve `git switch --track origin/codex/abyss-multiplayer-creator0` çalıştır.
 
 - Node çalışma zamanı 22.16+ (Render ile eşleştirmek için 22.22.0).
 - Setup `npm ci`. Test `npm run typecheck && npm test`.
@@ -118,8 +127,12 @@ Alpha.11 yetenek erişimi: `node tests/alpha11-skill-hud.mjs` (gerçek UI ile ö
 
 `npm run build` sonrasında `node tests/alpha10-routes.mjs` gerçek Room, portal, SQLite sonucu ve olay izlemeli botlarla tam rota matrisini çalıştırır. Anahtarlar: `ABYSS_BOT` (`alpha9`, `novice`, `guarded`, `tactical`), `ABYSS_BALANCE` (`alpha9`, `alpha10`, `alpha11`, `alpha12`), `ABYSS_PREP` (`alpha9`, `alpha10`, `alpha12`: ölçülü ekipman alımı, demirci yükseltmesi ve SP eğitimi), `ABYSS_SEEDS`, `ABYSS_GROUPS`, `ABYSS_ROUTE_ATTEMPTS`, `ABYSS_MAX_DEPTH`, deney için `ABYSS_GOLD_RULE` (`contribution` dahil), `ABYSS_XP_RULE` (`last-hit`, `contribution`), `ABYSS_AI_SLOTS`, `ABYSS_AI12=0` (Alpha.12 tehdit/arka hat/arama kapalı), `ABYSS_LOOT`, `ABYSS_AFK`. `node tests/alpha10-matrix.mjs` 14 kolu dört paralel süreçte `reports/alpha10-raw/` altına yazar. `node tests/alpha10-compare.mjs etiket=dosya.json …` Markdown kıyas tablosu üretir. `node tests/alpha10-progression.mjs`, `node tests/alpha10-route-perf.mjs` ve `node tests/alpha10-stat-ui.mjs` ilerleme modeli, otoriter tick maliyeti ve eğitim kartı içindir. Denge profili `shared/combat/tuning.ts` içindedir; üretim her zaman varsayılan `alpha12` profilini kullanır (Alpha.11 derinlik eğrisi, Gölge Adımı, minyon kotası ve saldırı slotları üstüne onaylı D ödülü: katkı altını + katkı XP'si, AI tehdit tablosu, ranged arka hat, son görülen konum araması, derinlik 11/21/31 boss varyantları); `alpha11`, `alpha10` ve `alpha9` eski kuralları birebir verir. Tarayıcı testleri Chromium yolunu `CHROMIUM_PATH` ile alır.
 
-## Alpha.9 için testler
+## Ek regresyon testleri
 
 `npm run build && npm test` ardından `node tests/alpha7-fullscreen.mjs`, `node tests/alpha7-creator.mjs` ve `node tests/alpha7-world-browser.mjs` çalıştır. `ABYSS_CREATOR_VIDEO=1` önizleme WebM kaydını açar. `ABYSS_TEST_CRASH=1 npm run test:economy` ayrı bir test SQLite dosyasında sert süreç kapanışını çalıştırır. `ABYSS_TEST_DATABASE_URL` ile ayrılmış yerel PostgreSQL’de aynı kontratı çalıştır. `node tests/alpha8-summon-coop.mjs`, `node tests/alpha8-summon-browser.mjs` ve `node tests/alpha8-economy-balance.mjs` sırasıyla online çağırma, üretim görünümü ve sefer ekonomisi örneklerini üretir. `ABYSS_BASELINE_DIR` ile Alpha.8/9 kıyasını çalıştır. [İki cihazlı saha adımları](reports/ALPHA9-FIELD-TEST.md)
 
 Mobil dokunma, oyun içi ölüm ve iki sürümün RPG ekranları için `node tests/alpha9-touch-browser.mjs`, `node tests/alpha9-death-browser.mjs` ve `node tests/alpha9-rpg-ui.mjs` çalıştır. Dokunma videosu için Chromium ve FFmpeg gerekir. Üretim oyunu bu araçlara ihtiyaç duymaz. Kamera klibi ve 100 tarayıcı geçişi için `node tests/alpha9-camera-video.mjs` kullan. Önizleme kaynakları için `node tests/alpha9-resource-browser.mjs` çalıştır. Tam rota örnekleri `node tests/alpha9-full-routes.mjs` ile ayrı geçici SQLite dosyasında çalışır.
+
+## Alpha.13 doğrulaması
+
+`node tests/alpha13-multiplayer-browser.mjs` iki Chromium bağlamında geçici oyunu çalıştırır. `ABYSS_ALPHA13_VERIFIED=1` yerel, ayrılmış SQLite ile kalıcı modu seçer. `node tests/alpha13-invite-browser.mjs`, `node tests/alpha13-creator-browser.mjs` ve `node tests/alpha13-temporary-network.mjs` davet, görünüş ve geçici oda yaşam döngüsünü sınar. Creator A/B için `ABYSS_ALPHA13_REFERENCE` ve performans A/B için `ABYSS_BASELINE_DIR`, ayrı Alpha.12 üretim derlemesine işaret eder.

@@ -2,13 +2,13 @@ import type { Character } from '../../shared/rpg/save.js'
 import { validName } from '../../shared/rpg/save.js'
 import { DEFAULT_LOOK } from '../../shared/rpg/races.js'
 import { CharacterPreview } from './character-preview.js'
-import { creationControls, creationNotes, readCreation, shiftCreationControl, syncCreationControls } from './creation-controls.js'
+import { changeAppearance, creationControls, creationNotes, readCreation, shiftCreationControl, syncCreationControls } from './creation-controls.js'
 
 type Draft = Pick<Character,'name'|'race'|'root'|'look'>
-export function openOnlineCreator(parent:HTMLElement, save:(draft:Draft)=>Promise<void>) {
+export function openOnlineCreator(parent:HTMLElement, save:(draft:Draft)=>Promise<void>,title='Çevrimiçi gezgin') {
   const dialog=document.createElement('dialog')
   dialog.className='rpg-dialog creator online-creator'
-  dialog.innerHTML=`<header class="dialog-head"><h2>Çevrimiçi gezgin</h2><button type="button" data-rpg="close">Kapat</button></header>
+  dialog.innerHTML=`<header class="dialog-head"><h2>${title}</h2><button type="button" data-rpg="close">Kapat</button></header>
     <output class="rpg-note" aria-live="polite"></output><div class="rpg-layout">
     <section class="rpg-fields"><form id="online-creator-form">${creationControls()}</form></section>
     <section class="rpg-preview"><div class="rpg-orbit">
@@ -52,6 +52,7 @@ export function openOnlineCreator(parent:HTMLElement, save:(draft:Draft)=>Promis
   dialog.addEventListener('click',event=>{
     const button=(event.target as Element).closest<HTMLButtonElement>('[data-rpg]')
     switch(button?.dataset.rpg){
+      case 'random-look': case 'undo-look': changeAppearance(form,button.dataset.rpg==='undo-look'); break
       case 'choice': shiftCreationControl(button!); break
       case 'close': if(!busy)dialog.close(); break
       case 'preview-scale': button.setAttribute('aria-pressed',String(preview?.toggleScale()??false)); break

@@ -4,6 +4,7 @@ import { SKILLS } from '../../shared/rpg/skills.js'
 import { classNode } from '../../shared/rpg/classes.js'
 
 const glyphs = {
+  dice: 'M6 10 16 5l10 5v12l-10 5-10-5zm0 0 10 5 10-5m-10 5v12M11 17h.1m10 1h.1m-4-9h.1',
   sword: 'M5 27l4-4m-1-4 6 6m-3-3L25 6l3-2-1 5-13 15M6 25l3 3',
   dagger: 'M6 26l6-6m-3-3 6 6m-3-3 5-11 9-3-3 9-10 6',
   axe: 'M6 27 23 8m-7 4 3-8 8 3 2 6-8 5-3-6',

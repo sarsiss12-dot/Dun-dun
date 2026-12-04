@@ -1,3 +1,4 @@
+import { MultiplayerPanel, type RoomRequest } from './ui/multiplayer.js'
 import { applyDepthScale, applyPartyScale, reinforcements } from '../shared/combat/tuning.js'
 import { chosenQuantity, quantitySelect } from './ui/quantity.js'
 import { confirmAction, fillEmpty, itemCard, itemGrid } from './ui/rpg-visuals.js'
@@ -65,6 +66,9 @@ async function main() {
   let campCharacter: Character | undefined
   let simulation = new Simulation()
   let player = simulation.addPlayer('local')
+  let multiplayer: MultiplayerPanel
+  let soloReturn: Character | undefined
+  let connectTurn = 0
   let mode: 'menu' | 'lab' | 'game' | 'dungeon' | 'abyss' | 'online' | 'lobby' = 'menu'
   let scene: LabScene
   let connection: Connection | undefined
@@ -151,7 +155,7 @@ async function main() {
     bagDialog.close()
     onlineEconomy?.close()
     if (next !== 'online' && next !== 'lobby') {
-      connection?.dispose(); connection = undefined; roomState = undefined
+      connection?.dispose(); connection = undefined; roomState = undefined; multiplayer?.reset()
     }
     mode = next
     reset()
@@ -415,37 +419,61 @@ async function main() {
       else if (action === 'route' && index !== undefined) connection?.send({ type:action,index })
       else if (action !== 'route') connection?.send({ type:action })
     },
-    connect: request => {
-      run = undefined; campCharacter = undefined
-      const selected = save.slots.find(c => c?.id === save.active)
-      if (selected) request.kit = selected.root
-      onlineId = ''
-      handledEvent = 0
-      roomState = undefined
-      enter('lobby')
-      shell.message(tr.connecting)
-      let rejected = false
+    multiplayer: () => multiplayer.open(mode==='abyss'?'camp':mode==='dungeon'?'dungeon':'menu')
+  })
+  multiplayer = new MultiplayerPanel(root,()=>save,{
+    connect:request=>void connectOnline(request),
+    cancel:()=>{connectTurn++;connection?.dispose();connection=undefined},
+    access:accepting=>{connection?.send({type:'access',accepting})},
+    leave:()=>{soloReturn=undefined;enter('menu')},
+    returnSolo:()=>{
+      if(!soloReturn)return
+      campCharacter=save.slots.find(character=>character?.id===soloReturn?.id)??soloReturn
+      soloReturn=undefined
+      enter('abyss')
+    },
+    canReturn:()=>Boolean(soloReturn),clear:releaseInput
+  })
+  async function connectOnline(request: RoomRequest) {
+    if(mode==='dungeon' || roomState || connection)return
+    const turn=++connectTurn
+    if(mode==='abyss'&&campCharacter){
+      const origin=campCharacter
+      try { await store.change(draft=>{if(!draft.slots.some(c=>c?.id===origin.id))throw new Error('Yerel gezgin bulunamadı.')}) }
+      catch {multiplayer.failed('Yerel kayıt doğrulanamadı. Abyss’te kaldın.');return}
+      if(turn!==connectTurn||mode!=='abyss'||campCharacter?.id!==origin.id)return
+    }
+    onlineId = ''
+    handledEvent = 0
+    let rejected = false
+    try {
       connection = new Connection(request, packet => {
         if (packet.type === 'error') {
-          rejected = true
           const errors = { ...tr.networkErrors, host: 'Yalnız oda sahibi', ready: 'Tüm gezginler hazır olmalı',
-            input: 'Geçersiz giriş', storage: 'Kalıcı ilerleme yazılamadı', session: 'Oturum süresi doldu veya zaten bağlı' }
-          shell.message(errors[packet.code], true)
+            input: 'Gezgin, dünya veya oda bilgisi geçersiz.', storage: 'Kalıcı ilerleme yazılamadı', session: 'Gezgin kullanımda veya oturum süresi doldu.',
+            selection:'Bu oda farklı kayıt alanı veya gezgin seçimi gerektiriyor.', active:'Sefer devam ediyor. Ev sahibi Abyss’e dönünce tekrar katıl.', private:'Ev sahibi yeni katılımı kapattı.' }
+          if(!roomState) {rejected=true;multiplayer.failed(errors[packet.code])}
+          else {shell.message(errors[packet.code], true);multiplayer.status(errors[packet.code])}
         } else if (packet.type === 'welcome') {
           const resumed = onlineId === packet.id
           onlineId = packet.id
           if (resumed) { offset.x = offset.z = 0; timeline.clear(); previous.clear() }
           shell.message(resumed ? 'Yeniden bağlandı' : 'Oda ' + packet.room, true)
-        } else if (packet.type === 'snapshot' && onlineId) applySnapshot(packet)
-        else if(packet.type==='inventory'||packet.type==='trade'||packet.type==='economy-result')onlineEconomy.receive(packet)
+        } else if (packet.type === 'snapshot' && onlineId) {
+          if(!roomState){soloReturn=mode==='abyss'?campCharacter:undefined;run=undefined;campCharacter=undefined}
+          applySnapshot(packet)
+        } else if(packet.type==='inventory'||packet.type==='trade'||packet.type==='economy-result')onlineEconomy.receive(packet)
       }, status => {
-        if (status === 'waiting') shell.message('Sunucu yanıtı bekleniyor · İlk bağlantıda sunucu uykudan uyanıyor olabilir.')
-        if (status === 'resuming') shell.message('Bağlantı koptu · Yeniden bağlanılıyor…', true)
-        if (status === 'closed' && !rejected) shell.message('Bağlantı kapalı · Ana menüden tekrar deneyebilirsin.', true)
+        if (status === 'waiting') multiplayer.status('Sunucu uykudan uyanıyor olabilir · Yanıt bekleniyor.')
+        if (status === 'resuming') {shell.message('Bağlantı koptu · Yeniden bağlanılıyor…',true);multiplayer.status('Yeniden bağlanılıyor…')}
+        if (status === 'closed') {
+          if(!roomState){connection?.dispose();connection=undefined;if(!rejected)multiplayer.failed('Sunucuya bağlanılamadı. Tekrar deneyebilirsin.')}
+          else shell.message('Oturum kapandı · Arkadaşlar’dan ayrılıp tekrar deneyebilirsin.',true)
+        }
         controls?.clear()
       })
-    }
-  })
+    } catch {multiplayer.failed('Bağlantı kurulamadı. Tekrar deneyebilirsin.')}
+  }
   const goldNote={found:0,mine:0,finds:0,legacy:false,people:new Set<string>(),timer:0}
   function noteGold(event: CombatEvent) {
     const split=goldSplit(event,player.id)
@@ -530,13 +558,14 @@ async function main() {
       controls.clear()
       if (next === 'online') scene.renderer.domElement.focus()
     }
+    multiplayer.update(packet, onlineId)
     shell.updateLobby(packet, onlineId)
     const member = packet.members.find(m => m.id === onlineId)
     if (changed) {
-      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&packet.durable),member?.activeSkills,skillArt(member?.avatar))
+      shell.techniques(packet.stage==='playing'&&Boolean(member?.avatar),Boolean(member?.avatar&&member.skills?.includes(ROOT_TECHNIQUE[member.avatar.root])),Boolean(member?.avatar&&(packet.durable||packet.temporaryRpg)),member?.activeSkills,skillArt(member?.avatar))
       if (packet.stage === 'camp') shell.campTitle()
     }
-    if (next === 'online' && member) shell.progress((member.avatar ? 'Doğrulanmış gezgin' : 'Co-op geçici') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP',member.xp)
+    if (next === 'online' && member) shell.progress((member.avatar&&!packet.temporaryRpg ? 'Doğrulanmış gezgin' : 'Geçici gezgin') + ' · Sv. ' + member.level + ' · ' + member.xp + ' XP',member.xp)
     if (packet.result !== priorResult && packet.result !== 'active') shell.message(packet.result === 'success' ? 'Takım mahzenden çıktı.' : 'Takım yenildi.', true)
     simulation.tick = packet.tick
     simulation.open.clear(); simulation.keys.clear(); simulation.escaped.clear()
@@ -665,7 +694,10 @@ async function main() {
       if (mode === 'online') {
         if(roomState?.stage==='camp' && command.interact){
           const station=campNearby()
-          if(station && station.id!=='portal')onlineEconomy.open(station.id)
+          if(station && station.id!=='portal'){
+            if(roomState.temporaryRpg&&station.id==='merchant') shell.message('Bu istasyon kalıcı gezgin gerektirir.',true)
+            else onlineEconomy.open(station.id)
+          }
         }
         const intent = roomState?.stage === 'camp' ? { x:command.x,z:command.z,walk:command.walk,sprint:command.sprint,facingYaw:command.facingYaw } : command
         if (player.hp > 0 && connection?.input(intent, scene.shoulder.locked, roomState?.epoch ?? 0)) simulation.predict(player, intent)
