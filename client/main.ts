@@ -11,6 +11,7 @@ import { ROOT_TECHNIQUE } from '../shared/rpg/skills.js'
 import { RACES } from '../shared/rpg/races.js'
 import { techniqueBlock } from '../shared/combat/technique-reason.js'
 import { OnlineEconomy } from './ui/online-economy.js'
+import { PanelLayout, layoutStore } from './ui/panel-layout.js'
 import { supplyCount, supplyLimit } from '../shared/rpg/economy.js'
 import { configureCharacter } from '../shared/combat/character.js'
 import { routesFor, type Route } from '../shared/rpg/routes.js'
@@ -289,6 +290,8 @@ async function main() {
   }
   const bagDialog = document.createElement('dialog')
   bagDialog.className = 'rpg-dialog journal run-bag'
+  // One logical inventory layout shared by the local bag, local gear and online gear/expedition views.
+  const inventoryLayout = new PanelLayout('inventory', layoutStore('dun-abyss:panel-layout:inventory:1', persist))
   function runItems() {
     return run ? [...run.character.bag.filter(item => !run!.spent.has(item.id)),...run.loot] : []
   }
@@ -320,6 +323,7 @@ async function main() {
     fillEmpty(grid,bagCapacity(run.character.gear)-items.length)
     bagDialog.append(grid)
     if (!bagDialog.open) bagDialog.showModal()
+    inventoryLayout.attach(bagDialog)
   }
   function replaceRunItems(bag:readonly Item[]) {
     if(!run)return
@@ -617,6 +621,7 @@ async function main() {
   },{signal:appEvents.signal})
   root.append(bagDialog)
   onlineEconomy=new OnlineEconomy(root,packet=>connection?.send(packet)??false,releaseInput,text=>shell.message(text,true))
+  onlineEconomy.layout=inventoryLayout
   shell.scene('menu')
   performance.mark('abyss:shell-ready')
   try { scene = new LabScene(shell.host, simulation, prefs.quality) }
@@ -638,6 +643,7 @@ async function main() {
       campProgress(campCharacter)
     }
   }, beginRun, enterCamp, () => mode === 'abyss')
+  panel.layout = inventoryLayout
   if (storageError) shell.platformStatus('Kayıt alanı açılamadı. Bu sekme geçici çalışıyor.')
   const modalOpen = () => root.querySelector('dialog[open]') !== null
   const dialogObserver = new MutationObserver(changes => {

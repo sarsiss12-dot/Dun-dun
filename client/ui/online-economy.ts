@@ -9,6 +9,7 @@ import { STATS } from '../../shared/rpg/progression.js'
 import { classTree } from './class-tree.js'
 import { icon } from './icons.js'
 import { attachComparison, confirmAction, equippedGrid, fillEmpty, gearJournal, itemCard, itemGrid, statCard } from './rpg-visuals.js'
+import type { PanelLayout } from './panel-layout.js'
 import type { EconomyCommand, EconomyPacket, InventoryView, Operation, Service, TradeView } from '../../shared/protocol/economy.js'
 
 const titles:Record<Service|'expedition',string>={gear:'Çevrimiçi ekipman',merchant:'Tüccar',smith:'Demirci',stash:'Ortak depo',training:'Eğitim ve SP',teacher:'Büyü öğretmeni',expedition:'Sefer çantası'}
@@ -40,6 +41,8 @@ function amountControls(limit:number, label:string, action:(amount:number)=>void
 }
 export class OnlineEconomy {
   readonly dialog=document.createElement('dialog')
+  /** Opt-in movable layout for the gear and expedition inventory views only. */
+  layout?:Pick<PanelLayout,'attach'|'detach'>
   private request?:string
   private trade?:TradeView
   private notice=''
@@ -53,6 +56,7 @@ export class OnlineEconomy {
   close(){this.dialog.close();this.request=undefined;delete this.dialog.dataset.pending;this.trade=undefined;this.notice=''}
   open(service:Service|'expedition'){this.send({type:'inventory',service})}
   showPeers(peers:readonly {id:string;name:string}[]){
+    this.layout?.detach(this.dialog)
     const fields=this.panel('Takas')
     if(!peers.length){fields.append(line('Yakında doğrulanmış bir gezgin yok.'));return}
     for(const peer of peers) fields.append(line(peer.name,button('Takas daveti',()=>this.send({type:'trade',action:{kind:'invite',peer:peer.id}}))))
@@ -195,8 +199,11 @@ export class OnlineEconomy {
       fillEmpty(bag,bagCapacity(gear)-character.bag.length)
       fields.append(gearJournal(equipped,bag))
     }
+    if(service==='gear'||service==='expedition')this.layout?.attach(this.dialog)
+    else this.layout?.detach(this.dialog)
   }
   private meeting(view:TradeView){
+    this.layout?.detach(this.dialog)
     const fields=this.panel('Takas · '+view.name)
     const change=(items:string[],gold:number,amounts=view.own.amounts??{})=>this.send({type:'trade',action:{kind:'offer',id:view.id,
       offer:{items,gold,amounts:Object.fromEntries(Object.entries(amounts).filter(([id])=>items.includes(id)))}}})

@@ -18,6 +18,7 @@ import { CharacterPreview } from './character-preview.js'
 import { glyphSvg, icon } from './icons.js'
 import { classTree } from './class-tree.js'
 import { localRouteCard } from './route-card.js'
+import type { PanelLayout } from './panel-layout.js'
 import { attachComparison, confirmAction, equippedGrid, fillEmpty, gearJournal, itemCard, itemGrid, statCard } from './rpg-visuals.js'
 
 const field = (name: string, label: string, options: [string | number, string][]) =>
@@ -25,6 +26,8 @@ const field = (name: string, label: string, options: [string | number, string][]
     '<option value="' + id + '">' + text + '</option>').join('') + '</select></label>'
 
 export class RpgPanel {
+  /** Opt-in movable layout for the gear view only. */
+  layout?: Pick<PanelLayout, 'attach' | 'detach'>
   readonly dialog = document.createElement('dialog')
   private preview?: CharacterPreview
   private previewFrame = 0
@@ -272,6 +275,9 @@ export class RpgPanel {
     }
     if(this.view==='slots'&&self)this.showPreview(self)
     else if(this.view!=='create')this.dialog.querySelector('.rpg-preview')?.remove()
+
+    if (this.view === 'gear') this.layout?.attach(this.dialog)
+    else this.layout?.detach(this.dialog)
   }
 
   private actionButton(action:string,label:string,id:string){

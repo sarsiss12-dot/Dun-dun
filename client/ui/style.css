@@ -465,3 +465,17 @@ select,input{max-width:64%;border:1px solid var(--line);background:#171a23;color
 @media (pointer:coarse) and (max-height:420px) and (orientation:landscape) {
   .hud .dungeon-map {width:min(100px,25dvh);margin-top:3px}
 }
+
+/* Inventory panel layout (opt-in per view). Without a saved layout the host CSS rectangle is unchanged. */
+.panel-layout-probe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.panel-layout>.dialog-head{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;gap:8px}
+.panel-layout>.dialog-head h2{margin-right:auto;min-width:0}
+.panel-layout>.dialog-head button{cursor:pointer}
+.panel-layout .panel-grip{touch-action:none;cursor:grab;min-width:36px;min-height:36px;padding:0 7px;font-size:1.15rem;line-height:1;background:transparent;border:1px dashed #b6936680;color:#dcbd8f}
+.panel-layout .panel-reset{white-space:nowrap}
+.panel-layout .panel-reset:disabled{opacity:.42;cursor:default}
+.panel-resize{position:fixed;z-index:4;width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:transparent;touch-action:none;cursor:nwse-resize}
+.panel-resize::after{content:'';position:absolute;left:14px;top:14px;width:20px;height:20px;border-right:3px solid #dcbd8f;border-bottom:3px solid #dcbd8f;opacity:.9;pointer-events:none}
+.panel-grip:focus-visible,.panel-resize:focus-visible{outline:2px solid #f0c27a;outline-offset:2px}
+.panel-layout[data-panel-rect] .rpg-fields{max-height:none;overflow:visible}
+.panel-layout[data-panel-rect]>.dialog-head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
