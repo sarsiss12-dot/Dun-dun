@@ -77,7 +77,8 @@ function probe(page) {
     const close = head && [...head.querySelectorAll(':scope > button')].filter(b => !b.dataset.panelLayoutControl).at(-1)
     const center = e => { const b = box(e); return [b.left + b.width / 2, b.top + b.height / 2] }
     const hb = box(head), h2b = box(h2), rb = box(reset ?? close)
-    const empty = head ? [Math.min(h2b.right + 12, (h2b.right + rb.left) / 2), hb.top + hb.height / 2] : undefined
+    // The title text is non-interactive drag surface; gaps beside buttons are avoided because touch adjustment snaps to nearby buttons.
+    const empty = head ? [h2b.left + Math.min(h2b.width / 2, 90), h2b.top + h2b.height / 2] : undefined
     const hit = (point, element) => { if (!point || !element) return false; const at = document.elementFromPoint(...point); return at === element || element.contains(at) }
     const emptyAt = empty && document.elementFromPoint(...empty)
     const view = { w: visualViewport.width, h: visualViewport.height }
