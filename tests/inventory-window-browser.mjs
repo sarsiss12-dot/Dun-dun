@@ -507,8 +507,15 @@ async function onlineSession(directory, viewport, touchInput, verified, { baseli
   const tag = (verified ? 'verified-' : 'temporary-') + viewport.width + 'x' + viewport.height
   const rects = {}, persist = verified
   try {
-    const health = await (await fetch(app.url + '/health')).json()
+    // The SQLite worker can still be starting when the HTTP port opens.
+    let health
+    for (const deadline = Date.now() + 15_000; ;) {
+      health = await (await fetch(app.url + '/health')).json()
+      if (health.persistence === (verified ? 'ready' : 'temporary') || Date.now() > deadline) break
+      await new Promise(resolve => setTimeout(resolve, 250))
+    }
     assert.equal(health.persistence, verified ? 'ready' : 'temporary')
+    assert.equal(health.version, '0.1.0-alpha.13')
     await page.goto(app.url + (persist ? '/?capture&persist' : '/?capture'))
     await page.waitForFunction(() => Boolean(window.abyss))
     await page.locator('.menu [data-page=multiplayer]').click()
