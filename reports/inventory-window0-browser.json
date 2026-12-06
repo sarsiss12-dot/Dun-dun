@@ -1,0 +1,409 @@
+{
+  "base": "measured",
+  "driver": "Chromium + ANGLE SwiftShader (emulated touch via CDP, no physical Android/WAN)",
+  "baseline": {
+    "local-844x390": {
+      "gear": {
+        "x": 19,
+        "y": 10,
+        "w": 806,
+        "h": 370
+      },
+      "slots": {
+        "x": 27,
+        "y": 11,
+        "w": 790,
+        "h": 368
+      },
+      "bag": {
+        "x": 19,
+        "y": 50.078125,
+        "w": 806,
+        "h": 289.84375
+      }
+    },
+    "local-1280x720": {
+      "gear": {
+        "x": 130,
+        "y": 13.25,
+        "w": 1020,
+        "h": 693.484375
+      },
+      "slots": {
+        "x": 245,
+        "y": 127.5,
+        "w": 790,
+        "h": 465
+      },
+      "bag": {
+        "x": 130,
+        "y": 219.765625,
+        "w": 1020,
+        "h": 280.46875
+      }
+    },
+    "local-740x360": {
+      "gear": {
+        "x": 19,
+        "y": 10,
+        "w": 702,
+        "h": 340
+      },
+      "slots": {
+        "x": 19,
+        "y": 12.234375,
+        "w": 702,
+        "h": 335.53125
+      },
+      "bag": {
+        "x": 19,
+        "y": 20.453125,
+        "w": 702,
+        "h": 319.09375
+      }
+    },
+    "local-915x412": {
+      "gear": {
+        "x": 19,
+        "y": 10,
+        "w": 877,
+        "h": 392
+      },
+      "slots": {
+        "x": 62.5,
+        "y": 11,
+        "w": 790,
+        "h": 390
+      },
+      "bag": {
+        "x": 19,
+        "y": 43.296875,
+        "w": 877,
+        "h": 325.40625
+      }
+    },
+    "local-960x540": {
+      "gear": {
+        "x": 19,
+        "y": 10,
+        "w": 922,
+        "h": 520
+      },
+      "slots": {
+        "x": 85,
+        "y": 52.890625,
+        "w": 790,
+        "h": 434.21875
+      },
+      "bag": {
+        "x": 19,
+        "y": 106.5,
+        "w": 922,
+        "h": 327
+      }
+    },
+    "temporary-844x390": {
+      "smith": {
+        "x": 19,
+        "y": 10,
+        "w": 806,
+        "h": 370
+      },
+      "expedition": {
+        "x": 19,
+        "y": 50.984375,
+        "w": 806,
+        "h": 288.03125
+      }
+    },
+    "verified-1280x720": {
+      "smith": {
+        "x": 130,
+        "y": 24.9375,
+        "w": 1020,
+        "h": 670.109375
+      },
+      "expedition": {
+        "x": 130,
+        "y": 232.171875,
+        "w": 1020,
+        "h": 255.65625
+      }
+    }
+  },
+  "defaults": {
+    "local-gear-844x390": {
+      "x": 19,
+      "y": 10,
+      "w": 806,
+      "h": 370
+    },
+    "local-gear-1280x720": {
+      "x": 130,
+      "y": 13.25,
+      "w": 1020,
+      "h": 693.484375
+    },
+    "local-gear-740x360": {
+      "x": 19,
+      "y": 10,
+      "w": 702,
+      "h": 340
+    },
+    "local-gear-915x412": {
+      "x": 19,
+      "y": 10,
+      "w": 877,
+      "h": 392
+    },
+    "local-gear-960x540": {
+      "x": 19,
+      "y": 10,
+      "w": 922,
+      "h": 520
+    },
+    "online-expedition-temporary-844x390": {
+      "x": 19,
+      "y": 50.984375,
+      "w": 806,
+      "h": 288.03125
+    },
+    "online-expedition-verified-1280x720": {
+      "x": 130,
+      "y": 232.171875,
+      "w": 1020,
+      "h": 255.65625
+    }
+  },
+  "evidence": [],
+  "checks": [
+    "844x390: default local gear and slots rects equal Alpha.13 within ±2 px",
+    "local gear 844x390: content scrolls at minimum size without moving the panel (touch)",
+    "local gear 844x390: sub-threshold tap, header and grip drag, corner resize, four edges, min 320×220 and max 828×374 within ±2 px (touch)",
+    "local gear 844x390: pointercancel reverts without saving; second finger never drives the panel",
+    "local gear 844x390: window blur during a gesture cancels it",
+    "local gear 844x390: 600×300, portrait and 360×240 re-clamp keep Kapat reachable; returning restores the saved rect with no write",
+    "local gear 844x390: 12 rapid gestures settle exactly, one write each",
+    "local gear 844x390: gestures leave player xz/facing/action/hp/gold, shoulder yaw/camera mode/lock, tick, run loot/drops, archive (bag/XP/gold/gear) and prefs/current unchanged",
+    "local gear 844x390: Escape closes; reopen restores the saved rect",
+    "local gear 844x390: reload restores the saved rect from dun-abyss:panel-layout:inventory:1",
+    "local slots 844x390: other view keeps the old rect without handles (equal to base ±2 px)",
+    "local class tree 844x390: other view keeps the old rect without handles",
+    "844x390: equip through the real gear UI rerenders mid-gesture; the active rect and handles survive and the equip commits",
+    "844x390: local expedition bag opens with the layout saved from the gear view",
+    "local bag 844x390: content scrolls at minimum size without moving the panel (touch)",
+    "local bag 844x390: sub-threshold tap, header and grip drag, corner resize, four edges, min 320×220 and max 828×374 within ±2 px (touch)",
+    "local bag 844x390: pointercancel reverts without saving; second finger never drives the panel",
+    "local bag 844x390: window blur during a gesture cancels it",
+    "local bag 844x390: 600×300, portrait and 360×240 re-clamp keep Kapat reachable; returning restores the saved rect with no write",
+    "local bag 844x390: 12 rapid gestures settle exactly, one write each",
+    "local bag 844x390: gestures leave player xz/facing/action/hp/gold, shoulder yaw/camera mode/lock, tick, run loot/drops, archive (bag/XP/gold/gear) and prefs/current unchanged",
+    "local bag 844x390: Escape closes; reopen restores the saved rect",
+    "local bag 844x390: reload restores the saved rect from dun-abyss:panel-layout:inventory:1",
+    "local bag 844x390: 20 open/close cycles keep listeners 46, panel+layout DOM nodes 106 (document 629→629), one probe and rAF backlog 1",
+    "844x390: panel opens above the fullscreen root; leaving fullscreen mid-gesture cancels and re-clamps",
+    "844x390: real confirm-drop flow still works after layout gestures",
+    "844x390: joystick held while opening the bag leaves no stuck input after closing",
+    "local bag 844x390: Varsayılana dön removes only dun-abyss:panel-layout:inventory:1 and returns to the CSS default rect ±2 px",
+    "844x390: local bag default equals Alpha.13 after reset",
+    "1280x720: default local gear and slots rects equal Alpha.13 within ±2 px",
+    "local gear 1280x720: content scrolls at minimum size without moving the panel (mouse)",
+    "local gear 1280x720: sub-threshold tap, header and grip drag, corner resize, four edges, min 320×220 and max 1264×704 within ±2 px (mouse)",
+    "local gear 1280x720: lostpointercapture reverts without saving",
+    "local gear 1280x720: window blur during a gesture cancels it",
+    "local gear 1280x720: 600×300, portrait and 360×240 re-clamp keep Kapat reachable; returning restores the saved rect with no write",
+    "local gear 1280x720: 12 rapid gestures settle exactly, one write each",
+    "local gear 1280x720: gestures leave player xz/facing/action/hp/gold, shoulder yaw/camera mode/lock, tick, run loot/drops, archive (bag/XP/gold/gear) and prefs/current unchanged",
+    "local gear 1280x720: Escape closes; reopen restores the saved rect",
+    "local gear 1280x720: reload restores the saved rect from dun-abyss:panel-layout:inventory:1",
+    "local slots 1280x720: other view keeps the old rect without handles (equal to base ±2 px)",
+    "local class tree 1280x720: other view keeps the old rect without handles",
+    "1280x720: equip through the real gear UI rerenders mid-gesture; the active rect and handles survive and the equip commits",
+    "1280x720: local expedition bag opens with the layout saved from the gear view",
+    "local bag 1280x720: content scrolls at minimum size without moving the panel (mouse)",
+    "local bag 1280x720: sub-threshold tap, header and grip drag, corner resize, four edges, min 320×220 and max 1264×704 within ±2 px (mouse)",
+    "local bag 1280x720: lostpointercapture reverts without saving",
+    "local bag 1280x720: window blur during a gesture cancels it",
+    "local bag 1280x720: 600×300, portrait and 360×240 re-clamp keep Kapat reachable; returning restores the saved rect with no write",
+    "local bag 1280x720: 12 rapid gestures settle exactly, one write each",
+    "local bag 1280x720: gestures leave player xz/facing/action/hp/gold, shoulder yaw/camera mode/lock, tick, run loot/drops, archive (bag/XP/gold/gear) and prefs/current unchanged",
+    "local bag 1280x720: Escape closes; reopen restores the saved rect",
+    "local bag 1280x720: reload restores the saved rect from dun-abyss:panel-layout:inventory:1",
+    "local bag 1280x720: 20 open/close cycles keep listeners 46, panel+layout DOM nodes 106 (document 629→629), one probe and rAF backlog 1",
+    "1280x720: panel opens above the fullscreen root; leaving fullscreen mid-gesture cancels and re-clamps",
+    "1280x720: real confirm-drop flow still works after layout gestures",
+    "1280x720: W key held while opening the bag leaves no stuck input after closing",
+    "local bag 1280x720: Varsayılana dön removes only dun-abyss:panel-layout:inventory:1 and returns to the CSS default rect ±2 px",
+    "1280x720: local bag default equals Alpha.13 after reset",
+    "740x360: default local gear and slots rects equal Alpha.13 within ±2 px",
+    "local gear 740x360: content scrolls at minimum size without moving the panel (touch)",
+    "local gear 740x360: sub-threshold tap, header and grip drag, corner resize, four edges, min 320×220 and max 724×344 within ±2 px (touch)",
+    "local gear 740x360: gestures leave player xz/facing/action/hp/gold, shoulder yaw/camera mode/lock, tick, run loot/drops, archive (bag/XP/gold/gear) and prefs/current unchanged",
+    "local gear 740x360: Escape closes; reopen restores the saved rect",
+    "local slots 740x360: other view keeps the old rect without handles (equal to base ±2 px)",
+    "local class tree 740x360: other view keeps the old rect without handles",
+    "local gear 740x360: Varsayılana dön removes only dun-abyss:panel-layout:inventory:1 and returns to the CSS default rect ±2 px",
+    "915x412: default local gear and slots rects equal Alpha.13 within ±2 px",
+    "local gear 915x412: content scrolls at minimum size without moving the panel (touch)",
+    "local gear 915x412: sub-threshold tap, header and grip drag, corner resize, four edges, min 320×220 and max 899×396 within ±2 px (touch)",
+    "local gear 915x412: gestures leave player xz/facing/action/hp/gold, shoulder yaw/camera mode/lock, tick, run loot/drops, archive (bag/XP/gold/gear) and prefs/current unchanged",
+    "local gear 915x412: Escape closes; reopen restores the saved rect",
+    "local slots 915x412: other view keeps the old rect without handles (equal to base ±2 px)",
+    "local class tree 915x412: other view keeps the old rect without handles",
+    "local gear 915x412: Varsayılana dön removes only dun-abyss:panel-layout:inventory:1 and returns to the CSS default rect ±2 px",
+    "960x540: default local gear and slots rects equal Alpha.13 within ±2 px",
+    "local gear 960x540: content scrolls at minimum size without moving the panel (mouse)",
+    "local gear 960x540: sub-threshold tap, header and grip drag, corner resize, four edges, min 320×220 and max 944×524 within ±2 px (mouse)",
+    "local gear 960x540: gestures leave player xz/facing/action/hp/gold, shoulder yaw/camera mode/lock, tick, run loot/drops, archive (bag/XP/gold/gear) and prefs/current unchanged",
+    "local gear 960x540: Escape closes; reopen restores the saved rect",
+    "local slots 960x540: other view keeps the old rect without handles (equal to base ±2 px)",
+    "local class tree 960x540: other view keeps the old rect without handles",
+    "local gear 960x540: Varsayılana dön removes only dun-abyss:panel-layout:inventory:1 and returns to the CSS default rect ±2 px",
+    "temporary-844x390 smith station: other view keeps the old rect without handles (equal to base ±2 px)",
+    "temporary-844x390: default online expedition rect equals Alpha.13 within ±2 px",
+    "online expedition temporary-844x390: content scrolls at minimum size without moving the panel (touch)",
+    "online expedition temporary-844x390: sub-threshold tap, header and grip drag, corner resize, four edges, min 320×220 and max 828×374 within ±2 px (touch)",
+    "online expedition temporary-844x390: pointercancel reverts without saving; second finger never drives the panel",
+    "online expedition temporary-844x390: window blur during a gesture cancels it",
+    "online expedition temporary-844x390: 600×300, portrait and 360×240 re-clamp keep Kapat reachable; returning restores the saved rect with no write",
+    "online expedition temporary-844x390: 12 rapid gestures settle exactly, one write each",
+    "online expedition temporary-844x390: gestures leave player xz/facing/action/hp/gold, shoulder yaw/camera mode/lock unchanged; no WS command type besides ping/input changed",
+    "online expedition temporary-844x390: Escape closes; reopen restores the saved rect",
+    "temporary-844x390: real server inventory snapshot after confirm-drop rerenders without resetting the active gesture rect or duplicating handles",
+    "online expedition temporary-844x390: 20 open/close cycles keep listeners 47, panel+layout DOM nodes 45 (document 594→594), one probe and rAF backlog 1",
+    "online expedition temporary-844x390: Varsayılana dön removes only dun-abyss:panel-layout:inventory:1 and returns to the CSS default",
+    "verified-1280x720 smith station: other view keeps the old rect without handles (equal to base ±2 px)",
+    "verified-1280x720 trade list: other view keeps the old rect without handles",
+    "verified-1280x720: default online expedition rect equals Alpha.13 within ±2 px",
+    "online expedition verified-1280x720: content scrolls at minimum size without moving the panel (mouse)",
+    "online expedition verified-1280x720: sub-threshold tap, header and grip drag, corner resize, four edges, min 320×220 and max 1264×704 within ±2 px (mouse)",
+    "online expedition verified-1280x720: lostpointercapture reverts without saving",
+    "online expedition verified-1280x720: window blur during a gesture cancels it",
+    "online expedition verified-1280x720: 600×300, portrait and 360×240 re-clamp keep Kapat reachable; returning restores the saved rect with no write",
+    "online expedition verified-1280x720: 12 rapid gestures settle exactly, one write each",
+    "online expedition verified-1280x720: gestures leave player xz/facing/action/hp/gold, shoulder yaw/camera mode/lock unchanged; no WS command type besides ping/input changed",
+    "online expedition verified-1280x720: Escape closes; reopen restores the saved rect",
+    "verified-1280x720: real server inventory snapshot after confirm-drop rerenders without resetting the saved rect or duplicating handles",
+    "online expedition verified-1280x720: 20 open/close cycles keep listeners 47, panel+layout DOM nodes 45 (document 608→608), one probe and rAF backlog 1",
+    "online expedition verified-1280x720: Varsayılana dön removes only dun-abyss:panel-layout:inventory:1 and returns to the CSS default"
+  ],
+  "leaks": {
+    "local bag 844x390": {
+      "first": {
+        "listeners": 46,
+        "nodes": 106,
+        "documentNodes": 629,
+        "handles": 1,
+        "probes": 1,
+        "raf": 1
+      },
+      "last": {
+        "listeners": 46,
+        "nodes": 106,
+        "documentNodes": 629,
+        "handles": 1,
+        "probes": 1,
+        "raf": 1
+      },
+      "documentDiff": {}
+    },
+    "local bag 1280x720": {
+      "first": {
+        "listeners": 46,
+        "nodes": 106,
+        "documentNodes": 629,
+        "handles": 1,
+        "probes": 1,
+        "raf": 1
+      },
+      "last": {
+        "listeners": 46,
+        "nodes": 106,
+        "documentNodes": 629,
+        "handles": 1,
+        "probes": 1,
+        "raf": 1
+      },
+      "documentDiff": {}
+    },
+    "online expedition temporary-844x390": {
+      "first": {
+        "listeners": 47,
+        "nodes": 45,
+        "documentNodes": 594,
+        "handles": 1,
+        "probes": 1,
+        "raf": 1
+      },
+      "last": {
+        "listeners": 47,
+        "nodes": 45,
+        "documentNodes": 594,
+        "handles": 1,
+        "probes": 1,
+        "raf": 1
+      },
+      "documentDiff": {}
+    },
+    "online expedition verified-1280x720": {
+      "first": {
+        "listeners": 47,
+        "nodes": 45,
+        "documentNodes": 608,
+        "handles": 1,
+        "probes": 1,
+        "raf": 1
+      },
+      "last": {
+        "listeners": 47,
+        "nodes": 45,
+        "documentNodes": 608,
+        "handles": 1,
+        "probes": 1,
+        "raf": 1
+      },
+      "documentDiff": {}
+    }
+  },
+  "network": {
+    "temporary-844x390": {
+      "sent": {
+        "join": 1,
+        "ready": 2,
+        "start": 2,
+        "input": 583,
+        "ping": 13,
+        "inventory": 24,
+        "economy": 2
+      },
+      "received": {
+        "welcome": 1,
+        "snapshot": 26,
+        "delta": 432,
+        "pong": 13,
+        "inventory": 26,
+        "economy-result": 2
+      }
+    },
+    "verified-1280x720": {
+      "sent": {
+        "join": 1,
+        "ping": 27,
+        "ready": 2,
+        "start": 2,
+        "input": 1388,
+        "inventory": 24,
+        "economy": 2
+      },
+      "received": {
+        "welcome": 1,
+        "snapshot": 49,
+        "delta": 871,
+        "pong": 27,
+        "inventory": 26,
+        "economy-result": 2
+      }
+    }
+  },
+  "issues": []
+}
