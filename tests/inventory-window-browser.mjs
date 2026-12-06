@@ -300,7 +300,10 @@ async function suite(page, label, reopen, { online = false, persist = true, relo
 async function leakCheck(page, label, reopen) {
   await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog:modal'))
   await reopen()
-  const sample = async () => ({ listeners: await listeners(page), nodes: await page.evaluate(() => document.getElementsByTagName('*').length),
+  // The live HUD adds/removes its own nodes while online, so the asserted DOM figure is the panel subtree plus every layout-owned element; the document total is recorded.
+  const sample = async () => ({ listeners: await listeners(page), nodes: await page.evaluate(() => document.querySelector('dialog:modal').getElementsByTagName('*').length + document.querySelectorAll('.panel-grip,.panel-reset,.panel-resize,.panel-layout-probe').length),
+    documentNodes: await page.evaluate(() => document.getElementsByTagName('*').length),
+    census: await page.evaluate(() => { const count = {}; for (const e of document.getElementsByTagName('*')) { const key = (e.parentElement?.className || e.parentElement?.tagName || '') + ' > ' + e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className : ''); count[key] = (count[key] ?? 0) + 1 } return count }),
     handles: await page.evaluate(() => document.querySelectorAll('.panel-resize').length), probes: await page.evaluate(() => document.querySelectorAll('.panel-layout-probe').length),
     raf: await page.evaluate(() => window.__inv.pending()) })
   const first = await sample()
@@ -310,9 +313,11 @@ async function leakCheck(page, label, reopen) {
   }
   await frames(page)
   const last = await sample()
-  result.leaks[label] = { first, last }
+  const documentDiff = Object.fromEntries([...new Set([...Object.keys(first.census), ...Object.keys(last.census)])].map(key => [key, (last.census[key] ?? 0) - (first.census[key] ?? 0)]).filter(([, delta]) => delta))
+  delete first.census; delete last.census
+  result.leaks[label] = { first, last, documentDiff }
   assert.ok(last.listeners <= first.listeners && last.nodes <= first.nodes && last.handles <= first.handles && last.probes === 1 && last.raf <= first.raf, label + ' leaks ' + JSON.stringify({ first, last }))
-  check(label + ': 20 open/close cycles keep listeners ' + last.listeners + ', DOM nodes ' + last.nodes + ', one probe and rAF backlog ' + last.raf)
+  check(label + ': 20 open/close cycles keep listeners ' + last.listeners + ', panel+layout DOM nodes ' + last.nodes + ' (document ' + first.documentNodes + '→' + last.documentNodes + '), one probe and rAF backlog ' + last.raf)
 }
 async function resetCheck(page, label, defaultRect) {
   let p = await probe(page)
@@ -491,7 +496,9 @@ async function walkTo(page, x, z) {
       prior.clear(); for (const key of next) prior.add(key)
       await new Promise(resolve => setTimeout(resolve, 120))
     }
-    assert.fail('camp navigation timeout ' + [x, z])
+    const diagnostic = await page.evaluate(() => ({ player: window.abyss.state().player, mode: window.abyss.state().mode, modal: document.querySelector('dialog:modal')?.className ?? null,
+      stage: document.querySelector('.room-lobby')?.className, message: document.querySelector('.hud .message, .toast')?.textContent }))
+    assert.fail('camp navigation timeout ' + [x, z] + ' ' + JSON.stringify(diagnostic))
   } finally { for (const key of prior) await page.keyboard.up(key) }
 }
 async function createCharacter(page, name) {
@@ -609,14 +616,14 @@ try {
     [{ width: 844, height: 390 }, true, true], [{ width: 1280, height: 720 }, false, true],
     [{ width: 740, height: 360 }, true, false], [{ width: 915, height: 412 }, true, false], [{ width: 960, height: 540 }, false, false]
   ]
-  if (process.env.ABYSS_BASELINE_DIR) {
-    for (const [viewport, touchInput] of matrix) result.baseline['local-' + viewport.width + 'x' + viewport.height] = await localSession(process.env.ABYSS_BASELINE_DIR, viewport, touchInput, { baseline: true })
-    result.baseline['temporary-844x390'] = await onlineSession(process.env.ABYSS_BASELINE_DIR, { width: 844, height: 390 }, true, false, { baseline: true })
-    result.baseline['verified-1280x720'] = await onlineSession(process.env.ABYSS_BASELINE_DIR, { width: 1280, height: 720 }, false, true, { baseline: true })
-  }
   // ABYSS_INVENTORY_ONLY=local-844x390,temporary,verified narrows a debugging run; the default runs everything.
   const only = process.env.ABYSS_INVENTORY_ONLY?.split(',')
   const wanted = name => !only || only.includes(name)
+  if (process.env.ABYSS_BASELINE_DIR) {
+    for (const [viewport, touchInput] of matrix) if (wanted('local-' + viewport.width + 'x' + viewport.height)) result.baseline['local-' + viewport.width + 'x' + viewport.height] = await localSession(process.env.ABYSS_BASELINE_DIR, viewport, touchInput, { baseline: true })
+    if (wanted('temporary')) result.baseline['temporary-844x390'] = await onlineSession(process.env.ABYSS_BASELINE_DIR, { width: 844, height: 390 }, true, false, { baseline: true })
+    if (wanted('verified')) result.baseline['verified-1280x720'] = await onlineSession(process.env.ABYSS_BASELINE_DIR, { width: 1280, height: 720 }, false, true, { baseline: true })
+  }
   for (const [viewport, touchInput, full] of matrix) if (wanted('local-' + viewport.width + 'x' + viewport.height)) await localSession(process.cwd(), viewport, touchInput, { full })
   if (wanted('temporary')) await onlineSession(process.cwd(), { width: 844, height: 390 }, true, false)
   if (wanted('verified')) await onlineSession(process.cwd(), { width: 1280, height: 720 }, false, true)
