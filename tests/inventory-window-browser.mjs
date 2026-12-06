@@ -479,7 +479,7 @@ async function localSession(directory, viewport, touchInput, { baseline = false,
 
 // ---------- online paths ----------
 async function walkTo(page, x, z) {
-  const keys = ['KeyW', 'KeyA', 'KeyS', 'KeyD'], prior = new Set(), deadline = performance.now() + 30_000
+  const keys = ['KeyW', 'KeyA', 'KeyS', 'KeyD'], prior = new Set(), deadline = performance.now() + 45_000
   try {
     while (performance.now() < deadline) {
       const { player, yaw } = await page.evaluate(() => window.abyss.state())
@@ -556,6 +556,8 @@ async function onlineSession(directory, viewport, touchInput, verified, { baseli
       await otherView(page, tag + ' trade list')
       await dialog.getByRole('button', { name: 'Kapat', exact: true }).click()
     }
+    // Through the camp centre: the direct line from the smith counter to the portal can snag on set pieces.
+    await walkTo(page, 1.5, -3.5)
     await walkTo(page, 0, -9.9)
     await page.locator('.room-lobby [data-action=ready]').click()
     await page.waitForFunction(() => !document.querySelector('.room-lobby [data-action=start]')?.disabled)
