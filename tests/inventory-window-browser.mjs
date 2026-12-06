@@ -441,6 +441,8 @@ async function localSession(directory, viewport, touchInput, { baseline = false,
     await drag(page, q.empty, [q.empty[0] - 40, q.empty[1]], { end: 'hold' })
     await page.evaluate(() => document.exitFullscreen())
     await page.waitForFunction(() => !document.fullscreenElement)
+    // fullscreenchange is dispatched with the next rendering update, after fullscreenElement already reads null.
+    await frames(page)
     if (page.touch) await touch(page, 'touchEnd', []); else await page.mouse.up()
     await frames(page)
     q = await probe(page)
